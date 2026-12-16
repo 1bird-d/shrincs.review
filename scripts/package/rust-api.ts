@@ -24,8 +24,8 @@ for (let i = 0; i < args.length; i++) {
 const work = mkdtempSync(join(tmpdir(), "shrincs-rust-api-"));
 try {
   const context = join(work, "context");
-  for (const f of rustSourceFiles(repoRoot).filter((f) => f.startsWith("rust-api/"))) {
-    const to = join(context, f.slice("rust-api/".length));
+  for (const f of rustSourceFiles(repoRoot)) {
+    const to = join(context, f);
     mkdirSync(dirname(to), { recursive: true });
     copyFileSync(join(repoRoot, f), to);
   }

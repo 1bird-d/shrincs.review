@@ -8,7 +8,7 @@
 //   release.json, SHA256SUMS
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, join, posix } from "node:path";
 import { readTar, createTarGz, type TarEntry } from "./tar.ts";
 import { bunBuild, run, sha256Hex, sha512B64 } from "./util.ts";
 
@@ -102,9 +102,13 @@ export const RUST_API_DEFAULT = "dist/rust-api/shrincs-api";
 /** The files that cargo reads for the binary, and the build itself. Files that Git does not know yet count too. */
 export function rustSourceFiles(repoRoot: string): string[] {
   const files = run("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "rust-api/src", "rust-api/Cargo.toml", "rust-api/Cargo.lock", "scripts/package/rust-api.Dockerfile"], repoRoot)
-    .split("\0").filter((f) => f && existsSync(join(repoRoot, f))).sort();
+    .split("\0").filter((f) => f && existsSync(join(repoRoot, f)));
   if (files.length < 4) throw new Error("rust-api/ is not in this checkout");
-  return files;
+  // Files outside rust-api/ that the program is compiled with, such as checker/src/pin-citations.json.
+  const included = files.filter((f) => f.endsWith(".rs")).flatMap((f) =>
+    [...readFileSync(join(repoRoot, f), "utf8").matchAll(/include_(?:str|bytes)!\(\s*"([^"]+)"/g)].map((m) => posix.join(posix.dirname(f), m[1] as string)))
+    .filter((f) => !f.startsWith("rust-api/") && existsSync(join(repoRoot, f)));
+  return [...new Set([...files, ...included])].sort();
 }
 
 /** One digest of these files. rust-api.ts puts it into the binary. */

@@ -3,9 +3,9 @@
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, resolve, posix } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { HEX64, bunFromNpmTarball, litestreamFrom, loadPins, migrationSql, packageHost, rustApiFrom, rustSourceDigest, type HostPins } from "../package/host.ts";
+import { HEX64, bunFromNpmTarball, litestreamFrom, loadPins, migrationSql, packageHost, rustApiFrom, rustSourceDigest, rustSourceFiles, type HostPins } from "../package/host.ts";
 import { createTarGz, readTar } from "../package/tar.ts";
 import { sha256Hex, sha512B64 } from "../package/util.ts";
 
@@ -112,6 +112,14 @@ describe("bin/shrincs-api (ADR 5100)", () => {
     // Each migration but the first begins with a comment `// vN`.
     const last = Math.max(...[...src("rust-api", "src", "migrations.rs").matchAll(/^ {2}\/\/ v(\d+):/gm)].map((m) => Number(m[1])));
     expect(migrations().length).toBe(last);
+  });
+
+  it("gives the build container every file that the program is compiled with", () => {
+    const files = new Set(rustSourceFiles(repo));
+    const included = [...files].filter((f) => f.endsWith(".rs")).flatMap((f) =>
+      [...readFileSync(join(repo, f), "utf8").matchAll(/include_(?:str|bytes)!\(\s*"([^"]+)"/g)].map((m) => posix.join(posix.dirname(f), m[1] as string)));
+    expect(files).toContain("checker/src/pin-citations.json");
+    expect(included.filter((f) => !f.startsWith("rust-api/tests/") && !files.has(f))).toEqual([]);
   });
 
   it("must come from this checkout", async () => {
