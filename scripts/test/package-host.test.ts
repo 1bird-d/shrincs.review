@@ -115,6 +115,7 @@ describe("bin/shrincs-api (ADR 5100)", () => {
   });
 
   it("gives the build container every file that the program is compiled with", () => {
+    const repo = resolve(import.meta.dirname, "..", "..");
     const files = new Set(rustSourceFiles(repo));
     const included = [...files].filter((f) => f.endsWith(".rs")).flatMap((f) =>
       [...readFileSync(join(repo, f), "utf8").matchAll(/include_(?:str|bytes)!\(\s*"([^"]+)"/g)].map((m) => posix.join(posix.dirname(f), m[1] as string)));
