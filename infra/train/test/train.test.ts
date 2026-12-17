@@ -452,6 +452,107 @@ describe("Train.cycle (ADR 5098)", () => {
     expect(prs).toEqual([undefined, [2], [1]]);
   });
 
+  describe("main moves while the batch is checked", () => {
+    /** A maintainer's direct merge: one commit on the remote's main. */
+    const mergeDirectly = (path: string) => {
+      const src = join(root, `direct-${n}`);
+      rmSync(src, { recursive: true, force: true });
+      g(root, "clone", "-q", "-b", "main", remote, src);
+      mkdirSync(join(src, path, ".."), { recursive: true });
+      writeFileSync(join(src, path), "direct\n");
+      g(src, "add", "-A");
+      g(src, "commit", "-qm", "direct merge");
+      g(src, "push", "-q", "origin", "HEAD:main");
+      return g(src, "rev-parse", "HEAD");
+    };
+    const run = (layer: ReturnType<typeof makeTrainLayer>) =>
+      Effect.gen(function* () {
+        const t = yield* Train.Service;
+        yield* t.ensureMirror();
+        return yield* t.cycle();
+      }).pipe(Effect.provide(layer));
+    /** Moves main during the first `times` check runs, and records the base of each checked batch. */
+    const movingChecks = (times: number, bases: string[], path = (i: number) => `policy/p${i}.yaml`) =>
+      Layer.succeed(CheckRunner, CheckRunner.of({
+        run: (batch) => Effect.sync(() => {
+          bases.push(batch.base);
+          if (bases.length <= times) mergeDirectly(path(bases.length));
+          return passOutcome;
+        }),
+      }));
+
+    it("rebuilds on the new main, checks and gates the new tree, and pushes in the same cycle", async () => {
+      const base = setup([1, 2]);
+      const bases: string[] = [];
+      const asked: string[] = [];
+      const verdict = Layer.succeed(VerdictProvider, VerdictProvider.of({
+        evaluate: (prs, id) => Effect.sync(() => {
+          asked.push(id);
+          return new Map<number, VerdictDecision>(prs.map((p) => [p.number, { conclusion: "success", reasons: ["ok"] }]));
+        }),
+      }));
+      const r = await Effect.runPromise(run(makeTrainLayer(cfg("live"), fakeGitHubLayer(() => [pull(1), pull(2)]), { checks: movingChecks(1, bases), verdict })));
+      expect(r.pushed).toMatchObject({ prs: [1, 2], dryRun: false });
+      expect(g(remote, "rev-parse", "main")).toBe(r.pushed!.tip);
+      expect(g(remote, "log", "--first-parent", "--format=%s", `${base}..main`).split("\n")).toEqual(["PR 2 (#2)", "PR 1 (#1)", "direct merge"]);
+      expect(bases).toEqual([base, r.batch!.base]);
+      expect(r.batch!.base).not.toBe(base);
+      expect(new Set(asked).size).toBe(2);
+    });
+
+    it("pushes nothing when the gate no longer passes on the new main", async () => {
+      setup([1]);
+      let asks = 0;
+      const verdict = Layer.succeed(VerdictProvider, VerdictProvider.of({
+        evaluate: () => Effect.sync(() => new Map<number, VerdictDecision>([[1, ++asks === 1 ? { conclusion: "success", reasons: ["ok"] } : { conclusion: "failure", reasons: ["policy"] }]])),
+      }));
+      const r = await Effect.runPromise(run(makeTrainLayer(cfg("live"), fakeGitHubLayer(() => [pull(1)]), { checks: movingChecks(1, []), verdict })));
+      expect(asks).toBe(2);
+      expect(r.pushed).toBeUndefined();
+      expect(g(remote, "log", "-1", "--format=%s", "main")).toBe("direct merge");
+    });
+
+    it("pushes nothing when a head moves during the rebuild", async () => {
+      setup([1]);
+      const old = pull(1);
+      const bases: string[] = [];
+      const r = await Effect.runPromise(run(makeTrainLayer(
+        cfg("live"),
+        fakeGitHubLayer(() => [bases.length < 2 ? old : { ...old, headRefOid: "f".repeat(40) }]),
+        { checks: movingChecks(1, bases) },
+      )));
+      expect(bases.length).toBe(2);
+      expect(r.pushed).toBeUndefined();
+      expect(g(remote, "log", "-1", "--format=%s", "main")).toBe("direct merge");
+    });
+
+    it("leaves out a PR that conflicts with the new main and pushes the rest, without parking it", async () => {
+      setup([1, 2]);
+      const r = await Effect.runPromise(run(makeTrainLayer(cfg("live"), fakeGitHubLayer(() => [pull(1), pull(2)]), { checks: movingChecks(1, [], () => "reviews/REV-000001.md") })));
+      expect(r.pushed).toMatchObject({ prs: [2] });
+      expect(r.batch!.dropped).toContainEqual(expect.objectContaining({ number: 1, reason: "conflict" }));
+      expect(states).toEqual([[2, "merged"]]);
+    });
+
+    it("gives up after three rebuilds", async () => {
+      setup([1]);
+      const bases: string[] = [];
+      const exit = await Effect.runPromiseExit(run(makeTrainLayer(cfg("live"), fakeGitHubLayer(() => [pull(1)]), { checks: movingChecks(99, bases) })));
+      expect(Exit.isFailure(exit)).toBe(true);
+      expect(bases.length).toBe(4);
+      expect(states).toEqual([]);
+    });
+
+    it("does not rebuild when the push fails and main has not moved", async () => {
+      const base = setup([1]);
+      writeFileSync(join(remote, "hooks", "pre-receive"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+      const bases: string[] = [];
+      const exit = await Effect.runPromiseExit(run(makeTrainLayer(cfg("live"), fakeGitHubLayer(() => [pull(1)]), { checks: movingChecks(0, bases) })));
+      expect(Exit.isFailure(exit)).toBe(true);
+      expect(bases).toEqual([base]);
+    });
+  });
+
   it("never pushes a head that moved after the batch was built", async () => {
     const base = setup([1]);
     let moved = false;

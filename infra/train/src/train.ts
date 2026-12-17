@@ -22,6 +22,9 @@ import { TrainGit, type GitError, type Identity } from "./git.ts";
 import { TrainGitHub, type GitHubError } from "./github.ts";
 import type { ScopeParseError } from "./scope.ts";
 
+/** How often one cycle rebuilds its batch because main moved before the push. */
+const PUSH_RETRIES = 3;
+
 export const Mode = Schema.Literals(["dry-run", "live"]);
 export type Mode = typeof Mode.Type;
 
@@ -881,31 +884,79 @@ export const layer = Layer.effect(
 
       t = yield* Clock.currentTimeMillis;
       if (cfg.mode === "live") {
-        // Verify fast-forward ancestry before pushing: Ruleset M refuses anything else, and a moved main makes push fail safely.
-        const okAnc = yield* TrainGit.isAncestor(base, batch.tip).pipe(Effect.provideService(TrainGit.Service, git));
-        if (!okAnc) {
-          return yield* new TrainInvariantError({ message: "batch tip does not descend from base" });
-        }
-        const gitEnv = yield* gh.gitEnv();
-        // The push and the in-memory pushed/batched record form one uninterruptible step: losing the writer lock (the
-        // host races the cycle against its lease heartbeat) or a shutdown stops the cycle before the push, never
-        // halfway through it, and a DynamoDB failure or shutdown after it cannot make the next cycle re-pick
-        // already-pushed PRs before GitHub closes them.
-        const at = yield* Effect.uninterruptible(
-          Effect.gen(function* () {
-            yield* git.run(["push", "--quiet", "--porcelain", "origin", `${batch.tip}:refs/heads/${cfg.base}`], { env: gitEnv });
-            const nowMs = yield* Clock.currentTimeMillis;
+        // Each pass pushes once. When main moved during the cycle (a maintainer merged directly) GitHub refuses the push;
+        // the batch is then rebuilt on the new main and goes through the checks, the gate and the head re-read again. Until
+        // 2026-12-17 the whole batch was thrown away instead, and with 300 PRs most cycles lost that race.
+        let onto = base;
+        for (let attempt = 0; ; attempt++) {
+          // Verify fast-forward ancestry before pushing: Ruleset M refuses anything else, and a moved main makes push fail safely.
+          const okAnc = yield* TrainGit.isAncestor(onto, batch.tip).pipe(Effect.provideService(TrainGit.Service, git));
+          if (!okAnc) {
+            return yield* new TrainInvariantError({ message: "batch tip does not descend from base" });
+          }
+          const gitEnv = yield* gh.gitEnv();
+          // The push and the in-memory pushed/batched record form one uninterruptible step: losing the writer lock (the
+          // host races the cycle against its lease heartbeat) or a shutdown stops the cycle before the push, never
+          // halfway through it, and a DynamoDB failure or shutdown after it cannot make the next cycle re-pick
+          // already-pushed PRs before GitHub closes them.
+          const pushed = yield* Effect.uninterruptible(
+            Effect.gen(function* () {
+              const refused = yield* git.run(["push", "--quiet", "--porcelain", "origin", `${batch.tip}:refs/heads/${cfg.base}`], { env: gitEnv }).pipe(
+                Effect.as(undefined),
+                Effect.catchTag("TrainGit.CommandError", (e) => Effect.succeed(e)),
+              );
+              if (refused) {
+                // What main is now decides, not git's wording. Unchanged: the push failed for another reason.
+                yield* git.run(["fetch", "--quiet", "--no-tags", "origin", `+refs/heads/${cfg.base}:refs/heads/${cfg.base}`], { env: gitEnv });
+                const now = yield* TrainGit.revParse(`refs/heads/${cfg.base}`).pipe(Effect.provideService(TrainGit.Service, git));
+                // The push can land although git reports a failure (a lost connection): then it is done.
+                const landed = yield* TrainGit.isAncestor(batch.tip, now).pipe(Effect.provideService(TrainGit.Service, git));
+                if (!landed) return now === onto || attempt >= PUSH_RETRIES ? yield* refused : { at: yield* Clock.currentTimeMillis, movedTo: now };
+              }
+              const nowMs = yield* Clock.currentTimeMillis;
+              for (const e of batch.entries) {
+                st.pushed.set(e.number, { head: e.headOid, at: nowMs });
+                st.batchedAt.push(nowMs);
+              }
+              return { at: nowMs, movedTo: undefined };
+            }),
+          );
+          if (pushed.movedTo === undefined) {
             for (const e of batch.entries) {
-              st.pushed.set(e.number, { head: e.headOid, at: nowMs });
-              st.batchedAt.push(nowMs);
+              yield* stateSink.prState(e.number, "merged", { commit: e.commit, tip: batch.tip });
             }
-            return nowMs;
-          }),
-        );
-        for (const e of batch.entries) {
-          yield* stateSink.prState(e.number, "merged", { commit: e.commit, tip: batch.tip });
+            ms.push += pushed.at - t;
+            break;
+          }
+          ms.push += pushed.at - t;
+          onto = pushed.movedTo;
+          yield* Effect.logInfo("train.main-moved").pipe(Effect.annotateLogs({ attempt: attempt + 1, prs: batch.entries.length, base: onto }));
+          const again = batch.entries.map((e) => ({ number: e.number, headOid: e.headOid, title: st.eligible.get(e.number)?.title ?? "" }));
+          if (again.some((c) => !c.title)) return yield* finish();
+          // A PR dropped here is not parked or closed: the next cycle judges it on the new main with all its rules.
+          const rebuiltOpt = yield* buildChecked(onto, again, when, b, ms);
+          if (Option.isNone(rebuiltOpt)) return yield* finish();
+          batch = rebuiltOpt.value;
+          b.base = onto;
+          b.tip = batch.tip;
+          b.prs = batch.entries.map((e) => e.number);
+          b.rebuilds++;
+          // The new main can hold other policy, so the gate is asked again. Anything but a pass waits for the next cycle.
+          if (Option.isSome(verdictOpt)) {
+            t = yield* Clock.currentTimeMillis;
+            const v = yield* verdictOpt.value.evaluate(
+              batch.entries.map((e) => ({ number: e.number, head_sha: e.headOid })),
+              `train-${batch.tip.slice(0, 12)}`,
+            );
+            ms.verdict += (yield* Clock.currentTimeMillis) - t;
+            if (batch.entries.some((e) => v.get(e.number)?.conclusion !== "success")) return yield* finish();
+          }
+          t = yield* Clock.currentTimeMillis;
+          const live = yield* refresh(b.prs);
+          ms.verify += (yield* Clock.currentTimeMillis) - t;
+          if (batch.entries.some((e) => !live.has(e.number) || st.eligible.get(e.number)?.headOid !== e.headOid)) return yield* finish();
+          t = yield* Clock.currentTimeMillis;
         }
-        ms.push = at - t;
       } else {
         for (const e of batch.entries) {
           yield* park(e.number, "would-merge");
