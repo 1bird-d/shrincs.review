@@ -25,11 +25,12 @@ import {
   type OtherCounts,
 } from "../../../../lib/atlas-view.ts";
 import { isPrimaryShard, isSampledBuild, samplePages } from "../../../../lib/route-partition.ts";
+import { assertSafeSegment } from "../../../../lib/safe-path.ts";
 
 export const getStaticPaths = (() => {
   if (!isPrimaryShard()) return [];
   const all = [...knowledgeAtlas.topics.values()].map((topic) => ({
-    params: { slug: topic.slug },
+    params: { slug: assertSafeSegment(topic.slug, "atlas/topic/[slug]") },
     props: { topic },
   }));
   return isSampledBuild ? samplePages(all) : all;

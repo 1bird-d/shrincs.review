@@ -1,9 +1,10 @@
 import type { SnapshotAuditEntry } from "@shrincs/checker";
 import { snapshot } from "./data.ts";
+import { isSafeSegment } from "./safe-path.ts";
 
 export const AUDIT_PAGE_SIZE = 50;
 export const auditEntries: SnapshotAuditEntry[] = [...snapshot.audit].sort((a, b) => b.seq - a.seq);
-export const auditOps: string[] = [...new Set(auditEntries.map((a) => a.op))].sort();
+export const auditOps: string[] = [...new Set(auditEntries.map((a) => a.op).filter(isSafeSegment))].sort();
 
 export function pages<T>(list: T[], size = AUDIT_PAGE_SIZE): T[][] {
   const out: T[][] = [];

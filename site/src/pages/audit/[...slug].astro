@@ -7,6 +7,7 @@ import Base from "../../layouts/Base.astro";
 import AuditTable from "../../components/AuditTable.astro";
 import { auditEntries, auditOps, pages } from "../../lib/audit.ts";
 import { isPrimaryShard } from "../../lib/route-partition.ts";
+import { assertSafeSegment } from "../../lib/safe-path.ts";
 
 export const getStaticPaths = (() => {
   if (!isPrimaryShard()) return [];
@@ -19,7 +20,10 @@ export const getStaticPaths = (() => {
     });
   };
   add(auditEntries, "/audit/", "");
-  for (const op of auditOps) add(auditEntries.filter((a) => a.op === op), `/audit/op/${op}/`, `op/${op}`, op);
+  for (const op of auditOps) {
+    const safeOp = assertSafeSegment(op, "audit/[...slug]");
+    add(auditEntries.filter((a) => a.op === safeOp), `/audit/op/${safeOp}/`, `op/${safeOp}`, safeOp);
+  }
   return out;
 }) satisfies GetStaticPaths;
 const props = Astro.props;

@@ -18,6 +18,7 @@ import {
   type NodeEntry,
 } from "../../lib/data.ts";
 import { partitionShardedRoute, sampleAskedQuestions } from "../../lib/route-partition.ts";
+import { assertSafeSegment } from "../../lib/safe-path.ts";
 
 type QuestionRouteProps =
   | { kind: "qst"; node: NodeEntry }
@@ -26,9 +27,9 @@ type QuestionRouteProps =
 export const getStaticPaths = (() => {
   const qstPaths = [...nodeIndex.values()]
     .filter((n) => n.id.startsWith("QST-"))
-    .map((node) => ({ params: { id: node.id }, props: { kind: "qst", node } as QuestionRouteProps }));
+    .map((node) => ({ params: { id: assertSafeSegment(node.id, "questions/[id]") }, props: { kind: "qst", node } as QuestionRouteProps }));
   const askPaths = partitionShardedRoute(askedQuestions, sampleAskedQuestions).map((asked) => ({
-    params: { id: asked.q.id },
+    params: { id: assertSafeSegment(asked.q.id, "questions/[id]") },
     props: { kind: "ask", asked } as QuestionRouteProps,
   }));
   return [...qstPaths, ...askPaths];

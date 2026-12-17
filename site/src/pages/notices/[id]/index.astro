@@ -5,8 +5,10 @@ import Base from "../../../layouts/Base.astro";
 import Md from "../../../components/Md.astro";
 import Time from "../../../components/Time.astro";
 import { notices } from "../../../lib/data.ts";
+import { assertSafeSegment } from "../../../lib/safe-path.ts";
 
-export const getStaticPaths = (() => notices.map((n) => ({ params: { id: n.id } }))) satisfies GetStaticPaths;
+export const getStaticPaths = (() =>
+  notices.map((n) => ({ params: { id: assertSafeSegment(n.id, "notices/[id]") } }))) satisfies GetStaticPaths;
 const n = notices.find((x) => x.id === Astro.params.id)!;
 ---
 <Base title={n.title} description={n.summary}>

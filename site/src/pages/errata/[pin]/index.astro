@@ -15,13 +15,14 @@ import {
   type PinErrata,
 } from "../../../lib/errata.ts";
 import { isPrimaryShard, isSampledBuild } from "../../../lib/route-partition.ts";
+import { assertSafeSegment } from "../../../lib/safe-path.ts";
 import { plural } from "../../../lib/format.ts";
 
 export const getStaticPaths = (() => {
   if (!isPrimaryShard()) return [];
   const pins = isSampledBuild ? sampleErrataPins(errataList) : errataList;
   return pins.map((errata) => ({
-    params: { pin: errata.pin.id },
+    params: { pin: assertSafeSegment(errata.pin.id, "errata/[pin]") },
     props: { errata },
   }));
 }) satisfies GetStaticPaths;

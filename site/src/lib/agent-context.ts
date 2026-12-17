@@ -6,6 +6,7 @@ import { QUESTION_EXAMPLE, QUESTION_REWRITE_RULES, QUESTION_SHAPES } from "@shri
 import { CONTENT_ROOT, REPO_ROOT, blobUrl, config } from "./config.ts";
 import { joinLine, protocol, protocolShortUrl, repo } from "./data.ts";
 import { mergeWaitGuidanceMarkdown } from "./merge-wait-guidance.ts";
+import { assertSafeBaseline } from "./safe-path.ts";
 
 export const MCP_URL = `${config.apiBase}/mcp`;
 export const SHRINCSNET_MCP_URL = "https://mcp.shrincsnet.com/mcp";
@@ -90,7 +91,8 @@ export function hardRules(): string {
 interface Chain { commit: string; label: string; used_by: string[]; commits_behind_r1?: number }
 
 function specVersions(): { chain: Chain[] } | null {
-  const f = join(CONTENT_ROOT, "baseline", repo.baselineCurrent, "spec-versions.json");
+  const baseline = assertSafeBaseline(repo.baselineCurrent, "agent-context.ts");
+  const f = join(CONTENT_ROOT, "baseline", baseline, "spec-versions.json");
   if (!existsSync(f)) return null;
   try {
     return JSON.parse(readFileSync(f, "utf8")) as { chain: Chain[] };

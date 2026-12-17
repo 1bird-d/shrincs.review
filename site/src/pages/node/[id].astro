@@ -4,11 +4,15 @@ import Base from "../../layouts/Base.astro";
 import NodeView from "../../components/NodeView.astro";
 import { NOINDEX_STATES, findingRowById, nodeIndex, taskById, type NodeEntry } from "../../lib/data.ts";
 import { partitionShardedRoute, sampleNodeEntries } from "../../lib/route-partition.ts";
+import { assertSafeSegment } from "../../lib/safe-path.ts";
 
 // Every indexed record, including coverage notes cited by follow-ups, has a stable URL here (REQ-1203).
 // The layout picks the back link from the id prefix (lib/nav.ts).
 export const getStaticPaths = (() =>
-  partitionShardedRoute([...nodeIndex.values()], sampleNodeEntries).map((node) => ({ params: { id: node.id }, props: { node } }))) satisfies GetStaticPaths;
+  partitionShardedRoute([...nodeIndex.values()], sampleNodeEntries).map((node) => ({
+    params: { id: assertSafeSegment(node.id, "node/[id]") },
+    props: { node },
+  }))) satisfies GetStaticPaths;
 const { node } = Astro.props as { node: NodeEntry };
 const f = findingRowById.get(node.id);
 const needsStatusCheck = taskById.get(node.id)?.kind === "lead-research";

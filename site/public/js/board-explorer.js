@@ -73,32 +73,56 @@
     status: "available",
   };
 
+  const ENVELOPE_BOUNDARY_RE = /^[0-9a-f]{8,64}$/;
+  const FOREIGN_MARKER_RE = /<<<(END_)?UNTRUSTED_[^>]*>>>/g;
+
   function unwrapEnvelope(val) {
-    if (typeof val === "string") return val;
+    if (typeof val === "string") return val.replace(FOREIGN_MARKER_RE, "[marker removed]");
     if (val && typeof val === "object" && val._untrusted === true && typeof val.content === "string") {
       const b = typeof val.boundary === "string" ? val.boundary : "";
+      if (!ENVELOPE_BOUNDARY_RE.test(b)) return "";
       const pre = "<<<UNTRUSTED_" + b + ">>>\n";
       const suf = "\n<<<END_UNTRUSTED_" + b + ">>>";
-      if (b && val.content.startsWith(pre) && val.content.endsWith(suf)) {
-        return val.content.slice(pre.length, val.content.length - suf.length);
+      if (!val.content.startsWith(pre) || !val.content.endsWith(suf) || val.content.length < pre.length + suf.length) {
+        return "";
       }
-      return val.content;
+      const inner = val.content.slice(pre.length, val.content.length - suf.length);
+      return inner.replace(FOREIGN_MARKER_RE, "[marker removed]");
     }
     return "";
   }
 
+  function safeDecodeCookie(raw) {
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return "";
+    }
+  }
+
   function readCsrfCookie() {
     const parts = (document.cookie || "").split(";");
+    let hostVal = "";
+    let httpVal = "";
     for (let i = 0; i < parts.length; i++) {
       const kv = parts[i].trim();
       if (kv.startsWith("__Host-shrincs_csrf=")) {
-        return decodeURIComponent(kv.slice("__Host-shrincs_csrf=".length));
-      }
-      if (kv.startsWith("shrincs_csrf=")) {
-        return decodeURIComponent(kv.slice("shrincs_csrf=".length));
+        const decoded = safeDecodeCookie(kv.slice("__Host-shrincs_csrf=".length));
+        if (!hostVal && decoded) hostVal = decoded;
+      } else if (kv.startsWith("shrincs_csrf=")) {
+        const decoded = safeDecodeCookie(kv.slice("shrincs_csrf=".length));
+        if (!httpVal && decoded) httpVal = decoded;
       }
     }
+    if (hostVal) return hostVal;
+    if (window.location && window.location.protocol === "http:") return httpVal;
     return "";
+  }
+
+  function escapeCssAttrValue(value) {
+    const s = String(value);
+    if (typeof CSS !== "undefined" && typeof CSS.escape === "function") return CSS.escape(s);
+    return s.replace(/[^A-Za-z0-9_-]/g, "\\$&");
   }
 
   function randomIdemKey() {
@@ -344,11 +368,13 @@
     if (Array.isArray(data.areas)) {
       for (let i = 0; i < data.areas.length; i++) {
         const a = data.areas[i];
-        const countNode = root.querySelector("[data-area-count='" + a.id + "']");
+        if (!a || typeof a.id !== "string" || !Object.hasOwn(AREA_TITLES, a.id)) continue;
+        const safeAreaId = escapeCssAttrValue(a.id);
+        const countNode = root.querySelector("[data-area-count='" + safeAreaId + "']");
         if (countNode && a.counts) {
           countNode.textContent = BOARD_LIVE.areaCountText(a.counts.available, true);
         }
-        const metaNode = root.querySelector("[data-area-meta='" + a.id + "']");
+        const metaNode = root.querySelector("[data-area-meta='" + safeAreaId + "']");
         if (metaNode && a.counts) {
           const parts = [];
           if (a.counts.leased > 0) parts.push(a.counts.leased + " leased");
@@ -561,7 +587,7 @@
             renderAlternativesBox(panelStatusEl.parentElement || panelStatusEl, data.alternatives || []);
           }
         }
-      } catch (_e) {
+      } catch {
         // ignore transient network error during background poll
       }
     }, 4000);
@@ -588,7 +614,7 @@
         cache: "no-store",
       });
       if (res.ok) live = await res.json();
-    } catch (_e) {
+    } catch {
       live = null;
     }
 
@@ -778,7 +804,7 @@
             "Reserved for 3 minutes & copied claim line. Paste into your agent — waiting for active lease confirmation…";
           startClaimPolling(task.id, statusMsg, rowChipEl);
           refreshMapQuietly();
-        } catch (_err) {
+        } catch {
           reserveBtn.disabled = false;
           statusMsg.textContent = "Network error while reserving — you can still copy the claim line directly.";
         }
@@ -816,7 +842,7 @@
             statusMsg.textContent = "Reservation released.";
             refreshMapQuietly();
           }
-        } catch (_e) {
+        } catch {
           // ignore
         } finally {
           cancelBtn.disabled = false;

@@ -61,23 +61,91 @@ const callsAlt = `Two calls of SHA-256 drawn to one byte scale. Proof of work: t
   + `${fIn.map((s) => `${s.name} ${s.bytes}`).join(", ")}; SHA-256 is applied once; of the ${OUT} output bytes the first ${KEPT} are kept and the other ${OUT - KEPT} dropped, `
   + "and the kept bytes become the next value in the chain.";
 // Band 3: each verdict is a tag, the thing compared and at most ten words; the full sentence and its source are folded away.
-const verdicts = [
-  { tag: 'Same', not: false, what: 'The hash function', few: 'SHA-256, the function Bitcoin already runs.',
-    say: `SHRINCS uses SHA-256, which is already part of Bitcoin's consensus rules (<a href="${spec("why-sha-256-and-not-some-newer-hash-function")}">Why SHA-256?</a>). That Bitcoin runs it for proof of work, identifiers and Merkle roots is from the Bitcoin paper and the developer reference, under <a href="#publications">Publications</a>.` },
-  { tag: 'Same', not: false, what: 'Code and hardware', few: 'Existing code and acceleration can be reused.',
-    say: `Existing SHA-256 code and hardware acceleration can be reused. <a href="${spec("why-sha-256-and-not-some-newer-hash-function")}">Why SHA-256?</a>` },
-  { tag: 'Same', not: false, what: 'No new family of assumptions', few: "Bitcoin's signatures today already rely on SHA-256.",
-    say: `Bitcoin's signatures today already rely on SHA-256. <a href="${spec("why-not-a-hybrid-scheme")}">Why not a hybrid scheme?</a>` },
-  { tag: 'Not the same', not: true, what: 'How it is called', few: 'Twice with 32 bytes kept; once with 16 kept.',
-    say: `Proof of work, identifiers and Merkle roots apply it twice and keep all 32 bytes. SHRINCS's chain and tree hashes apply it once, to a seed, an address and the input, and keep 16 bytes. <a href="${spec("tweakable-hash-functions")}">Tweakable Hash Functions</a>` },
-  { tag: 'Not the same', not: true, what: 'The job', few: 'A search below a target; here, resistance to forgery.',
-    say: `Proof of work is a search for a header whose hash is at or below a target. In SHRINCS the hash function is what makes a signature hard to forge. <a href="${spec("motivation")}">Motivation</a>` },
-  { tag: 'Not the same', not: true, what: 'Secrets', few: 'Proof of work has none; SHRINCS keys the hash.',
-    say: `Proof of work has no secret. SHRINCS also uses SHA-256 keyed with secret values. <a href="${spec("pseudorandom-functions")}">Pseudorandom Functions</a>` },
-  { tag: 'Not the same', not: true, what: 'What is asked of it', few: 'SHRINCS does not rely on collisions being hard.',
-    say: `To resist forgery, SHRINCS does not rely on collisions of its 16-byte outputs being hard to find. What proof of work needs is not stated in the sources this page uses. <a href="${spec("why-nist-security-category-1")}">Why NIST security category 1?</a>` },
-  { tag: 'No link', not: true, what: 'Miners', few: "No source ties hash rate to a signature's security.",
-    say: `Nothing in the sources connects mining or hash rate with the security of a signature. Verifying one SHRINCS signature takes 255 to 2,792 SHA-256 compressions. <a href="${spec("verification")}">Verification</a>` },
+type VerdictPart = string | { href: string; label: string };
+const verdicts: { tag: string; not: boolean; what: string; few: string; say: VerdictPart[] }[] = [
+  {
+    tag: "Same",
+    not: false,
+    what: "The hash function",
+    few: "SHA-256, the function Bitcoin already runs.",
+    say: [
+      "SHRINCS uses SHA-256, which is already part of Bitcoin's consensus rules (",
+      { href: spec("why-sha-256-and-not-some-newer-hash-function"), label: "Why SHA-256?" },
+      "). That Bitcoin runs it for proof of work, identifiers and Merkle roots is from the Bitcoin paper and the developer reference, under ",
+      { href: "#publications", label: "Publications" },
+      ".",
+    ],
+  },
+  {
+    tag: "Same",
+    not: false,
+    what: "Code and hardware",
+    few: "Existing code and acceleration can be reused.",
+    say: [
+      "Existing SHA-256 code and hardware acceleration can be reused. ",
+      { href: spec("why-sha-256-and-not-some-newer-hash-function"), label: "Why SHA-256?" },
+    ],
+  },
+  {
+    tag: "Same",
+    not: false,
+    what: "No new family of assumptions",
+    few: "Bitcoin's signatures today already rely on SHA-256.",
+    say: [
+      "Bitcoin's signatures today already rely on SHA-256. ",
+      { href: spec("why-not-a-hybrid-scheme"), label: "Why not a hybrid scheme?" },
+    ],
+  },
+  {
+    tag: "Not the same",
+    not: true,
+    what: "How it is called",
+    few: "Twice with 32 bytes kept; once with 16 kept.",
+    say: [
+      "Proof of work, identifiers and Merkle roots apply it twice and keep all 32 bytes. SHRINCS's chain and tree hashes apply it once, to a seed, an address and the input, and keep 16 bytes. ",
+      { href: spec("tweakable-hash-functions"), label: "Tweakable Hash Functions" },
+    ],
+  },
+  {
+    tag: "Not the same",
+    not: true,
+    what: "The job",
+    few: "A search below a target; here, resistance to forgery.",
+    say: [
+      "Proof of work is a search for a header whose hash is at or below a target. In SHRINCS the hash function is what makes a signature hard to forge. ",
+      { href: spec("motivation"), label: "Motivation" },
+    ],
+  },
+  {
+    tag: "Not the same",
+    not: true,
+    what: "Secrets",
+    few: "Proof of work has none; SHRINCS keys the hash.",
+    say: [
+      "Proof of work has no secret. SHRINCS also uses SHA-256 keyed with secret values. ",
+      { href: spec("pseudorandom-functions"), label: "Pseudorandom Functions" },
+    ],
+  },
+  {
+    tag: "Not the same",
+    not: true,
+    what: "What is asked of it",
+    few: "SHRINCS does not rely on collisions being hard.",
+    say: [
+      "To resist forgery, SHRINCS does not rely on collisions of its 16-byte outputs being hard to find. What proof of work needs is not stated in the sources this page uses. ",
+      { href: spec("why-nist-security-category-1"), label: "Why NIST security category 1?" },
+    ],
+  },
+  {
+    tag: "No link",
+    not: true,
+    what: "Miners",
+    few: "No source ties hash rate to a signature's security.",
+    say: [
+      "Nothing in the sources connects mining or hash rate with the security of a signature. Verifying one SHRINCS signature takes 255 to 2,792 SHA-256 compressions. ",
+      { href: spec("verification"), label: "Verification" },
+    ],
+  },
 ];
 if (verdicts.length !== 8) throw new Error("FigSha256InBitcoin: eight verdicts");
 for (const v of verdicts) if (v.few.split(/\s+/).length > 10) throw new Error(`FigSha256InBitcoin: "${v.few}" is over ten words`);
@@ -172,7 +240,12 @@ for (const v of verdicts) if (v.few.split(/\s+/).length > 10) throw new Error(`F
       <details class="fx-more">
         <summary>Each line in full, with its sources</summary>
         <dl class="fev-full">
-          {verdicts.map((v) => <div class="fev-full-row fsb-full-row"><dt>{v.tag}: {v.what}</dt><dd set:html={v.say} /></div>)}
+          {verdicts.map((v) => (
+            <div class="fev-full-row fsb-full-row">
+              <dt>{v.tag}: {v.what}</dt>
+              <dd>{v.say.map((part) => (typeof part === "string" ? part : <a href={part.href}>{part.label}</a>))}</dd>
+            </div>
+          ))}
         </dl>
       </details>
     </section>

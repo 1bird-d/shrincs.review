@@ -97,6 +97,13 @@
     return typeof href === "string" && (/^\/(?!\/)/.test(href) || /^https:\/\//i.test(href) || /^#[A-Za-z0-9_.-]+$/.test(href));
   }
 
+  function makeSpan(cls, text) {
+    const span = document.createElement("span");
+    if (cls) span.className = cls;
+    span.textContent = text;
+    return span;
+  }
+
   function makeLink(href, text, cls = "") {
     if (!isSafeHref(href)) return makeSpan(cls, text);
     const a = document.createElement("a");

@@ -25,6 +25,13 @@ import {
   deriveProofStatus,
   type ProofDesignationLike, type ProofDisplayStatus, type ProofStatusInput,
 } from "./proof-status.ts";
+import { isSafeSegment } from "./safe-path.ts";
+import {
+  echoReviewFromSnapshot,
+  humanConfirmedFromSnapshot,
+  notCountedFromSnapshot,
+  type SnapshotDeriveExtras,
+} from "./snapshot-derive.ts";
 export { TRACKS } from "./leaderboard-telemetry.ts";
 export {
   VELOCITY_MIN_HOURS, VELOCITY_MIN_ITEMS, type TrackKey, type WorkSplit,
@@ -209,6 +216,10 @@ for (const l of snapshot.leases ?? []) {
 
 // Validated once at load; undefined only when the field is absent (an older snapshot keeps the lease issue-time fallback).
 const snapshotReviewRecordedAt = reviewRecordedAtFromSnapshot(snapshot);
+const snapshotExtras = snapshot as ApiSnapshot & SnapshotDeriveExtras;
+const snapshotHumanConfirmed = humanConfirmedFromSnapshot(snapshotExtras);
+const snapshotNotCounted = notCountedFromSnapshot(snapshotExtras);
+const snapshotEchoReview = echoReviewFromSnapshot(snapshotExtras);
 
 export const deriveCtx: DeriveContext = {
   policy,
@@ -241,6 +252,9 @@ export const deriveCtx: DeriveContext = {
   activeReviewLeases: (fid) => activeReviewLeasesByFinding.get(fid) ?? 0,
   // The API says when a finding's escalation slots have closed (01 §5.11 step 4); without it a split vote never leaves escalated-review here.
   escalationClosed: escalationClosedFromSnapshot(snapshot),
+  ...(snapshotHumanConfirmed ? { humanConfirmed: snapshotHumanConfirmed } : {}),
+  ...(snapshotNotCounted ? { notCounted: snapshotNotCounted } : {}),
+  ...(snapshotEchoReview ? { echoReview: snapshotEchoReview } : {}),
 };
 
 function placeholderOutcome(b: FindingBundle, err: unknown): FindingOutcome {
@@ -323,11 +337,12 @@ for (const g of repo.graveyard) {
   }
 }
 
-const repoFindingIds = new Set(repo.findings.map((b) => b.finding.data.id));
-export const intakeItems: SnapshotIntake[] = snapshot.intake.filter((i) => !repoFindingIds.has(i.id));
+const safeRepoFindings = repo.findings.filter((b) => isSafeSegment(b.finding.data.id));
+const repoFindingIds = new Set(safeRepoFindings.map((b) => b.finding.data.id));
+export const intakeItems: SnapshotIntake[] = snapshot.intake.filter((i) => i && isSafeSegment(i.id) && !repoFindingIds.has(i.id));
 
 export const findings: FindingRow[] = [
-  ...repo.findings.map((b): FindingRow => {
+  ...safeRepoFindings.map((b): FindingRow => {
     const f = b.finding.data;
     const o = outcomes.get(f.id)!;
     const misalignment_origin = f.misalignment_origin ?? promotedGraveyardByFinding.get(f.id) ?? null;
@@ -444,7 +459,7 @@ export const nodeIndex = new Map<string, NodeEntry>();
 function addNode(rec: RecordFile<object>, type: string, extra: Link[] = []) {
   const d = rec.data as Record<string, unknown>;
   const id = String(d.id ?? "");
-  if (!id || nodeIndex.has(id)) return;
+  if (!isSafeSegment(id) || nodeIndex.has(id)) return;
   const declared = Array.isArray(d.links) ? (d.links as Link[]).filter((l) => l && typeof l.target === "string" && typeof l.type === "string") : [];
   const links = [...declared];
   for (const e of extra) if (!links.some((l) => l.type === e.type && l.target === e.target)) links.push(e);
@@ -645,7 +660,7 @@ export const implementerFocus = implementerEntries
  * text for UntrustedText; an envelope that is not well formed shows as empty.
  */
 export const askedQuestions = ((snapshot as { questions?: SnapshotQuestion[] }).questions ?? [])
-  .filter((q) => q && typeof q.id === "string")
+  .filter((q) => q && isSafeSegment(q.id))
   .map((q) => ({ q, title: envelopeText(q.title) ?? "", question: envelopeText(q.question) ?? "", why: q.why ? envelopeText(q.why) : null }))
   .sort((a, b) => (a.q.at < b.q.at ? 1 : a.q.at > b.q.at ? -1 : b.q.id.localeCompare(a.q.id)));
 export type AskedQuestionView = (typeof askedQuestions)[number];

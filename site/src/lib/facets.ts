@@ -1,13 +1,14 @@
 import { FINDING_STATES, FINDING_TYPES, SEVERITIES } from "@shrincs/checker";
 import { findings, personKey, subjectsOfFinding, type FindingRow } from "./data.ts";
+import { isSafeLabelSegment, isSafeSegment } from "./safe-path.ts";
 import { SUBJECTS, SUBJECT_KEYS, type SubjectKey } from "./subject.ts";
 import { facetCounts, type FacetCount } from "./work.ts";
 
 // Severities are listed worst first (critical ... informational), the order a reader scans them in.
 const WORST_FIRST: string[] = [...SEVERITIES].reverse();
-const TARGET_VALUES: string[] = [...new Set(findings.flatMap((f) => f.targets))].sort();
-const FINDER_VALUES: string[] = [...new Set(findings.map((f) => f.authors[0]).filter((x): x is number => x !== undefined).map(personKey))].sort();
-const LIAR_VALUES: string[] = [...new Set(findings.map((f) => f.misalignment_origin?.liar_company).filter((x): x is string => Boolean(x)))].sort();
+const TARGET_VALUES: string[] = [...new Set(findings.flatMap((f) => f.targets))].filter(isSafeSegment).sort();
+const FINDER_VALUES: string[] = [...new Set(findings.map((f) => f.authors[0]).filter((x): x is number => x !== undefined).map(personKey))].filter(isSafeSegment).sort();
+const LIAR_VALUES: string[] = [...new Set(findings.map((f) => f.misalignment_origin?.liar_company).filter(isSafeLabelSegment))].sort();
 
 // `display` gives a value its reader-facing words where the stored value is a key.
 interface Facet { label: string; values: () => string[]; match: (f: FindingRow, v: string) => boolean; display?: (v: string) => string }

@@ -2,12 +2,13 @@ import type { APIRoute, GetStaticPaths } from "astro";
 import { errataGeneratedAt, errataList } from "../../lib/errata-data.ts";
 import { renderErrataJson, sampleErrataPins, type PinErrata } from "../../lib/errata.ts";
 import { isPrimaryShard, isSampledBuild } from "../../lib/route-partition.ts";
+import { assertSafeSegment } from "../../lib/safe-path.ts";
 
 export const getStaticPaths = (() => {
   if (!isPrimaryShard()) return [];
   const pins = isSampledBuild ? sampleErrataPins(errataList) : errataList;
   return pins.map((errata) => ({
-    params: { pin: errata.pin.id },
+    params: { pin: assertSafeSegment(errata.pin.id, "errata/[pin].json") },
     props: { errata },
   }));
 }) satisfies GetStaticPaths;

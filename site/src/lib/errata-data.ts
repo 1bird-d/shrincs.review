@@ -16,6 +16,7 @@ import {
 } from "./data.ts";
 import { readingNotes } from "./reading-notes.ts";
 import { isPrimaryShard, isSampledBuild } from "./route-partition.ts";
+import { assertSafeBaseline } from "./safe-path.ts";
 import {
   buildErrataIndex,
   sampleErrataPins,
@@ -25,7 +26,8 @@ import {
 } from "./errata.ts";
 
 function loadSpecVersions(): SpecVersionsDoc | null {
-  const svPath = join(CONTENT_ROOT, "baseline", repo.baselineCurrent, "spec-versions.json");
+  const baseline = assertSafeBaseline(repo.baselineCurrent, "errata-data.ts");
+  const svPath = join(CONTENT_ROOT, "baseline", baseline, "spec-versions.json");
   if (!existsSync(svPath)) return null;
   try {
     return JSON.parse(readFileSync(svPath, "utf8")) as SpecVersionsDoc;

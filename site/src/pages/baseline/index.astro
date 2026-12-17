@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { activeBaselinePins, notices, repo } from "../../lib/data.ts";
 import { CONTENT_ROOT } from "../../lib/config.ts";
 import { plural } from "../../lib/format.ts";
+import { assertSafeBaseline } from "../../lib/safe-path.ts";
 
 const pins = activeBaselinePins().sort((a, b) => {
   const fam = (f: string) => (f === "-" ? "Z" : f);
@@ -28,11 +29,11 @@ for (const p of pins) {
 }
 // Spec-version map (ADR 0021): the ancestry chain of spec commits in use, from baseline/<CURRENT>/spec-versions.json.
 interface SpecVersion { commit: string; date: string; subject?: string; label: string; used_by: string[]; commits_to_next: number | null; commits_behind_r1?: number; signatures_valid_fp?: string }
-const svPath = join(CONTENT_ROOT, "baseline", repo.baselineCurrent, "spec-versions.json");
+const current = assertSafeBaseline(repo.baselineCurrent, "baseline/index.astro");
+const svPath = join(CONTENT_ROOT, "baseline", current, "spec-versions.json");
 const specVersions = existsSync(svPath) ? (JSON.parse(readFileSync(svPath, "utf8")) as { repo: string; source: string; chain: SpecVersion[] }) : null;
 const pinsOf = (b: string) => repo.pins.filter((p) => p.data.baseline === b).sort((a, c) => String(a.data.key).localeCompare(String(c.data.key)));
 const yesNo = (v: unknown) => (v === true ? "yes" : v === false ? "no" : "not stated");
-const current = repo.baselineCurrent;
 ---
 <Base title="Baseline" description="The exact, pinned versions of the SHRINCS specification and code that this review examines: each one a repository at a full commit hash.">
   <header class="page-head">

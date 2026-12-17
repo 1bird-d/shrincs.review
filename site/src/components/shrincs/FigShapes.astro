@@ -55,32 +55,33 @@ const by = (level: number) => 2 * level + 1;
 const bEdges = bNodes.filter((nd) => nd.level > 0).map((nd) => ({ x1: bx(nd.level - 1, nd.index >> 1), y1: by(nd.level - 1), x2: bx(nd.level, nd.index), y2: by(nd.level) }));
 
 // ---- The facts. Each cell is authored text with at most <sup>, <b> and <q>; numbers come from the constants below.
+type CellPart = string | { tag: "b"; text: string; sup?: string } | { tag: "q"; text: string };
 const KEYGEN = { u31: 309054, u255: 425982, b8: 425982, b20: 547649022 }; // "Key Generation" table, 138-145
-const rows = [
+const rows: { label: string; u: CellPart[]; b: CellPart[] }[] = [
   { label: "Where the leaves are",
-    u: "One leaf hangs off every level of a left-leaning spine, two at the bottom",
-    b: "All leaves at the same depth" },
+    u: ["One leaf hangs off every level of a left-leaning spine, two at the bottom"],
+    b: ["All leaves at the same depth"] },
   { label: "Which leaf a counter uses",
-    u: "Counter 0 the shallowest, each next one a level deeper; the last one is the bottom-left leaf, level with the one before it",
-    b: "Counter c uses leaf c, counted from the left" },
+    u: ["Counter 0 the shallowest, each next one a level deeper; the last one is the bottom-left leaf, level with the one before it"],
+    b: ["Counter c uses leaf c, counted from the left"] },
   { label: "Stateful signatures per key",
-    u: "<b>depth + 1</b>: 32 at depth 31, 256 at depth 255",
-    b: "<b>2<sup>depth</sup></b>: 256 at depth 8, about 1 million at depth 20" },
+    u: [{ tag: "b", text: "depth + 1" }, ": 32 at depth 31, 256 at depth 255"],
+    b: [{ tag: "b", text: "2", sup: "depth" }, ": 256 at depth 8, about 1 million at depth 20"] },
   { label: "Signature size",
-    u: `<b>Grows with use</b>: ${fmt(SF_MIN)} bytes first, then 16 or 17 more each time except the last, up to ${fmt(SF_MAX)} at depth 255`,
-    b: `<b>The same every time</b>, set by the depth, ${HASH_BYTES} bytes of sibling hash per level: ${fmt(sfSize(8))} at depth 8, ${fmt(sfSize(20))} at depth 20 (computed)` },
+    u: [{ tag: "b", text: "Grows with use" }, `: ${fmt(SF_MIN)} bytes first, then 16 or 17 more each time except the last, up to ${fmt(SF_MAX)} at depth 255`],
+    b: [{ tag: "b", text: "The same every time" }, `, set by the depth, ${HASH_BYTES} bytes of sibling hash per level: ${fmt(sfSize(8))} at depth 8, ${fmt(sfSize(20))} at depth 20 (computed)`] },
   { label: "Depth",
-    u: "1 to 255; 255 recommended for most uses",
-    b: "1 to 64; typically 8 to 20" },
+    u: ["1 to 255; 255 recommended for most uses"],
+    b: ["1 to 64; typically 8 to 20"] },
   { label: "Key generation, both paths, in SHA-256 compressions",
-    u: `${fmt(KEYGEN.u31)} at depth 31; ${fmt(KEYGEN.u255)} at depth 255`,
-    b: `${fmt(KEYGEN.b8)} at depth 8; ${fmt(KEYGEN.b20)} at depth 20` },
+    u: [`${fmt(KEYGEN.u31)} at depth 31; ${fmt(KEYGEN.u255)} at depth 255`],
+    b: [`${fmt(KEYGEN.b8)} at depth 8; ${fmt(KEYGEN.b20)} at depth 20`] },
   { label: "In the specification's words",
-    u: "<q>Sign only a few times</q>; <q>Compact, grows with use</q>",
-    b: "<q>Sign many times</q>; <q>Larger, fixed-size</q>" },
+    u: [{ tag: "q", text: "Sign only a few times" }, "; ", { tag: "q", text: "Compact, grows with use" }],
+    b: [{ tag: "q", text: "Sign many times" }, "; ", { tag: "q", text: "Larger, fixed-size" }] },
   { label: "Uses the specification names",
-    u: "Personal wallets; single-use certification; cooperative signing",
-    b: "Address reuse; L2 protocols; persistent identity" },
+    u: ["Personal wallets; single-use certification; cooperative signing"],
+    b: ["Address reuse; L2 protocols; persistent identity"] },
 ];
 
 // ---- Self-checks.
@@ -150,7 +151,20 @@ const cols = [
           )}
           <p class="fx-small fsh-toy"><b>Drawn small:</b> {c.toy}</p>
           <dl class="fsh-facts">
-            {shown.map((r) => <div class="fsh-row"><dt>{r.label}</dt><dd set:html={r[c.key]} /></div>)}
+            {shown.map((r) => (
+              <div class="fsh-row">
+                <dt>{r.label}</dt>
+                <dd>
+                  {r[c.key].map((part) =>
+                    typeof part === "string"
+                      ? part
+                      : part.tag === "b"
+                        ? <b>{part.text}{part.sup && <sup>{part.sup}</sup>}</b>
+                        : <q>{part.text}</q>,
+                  )}
+                </dd>
+              </div>
+            ))}
           </dl>
         </div>
       ))}
@@ -165,8 +179,30 @@ const cols = [
         {folded.map((r) => (
           <div class="fev-full-row">
             <dt>{r.label}</dt>
-            <dd><b>Unbalanced.</b> <span set:html={r.u} /></dd>
-            <dd><b>Balanced.</b> <span set:html={r.b} /></dd>
+            <dd>
+              <b>Unbalanced.</b>{" "}
+              <span>
+                {r.u.map((part) =>
+                  typeof part === "string"
+                    ? part
+                    : part.tag === "b"
+                      ? <b>{part.text}{part.sup && <sup>{part.sup}</sup>}</b>
+                      : <q>{part.text}</q>,
+                )}
+              </span>
+            </dd>
+            <dd>
+              <b>Balanced.</b>{" "}
+              <span>
+                {r.b.map((part) =>
+                  typeof part === "string"
+                    ? part
+                    : part.tag === "b"
+                      ? <b>{part.text}{part.sup && <sup>{part.sup}</sup>}</b>
+                      : <q>{part.text}</q>,
+                )}
+              </span>
+            </dd>
           </div>
         ))}
       </dl>
