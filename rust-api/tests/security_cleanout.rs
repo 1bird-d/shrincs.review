@@ -582,9 +582,11 @@ fn issue_57407_and_63500_autoreview_budget_envelopes_neighbours_and_7digit_ids()
         withdrawal: None,
         evidence: vec![],
     };
-    let mut small_repo = RepoContent::default();
-    small_repo.pins = ctx.repo.as_ref().unwrap().pins.clone();
-    small_repo.findings = ctx.repo.as_ref().unwrap().findings.clone();
+    let mut small_repo = RepoContent {
+        pins: ctx.repo.as_ref().unwrap().pins.clone(),
+        findings: ctx.repo.as_ref().unwrap().findings.clone(),
+        ..Default::default()
+    };
     small_repo.findings.push(small_target);
     let ctx_small = ctx.replace_content(|c| c.repo = Some(Arc::new(small_repo)));
     let small_row = JobRow { object: "FND-1000001".into(), ..job_row };

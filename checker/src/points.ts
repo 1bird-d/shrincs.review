@@ -225,7 +225,7 @@ export function lowFindingDecayMultiplier(priorOnTarget: number, pp: Partial<Poi
 }
 
 export interface FindingPointsOptions {
-  ctx: Pick<DeriveContext, "people"> & { policy?: DeriveContext["policy"] };
+  ctx: Pick<DeriveContext, "people" | "reviewRecordedAt"> & { policy?: DeriveContext["policy"] };
   history?: PointsHistory;
   /** When this finding is a duplicate: the canonical finding's receipt time, for the 24 h corroboration window. */
   canonicalReceivedAt?: string;
