@@ -265,9 +265,9 @@ pub fn front(ctx: &Ctx, call: &mut Call) -> Res {
         call.identity = Some(mutation_boundary::identity(&a));
     }
     if is_mcp(call.route) {
-        http::attempt(http_mcp::limits(ctx, c))?;
+        let auth = http::attempt(http_mcp::limits_auth(ctx, c))?;
         c.charged = true;
-        call.signed_in = authorization.is_some() && http::attempt(auth::authenticate(ctx, authorization.as_deref(), None))?.is_some();
+        call.signed_in = auth.is_some();
     }
     Ok(())
 }
@@ -415,6 +415,10 @@ pub fn public_read(ctx: &Ctx, c: &TaskRequest) -> Res {
     if is_schnitzel_bearer(ctx, c.header("authorization").as_deref())? {
         return Ok(());
     }
+    charge_public_read(ctx, c)
+}
+/// Charge the shared per-address `public-reads` bucket directly (when caller auth/bypass was already checked).
+pub fn charge_public_read(ctx: &Ctx, c: &TaskRequest) -> Res {
     take_public(&ctx.app, &ctx.policy, &ctx.secrets, ctx.now(), c)
 }
 fn take_public(app: &App, policy: &Policy, secrets: &ApiSecrets, now: i64, c: &TaskRequest) -> Res {

@@ -1230,7 +1230,7 @@ struct Scored<'a> {
 }
 
 pub fn search_open_tasks(ctx: &Ctx, opts: &SearchOpenTasksOptions) -> Res<Value> {
-    static REVISION_PREFIX: LazyLock<Regex> = LazyLock::new(|| Regex::new("^pin-r[0-9]+-").unwrap());
+    static REVISION_PREFIX: LazyLock<Regex> = LazyLock::new(|| Regex::new("^pin-(?:r[0-9]+|ext)-").unwrap());
     let index = static_open_task_index(ctx)?;
     let live = live_overlay(ctx, &index)?;
     let caller = caller_overlay(ctx, &live, &opts.caller)?;

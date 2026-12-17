@@ -113,7 +113,7 @@
   {
    "name": "get",
    "title": "Get a record",
-   "description": "Any record by ID (FND-, REV-, DEC-, LEAD-, LEAD-auto-, GRV-, COV-, TASK-, SPC-, CON-, COD-, IMP-, QST-, PIN-…), with its links, pins, incoming references and enveloped text. Long bodies page with body_offset.",
+   "description": "Any record by ID (FND-, REV-, DEC-, LEAD-, LEAD-auto-, GRV-, COV-, TASK-, SPC-, CON-, COD-, IMP-, QST-, PIN-…), with its links, pins, incoming references and enveloped text. Long bodies page with body_offset. For graph nodes (SPC-, CON-, COD-, IMP-, PRF-), `state` (draft, accepted, rejected, deprecated) reflects derived review/designation status and does not disqualify an existing node on main from being cited or used as a task, link, or follow-up target.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -150,7 +150,7 @@
   {
    "name": "graph_neighbors",
    "title": "Graph neighbourhood",
-   "description": "The spec/code/implementation/concern graph around a node: nodes up to `depth` hops along typed links, targets, pin citations and incoming references, with edges.",
+   "description": "The spec/code/implementation/concern graph around a node: nodes up to `depth` hops along typed links, targets, pin citations and incoming references, with edges. A graph node's `state` (draft, accepted, rejected, deprecated) is its derived review/designation status and does not disqualify an existing node on main from being cited or used as a task, link, or follow-up target.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -161,7 +161,7 @@
      },
      "review_subject": {
       "type": "string",
-      "description": "Independent first pass. Set to the same subject ID as target or id for the subject and its sources only. Omit for comparison after your own check.",
+      "description": "Independent first pass. Set to the same subject ID as id for the subject and its sources only. Omit for comparison after your own check.",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
      },
      "depth": {
@@ -528,7 +528,7 @@
      },
      "pin": {
       "type": "string",
-      "description": "Pin ID or key (e.g. PIN-R4-net-node or net-node).",
+      "description": "Pin ID or key (e.g. PIN-R4-net-node, PIN-EXT-ext-openssl-ecc, or net-node).",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
      },
      "kind": {
@@ -1023,20 +1023,20 @@
   {
    "name": "validate_draft",
    "title": "Validate a draft record",
-   "description": "Runs the checker's schema, front-matter, plain-writing, pin-citation, content-lint, quote-lint and single-record link rules (including link types) on a pasted draft record and returns the issues. With branch or task it also runs the PR gate's branch/task front-matter binding checks (graveyard.task-required, record.task-mismatch). On an r/ review branch, pass branch and omit task: the PR commit trailer is Task: none, but none is not a valid task argument. On an assigned-task branch pass the full branch name (e.g. t/TASK-900123/42) as branch and/or the TASK ID as task. No side effects: nothing is stored.",
+   "description": "Runs the checker's schema, front-matter, created-date freshness, plain-writing, pin-citation, content-lint (body, front matter, evidence_receipts, follow_ups), quote-lint, witness.json manifest, and single-record link rules (including link types) on a pasted draft record and returns the issues. With branch or task (or a graveyard lease ID in front matter) it also runs the PR gate's branch/task front-matter binding checks (graveyard.task-required, record.task-mismatch). With optional pr_title or pr_body it also pre-checks Protocol F5 notification lint, F4 org-only checkbox (pr.org-only-tick), 70-char title summary, and PR form ID agreement. With optional evidence_files it also checks receipt.missing-file and witness.entry-missing. On an r/ review branch, pass branch and omit task: the PR commit trailer is Task: none, but none is not a valid task argument. On an assigned-task branch pass the full branch name (e.g. t/TASK-900123/42) as branch and/or the TASK ID as task. No side effects: nothing is stored.",
    "inputSchema": {
     "type": "object",
     "properties": {
      "path": {
       "type": "string",
-      "description": "Repo-relative path the record would have, e.g. findings/FND-000123/finding.md.",
+      "description": "Repo-relative path the record would have, e.g. findings/FND-000123/finding.md or findings/FND-000123/evidence/witness.json.",
       "minLength": 1,
       "maxLength": 200,
-      "pattern": "^[A-Za-z0-9._/-]+\\.md$"
+      "pattern": "^(?:[A-Za-z0-9._/-]+\\.md|findings/FND-[0-9]{6,}/evidence/witness\\.json)$"
      },
      "content": {
       "type": "string",
-      "description": "The whole file: --- front matter --- then the body (at most 60000 bytes). Give exactly one of content or text; content is canonical.",
+      "description": "The whole file: --- front matter --- then the body, or JSON text for witness.json (at most 60000 bytes). Give exactly one of content or text; content is canonical.",
       "minLength": 1,
       "maxLength": 60000
      },
@@ -1056,6 +1056,29 @@
       "type": "string",
       "description": "Optional task ID (or unsolicited-finding) when branch is not given, for the PR gate's task binding checks. Omit task on an r/ review branch: the Task: none trailer is not a valid task argument and none is rejected; keep the assigned task in review front matter. On an assigned-task branch pass that TASK ID as task; the branch argument still takes the full branch name.",
       "pattern": "^(?:TASK-\\d{6,}|unsolicited-finding)$"
+     },
+     "pr_title": {
+      "type": "string",
+      "description": "Optional PR title to pre-check Protocol F5 notification lint, §7.2 format, ID agreement, and the 70-character summary cap.",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "pr_body": {
+      "type": "string",
+      "description": "Optional PR body (at most 60000 bytes) to pre-check Protocol F5 notification lint, F4 org-only checkbox (pr.org-only-tick), and PR form ID agreement.",
+      "minLength": 1,
+      "maxLength": 60000
+     },
+     "evidence_files": {
+      "type": "array",
+      "description": "Optional list of repo-relative evidence file paths in the PR (e.g. findings/FND-000123/evidence/poc.py) to verify receipt.missing-file and witness.entry-missing.",
+      "maxItems": 64,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "pattern": "^[A-Za-z0-9._/-]+$"
+      }
      }
     },
     "required": [

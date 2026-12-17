@@ -4,15 +4,15 @@ use super::{frontmatter::has_forbidden_chars, issues::{Issue, err, flag}, model:
 use crate::{js, util::Object};
 use indexmap::IndexMap;
 use serde_json::{Value, json};
-use std::{collections::HashMap, sync::LazyLock};
+use std::{collections::{HashMap, HashSet}, sync::LazyLock};
 
-const FINDING_TYPES: &[&str] = &["sec", "math", "ambiguity", "discrepancy", "impl-bug", "vector-gap", "docs"];
-const TASK_KINDS: &[&str] = &[
+pub(crate) const FINDING_TYPES: &[&str] = &["sec", "math", "ambiguity", "discrepancy", "impl-bug", "vector-gap", "docs"];
+pub(crate) const TASK_KINDS: &[&str] = &[
     "area-review", "finding-review", "object-review", "reproduce", "refute-attempt", "crosstest-vectors", "crosstest-adapter", "model-section", "proof-recheck", "proof-new",
     "statement-check", "lead-research", "explainer-module", "graph-curation", "triage", "baseline-update", "unsolicited-finding",
 ];
 const SKILL_TRACKS: &[&str] = &["general", "engineering", "cryptography", "formal-methods", "writing"];
-const VERDICTS: &[&str] = &["valid", "valid-narrower", "invalid", "not-reproducible", "out-of-scope", "duplicate-of", "trivial"];
+pub(crate) const VERDICTS: &[&str] = &["valid", "valid-narrower", "invalid", "not-reproducible", "out-of-scope", "duplicate-of", "trivial"];
 const REPRODUCTION: &[&str] = &["reproduced", "not-reproduced", "not-attempted", "not-applicable"];
 const EVIDENCE_RESULTS: &[&str] = &["supports", "contradicts", "inconclusive"];
 const GRAVEYARD_KINDS: &[&str] = &["refuted-finding", "abandoned-approach", "null-result", "failed-refutation", "withdrawn"];
@@ -730,4 +730,117 @@ pub fn is_lead_auto_id(s: &str) -> bool {
     !prefix.is_empty() && prefix.bytes().all(|b| b.is_ascii_uppercase())
         && !id.is_empty() && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
         && !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())
+}
+
+// ---- witness.json (declarative manifest; mirrors checker/src/schema.ts:667-767) --------------------------------------
+
+pub const WITNESS_SCHEMA: &str = "shrincs-witness/1";
+pub const WITNESS_KINDS: &[&str] = &["python", "rust", "cpp", "shell"];
+pub const WITNESS_MAX_TIMEOUT_SEC: i64 = 600;
+
+fn witness_dir(path: &str) -> Option<&str> {
+    static RE: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"^(findings/FND-[0-9]{6,}/evidence)/witness\.json$").unwrap());
+    RE.captures(path).and_then(|c| c.get(1)).map(|m| m.as_str())
+}
+
+/// Whether `path` is a declarative `findings/FND-NNNNNN/evidence/witness.json` manifest path.
+pub fn is_witness_path(path: &str) -> bool {
+    witness_dir(path).is_some()
+}
+
+fn is_safe_witness_entry(entry: &str) -> bool {
+    if entry.is_empty() || entry.len() > 256 || entry.contains(['\r', '\n', '\0']) {
+        return false;
+    }
+    if entry.starts_with('/') || entry.contains('\\') || entry.contains("//") || entry.contains("<<<") {
+        return false;
+    }
+    entry.split('/').all(|s| !s.is_empty() && s != "." && s != "..")
+}
+
+/// Declaratively validate a `findings/<FND-id>/evidence/witness.json` manifest (schema `shrincs-witness/1`).
+/// Zero execution: checks JSON structure, allowed keys, schema, kind, entry path safety, optional `evidence_files`
+/// membership, `pins` format/dedup/existence, `expected_exit`, and `timeout_sec`.
+pub fn validate_witness_manifest(
+    raw_text: &str,
+    file_path: &str,
+    evidence_files: Option<&[String]>,
+    valid_pins: Option<&HashSet<String>>,
+) -> Vec<Issue> {
+    static PIN_ID_RE: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(&format!(r"^PIN-(?:R[0-9]+|EXT)-{PIN_KEY}$")).unwrap()
+    });
+    const ALLOWED: &[&str] = &["schema", "kind", "entry", "pins", "expected_exit", "timeout_sec"];
+
+    let parsed: Value = match serde_json::from_str(raw_text) {
+        Ok(v) => v,
+        Err(e) => return vec![err(file_path, "witness.json", format!("invalid JSON: {e}"))],
+    };
+    let Some(obj) = parsed.as_object() else {
+        return vec![err(file_path, "witness.json", "witness manifest must be a JSON object")];
+    };
+    let mut issues = vec![];
+    for k in obj.keys() {
+        if !ALLOWED.contains(&k.as_str()) {
+            issues.push(err(file_path, "witness.unknown-key", format!("unknown witness.json key \"{k}\"")));
+        }
+    }
+    if obj.get("schema").and_then(Value::as_str) != Some(WITNESS_SCHEMA) {
+        issues.push(err(file_path, "witness.schema", format!("schema must be \"{WITNESS_SCHEMA}\"")));
+    }
+    if !obj.get("kind").and_then(Value::as_str).is_some_and(|k| WITNESS_KINDS.contains(&k)) {
+        issues.push(err(file_path, "witness.kind", format!("kind must be one of {}", WITNESS_KINDS.join(", "))));
+    }
+    match obj.get("entry").and_then(Value::as_str) {
+        Some(entry) if is_safe_witness_entry(entry) => {
+            if let Some(files) = evidence_files {
+                let dir = witness_dir(file_path);
+                let full_entry = match dir {
+                    Some(d) => format!("{d}/{entry}"),
+                    None => entry.to_owned(),
+                };
+                if !files.iter().any(|f| f == &full_entry) {
+                    issues.push(err(
+                        file_path,
+                        "witness.entry-missing",
+                        format!("entry \"{entry}\" does not exist in {}", dir.unwrap_or("evidence directory")),
+                    ));
+                }
+            }
+        }
+        _ => {
+            issues.push(err(file_path, "witness.entry-path", "entry must be a safe relative path inside the evidence directory without traversal"));
+        }
+    }
+    match obj.get("pins").and_then(Value::as_array) {
+        None => issues.push(err(file_path, "witness.pins", "pins must be an array of baseline pin IDs")),
+        Some(pins) => {
+            let mut seen = HashSet::new();
+            for (i, p) in pins.iter().enumerate() {
+                let Some(pin) = p.as_str().filter(|s| PIN_ID_RE.is_match(s)) else {
+                    issues.push(err(file_path, "witness.pins", format!("pins[{i}] must be a valid PIN-R<n>-<key> or PIN-EXT-<key> ID")));
+                    continue;
+                };
+                if !seen.insert(pin) {
+                    issues.push(err(file_path, "witness.pins", format!("duplicate pin \"{pin}\"")));
+                    continue;
+                }
+                if let Some(valid) = valid_pins && !valid.contains(pin) {
+                    issues.push(err(file_path, "witness.pin-unknown", format!("pins[{i}] \"{pin}\" does not reference a baseline pin in baseline/")));
+                }
+            }
+        }
+    }
+    let int_in = |key: &str, min: f64, max: f64| {
+        obj.get(key)
+            .and_then(Value::as_f64)
+            .is_some_and(|n| n.is_finite() && n.fract() == 0.0 && n >= min && n <= max)
+    };
+    if !int_in("expected_exit", 0.0, 255.0) {
+        issues.push(err(file_path, "witness.expected-exit", "expected_exit must be an integer between 0 and 255"));
+    }
+    if !int_in("timeout_sec", 1.0, WITNESS_MAX_TIMEOUT_SEC as f64) {
+        issues.push(err(file_path, "witness.timeout", format!("timeout_sec must be an integer between 1 and {WITNESS_MAX_TIMEOUT_SEC}")));
+    }
+    issues
 }

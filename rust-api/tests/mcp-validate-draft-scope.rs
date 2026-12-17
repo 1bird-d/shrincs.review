@@ -139,3 +139,71 @@ fn validate_draft_treats_existing_records_as_amendments_and_binds_new_records() 
     assert!(rule_present(&added, "record.task-mismatch"), "{added}");
     assert!(rule_present(&added, "record.lease-mismatch"), "{added}");
 }
+
+#[test]
+fn validate_draft_checks_graveyard_task_required_from_frontmatter_lease_when_branch_omitted() {
+    let env = Env::new();
+    let ctx = env.app.ctx(Db::hold(&env.db));
+    let caller = ToolCaller::default();
+    // Seed a generated TASK-911660 lease and a non-generated TASK-000001 lease in SQLite (#48540).
+    ctx.db
+        .run(
+            "INSERT INTO people (id, login, created_at, tier, updated_at) VALUES (9001, 'tester', '2026-01-01T00:00:00Z', 'T1', '2026-12-15T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+    ctx.db
+        .run(
+            "INSERT INTO leases (id, task, slot, holder, kind, agent, issued_at, last_heartbeat_at, expires_at, hard_deadline, state, last_checkpoint_at) VALUES \
+             ('LSE-063782', 'TASK-911660', 1, 9001, 'lead-research', '{}', '2026-12-15T00:00:00Z', '2026-12-15T00:00:00Z', '2026-12-16T00:00:00Z', '2026-12-17T00:00:00Z', 'active', '2026-12-15T00:00:00Z'), \
+             ('LSE-063783', 'TASK-000001', 1, 9001, 'lead-research', '{}', '2026-12-15T00:00:00Z', '2026-12-15T00:00:00Z', '2026-12-16T00:00:00Z', '2026-12-17T00:00:00Z', 'active', '2026-12-15T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+
+    let validate = |path: &str, content: &str| -> Value {
+        let out = call_tool(&ctx, "validate_draft", Some(&json!({ "path": path, "content": content })), &caller).unwrap();
+        js::parse(&out).unwrap()
+    };
+
+    // Generated task lease (TASK-911660) with omitted branch/task args and omitted front-matter task -> must fail with graveyard.task-required.
+    let gen_missing_task = graveyard_draft(
+        "P2MR check holds",
+        "Checked invariant.",
+        "pins: []\n",
+    )
+    .replace("GRV-099901", "GRV-040405")
+    .replace("LSE-099901", "LSE-063782");
+    let res = validate("graveyard/GRV-040405.md", &gen_missing_task);
+    assert_eq!(res["ok"], false, "{res}");
+    assert!(rule_present(&res, "graveyard.task-required"), "{res}");
+
+    // Same generated task lease WITH front-matter `task: TASK-911660` -> passes graveyard.task-required.
+    let gen_with_task = gen_missing_task.replace("lease: LSE-063782\n", "lease: LSE-063782\ntask: TASK-911660\n");
+    let res_ok = validate("graveyard/GRV-040405.md", &gen_with_task);
+    assert_eq!(res_ok["ok"], true, "{res_ok}");
+    assert!(!rule_present(&res_ok, "graveyard.task-required"), "{res_ok}");
+
+    // Non-generated task lease (TASK-000001) without front-matter task -> no error and no unchecked flag.
+    let non_gen = graveyard_draft("P2MR check holds", "Checked invariant.", "pins: []\n")
+        .replace("GRV-099901", "GRV-040406")
+        .replace("LSE-099901", "LSE-063783");
+    let res_non_gen = validate("graveyard/GRV-040406.md", &non_gen);
+    assert_eq!(res_non_gen["ok"], true, "{res_non_gen}");
+    assert!(!rule_present(&res_non_gen, "graveyard.task-required"), "{res_non_gen}");
+    assert!(!rule_present(&res_non_gen, "graveyard.task-unchecked"), "{res_non_gen}");
+
+    // Unresolvable lease and no branch/task args -> ok=true with non-fatal flag `graveyard.task-unchecked`.
+    let unresolved = graveyard_draft("P2MR check holds", "Checked invariant.", "pins: []\n")
+        .replace("GRV-099901", "GRV-040407");
+    let res_warn = validate("graveyard/GRV-040407.md", &unresolved);
+    assert_eq!(res_warn["ok"], true, "{res_warn}");
+    assert!(
+        res_warn["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["rule"] == "graveyard.task-unchecked" && i["level"] == "flag"),
+        "{res_warn}"
+    );
+}

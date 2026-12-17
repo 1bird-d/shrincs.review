@@ -1,6 +1,10 @@
 //! Pull request rules that the MCP tool `validate_draft` uses. Mirrors parts of checker/src/pr.ts.
 //! Not ported: everything else of the gate. `files` is the one new file that a draft is.
-use super::issues::{Issue, err};
+use super::{
+    issues::{Issue, err},
+    lint_notify::lint_notifications,
+    schema::{FINDING_TYPES, TASK_KINDS, VERDICTS},
+};
 use crate::js;
 use regex::Regex;
 use serde_json::Value;
@@ -21,24 +25,86 @@ fn lease_id(n: &str) -> String {
     format!("LSE-{n:0>6}")
 }
 
+/// Full parsed branch details (preserving `BranchInfo`'s 3-field struct layout for existing callers).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ParsedBranch {
+    pub info: BranchInfo,
+    pub finding: Option<String>,
+    pub review: Option<String>,
+    pub run: Option<String>,
+}
+
+/// Parse a PR head branch per the §7.2 naming table, including `finding`, `review`, and `run` IDs.
+pub fn parse_branch_full(branch: &str) -> Option<ParsedBranch> {
+    static FINDING: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^t/(TASK-[0-9]{6,}|unsolicited-finding)/(?:LSE-)?([0-9]+)/(FND-[0-9]{6,})$").unwrap());
+    static DELIVERABLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^t/(TASK-[0-9]{6,})/(?:LSE-)?([0-9]+)$").unwrap());
+    static REVIEW: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^r/(REV-[0-9]{6,})$").unwrap());
+    static WITHDRAWAL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^w/(FND-[0-9]{6,})$").unwrap());
+    static AMENDMENT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^a/(FND-[0-9]{6,})$").unwrap());
+    static PROPOSAL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^p/[a-z0-9]+(?:-[a-z0-9]+)*$").unwrap());
+    static ORCHESTRATOR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^orchestrator/([A-Za-z0-9._-]+)/[0-9]+$").unwrap());
+    static MAINTAINER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^m/[a-z0-9]+(?:-[a-z0-9]+)*$").unwrap());
+
+    if let Some(m) = FINDING.captures(branch) {
+        return Some(ParsedBranch {
+            info: BranchInfo { kind: "finding", task: Some(m[1].to_owned()), lease: Some(lease_id(&m[2])) },
+            finding: Some(m[3].to_owned()),
+            review: None,
+            run: None,
+        });
+    }
+    if let Some(m) = DELIVERABLE.captures(branch) {
+        return Some(ParsedBranch {
+            info: BranchInfo { kind: "deliverable", task: Some(m[1].to_owned()), lease: Some(lease_id(&m[2])) },
+            finding: None,
+            review: None,
+            run: None,
+        });
+    }
+    if let Some(m) = REVIEW.captures(branch) {
+        return Some(ParsedBranch {
+            info: BranchInfo { kind: "review", task: None, lease: None },
+            finding: None,
+            review: Some(m[1].to_owned()),
+            run: None,
+        });
+    }
+    if let Some(m) = WITHDRAWAL.captures(branch) {
+        return Some(ParsedBranch {
+            info: BranchInfo { kind: "withdrawal", task: None, lease: None },
+            finding: Some(m[1].to_owned()),
+            review: None,
+            run: None,
+        });
+    }
+    if let Some(m) = AMENDMENT.captures(branch) {
+        return Some(ParsedBranch {
+            info: BranchInfo { kind: "amendment", task: None, lease: None },
+            finding: Some(m[1].to_owned()),
+            review: None,
+            run: None,
+        });
+    }
+    if PROPOSAL.is_match(branch) {
+        return Some(ParsedBranch { info: BranchInfo { kind: "proposal", task: None, lease: None }, finding: None, review: None, run: None });
+    }
+    if let Some(m) = ORCHESTRATOR.captures(branch) {
+        return Some(ParsedBranch {
+            info: BranchInfo { kind: "orchestrator", task: None, lease: None },
+            finding: None,
+            review: None,
+            run: Some(m[1].to_owned()),
+        });
+    }
+    if MAINTAINER.is_match(branch) {
+        return Some(ParsedBranch { info: BranchInfo { kind: "maintainer", task: None, lease: None }, finding: None, review: None, run: None });
+    }
+    None
+}
+
 /// Parse a PR head branch per the §7.2 naming table. None when it matches no row.
 pub fn parse_branch(branch: &str) -> Option<BranchInfo> {
-    static WITH_TASK: LazyLock<[(&str, Regex); 2]> = LazyLock::new(|| [
-        ("finding", r"^t/(TASK-[0-9]{6,}|unsolicited-finding)/(?:LSE-)?([0-9]+)/FND-[0-9]{6,}$"),
-        ("deliverable", r"^t/(TASK-[0-9]{6,})/(?:LSE-)?([0-9]+)$"),
-    ].map(|(k, p)| (k, Regex::new(p).unwrap())));
-    static OTHERS: LazyLock<[(&str, Regex); 6]> = LazyLock::new(|| [
-        ("review", r"^r/REV-[0-9]{6,}$"),
-        ("withdrawal", r"^w/FND-[0-9]{6,}$"),
-        ("amendment", r"^a/FND-[0-9]{6,}$"),
-        ("proposal", r"^p/[a-z0-9]+(?:-[a-z0-9]+)*$"),
-        ("orchestrator", r"^orchestrator/[A-Za-z0-9._-]+/[0-9]+$"),
-        ("maintainer", r"^m/[a-z0-9]+(?:-[a-z0-9]+)*$"),
-    ].map(|(k, p)| (k, Regex::new(p).unwrap())));
-    if let Some((kind, m)) = WITH_TASK.iter().find_map(|(k, p)| p.captures(branch).map(|m| (*k, m))) {
-        return Some(BranchInfo { kind, task: Some(m[1].to_owned()), lease: Some(lease_id(&m[2])) });
-    }
-    OTHERS.iter().find(|(_, p)| p.is_match(branch)).map(|(kind, _)| BranchInfo { kind, task: None, lease: None })
+    parse_branch_full(branch).map(|b| b.info)
 }
 
 /// A task that the API made (cross-checks, re-asks, follow-ups).
@@ -85,6 +151,254 @@ pub fn check_record_task_binding(branch: &BranchInfo, path: &str, data: &Value) 
         && record_lease != branch_lease
     {
         out.push(err(path, "record.lease-mismatch", format!("this record names lease {record_lease}, but the branch is for {branch_lease}")));
+    }
+    out
+}
+
+// ---- PR form, title, and F4/F5 checks (mirrors checker/src/pr.ts) ---------------------------------------------------
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PrForm {
+    pub task: Option<String>,
+    pub lease: Option<String>,
+    pub finding: Option<String>,
+    pub review: Option<String>,
+    pub subject: Option<String>,
+}
+
+/// Parse the PR form from a PR body (mirrors `checker/src/pr.ts:parsePrForm`):
+/// fenced `key: value` blocks win over `- key: value` list items, which win over bare `key: value` lines.
+pub fn parse_pr_form(raw: &str) -> PrForm {
+    static FENCE_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)```[^\n]*\n(.*?)```").unwrap());
+    static FENCED_LINE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s*([a-z_]+)\s*:\s*(\S*)\s*$").unwrap());
+    static LISTED_LINE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[ \t]*[-*][ \t]+([a-z_]+)[ \t]*:[ \t]*`?([^\s`]+)`?[ \t]*$").unwrap());
+    static BARE_LINE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"^([a-z_]+)[ \t]*:[ \t]*["'`]?([^\s"'`]+)["'`]?[ \t]*$"#).unwrap());
+
+    let body = raw.replace("\r\n", "\n").replace('\r', "\n");
+    let mut fenced = PrForm::default();
+    let mut listed = PrForm::default();
+    let mut bare = PrForm::default();
+
+    let take = |into: &mut PrForm, caps: Option<regex::Captures>| {
+        let Some(m) = caps else { return };
+        let k = &m[1];
+        let v = &m[2];
+        if v.is_empty() || v == "none" {
+            return;
+        }
+        match k {
+            "task" => into.task = Some(v.to_owned()),
+            "lease" => into.lease = Some(v.to_owned()),
+            "finding" => into.finding = Some(v.to_owned()),
+            "review" => into.review = Some(v.to_owned()),
+            "subject" => into.subject = Some(v.to_owned()),
+            _ => {}
+        }
+    };
+
+    for block in FENCE_RE.captures_iter(&body) {
+        for ln in block[1].split('\n') {
+            take(&mut fenced, FENCED_LINE.captures(ln));
+        }
+    }
+    let unfenced = FENCE_RE.replace_all(&body, "");
+    for ln in unfenced.split('\n') {
+        take(&mut listed, LISTED_LINE.captures(ln));
+        take(&mut bare, BARE_LINE.captures(ln));
+    }
+
+    PrForm {
+        task: fenced.task.or(listed.task).or(bare.task),
+        lease: fenced.lease.or(listed.lease).or(bare.lease),
+        finding: fenced.finding.or(listed.finding).or(bare.finding),
+        review: fenced.review.or(listed.review).or(bare.review),
+        subject: fenced.subject.or(listed.subject).or(bare.subject),
+    }
+}
+
+/// Protocol F4 / ADR 0018: contributor PR bodies must tick `- [x] No writes outside the \`shrincsnet\` organisation`.
+pub fn check_org_only_tick(body: &str, branch: Option<&BranchInfo>) -> Vec<Issue> {
+    static ORG_ONLY_TICK: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?m)^[ \t]*[-*][ \t]+\[[xX]\][ \t]+No writes outside the `?shrincsnet`? organisation\b").unwrap()
+    });
+    if branch.is_some_and(|b| matches!(b.kind, "orchestrator" | "maintainer")) {
+        return vec![];
+    }
+    if ORG_ONLY_TICK.is_match(body) {
+        return vec![];
+    }
+    vec![err("PR body", "pr.org-only-tick", "tick the hard-rule box \"No writes outside the `shrincsnet` organisation\" (protocol F4)")]
+}
+
+/// Check PR title format, 70-char summary cap, and ID agreement against `branch` (mirrors `checker/src/pr.ts:checkTitle`).
+pub fn check_title(title: &str, b: &ParsedBranch, task_kind: Option<&str>, subject: Option<&str>) -> Vec<Issue> {
+    static DELIVERABLE_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(TASK-[0-9]{6,}) ([a-z-]+): (.+)$").unwrap());
+    static FINDING_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(FND-[0-9]{6,}) ([a-z-]+): (.+)$").unwrap());
+    static REVIEW_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(REV-[0-9]{6,}) review of (\S+): (.+)$").unwrap());
+    static DUP_VERDICT_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^duplicate-of\s+FND-[0-9]{6,}$").unwrap());
+    static WITHDRAW_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(FND-[0-9]{6,}) withdraw: ([a-z0-9]+(?:-[a-z0-9]+)*)$").unwrap());
+    static AMEND_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(FND-[0-9]{6,}) amend: (.+)$").unwrap());
+    static PROPOSAL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^proposal: \S").unwrap());
+    static ORCHESTRATOR_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^orchestrator (\S+): \S").unwrap());
+
+    let mut out = vec![];
+    let bad = |out: &mut Vec<Issue>, msg: String| out.push(err("PR title", "pr.title", msg));
+    let summary = |out: &mut Vec<Issue>, s: &str| {
+        if s.chars().count() > 70 {
+            bad(out, "summary must be at most 70 characters".into());
+        }
+    };
+    let check_id = |out: &mut Vec<Issue>, want: Option<&str>, got: &str| {
+        if let Some(w) = want && w != got {
+            out.push(err("PR title", "pr.id-mismatch", format!("title names {got} but the branch names {w} (REQ-711)")));
+        }
+    };
+    match b.info.kind {
+        "deliverable" => {
+            let Some(m) = DELIVERABLE_RE.captures(title) else {
+                bad(&mut out, "expected `<TASK-id> <kind>: <summary>`".into());
+                return out;
+            };
+            check_id(&mut out, b.info.task.as_deref(), &m[1]);
+            if !TASK_KINDS.contains(&&m[2]) {
+                bad(&mut out, format!("unknown task kind {}", &m[2]));
+            }
+            if let Some(tk) = task_kind && tk != &m[2] {
+                bad(&mut out, format!("kind {} does not match the task's kind {tk}", &m[2]));
+            }
+            summary(&mut out, &m[3]);
+        }
+        "finding" => {
+            let Some(m) = FINDING_RE.captures(title) else {
+                bad(&mut out, "expected `<FND-id> <type>: <claim summary>`".into());
+                return out;
+            };
+            check_id(&mut out, b.finding.as_deref(), &m[1]);
+            if !FINDING_TYPES.contains(&&m[2]) {
+                bad(&mut out, format!("unknown finding type {}", &m[2]));
+            }
+            summary(&mut out, &m[3]);
+        }
+        "review" => {
+            let Some(m) = REVIEW_RE.captures(title) else {
+                bad(&mut out, "expected `<REV-id> review of <subject-id>: <verdict>`".into());
+                return out;
+            };
+            check_id(&mut out, b.review.as_deref(), &m[1]);
+            let raw_verdict = &m[3];
+            let verdict = if DUP_VERDICT_RE.is_match(raw_verdict) { "duplicate-of" } else { raw_verdict };
+            if !VERDICTS.contains(&verdict) {
+                bad(&mut out, format!("unknown verdict {raw_verdict}"));
+            }
+            if let Some(subj) = subject && subj != &m[2] {
+                out.push(err("PR title", "pr.id-mismatch", format!("title names subject {} but the review is of {subj}", &m[2])));
+            }
+        }
+        "withdrawal" => {
+            let Some(m) = WITHDRAW_RE.captures(title) else {
+                bad(&mut out, "expected `<FND-id> withdraw: <reason_code>`".into());
+                return out;
+            };
+            check_id(&mut out, b.finding.as_deref(), &m[1]);
+        }
+        "amendment" => {
+            let Some(m) = AMEND_RE.captures(title) else {
+                bad(&mut out, "expected `<FND-id> amend: <summary>`".into());
+                return out;
+            };
+            check_id(&mut out, b.finding.as_deref(), &m[1]);
+            summary(&mut out, &m[2]);
+        }
+        "proposal" => {
+            if !PROPOSAL_RE.is_match(title) {
+                bad(&mut out, "expected `proposal: <summary>`".into());
+            }
+        }
+        "orchestrator" => {
+            let Some(m) = ORCHESTRATOR_RE.captures(title) else {
+                bad(&mut out, "expected `orchestrator <run-id>: <action> <object-ids>`".into());
+                return out;
+            };
+            if b.run.as_deref() != Some(&m[1]) {
+                out.push(err("PR title", "pr.id-mismatch", format!("title names run {} but the branch names {}", &m[1], b.run.as_deref().unwrap_or(""))));
+            }
+        }
+        _ => {}
+    }
+    out
+}
+
+/// Pre-check optional `pr_title` and `pr_body` in MCP `validate_draft`:
+/// - F5 `lint_notifications` on title and body
+/// - F4 `pr.org-only-tick` on body
+/// - Title format + 70-char summary cap (when branch is supplied or title matches a standard §7.2 prefix)
+/// - `parse_pr_form` ID agreement against branch/task (REQ-711)
+pub fn check_pr_title_and_form(
+    parsed_branch: Option<&ParsedBranch>,
+    branch_info: Option<&BranchInfo>,
+    title: Option<&str>,
+    body: Option<&str>,
+    upstream_orgs: &[String],
+    task_kind: Option<&str>,
+) -> Vec<Issue> {
+    static FORM_LEASE_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:LSE-)?([0-9]+)$").unwrap());
+    let mut out = vec![];
+    let form = body.map(parse_pr_form);
+    if let Some(t) = title {
+        out.extend(lint_notifications(t, "PR title", upstream_orgs));
+        if let Some(pb) = parsed_branch {
+            out.extend(check_title(t, pb, task_kind, form.as_ref().and_then(|f| f.subject.as_deref())));
+        } else if let Some(inferred_kind) = if t.starts_with("TASK-") {
+            Some("deliverable")
+        } else if t.starts_with("FND-") && t.contains(" withdraw:") {
+            Some("withdrawal")
+        } else if t.starts_with("FND-") && t.contains(" amend:") {
+            Some("amendment")
+        } else if t.starts_with("FND-") {
+            Some("finding")
+        } else if t.starts_with("REV-") {
+            Some("review")
+        } else if t.starts_with("proposal:") {
+            Some("proposal")
+        } else {
+            None
+        } {
+            let synthetic = ParsedBranch {
+                info: BranchInfo {
+                    kind: inferred_kind,
+                    task: branch_info.and_then(|b| b.task.clone()),
+                    lease: branch_info.and_then(|b| b.lease.clone()),
+                },
+                finding: None,
+                review: None,
+                run: None,
+            };
+            out.extend(check_title(t, &synthetic, task_kind, form.as_ref().and_then(|f| f.subject.as_deref())));
+        }
+    }
+    if let Some(b) = body {
+        out.extend(lint_notifications(b, "PR body", upstream_orgs));
+        out.extend(check_org_only_tick(b, branch_info));
+        if let Some(form) = &form {
+            let want_lease = parsed_branch.and_then(|pb| pb.info.lease.as_deref()).or_else(|| branch_info.and_then(|bi| bi.lease.as_deref()));
+            if let (Some(raw_lease), Some(w)) = (form.lease.as_deref(), want_lease) {
+                let norm = FORM_LEASE_RE.captures(raw_lease).map(|m| lease_id(&m[1])).unwrap_or_else(|| raw_lease.to_owned());
+                if norm != w {
+                    out.push(err("form.lease", "pr.id-mismatch", format!("form says {raw_lease} but the branch says {w} (REQ-711)")));
+                }
+            }
+            let mut cmp = |field: &str, got: Option<&str>, want: Option<&str>| {
+                if let (Some(g), Some(w)) = (got, want) && g != w {
+                    out.push(err(&format!("form.{field}"), "pr.id-mismatch", format!("form says {g} but the branch says {w} (REQ-711)")));
+                }
+            };
+            let want_task = parsed_branch.and_then(|pb| pb.info.task.as_deref()).or_else(|| branch_info.and_then(|bi| bi.task.as_deref()));
+            cmp("task", form.task.as_deref(), want_task);
+            if let Some(pb) = parsed_branch {
+                cmp("finding", form.finding.as_deref(), pb.finding.as_deref());
+                cmp("review", form.review.as_deref(), pb.review.as_deref());
+            }
+        }
     }
     out
 }

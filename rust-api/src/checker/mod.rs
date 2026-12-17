@@ -16,6 +16,7 @@ pub mod knowledge_web;
 pub mod ledger_reasons;
 pub mod links;
 pub mod lint_content;
+pub mod lint_notify;
 pub mod lint_quotes;
 pub mod loader;
 pub mod locus;

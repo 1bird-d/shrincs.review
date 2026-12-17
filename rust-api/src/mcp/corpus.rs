@@ -177,7 +177,8 @@ pub struct Corpus {
     pub baseline_current: String,
     pub built_at: String,
     /// The same indexes of `derived`, and what the retired tasks count for in the static one.
-    derived_related: OnceLock<(DupIndex, RelatedIndex, Retired)>,
+    derived_duplicates: OnceLock<DupIndex>,
+    derived_related: OnceLock<(RelatedIndex, Retired)>,
 }
 
 /// An entry with its state and severity now.
@@ -370,14 +371,15 @@ impl Corpus {
     /// with its highest similarity and whether it is a duplicate.
     pub fn similar(&self, drafts: &[Prepared], p: &FollowUpPolicy) -> Vec<(Live<'_>, f64, bool)> {
         let index = self.base.duplicates.get_or_init(|| DupIndex::build(&self.base.entries));
+        let derived = self.derived_duplicates.get_or_init(|| DupIndex::build(&self.derived));
         let mut out = index.similar(drafts, p);
-        out.extend(DupIndex::build(&self.derived).similar(drafts, p).into_iter().map(|(i, best, dup)| (i + self.base.entries.len() as u32, best, dup)));
+        out.extend(derived.similar(drafts, p).into_iter().map(|(i, best, dup)| (i + self.base.entries.len() as u32, best, dup)));
         out.into_iter().map(|(i, best, dup)| (self.at(i), best, dup)).filter(|(e, ..)| !(e.kind == "task" && e.state == Some("retired"))).collect()
     }
 
     /// Makes what `similar` and `related_index` keep. Called before them, so that the others wait for it outside.
     pub fn index_duplicates(&self, ctx: &Ctx) -> Res {
-        let kept = || (self.base.duplicates.get().is_some() && self.base.related.get().is_some() && self.derived_related.get().is_some()).then_some(());
+        let kept = || (self.base.duplicates.get().is_some() && self.base.related.get().is_some() && self.derived_duplicates.get().is_some() && self.derived_related.get().is_some()).then_some(());
         self.base.maker.get(ctx, "duplicates", kept, || { self.related_index(); Ok(()) })
     }
 
@@ -385,9 +387,10 @@ impl Corpus {
     pub(super) fn related_index(&self) -> RelatedView<'_> {
         let words = self.base.duplicates.get_or_init(|| DupIndex::build(&self.base.entries));
         let related = self.base.related.get_or_init(|| RelatedIndex::build(&self.base.entries));
-        let (derived_words, derived, retired) = self.derived_related.get_or_init(|| {
+        let derived_words = self.derived_duplicates.get_or_init(|| DupIndex::build(&self.derived));
+        let (derived, retired) = self.derived_related.get_or_init(|| {
             let gone = self.base.entries.iter().enumerate().filter(|(i, e)| e.kind == "task" && self.live[*i].0.as_deref() == Some("retired"));
-            (DupIndex::build(&self.derived), RelatedIndex::build(&self.derived), Retired::of(gone.map(|(i, e)| (i as u32, e))))
+            (RelatedIndex::build(&self.derived), Retired::of(gone.map(|(i, e)| (i as u32, e))))
         });
         RelatedView { segments: [(words, related, 0), (derived_words, derived, self.base.entries.len() as u32)], retired }
     }
@@ -591,7 +594,7 @@ fn build(ctx: &Ctx, repo: Option<&Arc<RepoContent>>) -> Res<Corpus> {
         return Ok(Corpus {
             base: Arc::new(build_static(&ctx.policy, None)), live: vec![], derived: vec![], derived_index: HashMap::new(), derived_incoming: IndexMap::new(), outcomes: IndexMap::new(),
             follow_up_tasks: HashMap::new(), designations: HashMap::new(), repo: None, atlas: build_knowledge_atlas(&empty, BuildAtlasOptions { policy: Some(ctx.policy.clone()), ..Default::default() })?,
-            baseline_current: "R0".into(), built_at: built_at(), derived_related: OnceLock::new(),
+            baseline_current: "R0".into(), built_at: built_at(), derived_duplicates: OnceLock::new(), derived_related: OnceLock::new(),
         });
     };
     let base = repo.memo.get(|| StaticCache(Arc::new(build_static(&ctx.policy, Some(repo))))).0.clone();
@@ -652,7 +655,7 @@ fn build(ctx: &Ctx, repo: Option<&Arc<RepoContent>>) -> Res<Corpus> {
     })?;
     Ok(Corpus {
         live, derived, derived_index, derived_incoming, outcomes, follow_up_tasks, designations, repo: Some(repo.clone()), atlas, baseline_current: repo.baseline_current.clone(),
-        built_at: built_at(), base, derived_related: OnceLock::new(),
+        built_at: built_at(), base, derived_duplicates: OnceLock::new(), derived_related: OnceLock::new(),
     })
 }
 
@@ -813,5 +816,74 @@ impl DupIndex {
             }
         }
         found.into_iter().map(|(i, (best, dup))| (i, best, dup)).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn similar_memoizes_derived_dup_index_once_and_matches_derived_entries() {
+        let derived_entry = Entry {
+            id: "GRV-auto-FND-000999".into(),
+            kind: "graveyard",
+            typ: "graveyard".into(),
+            path: None,
+            baseline: None,
+            state: Some("refuted-finding".into()),
+            severity: None,
+            created: "2026-12-15".into(),
+            updated: "2026-12-15".into(),
+            authors: vec![42],
+            targets: vec!["SPC-state".into()],
+            trusted: false,
+            record: Arc::new(RecordFile {
+                path: String::new(),
+                data: json!({ "summary": "Unique derived rollback counter invariant failure" }),
+                body: String::new(),
+            }),
+            fields: &["summary"],
+            facts: Facts::Given(Object::new()),
+        };
+        let empty = RepoContent { baseline_current: "R0".into(), ..Default::default() };
+        let policy = Arc::new(crate::checker::policy::Policy(json!({})));
+        let atlas = build_knowledge_atlas(&empty, BuildAtlasOptions { policy: Some(policy.clone()), ..Default::default() }).unwrap();
+        let corpus = Corpus {
+            base: Arc::new(build_static(&policy, None)),
+            live: vec![],
+            derived: vec![derived_entry],
+            derived_index: HashMap::from([("GRV-auto-FND-000999".into(), 0)]),
+            derived_incoming: IndexMap::new(),
+            outcomes: IndexMap::new(),
+            follow_up_tasks: HashMap::new(),
+            designations: HashMap::new(),
+            repo: None,
+            atlas,
+            baseline_current: "R0".into(),
+            built_at: "2026-12-15T00:00:00.000Z".into(),
+            derived_duplicates: OnceLock::new(),
+            derived_related: OnceLock::new(),
+        };
+        assert!(corpus.derived_duplicates.get().is_none());
+        let drafts = vec![Prepared::draft("Unique derived rollback counter invariant failure")];
+        let fp = crate::checker::follow_ups::follow_up_policy(&policy);
+
+        let first = corpus.similar(&drafts, &fp);
+        let ptr_after_first = corpus.derived_duplicates.get().expect("initialized on first similar()") as *const DupIndex;
+        // Calling similar() directly should not eagerly build RelatedIndex.
+        assert!(corpus.derived_related.get().is_none());
+
+        let second = corpus.similar(&drafts, &fp);
+        let ptr_after_second = corpus.derived_duplicates.get().expect("still cached") as *const DupIndex;
+        assert_eq!(ptr_after_first, ptr_after_second, "derived DupIndex must be reused without rebuilding");
+
+        let ids = |res: &[(Live<'_>, f64, bool)]| res.iter().map(|(e, s, d)| (e.id.clone(), (*s * 1000.0).round() as i64, *d)).collect::<Vec<_>>();
+        assert_eq!(ids(&first), vec![("GRV-auto-FND-000999".to_owned(), 1000, true)]);
+        assert_eq!(ids(&second), ids(&first));
+
+        // related_index() must share the exact same memoized derived DupIndex.
+        let view = corpus.related_index();
+        assert_eq!(view.segments[1].0 as *const DupIndex, ptr_after_first);
     }
 }

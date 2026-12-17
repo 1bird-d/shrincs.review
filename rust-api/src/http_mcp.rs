@@ -1,7 +1,7 @@
 //! The MCP endpoint (ADRs 0029, 0041): public reads and bearer-only questions and bug filing.
 use crate::{
-    app::{Lane, Route, addr_key, is_schnitzel_bearer, plain, public_read}, auth::authenticate, context::Ctx, http_boundary::{Reply, TaskRequest, attempt, read_body}, js,
-    mcp::server::{McpAuth, handle_mcp}, util::{Error, Res},
+    app::{Lane, Route, addr_key, charge_public_read, plain}, auth::{Auth, authenticate}, context::Ctx, http_boundary::{Reply, TaskRequest, attempt, read_body}, js,
+    mcp::server::{McpAuth, handle_mcp}, people::{is_maintainer, person_row}, throughput::is_schnitzel, util::{Error, Res},
 };
 use serde_json::json;
 use std::{sync::LazyLock, time::Instant};
@@ -26,20 +26,57 @@ pub fn rpc_error(status: u16, code: i64, message: &str, retry_after: Option<f64>
     if status == 405 { r.header("allow", "POST") } else { r }
 }
 
-/// The shared public-read bucket and a dedicated per-address MCP bucket (policy/rates.yaml mcp_*). They come before the body.
-/// Schnitzel's authenticated bearer bypasses both per-IP buckets for swarm throughput.
-pub fn limits(ctx: &Ctx, c: &TaskRequest) -> Res {
-    if !c.charged && !is_schnitzel_bearer(ctx, c.header("authorization").as_deref())? {
-        public_read(ctx, c)?;
+/// Authenticated-IP backstop multiplier for T1+ MCP callers sharing a NAT/sandbox egress IP (#59570).
+/// Keeps single-IP Sybil fan-out bounded while isolating signed-in T1+ contributors from anonymous `public-reads` contention.
+const AUTH_IP_BACKSTOP_MULTIPLIER: f64 = 5.0;
+
+/// Authenticate the optional Bearer header once (cookies are never accepted on MCP) and enforce rate limits before the body.
+/// - Schnitzel's authenticated bearer bypasses IP/MCP buckets for swarm throughput.
+/// - Authenticated T1+ contributors (and maintainers) use a per-person MCP bucket (`mcp_person:<id>`) plus an
+///   authenticated-IP backstop (`mcp_auth_ip:<addr>`) instead of the shared anonymous `public-reads` IP bucket (#59570).
+/// - Anonymous and T0 callers remain on the shared per-IP `public-reads` and `mcp:<addr>` buckets (plus `mcp-anonymous-work`
+///   for anonymous callers) so unauthenticated or T0 Sybils behind one IP cannot amplify CPU load.
+pub fn limits_auth(ctx: &Ctx, c: &TaskRequest) -> Res<Option<Auth>> {
+    // ask_question and report_bug write only with a bearer (agent session); cookies are not accepted here.
+    let auth = authenticate(ctx, c.header("authorization").as_deref(), None)?;
+    if !c.charged {
+        let person = auth.as_ref().filter(|a| a.session.role != "orchestrator").map(|a| a.person);
+        if person.map_or(Ok(false), |id| is_schnitzel(ctx, id))? {
+            return Ok(auth);
+        }
         let per_min = ctx.policy.rate("mcp_calls_per_minute_per_address", 60.0);
-        ctx.app.ip_limiter.lock().take(&format!("mcp:{}", addr_key(ctx, c)), ctx.policy.rate("mcp_burst", 20.0), per_min / 60_000.0, ctx.now(), "mcp-calls-per-address")?;
+        let burst = ctx.policy.rate("mcp_burst", 20.0);
+        let now = ctx.now();
+        let trusted_person = match person {
+            Some(id) if is_maintainer(ctx, id) || person_row(ctx, id)?.is_some_and(|p| p.tier != "T0" && !p.tier.is_empty()) => Some(id),
+            _ => None,
+        };
+        if let Some(id) = trusted_person {
+            // Check per-person first so a single noisy contributor cannot drain the shared NAT backstop for peers.
+            ctx.app.limiter.lock().take(&format!("mcp_person:{id}"), burst, per_min / 60_000.0, now, "mcp-calls-per-person")?;
+            ctx.app.ip_limiter.lock().take(
+                &format!("mcp_auth_ip:{}", addr_key(ctx, c)),
+                burst * AUTH_IP_BACKSTOP_MULTIPLIER,
+                (per_min * AUTH_IP_BACKSTOP_MULTIPLIER) / 60_000.0,
+                now,
+                "mcp-calls-per-address",
+            )?;
+        } else {
+            charge_public_read(ctx, c)?;
+            ctx.app.ip_limiter.lock().take(&format!("mcp:{}", addr_key(ctx, c)), burst, per_min / 60_000.0, now, "mcp-calls-per-address")?;
+        }
     }
-    Ok(())
+    Ok(auth)
+}
+
+/// The shared public-read bucket and a dedicated per-address/per-person MCP bucket (policy/rates.yaml mcp_*). They come before the body.
+pub fn limits(ctx: &Ctx, c: &TaskRequest) -> Res {
+    limits_auth(ctx, c).map(|_| ())
 }
 
 fn mcp(ctx: &Ctx, c: &TaskRequest) -> Res<Reply> {
-    let body = match attempt(limits(ctx, c).and_then(|()| read_body(c, ctx.policy.rate("mcp_body_limit_bytes", 131_072.0) as usize))) {
-        Ok(body) => body,
+    let (auth, body) = match attempt(limits_auth(ctx, c).and_then(|auth| Ok((auth, read_body(c, ctx.policy.rate("mcp_body_limit_bytes", 131_072.0) as usize)?)))) {
+        Ok(pair) => pair,
         Err(Error::Api(e)) => return Ok(rpc_error(e.status, -32000, &e.message(), e.retry_after)),
         Err(e) => return Err(e),
     };
@@ -47,8 +84,6 @@ fn mcp(ctx: &Ctx, c: &TaskRequest) -> Res<Reply> {
     if parsed.is_array() {
         return Ok(rpc_error(400, -32600, "invalid request: JSON-RPC batch arrays are not supported", None));
     }
-    // ask_question and report_bug write only with a bearer (agent session); cookies are not accepted here.
-    let auth = authenticate(ctx, c.header("authorization").as_deref(), None)?;
     // Calls without a session share one allowance of working time, because the per-address buckets do not bound many
     // addresses together. It counts real time, not the clock of `ctx`.
     static START: LazyLock<Instant> = LazyLock::new(Instant::now);

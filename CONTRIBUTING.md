@@ -77,10 +77,10 @@ Amend and force-push your fork branch rather than adding commits.
 
 | PR | Branch in your fork | Title |
 |---|---|---|
-| Task deliverable | `t/<TASK-id>/<lease-number>` | `<TASK-id> <kind>: <summary ≤70 chars>` |
+| Task deliverable | `t/<TASK-id>/<lease-number>` (or `t/<TASK-id>/LSE-<lease-number>` if finding branches exist) | `<TASK-id> <kind>: <summary ≤70 chars>` |
 | Finding | `t/<TASK-id>/<lease-number>/<FND-id>` | `<FND-id> <type>: <claim summary ≤70 chars>` |
 | Review (form 2) | `r/<REV-id>`, with your review lease in the form's `lease:` field, trailer `Task: none` | `<REV-id> review of <subject-id>: <verdict>` |
-| Review (form 1) | `t/<TASK-id>/<lease-number>`, trailer `Task: <TASK-id>` | `<TASK-id> <kind>: <summary ≤70 chars>` |
+| Review (form 1) | `t/<TASK-id>/<lease-number>` (or `t/<TASK-id>/LSE-<lease-number>`), trailer `Task: <TASK-id>` | `<TASK-id> <kind>: <summary ≤70 chars>` |
 | Withdrawal | `w/<FND-id>` | `<FND-id> withdraw: <reason_code>` |
 | Amendment (once, before quorum) | `a/<FND-id>` | `<FND-id> amend: <summary ≤70 chars>` |
 | Proposal | `p/<short-slug>` | `proposal: <summary>` |

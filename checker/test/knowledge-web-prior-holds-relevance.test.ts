@@ -234,4 +234,79 @@ describe("lease knowledge_context prior_holds relevance ranking", () => {
     }, "BND");
     expect((kctx.prior_holds as { id: string }[]).map((h) => h.id)[0]).toBe("GRV-030511");
   });
+
+  it("ranks specific target + compound snake_case identifier holds ahead of umbrella IMP-* holds (#54823)", () => {
+    const codNode = rec("graph/code/COD-libshrincs-full-slh-ud.md", {
+      ...(common("COD-libshrincs-full-slh-ud", "code-locus") as unknown as CommonFrontMatter),
+      type: "code-locus",
+      title: "libshrincs SLH-UD loop sampling",
+      summary: "SLH-UD loop sampling implementation.",
+      baseline: "R1",
+      pins: [{ pin: "PIN-R1-bip", path: "SHRINCS.md", blob: BLOB, lines: "1-20" }],
+      links: [{ type: "part-of", target: "PIN-R1-bip" }],
+    });
+    const impNode = rec("graph/impls/IMP-libshrincs-full.md", {
+      ...(common("IMP-libshrincs-full", "implementation") as unknown as CommonFrontMatter),
+      type: "implementation",
+      title: "libshrincs full implementation",
+      summary: "Umbrella implementation target.",
+      baseline: "R1",
+      pins: [{ pin: "PIN-R1-bip", path: "SHRINCS.md", blob: BLOB, lines: "1-20" }],
+      links: [{ type: "part-of", target: "PIN-R1-bip" }],
+    });
+    const task = makeTask(
+      "TASK-044058",
+      "Question: Can ud_loop_sampling produce None entries under valid signer state?",
+      "Check whether ud_loop_sampling returns None on valid inputs.",
+      ["COD-libshrincs-full-slh-ud", "IMP-libshrincs-full"],
+    );
+    const onPointHold = makeGraveyard("GRV-031089", {
+      subject: "COD-libshrincs-full-slh-ud",
+      title: "Null result: ud_loop_sampling always produces Some under valid state",
+      summary: "Checked ud_loop_sampling boundary inputs.",
+      created: "2026-12-14",
+      links: [{ type: "about", target: "COD-libshrincs-full-slh-ud" }],
+    });
+    const unrelatedDualTargetHold = makeGraveyard("GRV-049999", {
+      subject: "COD-libshrincs-full-slh-ud",
+      title: "Null result: unrelated tree height parameter check",
+      summary: "Tree height held across default parameters.",
+      created: "2026-12-16T23:00:00Z",
+      links: [
+        { type: "about", target: "COD-libshrincs-full-slh-ud" },
+        { type: "about", target: "IMP-libshrincs-full" },
+      ],
+    });
+    const umbrellaHolds = Array.from({ length: 6 }, (_, i) =>
+      makeGraveyard(`GRV-04500${i}`, {
+        subject: "IMP-libshrincs-full",
+        title: `Null result: unrelated umbrella check ${i}`,
+        summary: "Unrelated umbrella invariant held.",
+        created: `2026-12-16T1${i}:00:00Z`,
+        links: [{ type: "about", target: "IMP-libshrincs-full" }],
+      }),
+    );
+    const base = minimalRepo();
+    const atlas = buildKnowledgeAtlas(
+      minimalRepo({
+        nodes: [...base.nodes, codNode as never, impNode as never],
+        tasks: [task as never],
+        graveyard: [onPointHold, unrelatedDualTargetHold, ...umbrellaHolds],
+      }),
+      { policy },
+    );
+
+    const kctx = buildLeaseKnowledgeContext(atlas, {
+      taskId: "TASK-044058",
+      targets: ["COD-libshrincs-full-slh-ud", "IMP-libshrincs-full"],
+      pins: ["PIN-R1-bip"],
+      siteOrigin: "https://shrincs.review",
+    }, "BND");
+    const ids = (kctx.prior_holds as { id: string }[]).map((h) => h.id);
+    expect(ids).toHaveLength(5);
+    expect(ids[0]).toBe("GRV-031089");
+    expect(ids[1]).toBe("GRV-049999");
+    expect(kctx.mcp_curl_example).toContain("-H 'Authorization: Bearer <access_token>'");
+    expect(String(kctx.guidance)).toContain("Authorization: Bearer <access_token>");
+  });
 });

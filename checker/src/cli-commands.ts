@@ -56,9 +56,13 @@ async function runValidate(root: string, args: string[], flags: Set<string>, sha
     );
     issues.push(
       ...validateContent(repo, policy, {
-        citationSubmissionPaths: new Set(flags.has("--validate")
-          ? changedRepoPaths(root, args.find((a) => a.startsWith("--base="))?.slice("--base=".length))
-          : []),
+        citationSubmissionPaths: new Set(
+          flags.has("--validate")
+            ? changedRepoPaths(root, args.find((a) => a.startsWith("--base="))?.slice("--base=".length))
+            : scopePaths
+              ? [...scopePaths]
+              : [],
+        ),
         implementerContext,
         prechecked,
         pinIssuesByPath,
