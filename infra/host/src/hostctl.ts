@@ -178,6 +178,8 @@ export async function snapshot(env: Env, f: Fetch, now = new Date()): Promise<st
 /** One entry of `files` in api-manifest.json, as far as the upload needs it. */
 export interface ManifestFile {
   path: string;
+  sha256: string;
+  bytes: number;
 }
 
 /** Content-addressed files not uploaded yet (the manifest itself is always uploaded last). */

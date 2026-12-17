@@ -1542,7 +1542,7 @@ async fn default_idle_leaves_headroom_for_assign_responses_without_truncation() 
     assert!(parts.idle > shrincs_api::turns::PATIENCE * 2);
     assert!(parts.idle < Duration::from_secs(60));
 
-    let api = Start::new(0).go().await;
+    let mut api = Start::new(0).go().await;
     let token = api.sign_in().await;
     let resp = api
         .http
