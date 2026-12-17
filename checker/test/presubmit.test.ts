@@ -108,6 +108,70 @@ describe("presubmit", () => {
     expect(r).toEqual({ errors: [], notes: [] });
   });
 
+  it("validates witness.json pins against baseline/ in presubmitFromGit and pure presubmit (#63502)", () => {
+    const { root, git, write, commit } = repo();
+    git("checkout", "-q", "main");
+    write("baseline/R4/PIN-R4-libshrincs.md", "---\nid: PIN-R4-libshrincs\ntype: baseline-pin\n---\n");
+    commit("add baseline pin");
+    git("checkout", "-q", "-b", "t/TASK-000001/8/FND-000123");
+    const fndTitle = "FND-000123 impl-bug: witness pin validation";
+    const fndBody = "## Record\n\n```\ntask: TASK-000001\nlease: 8\nfinding: FND-000123\nreview: none\nsubject: none\n```\n\n- [x] No writes outside the `shrincsnet` organisation.\n";
+    write("findings/FND-000123/finding.md", "---\nid: FND-000123\ntype: finding\ntask: TASK-000001\nlease: LSE-000008\npins:\n  - PIN-R4-libshrincs\n---\n");
+    write("findings/FND-000123/evidence/repro.py", "print('ok')\n");
+    write("findings/FND-000123/evidence/witness.json", JSON.stringify({
+      schema: "shrincs-witness/1",
+      kind: "python",
+      entry: "repro.py",
+      pins: ["PIN-R4-nonexistent"],
+      expected_exit: 0,
+      timeout_sec: 30,
+    }));
+    commit(`FND-000123 impl-bug: witness pin validation\n\n${TRAILERS}`);
+
+    const bad = presubmitFromGit({ root, title: fndTitle, body: fndBody, base: "main", kind: "area-review" }, policy);
+    expect(rules(bad)).toContain("witness.pin-unknown");
+
+    // Replacing with a valid baseline pin passes witness checks
+    write("findings/FND-000123/evidence/witness.json", JSON.stringify({
+      schema: "shrincs-witness/1",
+      kind: "python",
+      entry: "repro.py",
+      pins: ["PIN-R4-libshrincs"],
+      expected_exit: 0,
+      timeout_sec: 30,
+    }));
+    git("add", "-A");
+    git("commit", "--amend", "-q", "-m", `FND-000123 impl-bug: witness pin validation\n\n${TRAILERS}`);
+    const good = presubmitFromGit({ root, title: fndTitle, body: fndBody, base: "main", kind: "area-review" }, policy);
+    expect(rules(good).filter((r) => r.startsWith("witness."))).toEqual([]);
+
+    // Pure presubmit forwards validPins too
+    const pureBad = presubmit({
+      branch: "t/TASK-000001/8/FND-000123",
+      title: fndTitle,
+      body: fndBody,
+      commits: [{ message: `s\n\n${TRAILERS}` }],
+      files: [
+        { path: "findings/FND-000123/finding.md", status: "added", bytes: 50 },
+        { path: "findings/FND-000123/evidence/repro.py", status: "added", bytes: 20 },
+        { path: "findings/FND-000123/evidence/witness.json", status: "added", bytes: 150 },
+      ],
+      contents: {
+        "findings/FND-000123/evidence/witness.json": JSON.stringify({
+          schema: "shrincs-witness/1",
+          kind: "python",
+          entry: "repro.py",
+          pins: ["PIN-R4-nonexistent"],
+          expected_exit: 0,
+          timeout_sec: 30,
+        }),
+      },
+      taskKind: "area-review",
+      validPins: new Set(["PIN-R4-libshrincs"]),
+    }, policy);
+    expect(rules(pureBad)).toContain("witness.pin-unknown");
+  });
+
   it("the command exits 0 clean, 1 on errors and 2 on usage, and lists what it did not check", () => {
     const { root, write, commit } = repo();
     write("graveyard/GRV-000001.md", record);

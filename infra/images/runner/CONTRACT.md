@@ -99,9 +99,14 @@ Root variable `runner_fleet_mode` (`envs/prod`), `"quarantine"` (default) or `"l
   (non-removed) paths' evidence dirs, stored on the job row at first dispatch and reused by the on-demand re-run;
   more than 50 → no VM, no quota, the row ends `FAILED` with `reason: too-many-evidence-dirs` (never a subset);
   test jobs: `["findings/FND-999999/evidence"]` (fixtures use that layout).
+- `tvs_dirs` (optional): sorted, unique, ≤ 50, each `^crosstest/vectors/TVS-[0-9]{1,9}$`; on `crosstest` PRs that
+  touch specific `TVS-*` vector sets, scopes `run-harness.sh` to those targets (more than 50 → refused with
+  `too-many-tvs-dirs`, no VM, no quota; omitted when a `crosstest` PR touches only adapters or model code).
 - `object_id` (optional): canonical subject record ID (`FND-*` | `PRF-*` | `TVS-*` | `ADP-*`) for closed-loop execution attestation.
 - `content_hash` (optional): 64-hex SHA-256 `hashRecord` digest of the subject markdown record bound to the attestation.
-- `witness` (optional): validated `shrincs-witness/1` manifest metadata from `evidence/witness.json` when present.
+- `witness` (optional): validated `shrincs-witness/1` manifest metadata from `evidence/witness.json` when present on a
+  single-evidence-dir job (invalid `witness.json` manifests are refused by the dispatcher with `invalid-witness` before
+  quota consumption or VM launch).
 - `test`: `null` for real jobs, else `{ "scenario", "selftest": [...], "hold_seconds" }`.
 - The host agent rejects the file (status `error`, no container) if any key is unknown, `instance_id` is not its own,
   `job_type` differs from the user data, or `timeout_minutes` differs from the user data.
@@ -142,11 +147,11 @@ results_bucket, result_max_mib, mode, runner_role_id }` — `mode` and `runner_r
 6. Inside: `run-harness.sh` unpacks with `tar -xzf … --strip-components=1 --no-same-owner --no-same-permissions`
    into `/work/src`, then dispatches by `job_type`:
    - `harness-untrusted`: for each `evidence_dirs` entry, executes declarative `witness.json` (`shrincs-witness/1`:
-     `python`, `rust`, `cpp`, `shell`, bounded by `timeout_sec <= 600`, checked against `expected_exit`) or falls back
-     to `sh run.sh`.
+     `python`, `rust`, `cpp`, `shell`, bounded by `timeout_sec <= 600`, checked against `expected_exit`; compile errors
+     and timeouts always fail closed and never match `expected_exit`) or falls back to `sh run.sh`.
    - `crosstest`: runs read-only `/harness/run_tvs.py` (never from the PR tree) offline against read-only mounted pinned
-     binaries (`/opt/shrincs/pins/bin`); when no executable binaries are mounted, validates schema and exits 6 (`skipped`,
-     never `passed`).
+     binaries (`/opt/shrincs/pins/bin`), scoped to `tvs_dirs` from `job.json` when set; when no executable binaries are
+     mounted, validates schema and exits 6 (`skipped`, never `passed`).
    - `lean-build`: runs read-only `/harness/check-lean-axioms.py` (never from the PR tree; fails closed if missing)
      before and after offline `lake build` (`LAKE_NO_FETCH=1`) in `proofs/lean`, passing `--run-lean` for `#print axioms`.
    - `rocq-build`: runs offline Nix/Rocq verification against pinned `PIN-R4-libshrincs` in `proofs/rocq`.

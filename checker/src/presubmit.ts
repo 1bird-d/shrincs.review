@@ -4,12 +4,14 @@
 // What it cannot check is listed in NOT_CHECKED: those rules need the Task API or other people.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import type { ProgressReporter } from "./cli-progress.ts";
 import { checkFindingMissionScope } from "./finding-scope.ts";
 import { checkFollowUpCap, checkFollowUpCreated } from "./follow-ups.ts";
 import { parseFrontMatter } from "./frontmatter.ts";
+import { PIN_FILE } from "./ids.ts";
 import { err, type Issue } from "./issues.ts";
+import { nameMatches, safeWalk } from "./loader.ts";
 import { TASK_KINDS, type TaskKind } from "./model.ts";
 import type { Policy } from "./policy.ts";
 import { checkPr, parseBranch, parsePrForm, type CommitInput, type PrFile } from "./pr.ts";
@@ -33,6 +35,8 @@ export interface PresubmitInput {
   taskKind?: TaskKind;
   /** Clock (ISO 8601) for the follow-up `created` bound; defaults to the current time. */
   now?: string;
+  /** Optional baseline pin IDs from `baseline/`, used to validate `pins` in `evidence/witness.json`. */
+  validPins?: ReadonlySet<string>;
 }
 
 export interface PresubmitResult {
@@ -49,7 +53,7 @@ export function presubmit(input: PresubmitInput, policy: Policy): PresubmitResul
   const r = checkPr({
     branch: input.branch, title: input.title, body: input.body, commits: input.commits, files: input.files,
     form: parsePrForm(input.body), taskKind: input.taskKind, taskKindUnverified: input.taskKind === undefined,
-    contents: input.contents,
+    contents: input.contents, validPins: input.validPins,
   }, policy);
   errors.push(
     ...r.issues,
@@ -139,8 +143,36 @@ export function presubmitFromGit(o: PresubmitGitOptions, policy: Policy): Presub
   const shas = git(o.root, ["rev-list", "--reverse", `${mergeBase}..${head}`]).toString("utf8").split("\n").filter(Boolean);
   const commits = shas.map((sha) => ({ sha, message: git(o.root, ["log", "-1", "--format=%B", sha]).toString("utf8") }));
   const { files, contents } = changedFiles(o.root, mergeBase, head, o.progress);
+  const validPins = validPinsOf(o.root);
   o.progress?.phase(`checking pull request rules (${commits.length} commit(s), ${files.length} file(s))`);
-  return presubmit({ branch, title: o.title, body: o.body, commits, files, contents, taskKind: (o.kind as TaskKind | undefined) ?? taskKindOf(o.root, branch) }, policy);
+  return presubmit({ branch, title: o.title, body: o.body, commits, files, contents, taskKind: (o.kind as TaskKind | undefined) ?? taskKindOf(o.root, branch), validPins }, policy);
+}
+
+/** Baseline pin IDs under `baseline/` (matching `validate.ts`), falling back to `git ls-tree` in sparse checkouts. */
+function validPinsOf(root: string): ReadonlySet<string> | undefined {
+  const baselineDir = join(root, "baseline");
+  const pins = new Set<string>();
+  if (existsSync(baselineDir)) {
+    for (const abs of safeWalk(baselineDir, nameMatches(PIN_FILE), root)) {
+      try {
+        const id = parseFrontMatter(readFileSync(abs, "utf8"), abs).data.id;
+        if (typeof id === "string" && id) pins.add(id);
+      } catch {
+        // Malformed pin front matter is reported by `validate`.
+      }
+    }
+    return pins.size > 0 ? pins : undefined;
+  }
+  try {
+    const listed = git(root, ["ls-tree", "-r", "--name-only", "HEAD", "--", "baseline"]).toString("utf8").split("\n").filter(Boolean);
+    for (const p of listed) {
+      const name = basename(p);
+      if (PIN_FILE.test(name)) pins.add(name.slice(0, -3));
+    }
+  } catch {
+    return undefined;
+  }
+  return pins.size > 0 ? pins : undefined;
 }
 
 /** The kind of the branch's task, when the repository holds the task file (`tasks/<TASK-id>.md`). */

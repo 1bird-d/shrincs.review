@@ -379,4 +379,23 @@ describe("witness.json PR checks", () => {
     expect(isPlatformPath("proofs/lean/lakefile.toml", policy)).toBe(true);
     expect(isPlatformPath("crosstest/harness/run_tvs.py", policy)).toBe(true);
   });
+
+  it("rejects PR file paths containing ASCII control characters such as tab, newline, or DEL (#63842)", () => {
+    for (const badPath of [
+      "findings/FND-000123/evidence/a.py\t125",
+      "findings/FND-000123/evidence/a.py\n",
+      "findings/FND-000123/evidence/a.py\r",
+      "findings/FND-000123/evidence/a.py\x1b",
+      "findings/FND-000123/evidence/a.py\x7f",
+    ]) {
+      const r = checkPr({
+        ...baseFindingPr,
+        files: [
+          { path: "findings/FND-000123/finding.md", status: "added", bytes: 500 },
+          { path: badPath, status: "added", bytes: 10 },
+        ],
+      }, policy);
+      expect(rules(r.issues)).toContain("paths.not-allowed");
+    }
+  });
 });

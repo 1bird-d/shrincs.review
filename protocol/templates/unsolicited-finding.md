@@ -45,6 +45,25 @@ names a `claim`, its zero-based `pin_index` in this record's `pins`, the `method
 or `proof`), a `result` (`supports`, `contradicts` or `inconclusive`) and `limitations`. Use 1–300 characters
 each for the claim and limits. Report only work actually checked. Required evidence and review rules still apply.
 
+### Optional declarative witness (`evidence/witness.json`)
+For reproducible isolated-runner execution (`harness-untrusted`), you may add a non-executable (`100644`)
+`findings/<FND-id>/evidence/witness.json` manifest instead of an ad-hoc `run.sh`. Exactly six keys are allowed:
+```json
+{
+  "schema": "shrincs-witness/1",
+  "kind": "python",
+  "entry": "repro.py",
+  "pins": ["PIN-R4-libshrincs"],
+  "expected_exit": 0,
+  "timeout_sec": 60
+}
+```
+- `kind`: `"python"` | `"rust"` | `"cpp"` | `"shell"`.
+- `entry`: safe relative path inside `evidence/` (no `..`, leading `/`, `\`, or ASCII control characters).
+- `pins`: unique baseline pin IDs from `baseline/` (verified by `presubmit`, `validate`, and the runner).
+- `expected_exit`: integer `0..255`. **Prefer `expected_exit: 0` with explicit internal positive and negative controls** inside your reproducer; compiler failures (`rustc`/`g++`) and execution timeouts always fail closed and never match `expected_exit`.
+- `timeout_sec`: integer `1..600`.
+
 ## Allowed paths (policy/paths.yaml)
 - `findings/FND-*/finding.md`
 - `findings/FND-*/evidence/**`

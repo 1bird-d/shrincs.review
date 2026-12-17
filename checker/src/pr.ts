@@ -358,8 +358,16 @@ const EXTRA_PLATFORM = [
 /** Exact paths an orchestrator proposal PR may create (mirrors orchestrator/executor.ts pathAllowed). */
 const ORCHESTRATOR_PATHS = ["tasks/proposals/**", "leads/proposals/**", "graph/proposals/**", "findings/FND-*/notes/**"];
 
+function hasAsciiControlChar(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
 function isUnsafePath(p: string): boolean {
-  return !p || p.startsWith("/") || p.includes("\\") || p.includes("//") || p.split("/").some((s) => s === "" || s === "." || s === "..");
+  return !p || hasAsciiControlChar(p) || p.startsWith("/") || p.includes("\\") || p.includes("//") || p.split("/").some((s) => s === "" || s === "." || s === "..");
 }
 
 /** Root files (`/*`) and every platform path need a human maintainer (REQ-701, REQ-753). */

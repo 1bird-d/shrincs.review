@@ -290,6 +290,43 @@ class JobValidation(unittest.TestCase):
         j["test"]["deadline_minutes"] = 5
         self.bad(j, "job-test-keys")
 
+    def test_tvs_dirs_and_witness_validation(self):
+        def mod(**kv):
+            j = copy.deepcopy(JOB)
+            j.update(kv)
+            return j
+
+        # Valid tvs_dirs
+        self.assertEqual(
+            self.ok(mod(tvs_dirs=["crosstest/vectors/TVS-000001", "crosstest/vectors/TVS-000023"]))["tvs_dirs"],
+            ["crosstest/vectors/TVS-000001", "crosstest/vectors/TVS-000023"],
+        )
+        self.bad(mod(tvs_dirs=["crosstest/vectors/TVS-000023", "crosstest/vectors/TVS-000001"]), "job-tvs-dirs-order")
+        self.bad(mod(tvs_dirs=["crosstest/vectors/TVS-000001"] * 2), "job-tvs-dirs-order")
+        self.bad(mod(tvs_dirs=["crosstest/vectors/../etc"]), "job-tvs-dirs")
+        self.bad(mod(tvs_dirs=["/crosstest/vectors/TVS-000001"]), "job-tvs-dirs")
+        self.bad(mod(tvs_dirs=[f"crosstest/vectors/TVS-{i:06d}" for i in range(51)]), "job-tvs-dirs")
+
+        # Valid witness (including uppercase pin key matching checker/src/ids.ts PIN_ID)
+        valid_w = {
+            "schema": "shrincs-witness/1",
+            "kind": "python",
+            "entry": "repro.py",
+            "pins": ["PIN-R4-libshrincs", "PIN-R4-famB-spec"],
+            "expected_exit": 0,
+            "timeout_sec": 30,
+        }
+        self.assertEqual(self.ok(mod(witness=valid_w))["witness"], valid_w)
+
+        # Control characters in witness.entry rejected (#63842)
+        for bad_entry in ("a.py\t125", "a.py\t0\t0\n", "a.py\r", "a.py\x00", "a.py\x1b", "a.py\x7f"):
+            w = dict(valid_w, entry=bad_entry)
+            self.bad(mod(witness=w), "job-witness-entry")
+
+        # Duplicate and malformed pins rejected (#63502)
+        self.bad(mod(witness=dict(valid_w, pins=["PIN-R4-libshrincs", "PIN-R4-libshrincs"])), "job-witness-pins")
+        self.bad(mod(witness=dict(valid_w, pins=["not-a-pin"])), "job-witness-pins")
+
     def test_bytes(self):
         ud = A.validate_user_data(UD)
         with self.assertRaises(A.Refuse):

@@ -681,8 +681,16 @@ export interface WitnessManifest {
 
 const WITNESS_ALLOWED_KEYS = new Set(["schema", "kind", "entry", "pins", "expected_exit", "timeout_sec"]);
 
+function hasAsciiControlChar(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
 function isSafeWitnessEntry(entry: string): boolean {
-  if (!entry || entry.length > 256 || /[\r\n\0]/.test(entry)) return false;
+  if (!entry || entry.length > 256 || hasAsciiControlChar(entry)) return false;
   if (entry.startsWith("/") || entry.includes("\\") || entry.includes("//") || entry.includes("<<<")) return false;
   const parts = entry.split("/");
   return parts.every((s) => s !== "" && s !== "." && s !== "..");

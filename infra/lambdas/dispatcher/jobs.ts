@@ -119,6 +119,8 @@ export interface JobRecord {
   attestation_sent_at?: string;
   /** `evidence_dirs` written to job.json (CONTRACT §3); copied to the on-demand re-run. */
   evidence_dirs?: string[];
+  /** Optional scoped `crosstest/vectors/TVS-*` dirs written to job.json; copied to the on-demand re-run. */
+  tvs_dirs?: string[];
   /** Subject record ID (`FND-*` | `PRF-*` | `TVS-*` | `ADP-*`) attested by this job. */
   object_id?: string;
   /** Deterministic SHA-256 `hashRecord` content hash of the subject markdown record for attestation binding. */
@@ -216,6 +218,10 @@ export const MAX_EVIDENCE_DIRS = 50;
 const EVIDENCE_RE = /^(findings\/FND-[0-9]{1,9}\/evidence)\/./;
 export const EVIDENCE_DIR_RE = /^findings\/FND-[0-9]{1,9}\/evidence$/;
 
+export const MAX_TVS_DIRS = 50;
+const TVS_TOUCHED_RE = /^(crosstest\/vectors\/TVS-[0-9]{1,9})(?:\/.|\.md$)/;
+export const TVS_DIR_RE = /^crosstest\/vectors\/TVS-[0-9]{1,9}$/;
+
 /**
  * Sorted, unique `findings/FND-<digits>/evidence` dirs of the touched paths (CONTRACT §3). Never truncated: the
  * caller refuses more than MAX_EVIDENCE_DIRS (`too-many-evidence-dirs`) rather than run a subset.
@@ -224,6 +230,20 @@ export function evidenceDirs(paths: readonly string[]): string[] {
   const s = new Set<string>();
   for (const p of paths) {
     const m = EVIDENCE_RE.exec(p);
+    if (m && !p.split("/").includes("..")) s.add(m[1]!);
+  }
+  return [...s].sort();
+}
+
+/**
+ * Sorted, unique `crosstest/vectors/TVS-<digits>` dirs of touched paths. Empty when a crosstest PR touches only
+ * adapters or model code (in which case the runner scans all repo `TVS-*` dirs). Never truncated: the caller
+ * refuses more than MAX_TVS_DIRS (`too-many-tvs-dirs`) rather than run a subset.
+ */
+export function tvsDirs(paths: readonly string[]): string[] {
+  const s = new Set<string>();
+  for (const p of paths) {
+    const m = TVS_TOUCHED_RE.exec(p);
     if (m && !p.split("/").includes("..")) s.add(m[1]!);
   }
   return [...s].sort();

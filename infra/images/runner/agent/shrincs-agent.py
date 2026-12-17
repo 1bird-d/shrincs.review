@@ -66,6 +66,7 @@ HOLD_MAX_S = 300  # test hold_seconds cap (job.json allows 0-900); keeps a held 
 ISOLATION_TIMEOUT_S = 300
 
 EVIDENCE_RE = re.compile(r"^findings/FND-[0-9]{1,9}/evidence$")
+TVS_DIR_RE = re.compile(r"^crosstest/vectors/TVS-[0-9]{1,9}$")
 JOB_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,127}$")
 JOB_TYPE_RE = re.compile(r"^[a-z][a-z0-9-]{0,63}$")
 IID_RE = re.compile(r"^i-[0-9a-f]{8,32}$")
@@ -180,18 +181,20 @@ def validate_user_data(ud) -> dict:
 
 
 JOB_REQUIRED_KEYS = {"schema", "job_id", "instance_id", "job_type", "timeout_minutes", "evidence_dirs", "test"}
-JOB_OPTIONAL_KEYS = {"object_id", "content_hash", "witness"}
+JOB_OPTIONAL_KEYS = {"object_id", "content_hash", "witness", "tvs_dirs"}
 JOB_KEYS = JOB_REQUIRED_KEYS | JOB_OPTIONAL_KEYS
 TEST_KEYS = {"scenario", "selftest", "hold_seconds"}
 WITNESS_KEYS = {"schema", "kind", "entry", "pins", "expected_exit", "timeout_sec"}
 WITNESS_KINDS = {"python", "rust", "cpp", "shell"}
 OBJECT_ID_RE = re.compile(r"^[A-Z]+-[A-Za-z0-9-]{1,56}$")
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
-PIN_ID_RE = re.compile(r"^PIN-(?:R[0-9]+|EXT)-[a-z0-9][a-z0-9-]*$")
+PIN_ID_RE = re.compile(r"^PIN-(?:R[0-9]+|EXT)-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
 
 
 def _safe_rel_path(p: str) -> bool:
-    if not isinstance(p, str) or not p or len(p) > 256 or any(ch in p for ch in ("\r", "\n", "\0", "\\")):
+    if not isinstance(p, str) or not p or len(p) > 256:
+        return False
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7f or ch == "\\" for ch in p):
         return False
     if p.startswith("/") or "//" in p or "<<<" in p:
         return False
@@ -222,6 +225,14 @@ def validate_job(job, ud: dict, iid: str) -> dict:
         raise Refuse("job-evidence-dirs")
     if dirs != sorted(set(dirs)):
         raise Refuse("job-evidence-dirs-order")
+    if "tvs_dirs" in job:
+        tdirs = job["tvs_dirs"]
+        if not isinstance(tdirs, list) or len(tdirs) > 50:
+            raise Refuse("job-tvs-dirs")
+        if not all(isinstance(d, str) and TVS_DIR_RE.match(d) for d in tdirs):
+            raise Refuse("job-tvs-dirs")
+        if tdirs != sorted(set(tdirs)):
+            raise Refuse("job-tvs-dirs-order")
     if "object_id" in job:
         if not isinstance(job["object_id"], str) or not OBJECT_ID_RE.match(job["object_id"]):
             raise Refuse("job-object-id")
@@ -238,7 +249,11 @@ def validate_job(job, ud: dict, iid: str) -> dict:
             raise Refuse("job-witness-kind")
         if not _safe_rel_path(w["entry"]):
             raise Refuse("job-witness-entry")
-        if not isinstance(w["pins"], list) or not all(isinstance(p, str) and PIN_ID_RE.match(p) for p in w["pins"]):
+        if (
+            not isinstance(w["pins"], list)
+            or not all(isinstance(p, str) and PIN_ID_RE.match(p) for p in w["pins"])
+            or len(set(w["pins"])) != len(w["pins"])
+        ):
             raise Refuse("job-witness-pins")
         if not _is_int(w["expected_exit"]) or not 0 <= w["expected_exit"] <= 255:
             raise Refuse("job-witness-expected-exit")

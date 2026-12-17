@@ -318,4 +318,263 @@ describe.skipIf(!BASH)("run-harness.sh", () => {
     expect(rRun.out).toContain("HARNESS_ARGV=");
     expect(rRun.out).toContain("--run-lean");
   });
+
+  it("refuses tab/control-char witness entry injection, unknown keys, bad/duplicate pins, and job.json mismatch (#63502, #63842)", () => {
+    // 1. Tab injection attack (`entry: "a.py\t125"` with `expected_exit: 0`) must be refused, NEVER forge exit 0
+    const tabInjected = JSON.stringify({
+      schema: "shrincs-witness/1",
+      kind: "python",
+      entry: "a.py\t125",
+      pins: ["PIN-R4-libshrincs"],
+      expected_exit: 0,
+      timeout_sec: 10,
+    });
+    const rTab = run(setup({
+      [`${E1}/witness.json`]: tabInjected,
+      [`${E1}/a.py`]: "import sys; sys.exit(1)\n",
+      [`${E1}/a.py\t125`]: "import sys; sys.exit(1)\n",
+    }, [E1]));
+    expect(rTab.code, rTab.out).toBe(1);
+    expect(rTab.out).toContain("result=refused (invalid witness.json)");
+    expect(rTab.out).not.toContain("(match)");
+
+    // 2. Unknown JSON key refused
+    const extraKey = JSON.stringify({
+      schema: "shrincs-witness/1",
+      kind: "python",
+      entry: "repro.py",
+      pins: ["PIN-R4-libshrincs"],
+      expected_exit: 0,
+      timeout_sec: 10,
+      extra_cmd: "echo hi",
+    });
+    const rExtra = run(setup({ [`${E1}/witness.json`]: extraKey, [`${E1}/repro.py`]: "pass\n" }, [E1]));
+    expect(rExtra.code, rExtra.out).toBe(1);
+    expect(rExtra.out).toContain("result=refused (invalid witness.json)");
+
+    // 3. Invalid pin format and duplicate pins refused
+    for (const pins of [["not-a-pin"], ["PIN-R4-libshrincs", "PIN-R4-libshrincs"]]) {
+      const badPins = JSON.stringify({
+        schema: "shrincs-witness/1",
+        kind: "python",
+        entry: "repro.py",
+        pins,
+        expected_exit: 0,
+        timeout_sec: 10,
+      });
+      const rPins = run(setup({ [`${E1}/witness.json`]: badPins, [`${E1}/repro.py`]: "pass\n" }, [E1]));
+      expect(rPins.code, rPins.out).toBe(1);
+      expect(rPins.out).toContain("result=refused (invalid witness.json)");
+    }
+
+    // 4. Mismatch between job.json.witness and unpacked witness.json refused
+    const wA = {
+      schema: "shrincs-witness/1",
+      kind: "python",
+      entry: "repro.py",
+      pins: ["PIN-R4-libshrincs"],
+      expected_exit: 0,
+      timeout_sec: 10,
+    };
+    const wB = { ...wA, expected_exit: 1 };
+    const jobWithWitness = JSON.stringify({
+      schema: "shrincs-job-1", job_id: "j", instance_id: "i-0123456789abcdef0",
+      job_type: "harness-untrusted", timeout_minutes: 15, evidence_dirs: [E1], witness: wA, test: null,
+    });
+    const rMismatch = run(setup({
+      [`${E1}/witness.json`]: JSON.stringify(wB),
+      [`${E1}/repro.py`]: "import sys; sys.exit(1)\n",
+    }, [E1], { jobRaw: jobWithWitness }));
+    expect(rMismatch.code, rMismatch.out).toBe(1);
+    expect(rMismatch.out).toContain("result=refused (invalid witness.json)");
+  });
+
+  it("fails closed on rustc/g++ compile failure with expected_exit=1 and on timeout with expected_exit=124 (#63502, #63842)", () => {
+    const fakeBin = mkdtempSync(join(tmpdir(), "fake-compilers-"));
+    roots.push(fakeBin);
+    writeFileSync(join(fakeBin, "rustc"), "#!/bin/sh\necho 'error: syntax error' >&2\nexit 1\n", { mode: 0o755 });
+    writeFileSync(join(fakeBin, "g++"), "#!/bin/sh\necho 'error: bad cpp' >&2\nexit 1\n", { mode: 0o755 });
+    const envPath = `${fakeBin}:${process.env.PATH ?? "/usr/bin:/bin"}`;
+
+    // Rust compile failure with expected_exit: 1 must fail closed (never match expected_exit=1)
+    const wRust = JSON.stringify({
+      schema: "shrincs-witness/1",
+      kind: "rust",
+      entry: "broken.rs",
+      pins: ["PIN-R4-libshrincs"],
+      expected_exit: 1,
+      timeout_sec: 10,
+    });
+    const rRust = run({
+      ...setup({ [`${E1}/witness.json`]: wRust, [`${E1}/broken.rs`]: "fn main( {\n" }, [E1]),
+      extraEnv: { PATH: envPath },
+    });
+    expect(rRust.code, rRust.out).toBe(1);
+    expect(rRust.out).toContain("(compile-failed)");
+    expect(rRust.out).not.toContain("(match)");
+
+    // C++ compile failure with expected_exit: 1 must fail closed
+    const wCpp = JSON.stringify({
+      schema: "shrincs-witness/1",
+      kind: "cpp",
+      entry: "broken.cpp",
+      pins: ["PIN-R4-libshrincs"],
+      expected_exit: 1,
+      timeout_sec: 10,
+    });
+    const rCpp = run({
+      ...setup({ [`${E1}/witness.json`]: wCpp, [`${E1}/broken.cpp`]: "int main( {\n" }, [E1]),
+      extraEnv: { PATH: envPath },
+    });
+    expect(rCpp.code, rCpp.out).toBe(1);
+    expect(rCpp.out).toContain("(compile-failed)");
+    expect(rCpp.out).not.toContain("(match)");
+
+    // Witness timeout with expected_exit: 124 must fail closed (never match 124)
+    const wTimeout = JSON.stringify({
+      schema: "shrincs-witness/1",
+      kind: "python",
+      entry: "hang.py",
+      pins: ["PIN-R4-libshrincs"],
+      expected_exit: 124,
+      timeout_sec: 1,
+    });
+    const rTimeout = run(setup({
+      [`${E1}/witness.json`]: wTimeout,
+      [`${E1}/hang.py`]: "import time; time.sleep(10)\n",
+    }, [E1]));
+    expect(rTimeout.code, rTimeout.out).toBe(1);
+    expect(rTimeout.out).toContain("(timeout)");
+    expect(rTimeout.out).not.toContain("(match)");
+  });
+
+  it("scopes crosstest targets to job.json tvs_dirs and fails closed when a requested tvs_dir is missing (#63501)", () => {
+    const harnessDir = mkdtempSync(join(tmpdir(), "ro-harness-scoped-"));
+    const pinDir = mkdtempSync(join(tmpdir(), "pins-scoped-"));
+    roots.push(harnessDir, pinDir);
+    const repoRoot = resolve(import.meta.dirname, "../..");
+    writeFileSync(join(harnessDir, "run_tvs.py"), execFileSync("cat", [join(repoRoot, "crosstest/harness/run_tvs.py")]));
+    writeFileSync(join(pinDir, "bin-a"), "#!/bin/sh\necho '{\"status\":\"pass\"}'\n", { mode: 0o755 });
+
+    const validVec = JSON.stringify({ format: "shrincs-vector/1", id: "v1", op: "sign+verify", input: { a: "00" }, expected: true }) + "\n";
+    const brokenVec = "{not valid json\n";
+    const scopedJob = JSON.stringify({
+      schema: "shrincs-job-1", job_id: "ct-scoped", instance_id: "i-0123456789abcdef0",
+      job_type: "crosstest", timeout_minutes: 45, evidence_dirs: [], tvs_dirs: ["crosstest/vectors/TVS-000001"], test: null,
+    });
+
+    // Scoped run ignores unrelated broken TVS-000099 and passes TVS-000001
+    const sOk = setup({
+      "crosstest/vectors/TVS-000001/vectors.jsonl": validVec,
+      "crosstest/vectors/TVS-000099/vectors.jsonl": brokenVec,
+    }, [], { jobRaw: scopedJob });
+    const rOk = run({ ...sOk, extraEnv: { SHRINCS_HARNESS_DIR: harnessDir, SHRINCS_PIN_BIN_DIR: pinDir } });
+    expect(rOk.code, rOk.out).toBe(0);
+    expect(rOk.out).toContain('"passed": 1');
+
+    // Missing requested tvs_dir fails closed (exit 1)
+    const sMissing = setup({ "crosstest/vectors/TVS-000099/vectors.jsonl": validVec }, [], { jobRaw: scopedJob });
+    const rMissing = run({ ...sMissing, extraEnv: { SHRINCS_HARNESS_DIR: harnessDir, SHRINCS_PIN_BIN_DIR: pinDir } });
+    expect(rMissing.code, rMissing.out).toBe(1);
+
+    // Invalid tvs_dirs in job.json exits 4
+    const badJob = JSON.stringify({
+      schema: "shrincs-job-1", job_id: "ct-bad", instance_id: "i-0123456789abcdef0",
+      job_type: "crosstest", timeout_minutes: 45, evidence_dirs: [], tvs_dirs: ["crosstest/vectors/../etc"], test: null,
+    });
+    expect(run(setup({}, [], { jobRaw: badJob })).code).toBe(4);
+  });
+
+  it("run_tvs.py fails closed on exit-0 decoding, separates schema_valid on schema failure, and reports by_binary and disagreements (#63501)", () => {
+    const work = mkdtempSync(join(tmpdir(), "run-tvs-unit-"));
+    roots.push(work);
+    const repoRoot = resolve(import.meta.dirname, "../..");
+    const runTvs = join(repoRoot, "crosstest/harness/run_tvs.py");
+
+    const runPy = (args: string[]) => {
+      const r = spawnSync("python3", ["-I", runTvs, ...args], { encoding: "utf8", timeout: 15000 });
+      return { code: r.status, json: JSON.parse(r.stdout) as Record<string, unknown>, stderr: r.stderr };
+    };
+
+    // 1. Schema failure in execute mode reports passed: 0, schema_valid: 1, failed: 1
+    const tBadSchema = join(work, "TVS-bad");
+    mkdirSync(tBadSchema);
+    writeFileSync(
+      join(tBadSchema, "vectors.jsonl"),
+      JSON.stringify({ format: "shrincs-vector/1", id: "v1", op: "verify", input: { a: "00" }, expected: false }) + "\n" +
+      "{broken json\n",
+    );
+    const passBinDir = join(work, "bin-pass");
+    mkdirSync(passBinDir);
+    writeFileSync(join(passBinDir, "adapter-a"), "#!/bin/sh\necho '{\"status\":\"pass\"}'\n", { mode: 0o755 });
+    const rSchemaFail = runPy(["--bin-dir", passBinDir, tBadSchema]);
+    expect(rSchemaFail.code).toBe(1);
+    expect(rSchemaFail.json.passed).toBe(0);
+    expect(rSchemaFail.json.schema_valid).toBe(1);
+    expect(rSchemaFail.json.negative_vectors).toBe(1);
+    expect(rSchemaFail.json.failed).toBe(1);
+
+    // 2. Fail-closed on exit 0 with empty stdout, invalid JSON, non-dict JSON, missing status, unknown status
+    const tGood = join(work, "TVS-good");
+    mkdirSync(tGood);
+    writeFileSync(
+      join(tGood, "vectors.jsonl"),
+      JSON.stringify({ format: "shrincs-vector/1", id: "v1", op: "sign+verify", input: { a: "00" }, expected: true }) + "\n",
+    );
+    const badOutputs = [
+      ["empty", ""],
+      ["invalid-json", "not-json"],
+      ["list-json", "[]"],
+      ["bool-json", "true"],
+      ["missing-status", "{}"],
+      ["unknown-status", '{"status":"ok"}'],
+    ];
+    for (const [label, out] of badOutputs) {
+      const bdir = join(work, `bin-${label}`);
+      mkdirSync(bdir);
+      writeFileSync(join(bdir, "adapter"), `#!/bin/sh\nprintf '%s\\n' '${out}'\n`, { mode: 0o755 });
+      const res = runPy(["--bin-dir", bdir, tGood]);
+      expect(res.code, label).toBe(1);
+      expect(res.json.passed, label).toBe(0);
+      expect(res.json.failed, label).toBe(1);
+    }
+
+    // 3. Multi-binary: 1 pass + 1 skip reports exact by_binary counts and 0 disagreements
+    const bPassSkip = join(work, "bin-pass-skip");
+    mkdirSync(bPassSkip);
+    writeFileSync(join(bPassSkip, "a-wallet"), "#!/bin/sh\necho '{\"status\":\"pass\",\"actual\":\"deadbeef\"}'\n", { mode: 0o755 });
+    writeFileSync(join(bPassSkip, "b-node"), "#!/bin/sh\necho '{\"status\":\"skip\"}'\n", { mode: 0o755 });
+    const rPassSkip = runPy(["--bin-dir", bPassSkip, tGood]);
+    expect(rPassSkip.code).toBe(0);
+    expect(rPassSkip.json.passed).toBe(1);
+    expect(rPassSkip.json.by_binary).toEqual({
+      "a-wallet": { passed: 1, failed: 0, skipped: 0 },
+      "b-node": { passed: 0, failed: 0, skipped: 1 },
+    });
+    expect(rPassSkip.json.disagreements).toEqual([]);
+
+    // 4. Multi-binary: both return status=pass but differing non-null actual -> disagreement fails vector!
+    const bActualDiff = join(work, "bin-actual-diff");
+    mkdirSync(bActualDiff);
+    writeFileSync(join(bActualDiff, "a-impl"), "#!/bin/sh\necho '{\"status\":\"pass\",\"actual\":\"aa\"}'\n", { mode: 0o755 });
+    writeFileSync(join(bActualDiff, "b-impl"), "#!/bin/sh\necho '{\"status\":\"pass\",\"actual\":\"bb\"}'\n", { mode: 0o755 });
+    const rDiff = runPy(["--bin-dir", bActualDiff, tGood]);
+    expect(rDiff.code).toBe(1);
+    expect(rDiff.json.passed).toBe(0);
+    expect(rDiff.json.failed).toBe(1);
+    expect(rDiff.json.disagreements).toEqual([
+      { id: "v1", reason: "actual", statuses: { "a-impl": "pass", "b-impl": "pass" }, actual: { "a-impl": "aa", "b-impl": "bb" } },
+    ]);
+
+    // 5. Multi-binary: differing pass vs fail status -> disagreement recorded
+    const bStatusDiff = join(work, "bin-status-diff");
+    mkdirSync(bStatusDiff);
+    writeFileSync(join(bStatusDiff, "a-impl"), "#!/bin/sh\necho '{\"status\":\"pass\"}'\n", { mode: 0o755 });
+    writeFileSync(join(bStatusDiff, "b-impl"), "#!/bin/sh\necho '{\"status\":\"fail\",\"detail\":\"mismatch\"}'\n", { mode: 0o755 });
+    const rStatusDiff = runPy(["--bin-dir", bStatusDiff, tGood]);
+    expect(rStatusDiff.code).toBe(1);
+    expect(rStatusDiff.json.disagreements).toEqual([
+      { id: "v1", reason: "status", statuses: { "a-impl": "pass", "b-impl": "fail" } },
+    ]);
+  });
 });

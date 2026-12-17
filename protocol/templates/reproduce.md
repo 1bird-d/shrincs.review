@@ -34,7 +34,7 @@ Record whether a finding's evidence reproduces at the pinned baseline.
 - Graph context: {{graph_context}}
 
 ## Instructions
-1. Use the `harness-untrusted` isolated-runner result in {{runner_logs}}; do not run the evidence yourself outside a `--network none` container.
+1. Use the `harness-untrusted` isolated-runner result in {{runner_logs}} (which runs either declarative `evidence/witness.json` under `shrincs-witness/1` or `evidence/run.sh`; compile errors and timeouts fail closed, and witnesses should prefer `expected_exit: 0` with internal positive + negative controls); do not run the evidence yourself outside a `--network none` container.
 2. Compare the observed result with the claim.
 3. Record reproduced / not-reproduced / not-applicable with log links.
 4. If the claim rests on network behaviour, check that its evidence used only local regtest from the pinned node or the SHRINCSNET signet, and fill in the Live-network testing block (AGENTS.md testing rules).

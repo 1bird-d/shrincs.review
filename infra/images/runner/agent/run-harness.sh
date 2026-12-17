@@ -27,31 +27,42 @@ HARNESS_DIR=${SHRINCS_HARNESS_DIR:-/harness}
 SRC=$WORK/src
 export HOME=/tmp TMPDIR=/tmp LC_ALL=C.UTF-8
 
-# 1. Job file: job_type + evidence dirs, re-validated (python3 -I: no site, no cwd on sys.path, no PYTHON* env).
+# 1. Job file: job_type + evidence_dirs + optional tvs_dirs, re-validated (python3 -I: no site, no cwd on sys.path, no PYTHON* env).
 META_FILE=$(mktemp) || exit 4
 if ! python3 -I - "$INPUT/job.json" >"$META_FILE" <<'PY'
 import json, re, sys
 ALLOWED_TYPES = {"harness-untrusted", "crosstest", "lean-build", "rocq-build"}
+EVIDENCE_RE = re.compile(r"^findings/FND-[0-9]{1,9}/evidence$")
+TVS_DIR_RE = re.compile(r"^crosstest/vectors/TVS-[0-9]{1,9}$")
 try:
     with open(sys.argv[1], "rb") as f:
         raw = f.read(65537)
     if len(raw) > 65536:
         sys.exit(4)
     job = json.loads(raw.decode("utf-8"))
+    if not isinstance(job, dict) or job.get("schema") != "shrincs-job-1":
+        sys.exit(4)
     jtype = job.get("job_type", "harness-untrusted")
     dirs = job["evidence_dirs"]
+    tdirs = job.get("tvs_dirs", [])
     ok = (
         isinstance(jtype, str)
         and jtype in ALLOWED_TYPES
         and isinstance(dirs, list)
         and len(dirs) <= 50
-        and all(isinstance(d, str) and re.fullmatch(r"findings/FND-[0-9]{1,9}/evidence", d) for d in dirs)
+        and all(isinstance(d, str) and EVIDENCE_RE.fullmatch(d) for d in dirs)
+        and isinstance(tdirs, list)
+        and len(tdirs) <= 50
+        and all(isinstance(d, str) and TVS_DIR_RE.fullmatch(d) for d in tdirs)
+        and tdirs == sorted(set(tdirs))
     )
-    if not ok or job.get("schema") != "shrincs-job-1":
+    if not ok:
         sys.exit(4)
     print(jtype)
     for d in dirs:
-        print(d)
+        print(f"E:{d}")
+    for d in tdirs:
+        print(f"T:{d}")
 except Exception:
     sys.exit(4)
 PY
@@ -64,7 +75,14 @@ fi
 mapfile -t META_LINES <"$META_FILE"
 rm -f -- "$META_FILE"
 JOB_TYPE="${META_LINES[0]:-harness-untrusted}"
-EVIDENCE_DIRS=("${META_LINES[@]:1}")
+EVIDENCE_DIRS=()
+TVS_DIRS=()
+for line in "${META_LINES[@]:1}"; do
+  case "$line" in
+    E:*) EVIDENCE_DIRS+=("${line#E:}") ;;
+    T:*) TVS_DIRS+=("${line#T:}") ;;
+  esac
+done
 
 # 2. Unpack inside the container only, onto the bounded work volume.
 if ! mkdir -p -- "$SRC"; then
@@ -80,88 +98,156 @@ SRC_REAL=$(realpath -e -- "$SRC") || exit 3
 
 run_witness() {
   local dir="$1"
-  local wfile="$dir/witness.json"
-  local parsed
-  parsed=$(python3 -I - "$wfile" <<'PY'
-import json, re, sys
+  python3 -I - "$dir" "$WORK" "$INPUT/job.json" "${#EVIDENCE_DIRS[@]}" </dev/null 2>&1 <<'PY'
+import json, os, re, signal, subprocess, sys
+
+WITNESS_KEYS = {"schema", "kind", "entry", "pins", "expected_exit", "timeout_sec"}
+WITNESS_KINDS = {"python", "rust", "cpp", "shell"}
+PIN_ID_RE = re.compile(r"^PIN-(?:R[0-9]+|EXT)-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
+
+
+def safe_rel_path(p: object) -> bool:
+    if not isinstance(p, str) or not p or len(p) > 256:
+        return False
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F or ch == "\\" for ch in p):
+        return False
+    if p.startswith("/") or "//" in p or "<<<" in p:
+        return False
+    return all(seg not in ("", ".", "..") for seg in p.split("/"))
+
+
+def run_bounded(argv: list[str], cwd: str, timeout_sec: int) -> tuple[str, int]:
+    try:
+        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, start_new_session=True)
+    except OSError as exc:
+        print(f"shrincs-harness: witness exec failed ({argv[0]}): {exc}", flush=True)
+        return "exec-error", 1
+    try:
+        rc = proc.wait(timeout=timeout_sec)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.wait()
+        return "timeout", 124
+    if rc < 0:
+        rc = 128 - rc
+    return "ok", rc
+
+
+dir_arg, work_dir, job_path, ev_count_raw = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 try:
-    with open(sys.argv[1], "rb") as f:
+    ev_count = int(ev_count_raw)
+except ValueError:
+    sys.exit(2)
+
+dir_real = os.path.realpath(dir_arg)
+wfile = os.path.join(dir_real, "witness.json")
+if os.path.islink(wfile) or not os.path.isfile(wfile):
+    sys.exit(2)
+
+try:
+    with open(wfile, "rb") as f:
         raw = f.read(65537)
     if len(raw) > 65536:
-        sys.exit(1)
+        sys.exit(2)
     w = json.loads(raw.decode("utf-8"))
-    if not isinstance(w, dict) or w.get("schema") != "shrincs-witness/1":
-        sys.exit(1)
-    kind = w.get("kind")
-    entry = w.get("entry")
-    exp = w.get("expected_exit")
-    tsec = w.get("timeout_sec")
-    pins = w.get("pins")
-    if kind not in ("python", "rust", "cpp", "shell"):
-        sys.exit(1)
-    if not isinstance(entry, str) or not entry or len(entry) > 256 or entry.startswith("/") or "\\" in entry or "//" in entry:
-        sys.exit(1)
-    if any(seg in ("", ".", "..") for seg in entry.split("/")):
-        sys.exit(1)
-    if not isinstance(pins, list) or not all(isinstance(p, str) for p in pins):
-        sys.exit(1)
-    if isinstance(exp, bool) or not isinstance(exp, int) or not 0 <= exp <= 255:
-        sys.exit(1)
-    if isinstance(tsec, bool) or not isinstance(tsec, int) or not 1 <= tsec <= 600:
-        sys.exit(1)
-    print(f"{kind}\t{entry}\t{exp}\t{tsec}")
 except Exception:
+    sys.exit(2)
+
+if not isinstance(w, dict) or set(w) != WITNESS_KEYS or w.get("schema") != "shrincs-witness/1":
+    sys.exit(2)
+kind = w["kind"]
+entry = w["entry"]
+pins = w["pins"]
+exp = w["expected_exit"]
+tsec = w["timeout_sec"]
+if kind not in WITNESS_KINDS:
+    sys.exit(2)
+if not safe_rel_path(entry):
+    sys.exit(2)
+if (
+    not isinstance(pins, list)
+    or not all(isinstance(p, str) and PIN_ID_RE.fullmatch(p) for p in pins)
+    or len(set(pins)) != len(pins)
+):
+    sys.exit(2)
+if isinstance(exp, bool) or not isinstance(exp, int) or not 0 <= exp <= 255:
+    sys.exit(2)
+if isinstance(tsec, bool) or not isinstance(tsec, int) or not 1 <= tsec <= 600:
+    sys.exit(2)
+
+# When job.json carries dispatcher-validated witness metadata for a single-evidence-dir job, require exact match.
+if ev_count == 1:
+    try:
+        with open(job_path, "rb") as jf:
+            job = json.loads(jf.read(65537).decode("utf-8"))
+        if isinstance(job, dict) and job.get("witness") is not None:
+            jw = job["witness"]
+            if not isinstance(jw, dict) or jw != w:
+                print("shrincs-harness: witness manifest mismatch with job.json", flush=True)
+                sys.exit(2)
+    except Exception:
+        sys.exit(2)
+
+target_path = os.path.join(dir_real, entry)
+if not os.path.exists(target_path):
+    sys.exit(2)
+target_real = os.path.realpath(target_path)
+if not target_real.startswith(dir_real + os.sep) or not os.path.isfile(target_real):
+    sys.exit(2)
+
+if kind == "python":
+    st, rc = run_bounded(["python3", "-I", target_real], dir_real, tsec)
+elif kind == "shell":
+    st, rc = run_bounded(["sh", target_real], dir_real, tsec)
+elif kind == "rust":
+    bin_dir = os.path.join(work_dir, "bin")
+    os.makedirs(bin_dir, exist_ok=True)
+    bin_path = os.path.join(bin_dir, "witness_rs")
+    cst, crc = run_bounded(["rustc", "-O", "-o", bin_path, target_real], dir_real, tsec)
+    if cst == "timeout":
+        print(f"shrincs-harness: witness kind={kind} entry={entry} timeout={tsec}s (compile-timeout)", flush=True)
+        sys.exit(1)
+    if cst != "ok" or crc != 0:
+        print(f"shrincs-harness: witness kind={kind} entry={entry} compile_exit={crc} (compile-failed)", flush=True)
+        sys.exit(1)
+    st, rc = run_bounded([bin_path], dir_real, tsec)
+elif kind == "cpp":
+    bin_dir = os.path.join(work_dir, "bin")
+    os.makedirs(bin_dir, exist_ok=True)
+    bin_path = os.path.join(bin_dir, "witness_cpp")
+    cst, crc = run_bounded(["g++", "-std=c++20", "-O2", "-o", bin_path, target_real], dir_real, tsec)
+    if cst == "timeout":
+        print(f"shrincs-harness: witness kind={kind} entry={entry} timeout={tsec}s (compile-timeout)", flush=True)
+        sys.exit(1)
+    if cst != "ok" or crc != 0:
+        print(f"shrincs-harness: witness kind={kind} entry={entry} compile_exit={crc} (compile-failed)", flush=True)
+        sys.exit(1)
+    st, rc = run_bounded([bin_path], dir_real, tsec)
+else:
+    sys.exit(2)
+
+if st == "timeout":
+    print(f"shrincs-harness: witness kind={kind} entry={entry} timeout={tsec}s (timeout)", flush=True)
     sys.exit(1)
+if st != "ok":
+    print(f"shrincs-harness: witness kind={kind} entry={entry} (exec-error)", flush=True)
+    sys.exit(1)
+if rc == exp:
+    print(f"shrincs-harness: witness kind={kind} entry={entry} exit={rc} expected={exp} (match)", flush=True)
+    sys.exit(0)
+print(f"shrincs-harness: witness kind={kind} entry={entry} exit={rc} expected={exp} (mismatch)", flush=True)
+sys.exit(1)
 PY
-  ) || return 2
-  IFS=$'\t' read -r w_kind w_entry w_expected w_timeout <<<"$parsed"
-  local target_real
-  target_real=$(realpath -e -- "$dir/$w_entry" 2>/dev/null) || return 2
-  case "$target_real" in
-    "$dir"/*) ;;
-    *) return 2 ;;
-  esac
-  local rc=0
-  local run_with_timeout=(timeout -k 5 "$w_timeout")
-  case "$w_kind" in
-    python)
-      (cd -- "$dir" && "${run_with_timeout[@]}" python3 -I "$target_real") </dev/null 2>&1
-      rc=$?
-      ;;
-    shell)
-      (cd -- "$dir" && "${run_with_timeout[@]}" sh "$target_real") </dev/null 2>&1
-      rc=$?
-      ;;
-    rust)
-      mkdir -p -- "$WORK/bin"
-      local bin="$WORK/bin/witness_rs"
-      if (cd -- "$dir" && "${run_with_timeout[@]}" rustc -O -o "$bin" "$target_real") </dev/null 2>&1; then
-        (cd -- "$dir" && "${run_with_timeout[@]}" "$bin") </dev/null 2>&1
-        rc=$?
-      else
-        rc=1
-      fi
-      ;;
-    cpp)
-      mkdir -p -- "$WORK/bin"
-      local bin="$WORK/bin/witness_cpp"
-      if (cd -- "$dir" && "${run_with_timeout[@]}" g++ -std=c++20 -O2 -o "$bin" "$target_real") </dev/null 2>&1; then
-        (cd -- "$dir" && "${run_with_timeout[@]}" "$bin") </dev/null 2>&1
-        rc=$?
-      else
-        rc=1
-      fi
-      ;;
-    *)
-      return 2
-      ;;
-  esac
-  if [ "$rc" -eq "$w_expected" ]; then
-    echo "shrincs-harness: witness kind=$w_kind entry=$w_entry exit=$rc expected=$w_expected (match)"
-    return 0
-  fi
-  echo "shrincs-harness: witness kind=$w_kind entry=$w_entry exit=$rc expected=$w_expected (mismatch)"
-  return 1
 }
 
 # 3. Dispatch by job_type.
@@ -190,7 +276,12 @@ case "$JOB_TYPE" in
         FAILED=1
         continue
       fi
-      if [ -f "$real/witness.json" ] && [ ! -L "$real/witness.json" ]; then
+      if [ -L "$real/witness.json" ]; then
+        echo "===== shrincs-harness: end $d result=refused (witness.json is a symlink) ====="
+        FAILED=1
+        continue
+      fi
+      if [ -f "$real/witness.json" ]; then
         RAN=$((RAN + 1))
         run_witness "$real"
         rc=$?
@@ -243,9 +334,47 @@ case "$JOB_TYPE" in
     RUNNER="$HARNESS_DIR/run_tvs.py"
     [ -f "$RUNNER" ] || { echo "shrincs-harness: missing read-only harness script $RUNNER"; exit 3; }
     TARGETS=()
-    for d in "$SRC"/crosstest/vectors/TVS-*; do
-      [ -d "$d" ] && [ -f "$d/vectors.jsonl" ] && TARGETS+=("$d")
-    done
+    if [ "${#TVS_DIRS[@]}" -gt 0 ]; then
+      # Scoped to PR-touched TVS-* directories from trusted job.json: every declared dir must exist inside $SRC_REAL.
+      for td in "${TVS_DIRS[@]}"; do
+        [ -n "$td" ] || continue
+        treal=$(realpath -e -- "$SRC/$td" 2>/dev/null) || treal=""
+        case "$treal" in
+          "$SRC_REAL"/*) ;;
+          *)
+            echo "shrincs-harness: requested tvs_dir $td missing or escapes source tree"
+            exit 1
+            ;;
+        esac
+        if [ ! -d "$treal" ]; then
+          echo "shrincs-harness: requested tvs_dir $td is not a directory"
+          exit 1
+        fi
+        vreal=$(realpath -e -- "$treal/vectors.jsonl" 2>/dev/null) || vreal=""
+        case "$vreal" in
+          "$treal"/*) ;;
+          *)
+            echo "shrincs-harness: requested tvs_dir $td missing vectors.jsonl or escapes target dir"
+            exit 1
+            ;;
+        esac
+        if [ ! -f "$vreal" ]; then
+          echo "shrincs-harness: requested tvs_dir $td vectors.jsonl is not a regular file"
+          exit 1
+        fi
+        TARGETS+=("$treal")
+      done
+    else
+      for d in "$SRC"/crosstest/vectors/TVS-*; do
+        [ -d "$d" ] || continue
+        treal=$(realpath -e -- "$d" 2>/dev/null) || continue
+        case "$treal" in
+          "$SRC_REAL"/*) ;;
+          *) continue ;;
+        esac
+        [ -f "$treal/vectors.jsonl" ] && TARGETS+=("$treal")
+      done
+    fi
     if [ "${#TARGETS[@]}" -eq 0 ]; then
       echo "shrincs-harness: no TVS-* vector directories found"
       exit 5

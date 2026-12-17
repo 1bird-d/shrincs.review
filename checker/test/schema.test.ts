@@ -397,4 +397,12 @@ describe("witness.json manifest validation (shrincs-witness/1)", () => {
     const badExit = validateWitnessManifest(JSON.stringify({ ...validManifest, expected_exit: 300 }), path, { evidenceFiles, validPins });
     expect(badExit.issues.map((i) => i.rule)).toContain("witness.expected-exit");
   });
+
+  it("rejects all ASCII control characters (including tab, escape, DEL) in witness entry (#63842)", () => {
+    for (const badEntry of ["a.py\t125", "a.py\t0\t0\n", "a.py\r", "a.py\0", "a.py\x1b", "a.py\x7f", "a.py\x01"]) {
+      const res = validateWitnessManifest(JSON.stringify({ ...validManifest, entry: badEntry }), path, { validPins });
+      expect(res.manifest).toBeUndefined();
+      expect(res.issues.map((i) => i.rule)).toContain("witness.entry-path");
+    }
+  });
 });

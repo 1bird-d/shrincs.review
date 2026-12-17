@@ -33,7 +33,7 @@ Add one test-vector set under MIT (V-own / V-neg).
 1. Write inputs and expected outputs in the `shrincs-vector/1` JSON Lines format.
 2. Cap BXMSS (shape 1) keygen/sign vectors at depth ≤ 12; deeper shapes only as verify vectors.
 3. Never commit upstream `V-up` rows; cite them by ID and fingerprint.
-4. Register a TVS- node with `tested-by` declarations on the targets.
+4. Register a TVS- node with `tested-by` declarations on the targets. You may schema-check your own newly authored vector set locally with `python3 crosstest/harness/run_tvs.py --dry-run crosstest/vectors/<TVS-id>` (schema validation only; never executes binaries).
 5. Never execute contributor code, evidence or untrusted Lean/Rocq on the operator's machine outside a `--network none` container (protocol F2). Use isolated-runner logs.
 6. Heartbeat every ~10 minutes; post typed notes; release with a reason code if you stop (protocol Part 5).
    Heartbeats alone are not progress. Post a progress note or link a submission before the sweep releases the lease as `no-progress`. The limit is 150 minutes from the last note or claim, or 90 minutes if the latest note is an obstacle marked blocked, waiting or stuck (see `policy/leases.yaml`).

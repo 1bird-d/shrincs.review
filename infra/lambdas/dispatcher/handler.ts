@@ -15,8 +15,8 @@ import { hashRecordMarkdown } from "../../../checker/src/auto-review.ts";
 import { validateWitnessManifest } from "../../../checker/src/schema.ts";
 import type { NormalizedEvent } from "../webhook-ingest/core.ts";
 import {
-  BOOT_GRACE_MIN, HOLD_MAX_SECONDS, JOB_TYPES, MAX_EVIDENCE_DIRS, SELFTESTS, TEST_EVIDENCE_DIRS, TEST_PR, TEST_SCENARIOS, TEST_SHA, evidenceDirs, inferObjectId, instanceKey, jobHoursUsed, jobId,
-  jobTypesFor, latestKey, recordPathForObject, runningCount, sourcesOf, utcDay, type JobRecord, type Market, type Selftest, type TestScenario, type TestSpec, type WitnessJobMeta,
+  BOOT_GRACE_MIN, HOLD_MAX_SECONDS, JOB_TYPES, MAX_EVIDENCE_DIRS, MAX_TVS_DIRS, SELFTESTS, TEST_EVIDENCE_DIRS, TEST_PR, TEST_SCENARIOS, TEST_SHA, evidenceDirs, inferObjectId, instanceKey, jobHoursUsed, jobId,
+  jobTypesFor, latestKey, recordPathForObject, runningCount, sourcesOf, tvsDirs, utcDay, type JobRecord, type Market, type Selftest, type TestScenario, type TestSpec, type WitnessJobMeta,
 } from "./jobs.ts";
 import type { CompareFile, DispatcherDeps, RunInstancesRequest } from "./ports.ts";
 
@@ -173,6 +173,7 @@ export function jobFile(job: JobRecord, instanceId: string, evidence: readonly s
     job_type: job.job_type,
     timeout_minutes: JOB_TYPES[job.job_type]?.timeout_min ?? 90,
     evidence_dirs: [...evidence],
+    ...(job.tvs_dirs && job.tvs_dirs.length > 0 ? { tvs_dirs: [...job.tvs_dirs] } : {}),
     ...(job.object_id ? { object_id: job.object_id } : {}),
     ...(job.content_hash ? { content_hash: job.content_hash } : {}),
     ...(job.witness ? { witness: job.witness } : {}),
@@ -252,12 +253,14 @@ export class Dispatcher {
     const types = jobTypesFor(touched, this.d.config.enabledJobTypes);
     if (types.length === 0) return [...out, "no-job"];
     const evidence = evidenceDirs(touched);
+    const tvs = tvsDirs(touched);
     for (const t of types) {
       // harness-untrusted runs per evidence dir; `FND-*` matching a non-numeric ID leaves nothing to run.
       if (t === "harness-untrusted" && evidence.length === 0) out.push(`no-evidence:${t}`);
       // More than the contract allows: fail the job visibly instead of running a subset (no VM, no quota).
       else if (t === "harness-untrusted" && evidence.length > MAX_EVIDENCE_DIRS) out.push(yield* this.refuse(ev, t, "too-many-evidence-dirs", evidence.length));
-      else out.push(yield* this.dispatchOne(ev, t, msg.deferrals, t === "harness-untrusted" ? evidence : [], nonRemoved));
+      else if (t === "crosstest" && tvs.length > MAX_TVS_DIRS) out.push(yield* this.refuse(ev, t, "too-many-tvs-dirs", tvs.length));
+      else out.push(yield* this.dispatchOne(ev, t, msg.deferrals, t === "harness-untrusted" ? evidence : [], nonRemoved, t === "crosstest" ? tvs : []));
     }
     return out;
   });
@@ -320,34 +323,46 @@ export class Dispatcher {
     deferrals: number,
     evidence: string[],
     touchedFiles: readonly CompareFile[] = [],
+    tvs: string[] = [],
   ) {
     const pr = ev.pr;
     const id = jobId(pr.number, jobType, pr.head_sha);
     const existing = yield* dispatchCall(() => this.d.jobs.getItem(id));
     if (existing && existing.kind === "job" && existing.state !== "QUEUED") return `exists:${id}`;
+    const touchedPaths = touchedFiles.map((f) => f.filename);
+    // Validate ALL touched witness.json manifests BEFORE consuming quota or launching a VM (T-10, T-12, A-10).
+    let witness: WitnessJobMeta | undefined;
+    if (jobType === "harness-untrusted") {
+      const witnessPaths = evidence.map((d) => `${d}/witness.json`).filter((p) => touchedPaths.includes(p));
+      if (witnessPaths.length > 0) {
+        if (!this.d.github.getFileText) {
+          return yield* this.refuse(ev, jobType, "invalid-witness", witnessPaths.length);
+        }
+        let singleManifest: WitnessJobMeta | undefined;
+        for (const witnessPath of witnessPaths) {
+          // Propagate transient GitHub errors for SQS retry instead of silently dropping witness validation.
+          const text = yield* dispatchCall(() => this.d.github.getFileText!(witnessPath, pr.head_sha));
+          if (typeof text !== "string") {
+            return yield* this.refuse(ev, jobType, "invalid-witness", witnessPaths.length);
+          }
+          const parsed = validateWitnessManifest(text, witnessPath);
+          if (parsed.issues.length > 0 || !parsed.manifest) {
+            return yield* this.refuse(ev, jobType, "invalid-witness", witnessPaths.length);
+          }
+          if (evidence.length === 1 && witnessPaths.length === 1) {
+            singleManifest = parsed.manifest;
+          }
+        }
+        witness = singleManifest;
+      }
+    }
     const cap = yield* this.capReason(jobType);
     if (cap) return yield* this.defer({ type: "debounced", event: ev }, deferrals, cap);
     // Eligibility (REQ-585): T1+ within quota, or a maintainer exact-SHA approval. The API decides both and is
     // idempotent by job_id, so a retry after a crash does not consume twice. Unreachable → throw → SQS retry.
     const q = yield* dispatchCall(() => this.d.api.consumeQuota({ job_id: id, person: pr.author_id, job_type: jobType, pr: pr.number, head_sha: pr.head_sha }));
     if (!q.allowed) return `not-eligible:${q.reason}`;
-    const touchedPaths = touchedFiles.map((f) => f.filename);
     const objectId = inferObjectId(jobType, touchedPaths);
-    let witness: WitnessJobMeta | undefined;
-    if (jobType === "harness-untrusted" && this.d.github.getFileText) {
-      const witnessPath = evidence.map((d) => `${d}/witness.json`).find((p) => touchedPaths.includes(p));
-      if (witnessPath) {
-        const text = yield* dispatchCall(() => this.d.github.getFileText!(witnessPath, pr.head_sha)).pipe(
-          Effect.catch(() => Effect.succeed(undefined)),
-        );
-        if (typeof text === "string") {
-          const parsed = validateWitnessManifest(text, witnessPath);
-          if (parsed.manifest) {
-            witness = parsed.manifest;
-          }
-        }
-      }
-    }
     const recordPath = objectId ? recordPathForObject(objectId) : undefined;
     let contentHash: string | undefined;
     if (recordPath && this.d.github.getFileText) {
@@ -362,6 +377,7 @@ export class Dispatcher {
     const job: JobRecord = existing && existing.kind === "job" ? existing : {
       kind: "job", job_id: id, pr: pr.number, head_sha: pr.head_sha, job_type: jobType, author_id: pr.author_id,
       market: "spot", attempt: 1, state: "QUEUED", created_at: iso(now), expires_at: ttl(now), evidence_dirs: evidence,
+      ...(tvs.length > 0 ? { tvs_dirs: tvs } : {}),
       ...(objectId ? { object_id: objectId } : {}),
       ...(contentHash ? { content_hash: contentHash } : {}),
       ...(witness ? { witness } : {}),
@@ -454,6 +470,7 @@ export class Dispatcher {
       market: "on-demand", attempt: 2, parent_job_id: parent.job_id, state: "QUEUED", created_at: iso(now), expires_at: ttl(now),
       ...(parent.check_run_id !== undefined ? { check_run_id: parent.check_run_id } : {}),
       ...(parent.evidence_dirs ? { evidence_dirs: parent.evidence_dirs } : {}),
+      ...(parent.tvs_dirs ? { tvs_dirs: parent.tvs_dirs } : {}),
       ...(parent.object_id ? { object_id: parent.object_id } : {}),
       ...(parent.content_hash ? { content_hash: parent.content_hash } : {}),
       ...(parent.witness ? { witness: parent.witness } : {}),
