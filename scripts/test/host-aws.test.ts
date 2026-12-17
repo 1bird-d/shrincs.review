@@ -262,7 +262,8 @@ describe("hostctl", () => {
   });
 
   it("uploads what the API wrote, segments before the manifest and once each, and keeps only what the manifest names", async () => {
-    expect(planUploads([{ path: "api/a.json" }, { path: "api/b.json" }], new Set(["api/a.json"])).map((x) => x.path)).toEqual(["api/b.json"]);
+    const segment = (path: string) => ({ path, sha256: "0".repeat(64), bytes: 0 });
+    expect(planUploads([segment("api/a.json"), segment("api/b.json")], new Set(["api/a.json"])).map((x) => x.path)).toEqual(["api/b.json"]);
     const env = { AWS_REGION: "us-east-1", SITE_BUCKET: "shrincs-review-site-123", EXPORT_DIR: join(tmp, "export") };
     const write = writing(["audit", "follow-ups", "status"]);
     const { f, calls } = fakeAws();
