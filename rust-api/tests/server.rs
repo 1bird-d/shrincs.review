@@ -1142,7 +1142,8 @@ async fn mcp_without_the_writer() {
         ] {
             let write = body.contains("report_bug");
             work.push(call(None, body.clone()));
-            if !write && n % 4 == 0 { work.push(call(Some(&token), body)) }
+            // A signed-in caller has one MCP burst a minute whatever the address (#59570): 15 calls here and the 2 writes below stay inside it.
+            if !write && n % 8 == 0 { work.push(call(Some(&token), body)) }
         }
     }
     for (n, w) in work.into_iter().map(tokio::spawn).collect::<Vec<_>>().into_iter().enumerate() {
