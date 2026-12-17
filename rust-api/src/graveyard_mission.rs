@@ -15,7 +15,7 @@ use crate::{
         auto_review::Designation, derive::{FindingOutcome, is_amnesty_promoted_graveyard}, envelope::{envelope, new_boundary}, locus::{named_pin_key, strip_pin}, model::{FindingBundle, RecordFile, RepoContent},
         points::{LedgerDraft, PointsPolicy, round_half_even, split_half_even}, text::locale_cmp,
     },
-    context::Ctx, db::{Args, number}, guardrail::held_from_agent, implementers::contributor_text, js, leases::{LeaseRow, lease_row, parse_agent}, ops::{LedgerInput, post_ledger},
+    context::Ctx, db::{Args, number}, guardrail::held_from_agent, implementers::contributor_text, js, leases::{LeaseRow, lease_row, parse_agent}, linked_accounts::linked_accounts, ops::{LedgerInput, post_ledger},
     people::{require_person, sync_exception}, tasks::{Restore, SynthSpec, TaskRow, bump_counter, ensure_synthetic, next_id, task_row, unique_pin_ids}, throughput::{SCHNITZEL_ID, is_schnitzel},
     util::{Category, Error, HOUR, Ms, Object, Res, fail, invalid, iso, not_found, numbers, parse_id_number, parse_json, parse_json_or, strings},
 };
@@ -122,7 +122,7 @@ fn misalignment_finding_origin_share(pp: &PointsPolicy) -> f64 {
     pp.get("misalignment_finding_origin_share").and_then(Value::as_f64).filter(|v| (0.0..=1.0).contains(v)).unwrap_or(MISALIGNMENT_FINDING_ORIGIN_SHARE)
 }
 
-fn original_graveyard_authors(ctx: &Ctx, grv: &str, repo: Option<&RepoContent>) -> Res<Vec<i64>> {
+pub(crate) fn original_graveyard_authors(ctx: &Ctx, grv: &str, repo: Option<&RepoContent>) -> Res<Vec<i64>> {
     let stored = ctx.db.get::<String>("SELECT authors FROM graveyard_mission_items WHERE grv_id = ?", [grv])?;
     let mut raw = stored.map_or(Value::Null, |s| parse_json(Some(&s)));
     if raw.as_array().is_none_or(Vec::is_empty) {
@@ -130,6 +130,67 @@ fn original_graveyard_authors(ctx: &Ctx, grv: &str, repo: Option<&RepoContent>) 
     }
     let ids = raw.as_array().into_iter().flatten().filter_map(|a| js::integer(Some(a))).filter(|a| *a > 0);
     Ok(ids.collect::<IndexSet<i64>>().into_iter().collect())
+}
+
+/// A promoted misalignment that overturned an original contributor's graveyard record.
+pub(crate) struct MisalignmentOverturn {
+    pub mis_id: String,
+    pub grv_id: String,
+    pub promoted_at: String,
+}
+
+/// Promoted misalignments whose server-verified original graveyard authors include `person`, newest first,
+/// one per `mis_id`, at most `limit` rows. Mirrors `original_graveyard_authors`: non-empty stored
+/// `graveyard_mission_items.authors` wins, otherwise the record's `authors` in the loaded repo counts.
+pub(crate) fn original_author_overturns(ctx: &Ctx, person: i64, limit: i64) -> Res<Vec<MisalignmentOverturn>> {
+    if limit <= 0 || person <= 0 {
+        return Ok(vec![]);
+    }
+    let mut repo_authored: Vec<String> = vec![];
+    if let Some(repo) = ctx.repo.as_deref() {
+        let mut seen: HashSet<&str> = HashSet::new();
+        for g in &repo.graveyard {
+            let id = g.id();
+            if !seen.insert(id) {
+                continue;
+            }
+            let authored = g.get("authors").and_then(Value::as_array).is_some_and(|a| {
+                a.iter().filter_map(|a| js::integer(Some(a))).any(|a| a == person)
+            });
+            if authored {
+                repo_authored.push(id.to_owned());
+            }
+        }
+    }
+    let rows = ctx.db.all::<(String, String, String)>(
+        "SELECT m.id, m.grv_id, m.promoted_at
+         FROM misalignments m
+         LEFT JOIN graveyard_mission_items g ON g.grv_id = m.grv_id
+         WHERE m.state = 'promoted' AND m.promoted_at IS NOT NULL
+           AND CASE
+             WHEN g.authors IS NOT NULL AND json_valid(g.authors) THEN
+               CASE
+                 WHEN json_type(g.authors) = 'array' AND json_array_length(g.authors) > 0
+                   THEN EXISTS (
+                     SELECT 1 FROM json_each(g.authors)
+                     WHERE type IN ('integer', 'real')
+                       AND value = ?1
+                       AND value BETWEEN -9007199254740991 AND 9007199254740991
+                   )
+                 ELSE m.grv_id IN (SELECT value FROM json_each(?2))
+               END
+             ELSE m.grv_id IN (SELECT value FROM json_each(?2))
+           END
+         ORDER BY m.promoted_at DESC, m.id DESC
+         LIMIT ?3",
+        params![person, js::stringify(&json!(repo_authored)), limit],
+    )?;
+    let mut seen = HashSet::with_capacity(rows.len());
+    Ok(rows
+        .into_iter()
+        .filter(|(mis_id, ..)| seen.insert(mis_id.clone()))
+        .map(|(mis_id, grv_id, promoted_at)| MisalignmentOverturn { mis_id, grv_id, promoted_at })
+        .collect())
 }
 
 crate::row! {
@@ -769,7 +830,7 @@ fn settle_verdict(ctx: &Ctx, v: &ParsedVerdict, grv: &GraveyardById, cp: f64, no
     ctx.db.run("UPDATE graveyard_mission_leases SET state = 'fulfilled', ended_at = ? WHERE id = ?", [now, &l.id])?;
     let mut paid = 0.0;
     if cp > 0.0 && !posted(ctx, SCHNITZEL_ID, MISSION_CHECK_EVENT, &item.grv_id)? {
-        let entry = LedgerInput { person: SCHNITZEL_ID, centipoints: cp, event: MISSION_CHECK_EVENT.into(), subject: item.grv_id.clone(), agent };
+        let entry = LedgerInput { person: SCHNITZEL_ID, centipoints: cp, event: MISSION_CHECK_EVENT.into(), subject: item.grv_id.clone(), agent, reversal_reason: None };
         post_ledger(ctx, &entry, "system:mission", request_id, None)?;
         paid = cp;
     }
@@ -942,7 +1003,7 @@ fn evaluate_misalignment_survival(ctx: &Ctx, id: &str, request_id: &str, actor: 
     if promoted {
         let post = |person: i64, centipoints: f64, event: &str| -> Res {
             if centipoints > 0.0 && !posted(ctx, person, event, &mis.id)? {
-                let entry = LedgerInput { person, centipoints, event: event.into(), subject: mis.id.clone(), agent: Value::Null };
+                let entry = LedgerInput { person, centipoints, event: event.into(), subject: mis.id.clone(), agent: Value::Null, reversal_reason: None };
                 post_ledger(ctx, &entry, "system:misalignment", request_id, None)?;
             }
             Ok(())
@@ -995,9 +1056,14 @@ pub fn verify_misalignment(ctx: &Ctx, person: i64, id: &str, body: &Object, requ
         if person == mis.proposer || person == SCHNITZEL_ID {
             return fail(Category::NotEligible, "own-proposal: proposer cannot verify their own misalignment");
         }
-        let authors = mission_item(ctx, &mis.grv_id)?.map(|i| parse_json(Some(&i.authors)));
-        if numbers(authors.as_ref()).contains(&person) {
+        let authors = numbers(mission_item(ctx, &mis.grv_id)?.map(|i| parse_json(Some(&i.authors))).as_ref());
+        if authors.contains(&person) {
             return fail(Category::NotEligible, "own-work: original graveyard author cannot verify");
+        }
+        // SEC-29: Reject verifiers in the same flagged cluster / linked-account class as the proposer or original author.
+        let links = linked_accounts(ctx, ctx.repo.as_deref())?;
+        if links.same_class(person, mis.proposer) || authors.iter().any(|a| links.same_class(person, *a)) {
+            return fail(Category::NotEligible, "independence:flagged-cluster");
         }
         let text = |k: &str| body.get(k).and_then(Value::as_str).map(js::trim);
         let lease = match text("lease").filter(|s| !s.is_empty()) {
@@ -1060,8 +1126,19 @@ pub fn verify_misalignment(ctx: &Ctx, person: i64, id: &str, body: &Object, requ
     })
 }
 
+/// SEC-29: Returns true if `verifier` or any peer in their flagged `cluster:*` / `linked_accounts` equivalence
+/// class already has a counted `confirm`/`refute` check on this misalignment.
 fn has_counted_check(ctx: &Ctx, mis: &str, verifier: i64) -> Res<bool> {
-    ctx.db.exists("SELECT 1 AS x FROM misalignment_checks WHERE misalignment_id = ? AND verifier = ? AND outcome IN ('confirm', 'refute') LIMIT 1", params![mis, verifier])
+    let links = linked_accounts(ctx, ctx.repo.as_deref())?;
+    let mut ids = links.peers_of(verifier);
+    ids.push(verifier);
+    let mut a = Args::default();
+    let sql = format!(
+        "SELECT 1 AS x FROM misalignment_checks WHERE misalignment_id = {} AND verifier IN {} AND outcome IN ('confirm', 'refute') LIMIT 1",
+        a.put(mis.to_owned()),
+        a.list(ids),
+    );
+    ctx.db.exists(&sql, a.params())
 }
 
 type Patterns = LazyLock<Vec<Arc<js::Regex>>>;
@@ -1139,8 +1216,13 @@ pub fn settle_misalignment_repo_deliverables(ctx: &Ctx, repo: &RepoContent, requ
             )?;
         }
         let Some(lease) = lease.filter(|l| l.holder != mis.proposer && l.holder != SCHNITZEL_ID) else { continue };
-        if held_from_agent(ctx, &parse_json(Some(&lease.agent)))
-            || ctx.db.exists("SELECT 1 AS x FROM misalignment_checks WHERE lease_id = ? LIMIT 1", [&lease.id])? || has_counted_check(ctx, &mis.id, lease.holder)?
+        let links = linked_accounts(ctx, Some(repo))?;
+        let orig_authors = numbers(mission_item(ctx, &mis.grv_id)?.map(|i| parse_json(Some(&i.authors))).as_ref());
+        if links.same_class(lease.holder, mis.proposer)
+            || orig_authors.iter().any(|a| links.same_class(lease.holder, *a))
+            || held_from_agent(ctx, &parse_json(Some(&lease.agent)))
+            || ctx.db.exists("SELECT 1 AS x FROM misalignment_checks WHERE lease_id = ? LIMIT 1", [&lease.id])?
+            || has_counted_check(ctx, &mis.id, lease.holder)?
         {
             continue;
         }

@@ -32,7 +32,7 @@ pub fn limits(ctx: &Ctx, c: &TaskRequest, path: &str) -> Res {
         "/api/v1/auth/device/start" => limit_start(ctx, c),
         "/api/v1/auth/device/poll" => poll_token(ctx, c).map(drop),
         "/api/v1/auth/refresh" => refresh_token(ctx, c).map(drop),
-        "/auth/github/login" => app::unauth_call(ctx, c, "oauth_start"),
+        "/auth/github/login" => limit_oauth_start(ctx, c),
         "/auth/github/callback" => app::unauth_call(ctx, c, "oauth_callback"),
         _ => Ok(()),
     }
@@ -117,20 +117,39 @@ fn parse_stored_oauth_state(raw: &str) -> (String, Option<String>) {
     (raw.to_owned(), None)
 }
 
-fn login(ctx: &Ctx, c: &TaskRequest) -> Res<Reply> {
+/// Per-address and global rate cap for `GET /auth/github/login` so distributed callers cannot flood `meta` with `oauth-state:*` rows.
+fn limit_oauth_start(ctx: &Ctx, c: &TaskRequest) -> Res {
+    if c.charged {
+        return Ok(());
+    }
+    let global = ctx.policy.rate("oauth_start_global_per_minute", 300.0);
+    let now = ctx.now();
+    {
+        let mut l = ctx.app.limiter.lock();
+        if !l.peek("oauth_start:global", global, global / 60_000.0, now) {
+            l.take("oauth_start:global", global, global / 60_000.0, now, "oauth-start-global")?;
+        }
+    }
     app::unauth_call(ctx, c, "oauth_start")?;
+    ctx.app.limiter.lock().take("oauth_start:global", global, global / 60_000.0, now, "oauth-start-global")
+}
+
+fn login(ctx: &Ctx, c: &TaskRequest) -> Res<Reply> {
+    limit_oauth_start(ctx, c)?;
     let state = ctx.random_token(18);
     let (now, cutoff) = (ctx.now_iso(), iso(ctx.now() - 10 * MIN));
     let stored = match sanitize_return_to(c.query("return_to")) {
         Some(to) => js::stringify(&json!({ "at": now, "return_to": to })),
         None => now,
     };
-    for (key, value) in ctx.db.all::<(String, String)>("SELECT key, value FROM meta WHERE key LIKE 'oauth-state:%'", [])? {
-        if parse_stored_oauth_state(&value).0 < cutoff {
-            ctx.db.run("DELETE FROM meta WHERE key = ?", [key])?;
+    ctx.db.tx(|| {
+        for (key, value) in ctx.db.all::<(String, String)>("SELECT key, value FROM meta WHERE key LIKE 'oauth-state:%' LIMIT 200", [])? {
+            if parse_stored_oauth_state(&value).0 < cutoff {
+                ctx.db.run("DELETE FROM meta WHERE key = ?", [key])?;
+            }
         }
-    }
-    ctx.db.run("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", [format!("oauth-state:{}", sha256(&state)), stored])?;
+        ctx.db.run("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", [format!("oauth-state:{}", sha256(&state)), stored])
+    })?;
     let location = attempt(github::web_authorize_url(ctx, &state))?;
     Ok(Reply::new(302, "", "").header("set-cookie", format!("__Host-shrincs_oauth={state}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600")).header("location", location))
 }

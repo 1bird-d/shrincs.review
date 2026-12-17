@@ -5,8 +5,8 @@
 //! see where their model is productive before they claim anything.
 pub use crate::util::GUARDRAIL_REASON;
 use crate::{
-    checker::text::locale_cmp, context::Ctx, db::{AnyCell, FromRow, Row}, graveyard_mission::MISALIGNMENT_SUFFIX, js, leases::LeaseRow, ops::{LedgerInput, post_ledger},
-    people::{on_probation, person_row}, util::{Res, parse_json, parse_json_or},
+    checker::text::locale_cmp, context::Ctx, db::{AnyCell, FromRow, Row}, graveyard_mission::MISALIGNMENT_SUFFIX, js, leases::LeaseRow, linked_accounts::linked_accounts, ops::{LedgerInput, post_ledger},
+    people::{on_probation, person_row}, util::{Res, parse_json, parse_json_or, strings},
 };
 use indexmap::{IndexMap, IndexSet};
 use rusqlite::params;
@@ -31,6 +31,8 @@ pub struct GuardrailPolicy {
     pub hold_after_releases: f64,
     /// A held task is not issued to an agent whose declared model (or a subagent's) matches this. With its source.
     pub held_from: Option<(String, Arc<js::Regex>)>,
+    /// Task kinds excluded from automatic release-based guardrail holds (SEC-15: `finding-review`).
+    pub exclude_kinds: Vec<String>,
 }
 
 impl GuardrailPolicy {
@@ -54,12 +56,17 @@ pub fn guardrail_policy(ctx: &Ctx) -> GuardrailPolicy {
         let (source, re) = js::regex(pattern, "i").map_or_else(|| (HELD_FROM_DEFAULT, js::regex(HELD_FROM_DEFAULT, "i").unwrap()), |re| (pattern, re));
         (js::regex_source(source), re)
     });
+    let exclude_kinds = match ctx.policy.at(&key("exclude_kinds")) {
+        Some(v) if v.is_array() => strings(Some(v)),
+        _ => vec!["finding-review".into()],
+    };
     GuardrailPolicy {
         centipoints: whole(ctx.policy.number(&["points", "guardrail_release"], 0.0), 0.0),
         pay_per_person_per_day: whole(ctx.policy.number(&key("pay_per_person_per_day"), 3.0), 3.0),
         note_required: ctx.policy.at(&key("note_required")) != Some(&Value::Bool(false)),
         hold_after_releases: whole(ctx.policy.number(&key("hold_after_releases"), 1.0), 1.0),
         held_from,
+        exclude_kinds,
     }
 }
 
@@ -70,21 +77,26 @@ pub fn held_from_agent(ctx: &Ctx, agent: &Value) -> bool {
 
 crate::row! {
     pub struct GuardrailReleaseHolderRow {
-        pub task: String, pub holder: i64, pub agent: Option<String>, pub probation_started: Option<String>, pub suspended_reason: Option<String>,
+        pub task: String, pub task_kind: String, pub holder: i64, pub agent: Option<String>, pub probation_started: Option<String>, pub suspended_reason: Option<String>,
     }
 }
 
-const RELEASES_SQL: &str = "SELECT l.task, l.holder, l.agent, p.probation_started, p.suspended_reason
+const RELEASES_SQL: &str = "SELECT l.task, COALESCE(t.kind, l.kind) AS task_kind, l.holder, l.agent, p.probation_started, p.suspended_reason
     FROM leases l
+    LEFT JOIN tasks t ON t.id = l.task
     LEFT JOIN people p ON p.id = l.holder
     WHERE l.state = 'released' AND l.release_reason = 'guardrail'";
 
 /// `on_probation`: whether the holder is on probation now, whatever start is stored.
 pub fn release_qualifies_for_hold(pol: &GuardrailPolicy, r: &GuardrailReleaseHolderRow, on_probation: bool) -> bool {
-    !on_probation && r.suspended_reason.as_ref().is_none_or(String::is_empty) && (pol.held_from.is_none() || pol.matches(&parse_json(r.agent.as_deref())))
+    !on_probation
+        && r.suspended_reason.as_ref().is_none_or(String::is_empty)
+        && !pol.exclude_kinds.iter().any(|k| k == &r.task_kind)
+        && (pol.held_from.is_none() || pol.matches(&parse_json(r.agent.as_deref())))
 }
 
 /// `heldTaskIdsFromReleases` of `withEffectiveGuardrailProbation`: the probation in force counts, not the stored start.
+/// Linked/clustered accounts count as at most one independent holder per task (SEC-15 / SEC-29).
 pub fn held_task_ids_from_releases(ctx: &Ctx, pol: &GuardrailPolicy, rows: &[GuardrailReleaseHolderRow]) -> Res<IndexSet<String>> {
     let mut by_task: IndexMap<&str, HashSet<i64>> = IndexMap::new();
     let mut probation: HashMap<i64, bool> = HashMap::new();
@@ -103,7 +115,11 @@ pub fn held_task_ids_from_releases(ctx: &Ctx, pol: &GuardrailPolicy, rows: &[Gua
             }
         }
     }
-    Ok(by_task.into_iter().filter(|(_, holders)| holders.len() as f64 >= pol.hold_after_releases).map(|(task, _)| task.to_owned()).collect())
+    if by_task.is_empty() {
+        return Ok(IndexSet::new());
+    }
+    let links = linked_accounts(ctx, ctx.repo.as_deref())?;
+    Ok(by_task.into_iter().filter(|(_, holders)| links.independent_count(holders.iter().copied()) as f64 >= pol.hold_after_releases).map(|(task, _)| task.to_owned()).collect())
 }
 
 /// Tasks on hold: at least `hold_after_releases` distinct non-probation/non-suspended holders whose declared agent
@@ -125,6 +141,12 @@ pub fn guardrail_held_task_ids(ctx: &Ctx) -> Res<IndexSet<String>> {
 pub struct HeldByReleases(pub IndexSet<String>);
 pub fn held_by_releases(ctx: &Ctx, pol: &GuardrailPolicy) -> Res<Arc<HeldByReleases>> {
     ctx.once_for_all(|| held_task_ids_from_releases(ctx, pol, &ctx.db.all(RELEASES_SQL, [])?).map(HeldByReleases))
+}
+
+/// `held_by_releases`, read for these tasks only.
+pub fn held_by_releases_among(ctx: &Ctx, pol: &GuardrailPolicy, tasks: &[&str]) -> Res<IndexSet<String>> {
+    let sql = format!("{RELEASES_SQL} AND l.task IN (SELECT value FROM json_each(?))");
+    held_task_ids_from_releases(ctx, pol, &ctx.db.all(&sql, [js::stringify(&json!(tasks))])?)
 }
 
 pub fn is_guardrail_held(ctx: &Ctx, task: &str) -> Res<bool> {
@@ -236,7 +258,7 @@ pub fn settle_guardrail_release(ctx: &Ctx, l: &LeaseRow, request_id: &str) -> Re
     if ctx.db.count("SELECT COUNT(*) AS n FROM ledger WHERE person = ? AND event = ? AND at >= ?", params![l.holder, GUARDRAIL_EVENT, day])? as f64 >= pol.pay_per_person_per_day {
         return unpaid("daily-cap");
     }
-    let entry = LedgerInput { person: l.holder, centipoints: pol.centipoints, event: GUARDRAIL_EVENT.into(), subject: l.id.clone(), agent: parse_json(Some(&l.agent)) };
+    let entry = LedgerInput { person: l.holder, centipoints: pol.centipoints, event: GUARDRAIL_EVENT.into(), subject: l.id.clone(), agent: parse_json(Some(&l.agent)), reversal_reason: None };
     post_ledger(ctx, &entry, "system:dispatcher", request_id, None)?;
     Ok(GuardrailSettlement { paid: pol.centipoints, unpaid: None })
 }

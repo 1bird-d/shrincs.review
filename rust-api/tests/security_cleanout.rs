@@ -101,7 +101,7 @@ fn issue_58284_repriced_finding_refuted_not_double_counted_in_precision_or_proba
     seed_person(&ctx, person, "reprice-tester");
 
     let post = |cp: f64, event: &str, subject: &str, reverses: Option<i64>| -> i64 {
-        post_ledger(&ctx, &LedgerInput { person, centipoints: cp, event: event.into(), subject: subject.into(), agent: Value::Null }, "system:settle", "t", reverses).unwrap()
+        post_ledger(&ctx, &LedgerInput { person, centipoints: cp, event: event.into(), subject: subject.into(), agent: Value::Null, reversal_reason: None }, "system:settle", "t", reverses).unwrap()
     };
 
     // 4 accepted findings (3,600 cp) + 1 refuted finding repriced from -400 -> +400 reconcile-adjust -> -600 (net 3,000 cp).
@@ -136,7 +136,7 @@ fn issue_58284_repriced_finding_refuted_not_double_counted_in_precision_or_proba
     set_now(&env, t0);
     let p_orig = post_ledger(
         &ctx,
-        &LedgerInput { person: prob_person, centipoints: -600.0, event: "finding-refuted".into(), subject: "FND-000099".into(), agent: Value::Null },
+        &LedgerInput { person: prob_person, centipoints: -600.0, event: "finding-refuted".into(), subject: "FND-000099".into(), agent: Value::Null, reversal_reason: None },
         "system:settle",
         "t1",
         None,
@@ -146,7 +146,7 @@ fn issue_58284_repriced_finding_refuted_not_double_counted_in_precision_or_proba
     set_now(&env, t0 + 8 * DAY);
     post_ledger(
         &ctx,
-        &LedgerInput { person: prob_person, centipoints: 600.0, event: "reconcile-adjust".into(), subject: "FND-000099".into(), agent: Value::Null },
+        &LedgerInput { person: prob_person, centipoints: 600.0, event: "reconcile-adjust".into(), subject: "FND-000099".into(), agent: Value::Null, reversal_reason: None },
         "system:settle",
         "t2",
         Some(p_orig),
@@ -154,7 +154,7 @@ fn issue_58284_repriced_finding_refuted_not_double_counted_in_precision_or_proba
     .unwrap();
     post_ledger(
         &ctx,
-        &LedgerInput { person: prob_person, centipoints: -800.0, event: "finding-refuted".into(), subject: "FND-000099".into(), agent: Value::Null },
+        &LedgerInput { person: prob_person, centipoints: -800.0, event: "finding-refuted".into(), subject: "FND-000099".into(), agent: Value::Null, reversal_reason: None },
         "system:settle",
         "t3",
         None,
@@ -235,7 +235,7 @@ fn issue_61385_stuck_state_closed_pr_duplicate_progress_notes_and_progress_cap()
 
     // 4. Hard upper ceiling on progress notes prevents unbounded DB/audit bloat.
     let existing = ctx.db.count("SELECT COUNT(*) FROM notes WHERE lease = ? AND type = 'progress'", [&lease_id]).unwrap();
-    for i in existing..120 {
+    for i in existing..200 {
         ctx.db
             .run(
                 "INSERT INTO notes (lease, task, author, type, content, flags, at) VALUES (?, 'TASK-613850', ?, 'progress', ?, '[]', ?)",
@@ -245,7 +245,7 @@ fn issue_61385_stuck_state_closed_pr_duplicate_progress_notes_and_progress_cap()
     }
     let err = post_note(&ctx, person, &lease_id, &obj(json!({ "type": "progress", "content": "One note too many." })), "n-cap").unwrap_err();
     let Error::Api(api) = err else { panic!("expected ApiError, got {err:?}") };
-    assert_eq!(api.reason.as_deref(), Some("notes-per-lease"));
+    assert_eq!(api.reason.as_deref(), Some("progress-notes-per-lease"));
 }
 
 // ---------------------------------------------------------------- #48696

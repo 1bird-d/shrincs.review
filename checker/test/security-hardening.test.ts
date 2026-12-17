@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAutoReviewOutput } from "../src/auto-review.ts";
+import { designationEffect, designationRequiresConfirmation, isProofRelated, parseAutoReviewOutput } from "../src/auto-review.ts";
 import { deriveAll, deriveFinding, type DeriveContext } from "../src/derive.ts";
 import { FrontMatterError, parseFrontMatter } from "../src/frontmatter.ts";
 import { indexRepo } from "../src/graph.ts";
@@ -361,5 +361,57 @@ it("SEC-R2-01: the stated-license parse is linear and keeps dotted licence versi
     expect(checkPaths("area-review", [{ path: "findings/FND-000042/finding.md", status: "added" }], policy, { deliverable: true }).map((i) => i.rule)).toEqual(["paths.not-allowed"]);
     expect(checkPaths("area-review", [{ path: "findings/coverage/COV-x.md", status: "added" }], policy, { deliverable: true })).toEqual([]);
     expect(checkPaths("area-review", evidence, policy, { finding: "FND-000042" })).toEqual([]);
+  });
+
+  it("SEC-37: blocks tab-after-colon duplicate keys, YAML special floats, and loose closing front-matter fences", () => {
+    // Tab after colon in sequence item must not bypass duplicate-key detection under Bun.YAML.parse
+    expect(() => parseFrontMatter("---\nid: FND-000001\nlinks:\n  - type:\tabout\n    type: refutes\n---\nbody\n", "tab-dup.md")).toThrow(FrontMatterError);
+    expect(() => parseFrontMatter('---\nid: FND-000001\nlinks:\n  - "type":\tabout\n    type: refutes\n---\nbody\n', "quoted-tab-dup.md")).toThrow(FrontMatterError);
+    expect(() => parseFrontMatter('---\nid: FND-000001\nlinks:\n  - "a:b": first\n    "a:b": second\n---\nbody\n', "quoted-colon-dup.md")).toThrow(FrontMatterError);
+
+    // YAML 1.2 core schema special float literals fall back to strict `yaml` parser consistently
+    for (const [lit, expected] of [
+      [".inf", Infinity], [".Inf", Infinity], [".INF", Infinity],
+      ["+.inf", Infinity], ["-.inf", -Infinity], ["-.INF", -Infinity],
+    ] as const) {
+      expect(parseFrontMatter(`---\nval: ${lit}\n---\n`, "inf.md").data.val).toBe(expected);
+      expect(parseFrontMatter(`---\nvals: [${lit}]\n---\n`, "inf-seq.md").data.vals).toEqual([expected]);
+    }
+    for (const lit of [".nan", ".NaN", ".NAN"] as const) {
+      expect(Number.isNaN(parseFrontMatter(`---\nval: ${lit}\n---\n`, "nan.md").data.val)).toBe(true);
+      const arr = parseFrontMatter(`---\nvals: [${lit}]\n---\n`, "nan-seq.md").data.vals as unknown[];
+      expect(Number.isNaN(arr[0])).toBe(true);
+    }
+
+    // Closing fence must be `\n---` followed only by optional spaces/tabs and newline or EOF
+    expect(() => parseFrontMatter("---\nid: FND-000001\n---trailing\nbody\n", "loose-fence.md")).toThrow(/unterminated front matter/);
+    expect(() => parseFrontMatter("---\nid: FND-000001\n---trailing", "loose-fence-eof.md")).toThrow(/unterminated front matter/);
+    expect(parseFrontMatter("---\nid: FND-000001\n---  \t \nbody\n", "trailing-ws-fence.md")).toEqual({
+      data: { id: "FND-000001" },
+      body: "body\n",
+    });
+    expect(parseFrontMatter("---\nid: FND-000001\n---", "eof-fence.md")).toEqual({
+      data: { id: "FND-000001" },
+      body: "",
+    });
+  });
+
+  it("SEC-09 / SEC-10 / SEC-11: PRF-* prover rule, high/critical duplicate+downgrade confirmation, and deterministic TVS/ADP execution verification", () => {
+    expect(isProofRelated({ id: "PRF-000001" })).toBe(true);
+    expect(isProofRelated({ id: "CON-000001" })).toBe(false);
+
+    expect(designationEffect("finding", "medium", "valid", { object: "FND-000001", claimedSeverity: "high" })).toBe("provisional");
+    expect(designationEffect("finding", null, "duplicate", { object: "FND-000002", claimedSeverity: "high" })).toBe("provisional");
+    // What was decided before these rules stays decided; everything designated since carries effect "provisional".
+    expect(designationRequiresConfirmation({ object: "FND-000001", verdict: "valid", severity: "medium", effect: "decides" }, "high")).toBe(false);
+    expect(designationRequiresConfirmation({ object: "FND-000002", verdict: "duplicate", severity: null, effect: "decides" }, "critical")).toBe(false);
+    expect(designationRequiresConfirmation({ object: "FND-000002", verdict: "duplicate", severity: null, effect: "provisional" }, "critical")).toBe(true);
+
+    expect(designationEffect("object", null, "valid", { object: "TVS-000001", confidence: 0.99, reasoning: "All clean.", executionVerified: false })).toBe("provisional");
+    expect(designationEffect("object", null, "valid", { object: "ADP-000001", confidence: 0.99, reasoning: "All clean.", executionVerified: false })).toBe("provisional");
+    expect(designationEffect("object", null, "valid", { object: "TVS-000001", confidence: 0.99, reasoning: "All clean.", executionVerified: true })).toBe("decides");
+    expect(designationRequiresConfirmation({ object: "TVS-000001", verdict: "valid", severity: null, effect: "decides", confidence: 1.0, unverified_execution: false })).toBe(false);
+    expect(designationRequiresConfirmation({ object: "TVS-000001", verdict: "valid", severity: null, effect: "provisional", confidence: 1.0, unverified_execution: false })).toBe(true);
+    expect(designationRequiresConfirmation({ object: "TVS-000001", verdict: "valid", severity: null, effect: "decides", confidence: 1.0, unverified_execution: false, execution_verified: true })).toBe(false);
   });
 });

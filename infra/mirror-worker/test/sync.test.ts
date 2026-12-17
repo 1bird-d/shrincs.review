@@ -1,7 +1,23 @@
+import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { MirrorsConfig } from "../../../checker/src/mirrors.ts";
+import {
+  filterTrustedOpenMirrorItems,
+  gitHubAuthEnv as proposalsGitHubAuthEnv,
+  resolveMirrorCacheBase as proposalsCacheBase,
+} from "../../../scripts/ops/mirror-proposals.ts";
+import { gitHubAuthEnv as syncGitHubAuthEnv } from "../../../scripts/ops/mirror-sync.ts";
+import { createGitHubMirrorAdapter } from "../src/runtime.ts";
 import { loadMirrorSyncStatus, persistMirrorSyncState, type DdbAttributeValue, type DdbStateClient } from "../src/state.ts";
-import { runMirrorSyncCycle, type MirrorGitHubAdapter } from "../src/sync.ts";
+import {
+  extractMirrorProposalSlug,
+  isCuratedMirrorIssue,
+  runMirrorSyncCycle,
+  type ExistingMirrorIssue,
+  type MirrorGitHubAdapter,
+} from "../src/sync.ts";
 
 const CFG: MirrorsConfig = {
   version: 1,
@@ -369,5 +385,452 @@ describe("mirror-worker clean sync & F5/jargon-gated publisher", () => {
     });
     expect(loaded.recentRuns).toHaveLength(1);
     expect(loaded.recentRuns[0]!.trigger).toBe("eventbridge.6h");
+  });
+
+  it("filters listPublishedFindingIds and ensureWelcomeIssue strictly to mirror bot items and same-repo PRs (SEC-13)", async () => {
+    const mirrorRepo = "shrincsnet/review-libshrincs";
+    const createdIssues: Array<{ title: string; body: string }> = [];
+    const patchedIssues: Array<{ url: string; body: unknown }> = [];
+
+    const adapter = createGitHubMirrorAdapter({
+      getToken: async () => "ghs_test_token",
+      fetchFn: (async (input, init) => {
+        const url = String(input);
+        const method = init?.method ?? "GET";
+        if (method === "GET" && url.includes(`/repos/${mirrorRepo}/issues?state=open&per_page=30`)) {
+          return new Response(
+            JSON.stringify([
+              // Spoofed welcome issue opened by external user
+              { number: 1, title: "Start Here: How to Browse Findings & Give Feedback", body: "evil", user: { login: "attacker" } },
+              // Spoofed PR with same title opened by bot (not an issue)
+              {
+                number: 2,
+                title: "Start Here: How to Browse Findings & Give Feedback",
+                body: "pr",
+                user: { login: "shrincs-mirror-bot[bot]" },
+                pull_request: { url: "..." },
+              },
+            ]),
+            { status: 200 },
+          );
+        }
+        if (method === "POST" && url.endsWith(`/repos/${mirrorRepo}/issues`)) {
+          const parsed = JSON.parse(String(init?.body ?? "{}")) as { title: string; body: string };
+          createdIssues.push(parsed);
+          return new Response(JSON.stringify({ number: 3, html_url: `https://github.com/${mirrorRepo}/issues/3` }), { status: 201 });
+        }
+        if (method === "PATCH" && url.includes(`/repos/${mirrorRepo}/issues/`)) {
+          patchedIssues.push({ url, body: JSON.parse(String(init?.body ?? "{}")) });
+          return new Response(JSON.stringify({ ok: true }), { status: 200 });
+        }
+        if (method === "GET" && url.includes(`/repos/${mirrorRepo}/issues?state=all`)) {
+          return new Response(
+            JSON.stringify([
+              // Legit bot issue
+              {
+                number: 10,
+                title: "Legit finding",
+                state: "open",
+                html_url: `https://github.com/${mirrorRepo}/issues/10`,
+                user: { login: "shrincs-mirror-bot[bot]" },
+                body: "<!-- shrincs-finding-id: FND-000010 -->",
+                labels: [{ name: "severity: high" }],
+              },
+              // Attacker-opened issue trying to suppress FND-000011 and outrank FND-000010 via PR
+              {
+                number: 11,
+                title: "Attacker suppression issue",
+                state: "open",
+                html_url: `https://github.com/${mirrorRepo}/issues/11`,
+                user: { login: "external-attacker" },
+                body: "<!-- shrincs-finding-id: FND-000011 -->",
+              },
+              // Attacker fork PR trying to hijack FND-000010
+              {
+                number: 12,
+                title: "Attacker fork PR",
+                state: "open",
+                html_url: `https://github.com/${mirrorRepo}/pull/12`,
+                user: { login: "external-attacker" },
+                pull_request: { url: "..." },
+                body: "<!-- shrincs-finding-id: FND-000010 -->",
+              },
+              // Same-repo bot PR (valid)
+              {
+                number: 13,
+                title: "Bot fix PR",
+                state: "open",
+                html_url: `https://github.com/${mirrorRepo}/pull/13`,
+                user: { login: "shrincs-mirror-bot[bot]" },
+                pull_request: { url: "..." },
+                body: "<!-- shrincs-finding-id: FND-000013 -->",
+              },
+              // Foreign-fork PR even if authored by bot login (must be rejected)
+              {
+                number: 14,
+                title: "Foreign fork PR",
+                state: "open",
+                html_url: `https://github.com/${mirrorRepo}/pull/14`,
+                user: { login: "shrincs-mirror-bot[bot]" },
+                pull_request: { url: "..." },
+                body: "<!-- shrincs-finding-id: FND-000014 -->",
+              },
+              // Closed bot issue closed by spoofed username containing substring shrincs-mirror-bot
+              {
+                number: 15,
+                title: "Closed by spoofed user",
+                state: "closed",
+                html_url: `https://github.com/${mirrorRepo}/issues/15`,
+                user: { login: "shrincs-mirror-bot[bot]" },
+                closed_by: { login: "evil-shrincs-mirror-bot" },
+                body: "<!-- shrincs-finding-id: FND-000015 -->",
+              },
+            ]),
+            { status: 200 },
+          );
+        }
+        if (method === "GET" && url.includes(`/repos/${mirrorRepo}/pulls?state=all`)) {
+          return new Response(
+            JSON.stringify([
+              { number: 13, user: { login: "shrincs-mirror-bot[bot]" }, head: { repo: { full_name: mirrorRepo } } },
+              { number: 14, user: { login: "shrincs-mirror-bot[bot]" }, head: { repo: { full_name: "attacker/review-libshrincs" } } },
+            ]),
+            { status: 200 },
+          );
+        }
+        throw new Error(`Unexpected fetch: ${method} ${url}`);
+      }) as typeof fetch,
+    });
+
+    // Welcome issue must ignore attacker's issue #1 and bot PR #2, creating a clean bot-authored issue #3
+    const welcome = await adapter.ensureWelcomeIssue(mirrorRepo, "Start Here: How to Browse Findings & Give Feedback", "clean body");
+    expect(welcome).toEqual({ number: 3, created: true });
+    expect(createdIssues).toHaveLength(1);
+    expect(patchedIssues).toHaveLength(0);
+
+    // listPublishedFindingIds must only keep bot issues (#10, #15) and same-repo bot PR (#13)
+    const published = await adapter.listPublishedFindingIds(mirrorRepo);
+    expect([...published.keys()].sort()).toEqual(["FND-000010", "FND-000013", "FND-000015"]);
+    expect(published.get("FND-000010")?.number).toBe(10);
+    expect(published.get("FND-000010")?.kind).toBe("issue");
+    expect(published.get("FND-000013")?.number).toBe(13);
+    expect(published.get("FND-000013")?.kind).toBe("fix-pr");
+    expect(published.get("FND-000015")?.closedByBot).toBe(false);
+  });
+
+  it("filters mirror-proposals open items to bot-authored + same-repo PRs and keeps git creds & caches secure (SEC-13, SEC-40c)", () => {
+    const mirrorRepo = "shrincsnet/review-libshrincs";
+    const items = filterTrustedOpenMirrorItems(
+      mirrorRepo,
+      [
+        {
+          number: 1,
+          title: "Bot decision",
+          state: "open",
+          html_url: `https://github.com/${mirrorRepo}/issues/1`,
+          user: { login: "shrincs-mirror-bot[bot]" },
+          body: "<!-- shrincs-finding-id: FND-000101 -->\n<!-- shrincs-proposal-slug: decision/test -->",
+          labels: [{ name: "type: design-decision" }],
+        },
+        {
+          number: 2,
+          title: "Attacker issue",
+          state: "open",
+          html_url: `https://github.com/${mirrorRepo}/issues/2`,
+          user: { login: "public-attacker" },
+          body: "<!-- shrincs-finding-id: FND-000102 -->\n<!-- shrincs-proposal-slug: proposal/poison -->",
+        },
+        {
+          number: 3,
+          title: "Bot same-repo PR",
+          state: "open",
+          html_url: `https://github.com/${mirrorRepo}/pull/3`,
+          user: { login: "shrincs-mirror-bot[bot]" },
+          pull_request: { url: "..." },
+          body: "<!-- shrincs-finding-id: FND-000103 -->\n<!-- shrincs-proposal-slug: proposal/fix-ok -->",
+        },
+        {
+          number: 4,
+          title: "Foreign fork PR",
+          state: "open",
+          html_url: `https://github.com/${mirrorRepo}/pull/4`,
+          user: { login: "shrincs-mirror-bot[bot]" },
+          pull_request: { url: "..." },
+          body: "<!-- shrincs-finding-id: FND-000104 -->\n<!-- shrincs-proposal-slug: proposal/fork-poison -->",
+        },
+      ],
+      new Map([
+        [3, { number: 3, user: { login: "shrincs-mirror-bot[bot]" }, head: { repo: { full_name: mirrorRepo } } }],
+        [4, { number: 4, user: { login: "shrincs-mirror-bot[bot]" }, head: { repo: { full_name: "evil/review-libshrincs" } } }],
+      ]),
+    );
+    expect(items.map((it) => it.number)).toEqual([1, 3]);
+
+    // Verify GIT_CONFIG_* extraheader encoding matches infra/train/src/github.ts
+    const expectedBasic = Buffer.from("x-access-token:ghs_secret123").toString("base64");
+    for (const auth of [proposalsGitHubAuthEnv("ghs_secret123"), syncGitHubAuthEnv("ghs_secret123")]) {
+      expect(auth).toEqual({
+        GIT_CONFIG_COUNT: "1",
+        GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader",
+        GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${expectedBasic}`,
+      });
+    }
+
+    // Verify private 0700 cache base under XDG_CACHE_HOME
+    const xdgRoot = mkdtempSync(join(tmpdir(), "shrincs-xdg-test-"));
+    try {
+      const cacheBase = proposalsCacheBase({ XDG_CACHE_HOME: xdgRoot });
+      expect(cacheBase).toBe(join(xdgRoot, "shrincs-mirror"));
+      expect(statSync(cacheBase).mode & 0o777).toBe(0o700);
+    } finally {
+      rmSync(xdgRoot, { recursive: true, force: true });
+    }
+
+    // Static regression check: none of the ops mirror scripts embed tokens in git URLs or write predictable /dev/shm/*.json files
+    const repoRoot = resolve(import.meta.dirname, "..", "..", "..");
+    for (const rel of ["scripts/ops/mirror-sync.ts", "scripts/ops/mirror-proposals.ts", "scripts/ops/mirror-onboard.ts"]) {
+      const src = readFileSync(join(repoRoot, rel), "utf8");
+      expect(src).not.toMatch(/https:\/\/x-access-token:/);
+      expect(src).not.toMatch(/\/dev\/shm\/(?:broker|prop-broker|onboard-broker)-/);
+      expect(src).not.toMatch(/["']\/tmp\/shrincs-/);
+    }
+  });
+
+  it("detects curated proposals via shrincs-proposal-slug, type: design-decision label, or multiple finding IDs", () => {
+    expect(extractMirrorProposalSlug("body\n<!-- shrincs-proposal-slug: decision/empty-store -->")).toBe("decision/empty-store");
+    expect(isCuratedMirrorIssue({ body: "<!-- shrincs-proposal-slug: decision/foo -->\n<!-- shrincs-finding-id: FND-000001 -->" })).toBe(true);
+    expect(isCuratedMirrorIssue({ body: "<!-- shrincs-finding-id: FND-000001 -->", labels: ["severity: low", "type: design-decision"] })).toBe(true);
+    expect(isCuratedMirrorIssue({ body: "<!-- shrincs-finding-ids: FND-000001, FND-000002 -->" })).toBe(true);
+    expect(isCuratedMirrorIssue({ body: "<!-- shrincs-finding-id: FND-000001 -->", labels: ["severity: low", "type: bug"] })).toBe(false);
+  });
+
+  it("protects curated Decision Issues and curated Draft PRs from single-finding overwrite and premature closure", async () => {
+    const closed: Array<{ number: number; comment: string }> = [];
+    const updated: Array<{ number: number; title: string; body: string }> = [];
+    const reopened: Array<{ number: number }> = [];
+    const apiEvents: Array<{ finding_id: string; state: string; github_number: number }> = [];
+
+    const multiDecision: ExistingMirrorIssue = {
+      number: 17,
+      url: "https://github.com/shrincsnet/review-libshrincs/issues/17",
+      kind: "issue",
+      state: "open",
+      title: "Decide fallback policy for malformed headers",
+      body: [
+        "**Should malformed headers fail closed or return None?**",
+        "",
+        "<!-- shrincs-finding-ids: FND-070001, FND-070002 -->",
+        "<!-- shrincs-finding-id: FND-070001 -->",
+        "<!-- shrincs-proposal-slug: decision/header-policy -->",
+      ].join("\n"),
+      labels: ["severity: high", "type: design-decision"],
+    };
+
+    const allDroppedDecision: ExistingMirrorIssue = {
+      number: 18,
+      url: "https://github.com/shrincsnet/review-libshrincs/issues/18",
+      kind: "issue",
+      state: "open",
+      title: "Retired grouped decision",
+      body: [
+        "**Retired question**",
+        "",
+        "<!-- shrincs-finding-ids: FND-070010, FND-070011 -->",
+        "<!-- shrincs-proposal-slug: decision/retired-group -->",
+      ].join("\n"),
+      labels: ["severity: low", "type: design-decision"],
+    };
+
+    const singleSlugDecision: ExistingMirrorIssue = {
+      number: 19,
+      url: "https://github.com/shrincsnet/review-libshrincs/issues/19",
+      kind: "issue",
+      state: "open",
+      title: "Single-finding curated decision",
+      body: "<!-- shrincs-finding-id: FND-070003 -->\n<!-- shrincs-proposal-slug: decision/single-choice -->",
+      labels: ["severity: medium", "type: design-decision"],
+    };
+
+    const curatedDraftPr: ExistingMirrorIssue = {
+      number: 20,
+      url: "https://github.com/shrincsnet/review-libshrincs/pull/20",
+      kind: "draft-pr",
+      state: "open",
+      title: "Validate key length",
+      body: "<!-- shrincs-finding-ids: FND-070004, FND-070005 -->\n<!-- shrincs-proposal-slug: proposal/key-len -->",
+      labels: ["severity: medium", "proposal: code-fix"],
+    };
+
+    const github: MirrorGitHubAdapter = {
+      syncCleanBaseBranch: async ({ targetCommit }) => ({ syncedCommit: targetCommit, updated: false }),
+      ensureLabels: async () => {},
+      ensureWelcomeIssue: async () => ({ number: 1, created: false }),
+      listPublishedFindingIds: async () =>
+        new Map<string, ExistingMirrorIssue>([
+          ["FND-070001", multiDecision],
+          ["FND-070002", multiDecision],
+          ["FND-070010", allDroppedDecision],
+          ["FND-070011", allDroppedDecision],
+          ["FND-070003", singleSlugDecision],
+          ["FND-070004", curatedDraftPr],
+          ["FND-070005", curatedDraftPr],
+        ]),
+      openIssue: async () => {
+        throw new Error("should not open single-finding issues in curated mode");
+      },
+      openPullRequest: async () => {
+        throw new Error("unexpected PR");
+      },
+      updateIssue: async (_repo, number, title, body) => {
+        updated.push({ number, title, body });
+      },
+      closeIssue: async (_repo, number, comment) => {
+        closed.push({ number, comment });
+      },
+      reopenIssue: async (_repo, number) => {
+        reopened.push({ number });
+      },
+    };
+
+    const res = await runMirrorSyncCycle(
+      {
+        config: {
+          ...CFG,
+          mirrors: [{ ...CFG.mirrors[0]!, publish_mode: "curated" }],
+        },
+        pinsByKey: new Map([
+          [
+            "libshrincs",
+            {
+              pinKey: "libshrincs",
+              sourceRepo: "SHRINCS/libshrincs",
+              branch: "main",
+              commit: "e33b4a62a686330f68b043e1c75ff70deeb8db71",
+            },
+          ],
+        ]),
+        // FND-070001 is still eligible while FND-070002 is NOT -> #17 must stay open & un-overwritten.
+        // FND-070010 and FND-070011 are BOTH ineligible -> #18 must be closed exactly once.
+        // FND-070003 is eligible -> #19 (single-finding curated decision) must NOT be overwritten.
+        // FND-070004 is eligible, FND-070005 is not -> #20 (curated Draft PR) must stay untouched.
+        acceptedFindings: [
+          {
+            findingId: "FND-070001",
+            pinKey: "libshrincs",
+            title: "Header fallback 1",
+            severity: "high",
+            findingType: "ambiguity",
+            summary: "Still eligible.",
+            supportingReviews: 2,
+          },
+          {
+            findingId: "FND-070003",
+            pinKey: "libshrincs",
+            title: "Single curated decision finding",
+            severity: "medium",
+            findingType: "ambiguity",
+            summary: "Still eligible.",
+            supportingReviews: 2,
+          },
+          {
+            findingId: "FND-070004",
+            pinKey: "libshrincs",
+            title: "Draft PR finding 1",
+            severity: "medium",
+            findingType: "impl-bug",
+            summary: "Still eligible.",
+            supportingReviews: 2,
+          },
+        ],
+        siteOrigin: "https://shrincs.review",
+        apiBase: "http://10.42.1.10:8080",
+        internalHmacSecret: "test-secret",
+        reconcile: true,
+      },
+      {
+        github,
+        fetch: (async (_url, init) => {
+          apiEvents.push(JSON.parse(String(init?.body ?? "{}")));
+          return new Response(JSON.stringify({ ok: true }), { status: 200 });
+        }) as typeof fetch,
+      },
+    );
+
+    // Zero curated issues/PRs overwritten in Step B.
+    expect(updated).toEqual([]);
+    expect(reopened).toEqual([]);
+    // #17 stayed open because FND-070001 is still eligible; #18 closed ONCE because both FND-070010 & FND-070011 dropped.
+    expect(closed).toHaveLength(1);
+    expect(closed[0]!.number).toBe(18);
+    expect(closed[0]!.comment).toContain("FND-070010");
+    expect(closed[0]!.comment).toContain("FND-070011");
+    // Both constituent findings of #18 reported as closed to Task API.
+    expect(apiEvents.map((e) => `${e.finding_id}:${e.github_number}:${e.state}`).sort()).toEqual([
+      "FND-070010:18:closed",
+      "FND-070011:18:closed",
+    ]);
+    expect(res.reconciledUpdated).toEqual([]);
+    expect(res.reconciledClosed.map((c) => c.findingId).sort()).toEqual(["FND-070010", "FND-070011"]);
+  });
+
+  it("createGitHubMirrorAdapter.listPublishedFindingIds tags curated issues/PRs with findingIds, proposalSlug, and draft-pr kind", async () => {
+    const adapter = createGitHubMirrorAdapter({
+      getToken: async () => "ghs_test",
+      fetchFn: (async () =>
+        new Response(
+          JSON.stringify([
+            {
+              number: 10,
+              user: { login: "shrincs-mirror-bot[bot]" },
+              title: "Legacy single issue",
+              state: "open",
+              html_url: "https://github.com/shrincsnet/review-libshrincs/issues/10",
+              body: "<!-- shrincs-finding-id: FND-080001 -->",
+              labels: [{ name: "type: bug" }],
+            },
+            {
+              number: 11,
+              user: { login: "shrincs-mirror-bot[bot]" },
+              title: "Curated Decision Issue",
+              state: "open",
+              html_url: "https://github.com/shrincsnet/review-libshrincs/issues/11",
+              body: "<!-- shrincs-finding-ids: FND-080001, FND-080002 -->\n<!-- shrincs-proposal-slug: decision/group-a -->",
+              labels: [{ name: "type: design-decision" }],
+            },
+            {
+              number: 12,
+              user: { login: "shrincs-mirror-bot[bot]" },
+              title: "Curated Draft PR",
+              state: "open",
+              html_url: "https://github.com/shrincsnet/review-libshrincs/pull/12",
+              body: "<!-- shrincs-finding-ids: FND-080003, FND-080004 -->\n<!-- shrincs-proposal-slug: proposal/fix-b -->",
+              labels: [{ name: "proposal: code-fix" }],
+              pull_request: { url: "https://api.github.com/repos/shrincsnet/review-libshrincs/pulls/12" },
+              draft: true,
+              head: { repo: { full_name: "shrincsnet/review-libshrincs" } },
+            },
+          ]),
+          { status: 200, headers: { "content-type": "application/json" } },
+        )) as typeof fetch,
+    });
+
+    const map = await adapter.listPublishedFindingIds("shrincsnet/review-libshrincs");
+    // Curated Decision Issue #11 wins over legacy single issue #10 for FND-080001.
+    expect(map.get("FND-080001")).toMatchObject({
+      number: 11,
+      kind: "issue",
+      curated: true,
+      proposalSlug: "decision/group-a",
+      findingIds: ["FND-080001", "FND-080002"],
+    });
+    expect(map.get("FND-080002")?.number).toBe(11);
+    expect(map.get("FND-080003")).toMatchObject({
+      number: 12,
+      kind: "draft-pr",
+      curated: true,
+      proposalSlug: "proposal/fix-b",
+      findingIds: ["FND-080003", "FND-080004"],
+    });
+    expect(map.get("FND-080004")?.number).toBe(12);
   });
 });

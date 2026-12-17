@@ -10,10 +10,12 @@ import * as Effect from "effect/Effect";
 import * as Random from "effect/Random";
 import * as Schedule from "effect/Schedule";
 import { CachedSecretStore } from "../lib/aws/secrets.ts";
+import { makeLogger } from "../lib/env.ts";
 import { TaskApiClient } from "../lib/task-api.ts";
 import { SessionProvider, sessionSecretArn } from "../orchestrator/session.ts";
 import { BedrockProvider, type ConverseClient, type ConverseOutput } from "../orchestrator/providers.ts";
 import { handle } from "./handler.ts";
+import { decodeCitationBytesAsync } from "./pdf.ts";
 
 export const REQUIRED_ENV = ["TASK_API_BASE", "INTERNAL_HMAC_SECRET_ARN", "AWS_REGION"] as const;
 /**
@@ -109,14 +111,14 @@ const fetchCappedTextOnce = Effect.fnUntraced(function* (url: string, fetchImpl:
       reader.releaseLock();
     })),
   );
-  return yield* Effect.tryPromise({ try: () => readCitationText(reader), catch: (error) => error });
+  return yield* Effect.tryPromise({ try: (signal) => readCitationText(reader, url, signal), catch: (error) => error });
 }, Effect.scoped, Effect.timeoutOrElse({
   duration: CITATION_FETCH_TIMEOUT,
   // Same failure AbortSignal.timeout gave: no status (so it is retried) and the same review note.
   orElse: () => Effect.fail(new DOMException("The operation was aborted due to timeout", "TimeoutError")),
 }));
 
-async function readCitationText(reader: ReadableStreamDefaultReader<Uint8Array>): Promise<string> {
+async function readCitationText(reader: ReadableStreamDefaultReader<Uint8Array>, url: string, signal?: AbortSignal): Promise<string> {
   const chunks: Uint8Array[] = [];
   let total = 0;
   while (true) {
@@ -126,7 +128,9 @@ async function readCitationText(reader: ReadableStreamDefaultReader<Uint8Array>)
     if (total > MAX_FETCH_BYTES) throw new Error(`response exceeds ${MAX_FETCH_BYTES} bytes`);
     chunks.push(value);
   }
-  return Buffer.concat(chunks, total).toString("utf8");
+  // PDF pins arrive as raw bytes (often FlateDecode streams): detect before UTF-8 decoding and extract page text
+  // off the event loop in a worker thread.
+  return decodeCitationBytesAsync(Buffer.concat(chunks, total), url, signal ? { signal } : {});
 }
 
 const citationFetchRetry = Schedule.exponential(250).pipe(
@@ -157,6 +161,26 @@ export function fetchCappedText(url: string, fetchImpl: CitationFetch = fetch): 
 export const TASK_API_TIMEOUT_MS = 25_000;
 export const TASK_API_RETRIES = 4;
 
+const logger = makeLogger({ fn: "auto-reviewer" });
+
+function emitLogLine(line: string): void {
+  if (line.startsWith("ALERT ")) {
+    logger.error(line);
+    return;
+  }
+  try {
+    const parsed = JSON.parse(line) as Record<string, unknown>;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && typeof parsed.msg === "string") {
+      const { msg, ...fields } = parsed;
+      logger.info(msg, fields);
+      return;
+    }
+  } catch {
+    // plain log line
+  }
+  logger.info(line);
+}
+
 let cachedClients: { region: string; base: string; bedrock: BedrockRuntimeClient; secrets: CachedSecretStore; api: TaskApiClient } | undefined;
 
 function getClients(region: string, base: string, secretArn: string) {
@@ -167,7 +191,7 @@ function getClients(region: string, base: string, secretArn: string) {
       base, secret: () => secrets.getString(secretArn),
       timeoutMs: TASK_API_TIMEOUT_MS, retries: TASK_API_RETRIES,
       onPostEventTimeout: ({ phase, retryCount, timeoutMs, elapsedMs }) => {
-        console.warn(JSON.stringify({ msg: "auto_review.report_timeout", phase, retryCount, timeoutMs, elapsedMs }));
+        logger.warn("auto_review.report_timeout", { phase, retryCount, timeoutMs, elapsedMs });
       },
     });
     cachedClients = { region, base, bedrock, secrets, api };
@@ -194,5 +218,6 @@ export async function handler(job: AutoReviewJob): Promise<Record<string, unknow
     report: async (ev) => {
       await api.postEvent(ev, autoReviewDeliveryKey(job));
     },
+    log: emitLogLine,
   });
 }

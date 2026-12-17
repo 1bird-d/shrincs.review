@@ -11,7 +11,7 @@ use crate::{
     },
     context::Ctx, db::{Args, number}, question_match::{QuestionMatchIndex, QuestionScope},
     graveyard_mission::{enroll_graveyard_mission, is_misalignment_task, settle_misalignment_repo_deliverables},
-    implementers::{is_focus_lab_task, is_focus_symposium_task, maybe_spawn_focus_synthesis}, js, latch::OneMaker, linked_accounts::linked_account_not_counted, links,
+    implementers::{is_focus_lab_task, is_focus_symposium_task, maybe_spawn_focus_synthesis}, js, latch::OneMaker, linked_accounts::{linked_account_not_counted, linked_accounts}, links,
     people::{is_badge, is_conflicted, is_implementer_id, person_row, refresh_all_tiers}, settle::settle_ledger,
     util::{Category, Error, MIN, Ms, Object, Res, fail, format_id, iso, numbers, parse_id_number, parse_json, parse_json_or, strings},
     window::{Windowable, place_new_task, task_window, windowed, with_placement},
@@ -740,6 +740,10 @@ pub fn next_id(ctx: &Ctx, prefix: &str) -> Res<String> {
     // Every ID up to the floor is in use: refuse, never hand out an ID in the generated range.
     if prefix == "TASK" && n > GENERATED_TASK_ID_FLOOR {
         return fail(Category::LimitReached, "task-id-range-exhausted");
+    }
+    // Explainer IDs use three digits (`EXP-003` .. `EXP-999`).
+    if prefix == "EXP" && n > 999 {
+        return fail(Category::LimitReached, "exp-id-range-exhausted");
     }
     ctx.db.run("INSERT INTO counters (prefix, next) VALUES (?, ?) ON CONFLICT(prefix) DO UPDATE SET next = excluded.next", params![prefix, n + 1])?;
     Ok(format_id(prefix, n))
@@ -2131,11 +2135,17 @@ fn unlinked_retire_rule(ctx: &Ctx, t: &TaskRow) -> Res<Option<(usize, Vec<String
     let rows = ctx.db.all::<(String, i64)>(
         "SELECT id, holder FROM leases WHERE task = ? AND state = 'released' AND release_reason = 'already-reported' AND COALESCE(ended_at, '') > ? ORDER BY issued_at, id", [&t.id, &reopened],
     )?;
-    let people: HashSet<i64> = rows.iter().map(|r| r.1).collect();
-    if (people.len() as i64) < target || ctx.db.exists("SELECT 1 AS x FROM leases WHERE task = ? AND state = 'active' LIMIT 1", [&t.id])? || has_open_answer(ctx, &t.id)? {
+    // SEC-15 / SEC-29: Count distinct non-cluster / non-linked independent people so sybil accounts in a flagged cluster
+    // cannot pool `already-reported` releases to retire open unanswered questions.
+    let independent = if rows.is_empty() {
+        0
+    } else {
+        linked_accounts(ctx, ctx.repo.as_deref())?.independent_count(rows.iter().map(|r| r.1))
+    };
+    if (independent as i64) < target || ctx.db.exists("SELECT 1 AS x FROM leases WHERE task = ? AND state = 'active' LIMIT 1", [&t.id])? || has_open_answer(ctx, &t.id)? {
         return Ok(None);
     }
-    Ok(Some((people.len(), rows.into_iter().map(|r| r.0).collect())))
+    Ok(Some((independent, rows.into_iter().map(|r| r.0).collect())))
 }
 
 crate::row! {

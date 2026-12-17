@@ -23,11 +23,13 @@ import {
   type MirrorsConfig,
   type PinFrontMatter,
 } from "../../../checker/src/index.ts";
-import type {
-  AcceptedFindingForMirror,
-  ExistingMirrorIssue,
-  MirrorGitHubAdapter,
-  SyncTargetPin,
+import {
+  extractMirrorProposalSlug,
+  isCuratedMirrorIssue,
+  type AcceptedFindingForMirror,
+  type ExistingMirrorIssue,
+  type MirrorGitHubAdapter,
+  type SyncTargetPin,
 } from "./sync.ts";
 
 const SEV_ORDER: Record<string, number> = {
@@ -266,17 +268,29 @@ export function collectAcceptedFindingsFromSnapshot(
   return rows.map((r) => r.item);
 }
 
+export const DEFAULT_MIRROR_BOT_LOGINS = ["shrincs-mirror-bot[bot]"] as const;
+
 export interface GitHubRestAdapterOptions {
   getToken: (mirrorRepo: string) => Promise<string>;
   fetchFn?: typeof fetch;
   apiBase?: string;
   /** Optional git-backed base-branch syncer (used by CLI; Lambda defaults to REST verification). */
   syncBaseBranch?: MirrorGitHubAdapter["syncCleanBaseBranch"];
+  /** GitHub logins authorized as the mirror bot (default: `["shrincs-mirror-bot[bot]"]`). */
+  botLogins?: readonly string[];
+}
+
+function isAuthorizedBotLogin(login: string | null | undefined, botLogins: ReadonlySet<string>): boolean {
+  if (!login) return false;
+  return botLogins.has(login.trim().toLowerCase());
 }
 
 export function createGitHubMirrorAdapter(opts: GitHubRestAdapterOptions): MirrorGitHubAdapter {
   const fetchFn = opts.fetchFn ?? fetch;
   const apiBase = (opts.apiBase ?? "https://api.github.com").replace(/\/$/, "");
+  const botLogins = new Set(
+    (opts.botLogins && opts.botLogins.length > 0 ? opts.botLogins : DEFAULT_MIRROR_BOT_LOGINS).map((b) => b.trim().toLowerCase()),
+  );
 
   async function ghApi<T>(mirrorRepo: string, method: string, path: string, body?: unknown): Promise<T> {
     const tok = await opts.getToken(mirrorRepo);
@@ -299,33 +313,30 @@ export function createGitHubMirrorAdapter(opts: GitHubRestAdapterOptions): Mirro
     return (await res.json()) as T;
   }
 
-  async function listAllIssues(
-    mirrorRepo: string,
-    state: "open" | "all",
-  ): Promise<
-    Array<{
-      number: number;
-      title: string;
-      state: "open" | "closed";
-      html_url: string;
-      body?: string;
-      labels?: Array<{ name?: string } | string>;
-      pull_request?: unknown;
-      closed_by?: { login?: string } | null;
-    }>
-  > {
-    const out: Array<{
-      number: number;
-      title: string;
-      state: "open" | "closed";
-      html_url: string;
-      body?: string;
-      labels?: Array<{ name?: string } | string>;
-      pull_request?: unknown;
-      closed_by?: { login?: string } | null;
-    }> = [];
+  interface RestIssueItem {
+    number: number;
+    title: string;
+    state: "open" | "closed";
+    html_url: string;
+    body?: string;
+    user?: { login?: string } | null;
+    labels?: Array<{ name?: string } | string>;
+    pull_request?: unknown;
+    draft?: boolean;
+    head?: { repo?: { full_name?: string } | null } | null;
+    closed_by?: { login?: string } | null;
+  }
+
+  interface RestPullItem {
+    number: number;
+    user?: { login?: string } | null;
+    head?: { repo?: { full_name?: string } | null } | null;
+  }
+
+  async function listAllIssues(mirrorRepo: string, state: "open" | "all"): Promise<RestIssueItem[]> {
+    const out: RestIssueItem[] = [];
     for (let page = 1; page <= 50; page++) {
-      const batch = await ghApi<typeof out>(
+      const batch = await ghApi<RestIssueItem[]>(
         mirrorRepo,
         "GET",
         `/repos/${mirrorRepo}/issues?state=${state}&per_page=100&page=${page}`,
@@ -334,6 +345,20 @@ export function createGitHubMirrorAdapter(opts: GitHubRestAdapterOptions): Mirro
       if (batch.length < 100) break;
     }
     return out;
+  }
+
+  async function listAllPulls(mirrorRepo: string, state: "open" | "all"): Promise<Map<number, RestPullItem>> {
+    const byNumber = new Map<number, RestPullItem>();
+    for (let page = 1; page <= 50; page++) {
+      const batch = await ghApi<RestPullItem[]>(
+        mirrorRepo,
+        "GET",
+        `/repos/${mirrorRepo}/pulls?state=${state}&per_page=100&page=${page}`,
+      );
+      for (const pr of batch) byNumber.set(pr.number, pr);
+      if (batch.length < 100) break;
+    }
+    return byNumber;
   }
 
   return {
@@ -383,12 +408,17 @@ export function createGitHubMirrorAdapter(opts: GitHubRestAdapterOptions): Mirro
     },
 
     async ensureWelcomeIssue(mirrorRepo, title, body) {
-      const issues = await ghApi<Array<{ number: number; title: string; body?: string }>>(
+      const issues = await ghApi<
+        Array<{ number: number; title: string; body?: string; user?: { login?: string } | null; pull_request?: unknown }>
+      >(
         mirrorRepo,
         "GET",
         `/repos/${mirrorRepo}/issues?state=open&per_page=30&sort=created&direction=asc`,
       );
-      const found = issues.find((i) => i.title === title);
+      // SEC-13: Only match Welcome Issues authored by the authorized mirror bot (never user-opened issues or PRs).
+      const found = issues.find(
+        (i) => !i.pull_request && i.title === title && isAuthorizedBotLogin(i.user?.login, botLogins),
+      );
       if (found) {
         if ((found.body ?? "").trim() !== body.trim()) {
           await ghApi(mirrorRepo, "PATCH", `/repos/${mirrorRepo}/issues/${found.number}`, { body });
@@ -401,21 +431,34 @@ export function createGitHubMirrorAdapter(opts: GitHubRestAdapterOptions): Mirro
 
     async listPublishedFindingIds(mirrorRepo) {
       const issues = await listAllIssues(mirrorRepo, "all");
+      const botItems = issues.filter((i) => isAuthorizedBotLogin(i.user?.login, botLogins));
+      const needsPullMetadata = botItems.some((i) => Boolean(i.pull_request) && !i.head?.repo?.full_name);
+      const pullsByNumber = needsPullMetadata ? await listAllPulls(mirrorRepo, "all") : null;
+      const expectedRepoLower = mirrorRepo.trim().toLowerCase();
+
       const map = new Map<string, ExistingMirrorIssue>();
-      for (const i of issues) {
+      for (const i of botItems) {
+        if (i.pull_request) {
+          const prMeta = pullsByNumber?.get(i.number);
+          const headRepo = i.head?.repo?.full_name ?? prMeta?.head?.repo?.full_name ?? "";
+          if (!headRepo || headRepo.trim().toLowerCase() !== expectedRepoLower) continue;
+          if (prMeta && !isAuthorizedBotLogin(prMeta.user?.login, botLogins)) continue;
+        }
         const body = i.body ?? "";
         const foundIds = extractMirrorFindingIds(body);
         if (foundIds.length === 0) continue;
         const labels = (i.labels ?? [])
           .map((l) => (typeof l === "string" ? l : l.name ?? ""))
           .filter(Boolean);
-        const kind: "issue" | "fix-pr" = i.pull_request ? "fix-pr" : "issue";
+        const kind: "issue" | "draft-pr" | "fix-pr" = i.pull_request ? (i.draft ? "draft-pr" : "fix-pr") : "issue";
+        const proposalSlug = extractMirrorProposalSlug(body) ?? undefined;
+        const curated = isCuratedMirrorIssue({ body, labels, findingIds: foundIds, proposalSlug });
         for (const fid of foundIds) {
           const prev = map.get(fid);
-          // Prefer an open PR over an open issue, and an open item over a closed item.
+          // Prefer an open item over a closed item, a PR over an issue, and a curated item over a single-finding issue.
           if (prev) {
-            const prevRank = (prev.state === "open" ? 2 : 0) + (prev.kind !== "issue" ? 1 : 0);
-            const curRank = (i.state === "open" ? 2 : 0) + (kind !== "issue" ? 1 : 0);
+            const prevRank = (prev.state === "open" ? 4 : 0) + (prev.kind !== "issue" ? 2 : 0) + (prev.curated ? 1 : 0);
+            const curRank = (i.state === "open" ? 4 : 0) + (kind !== "issue" ? 2 : 0) + (curated ? 1 : 0);
             if (prevRank >= curRank) continue;
           }
           map.set(fid, {
@@ -426,7 +469,10 @@ export function createGitHubMirrorAdapter(opts: GitHubRestAdapterOptions): Mirro
             title: i.title,
             body,
             labels,
-            closedByBot: i.state === "closed" && /shrincs-mirror-bot/i.test(i.closed_by?.login ?? ""),
+            closedByBot: i.state === "closed" && isAuthorizedBotLogin(i.closed_by?.login, botLogins),
+            findingIds: foundIds,
+            curated,
+            ...(proposalSlug ? { proposalSlug } : {}),
           });
         }
       }

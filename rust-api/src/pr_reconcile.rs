@@ -10,7 +10,8 @@
 //! numbers of all open pull requests, or null. `GitHubPullReader` at the end is the client behind it.
 use crate::{
     http_client::{Base, Fault, Http, read_json, send, within}, issuefiler::ReadCredential,
-    audit::{AuditInput, append_audit}, context::{CallError, Ctx}, graveyard_mission::restore_misalignment_slots_for_closed_prs, js, leases::{has_active_lease_room, void_foreign_submissions}, ops::handle_event,
+    audit::{AuditInput, append_audit}, context::{CallError, Ctx}, graveyard_mission::restore_misalignment_slots_for_closed_prs, js,
+    leases::{BOGUS_PR_REASON, has_active_lease_room, lease_row, review_release_cooldown, void_foreign_submissions}, ops::handle_event,
     util::{Error, MIN, Ms, Object, Res, iso},
 };
 use rusqlite::params;
@@ -127,30 +128,35 @@ fn release_bogus_orphan_submissions(ctx: &Ctx, pr: i64, request_id: &str, exists
         if affected.is_empty() {
             return Ok(dropped > 0);
         }
-        let now = ctx.now_iso();
+        let now_ms = ctx.now();
+        let now = iso(now_ms);
         let mut actions = vec![];
         for (id, holder, hard_deadline, misalignment) in affected {
             // Issue #36049: a real PR closed before pr.opened reached the API (e.g. gate auto-close for bad branch)
             // must preserve an unexpired lease as active rather than penalizing the holder with no-progress.
-            // 404/nonexistent PRs (SEC-API-H01) and past-deadline leases still release as no-progress. So does a lease
-            // whose holder took others while it counted as fulfilled: reopening it would put them over the lease limit,
-            // and linking closed PRs would then be a way to hold more leases than a claim allows. A misalignment
-            // verification lease with no recorded check releases its slot instead of reopening: five valid checks are
-            // still required and another verifier must be able to claim the restored slot.
+            // 404/nonexistent PRs (SEC-API-H01 / SEC-15) release with non-exempt `bogus-pr` so they count toward
+            // hoarding `lease_penalty` and trigger `review_release_cooldown` on review leases. Past-deadline or
+            // over-limit closed PRs still release as `no-progress`. A misalignment verification lease with no recorded
+            // check releases its slot instead of reopening: five valid checks are still required and another verifier
+            // must be able to claim the restored slot.
             let reopen = misalignment.is_none() && exists_and_closed && hard_deadline > now && has_active_lease_room(ctx, holder)?;
+            let release_reason = if exists_and_closed { "no-progress" } else { BOGUS_PR_REASON };
             if reopen {
                 ctx.db.run("UPDATE leases SET state = 'active', release_reason = NULL, ended_at = NULL WHERE id = ? AND state = 'fulfilled'", [&id])?;
             } else {
-                ctx.db.run("UPDATE leases SET state = 'released', release_reason = 'no-progress', ended_at = ? WHERE id = ? AND state = 'fulfilled'", [&now, &id])?;
+                ctx.db.run("UPDATE leases SET state = 'released', release_reason = ?, ended_at = ? WHERE id = ? AND state = 'fulfilled'", [release_reason, &now, &id])?;
+                if release_reason == BOGUS_PR_REASON && let Some(lease) = lease_row(ctx, &id)? {
+                    review_release_cooldown(ctx, holder, &lease, BOGUS_PR_REASON, now_ms, request_id)?;
+                }
             }
             ctx.db.run("DELETE FROM submissions WHERE lease = ? AND pr = ?", params![id, pr])?;
-            actions.push((id, reopen, misalignment));
+            actions.push((id, reopen, release_reason, misalignment));
         }
-        for (id, reopen, misalignment) in actions {
+        for (id, reopen, release_reason, misalignment) in actions {
             let (op, next, reason, mut data) = if reopen {
                 ("lease.reopen", "active", "orphan-pr-closed", json!({ "pr": pr, "orphan_pr_closed_before_deadline": true }))
             } else {
-                ("lease.release", "released", "no-progress", json!({ "pr": pr, "release_reason": "no-progress", "orphan_pr_missing_or_closed": true }))
+                ("lease.release", "released", release_reason, json!({ "pr": pr, "release_reason": release_reason, "orphan_pr_missing_or_closed": true }))
             };
             if let Some(m) = misalignment.filter(|m| !m.is_empty()) {
                 data["misalignment_id"] = m.into();
