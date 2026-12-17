@@ -15,6 +15,7 @@ paths:
   "LICENSE": "84460bca2f5d8d0bd19a6641e4af59ac7f8a8c4e"
   "crypto/fipsmodule/ec/ec.c": "48aa4c00fa08c3c718f8f5919bba796dfbbc16ee"
   "crypto/fipsmodule/ec/ec_test.cc": "aad9d26893a18dffd9643ac5bd9ea52174f43d58"
+  "crypto/fipsmodule/ec/felem.c": "f1a368010fb566b442972de37c9a2e5e66aa39e0"
   "crypto/fipsmodule/ec/internal.h": "89601332cdf4a3365e56f558497679ef0cdbe817"
   "crypto/fipsmodule/ec/p521.c": "de08f4e0f93c86e37b804bd96749efac50917b8f"
   "crypto/fipsmodule/ec/p521_table.h": "db747f2165c1c73a0ca3624307e552dae7416345"
@@ -50,7 +51,7 @@ AWS-LC's production constant-time C/C++ NIST P-521 (`secp521r1`) implementation 
 - Role: Primary C/C++ production reference implementation of NIST P-521 (Fiat-Crypto backed)
 - Lane: `as-deployed`
 - License: `Apache-2.0 OR ISC`
-- Verified file blobs: 9
+- Verified file blobs: 10
 - Constant-time claim: yes (timing side-channel claims are in scope where supported by concrete evidence, 01 §3.5)
 
 ## Permalinks
@@ -59,6 +60,7 @@ AWS-LC's production constant-time C/C++ NIST P-521 (`secp521r1`) implementation 
 - `LICENSE`: https://github.com/aws/aws-lc/blob/3b08e1a903935429bbcaeb7d7f16f137b216406e/LICENSE
 - `crypto/fipsmodule/ec/ec.c`: https://github.com/aws/aws-lc/blob/3b08e1a903935429bbcaeb7d7f16f137b216406e/crypto/fipsmodule/ec/ec.c
 - `crypto/fipsmodule/ec/ec_test.cc`: https://github.com/aws/aws-lc/blob/3b08e1a903935429bbcaeb7d7f16f137b216406e/crypto/fipsmodule/ec/ec_test.cc
+- `crypto/fipsmodule/ec/felem.c`: https://github.com/aws/aws-lc/blob/3b08e1a903935429bbcaeb7d7f16f137b216406e/crypto/fipsmodule/ec/felem.c
 - `crypto/fipsmodule/ec/internal.h`: https://github.com/aws/aws-lc/blob/3b08e1a903935429bbcaeb7d7f16f137b216406e/crypto/fipsmodule/ec/internal.h
 - `crypto/fipsmodule/ec/p521.c`: https://github.com/aws/aws-lc/blob/3b08e1a903935429bbcaeb7d7f16f137b216406e/crypto/fipsmodule/ec/p521.c
 - `crypto/fipsmodule/ec/p521_table.h`: https://github.com/aws/aws-lc/blob/3b08e1a903935429bbcaeb7d7f16f137b216406e/crypto/fipsmodule/ec/p521_table.h

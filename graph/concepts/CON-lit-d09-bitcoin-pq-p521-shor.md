@@ -12,7 +12,7 @@ agent:
   protocol_version: "0.3.6"
   guardrail_encountered: false
 created: "2026-12-15"
-updated: "2026-12-15"
+updated: "2026-12-17"
 links:
   - type: "explains"
     target: "CON-p2mr"
@@ -166,7 +166,7 @@ Part of `CON-cryptographic-literature-map` (Baseline R4 cryptographic literature
 - **SHRINCS Relevance & Prior Check:** Diagnoses `bitcoin-dev`'s fail-fast hybrid ordering flaw (`FND-001143`): `0x03`/`0x07` runs expensive P-521 EC math (~0.9 ms) *before* checking fast SHRINCS length/header invariants (and keeps running P-521 CPU work forever even post-Tripwire!).
 
 ### [P-193] NIST FIPS 186-5 (2023), Certicom SEC 2 v2.0 (2010), Bernstein & Lange (*SafeCurves*), & Renes, Costello, & Batina (EUROCRYPT 2016) — *NIST P-521 (`secp521r1`) Specification & Complete Addition Formulas*
-- **Citation:** (1) NIST `FIPS PUB 186-5`, *Digital Signature Standard*, Feb 2023 (DOI `10.6028/NIST.FIPS.186-5`) & `SEC 2 v2.0` §2.5.1 (`secp521r1`, $p = 2^{521}-1$, $h=1$); (2) Daniel J. Bernstein and Tanja Lange, *SafeCurves* (`safecurves.cr.yp.to/`) & *SSR 2015* (`ePrint 2014/571`); (3) Joost Renes, Craig Costello, and Lejla Batina, *"Complete addition formulas for prime order elliptic curves,"* in *EUROCRYPT 2016*, LNCS vol. 9665, pp. 403–428, 2016 (`ePrint 2015/1060`).
+- **Citation:** (1) NIST `FIPS PUB 186-5`, *Digital Signature Standard*, Feb 2023 (DOI `10.6028/NIST.FIPS.186-5`) & `SEC 2 v2.0` §2.6.1 (`secp521r1`, $p = 2^{521}-1$, $h=1$); (2) Daniel J. Bernstein and Tanja Lange, *SafeCurves* (`safecurves.cr.yp.to/`) & *SSR 2015* (`ePrint 2014/571`); (3) Joost Renes, Craig Costello, and Lejla Batina, *"Complete addition formulas for prime order elliptic curves,"* in *EUROCRYPT 2016*, LNCS vol. 9665, pp. 403–428, 2016 (`ePrint 2015/1060`).
 - **Core Result:** Defines short-Weierstrass P-521 over Mersenne prime $p = 2^{521}-1$ (66-byte serialization with **7 unused high bits `0xfe` in byte 0**; cofactor $h=1$, ~259-bit twist security, incomplete naive Jacobian addition unless complete formulas or explicit doubling/infinity branches are used).
 - **SHRINCS Relevance & Prior Check:** Exposes two concrete P-521 footguns in SHRINCSNET: (1) pushing a bare 66-byte P-521 key into `0xc2` makes ~50% of keys (`byte[0] == 0x00`) **silently anyone-can-spend**!; and (2) `bdk-dev`'s `p521 0.13.3` crate inverts `LiftX` parity on small $y$ values due to unreduced Mersenne limb representation $2^{521}-1 \equiv 0$, breaking ~50% of signatures (`FND-001080`)!
 

@@ -12,7 +12,7 @@ agent:
   protocol_version: "0.3.10"
   guardrail_encountered: false
 created: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-17"
 links:
   - type: "cites"
     target: "CON-lit-d09-bitcoin-pq-p521-shor"
@@ -76,7 +76,7 @@ Because any new consensus elliptic curve added to Bitcoin Core becomes a permane
 
 | Dimension | NIST P-521 (`secp521r1`) | Decaf448 (`RFC 9496` over Curve448/Goldilocks) |
 |---|---|---|
-| **Formal Specification** | NIST SP 800-186 (PDF SHA-256 `53c7cf33...`), SEC 2 v2.0 §2.5.1, FIPS 186-5 (`fbb9c7c2...`), RFC 6979; Bitcoin Schnorr draft in `PIN-R4-net-node` (`doc/p2mr-pqc.md`) | IRTF CFRG RFC 9496 (`d875c6e7...`, source `PIN-EXT-ext-rfc9496-decaf448`), RFC 7748 / RFC 8032, Hamburg 2015 (`ePrint 2015/673`); exploratory Bitcoin draft in `PIN-EXT-ext-golditree-bips` |
+| **Formal Specification** | NIST SP 800-186 (PDF SHA-256 `53c7cf33...`), SEC 2 v2.0 §2.6.1, FIPS 186-5 (`fbb9c7c2...`), RFC 6979; Bitcoin Schnorr draft in `PIN-R4-net-node` (`doc/p2mr-pqc.md`) | IRTF CFRG RFC 9496 (`d875c6e7...`, source `PIN-EXT-ext-rfc9496-decaf448`), RFC 7748 / RFC 8032, Hamburg 2015 (`ePrint 2015/673`); exploratory Bitcoin draft in `PIN-EXT-ext-golditree-bips` |
 | **Field Prime & Group Order** | Mersenne prime $p = 2^{521} - 1$; prime-order ($h = 1$) short Weierstrass curve, $n \approx 2^{521}$ (~260.5-bit classical Pollard-rho) | Solinas/Goldilocks prime $p = 2^{448} - 2^{224} - 1$; cofactor-4 Edwards curve quotiented via Decaf to exact prime-order group $L \approx 2^{446}$ (~223-bit classical Pollard-rho) |
 | **Quantum / CRQC Reality** | Strict classical hedge only (~1,895 logical qubits in Chevignard et al. 2026, < 1 min distributed mempool window per `CON-lit-d09-bitcoin-pq-p521-shor` `[P-203]`/`[P-204]`); never a substitute for `0xc2` SHRINCS | Strict classical hedge only (~1.7× `secp256k1` logical qubits); never a substitute for `0xc2` SHRINCS |
 | **Wire Sizes (Schnorr)** | 66-byte x-only pubkey (7 unused top bits in byte 0), 132-byte signature | 56-byte canonical Decaf448 element, 112-byte signature |

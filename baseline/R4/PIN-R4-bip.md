@@ -2,15 +2,15 @@
 id: "PIN-R4-bip"
 type: "baseline-pin"
 title: "SHRINCS BIP specification (bip-XXXX.md, Version 0.2.0) and state guidance"
-summary: "The primary SHRINCS specification and state guide: the head of bitcoin/bips PR 2407 (SHRINCS/bips branch shrincs-bip at 7bfbd44, Version 0.2.0). Read-only via commit-pinned blob URLs; swarm agents never interact with bitcoin/bips or SHRINCS/*."
+summary: "The primary SHRINCS specification and state guide: the head of bitcoin/bips PR 2407 at pin time (2026-12-14; SHRINCS/bips branch shrincs-bip at 7bfbd44, Version 0.2.0). Read-only via commit-pinned blob URLs; swarm agents never interact with bitcoin/bips or SHRINCS/*."
 key: "bip"
 baseline: "R4"
-role: "Canonical SHRINCS BIP specification & state guidance (bitcoin/bips PR 2407 head)"
+role: "Canonical SHRINCS BIP specification & state guidance (bitcoin/bips PR 2407 head at pin time 2026-12-14)"
 lane: "spec"
 repo: "SHRINCS/bips"
 branch: "shrincs-bip"
 upstream_pr: "bitcoin/bips PR 2407"
-upstream_state: "open (Version 0.2.0), 1 commit, 11 files"
+upstream_state: "open (Version 0.2.0), 1 commit, 11 files (snapshot at pin time 2026-12-14)"
 commit: "7bfbd444c4dd8b3899413509b4c0fec5a5c3a1de"
 object_format: "sha1"
 paths:
@@ -60,11 +60,11 @@ Line numbers in `bip-XXXX.md` at `7bfbd44` match `SHRINCS.md` at `4a01ad5` (`PIN
 
 - Repository: `SHRINCS/bips` (branch `shrincs-bip`)
 - Commit: `7bfbd444c4dd8b3899413509b4c0fec5a5c3a1de` (SHA-1 object format, 40 hex digits)
-- Role in this review: Canonical SHRINCS BIP specification & state guidance (`bitcoin/bips PR 2407` head)
+- Role in this review: Canonical SHRINCS BIP specification & state guidance (`bitcoin/bips PR 2407` head at pin time 2026-12-14)
 - Lane: spec
 - Family: A
 - BIP window (spec commit it renders): `4a01ad55578d83931ffa4b29f6a8931691725a12`
-- Upstream pull request: `bitcoin/bips PR 2407` (open, Version 0.2.0, 1 commit, 11 files; cited in a code span, never as a link)
+- Upstream pull request: `bitcoin/bips PR 2407` (open, Version 0.2.0, 1 commit, 11 files — snapshot at pin time 2026-12-14; cited in a code span, never as a link)
 - Constant-time claim: no (timing side-channel claims are out of scope while this is false, 01 §3.5)
 
 ## Paths
