@@ -2,7 +2,7 @@
 //! content current between releases: on a push to main, and on a fallback timer, it fetches the public repo at the pushed (or
 //! latest main) commit into a versioned directory outside the release, verifies it, imports it, and only then swaps `current`
 //! atomically. Any failure keeps the last good content and is audited and logged with the stable marker
-//! "ALERT content-sync-failed". Reads only: GitHub's commits, compare and tarball endpoints.
+//! `ALERT content-sync-failed`. Reads only: GitHub's commits, compare and tarball endpoints.
 //!
 //! **What is held when.** Fetching, unpacking and loading hold no lock and no connection. The import holds the writer, so other
 //! writes wait for it, and reads go on with the old content and the old rows: the import works on staged content
@@ -19,9 +19,13 @@ use serde_json::{Value, json};
 use std::{
     fs, io::Write as _, os::unix::fs::{DirBuilderExt, MetadataExt, symlink}, path::{Path, PathBuf}, process::Stdio, sync::{Arc, LazyLock, OnceLock}, time::{Duration, SystemTime},
 };
-use tokio::{io::AsyncReadExt, sync::mpsc, task::{AbortHandle, spawn_blocking}, time::Instant};
+use tokio::{io::{AsyncReadExt, AsyncWriteExt}, sync::mpsc, task::{AbortHandle, spawn_blocking}, time::Instant};
 
 const KEEP: usize = 3;
+/// Explicit byte ceiling on downloaded gzip tarball size (1 GiB).
+pub const MAX_TARBALL_BYTES: u64 = 1024 * 1024 * 1024;
+/// Explicit byte ceiling on total decompressed/extracted bytes (4 GiB).
+pub const MAX_EXTRACTED_BYTES: u64 = 4 * 1024 * 1024 * 1024;
 
 pub fn is_commit_sha(s: &str) -> bool {
     s.len() == 40 && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
@@ -85,6 +89,7 @@ pub trait ContentFetcher: Send + Sync {
 static SAFE_FETCH_DETAIL: LazyLock<Regex> = LazyLock::new(|| Regex::new(concat!(
     r"^(?:commits/(?:main|[0-9a-f]{40})|compare/[0-9a-f]{40}\.\.\.[0-9a-f]{40}|tarball/[0-9a-f]{40}): (?:request timed out|request failed|aborted|",
     r"invalid response(?: body or JSON)?|HTTP [0-9]{3}|no sha or invalid commit metadata|GitHub read credential unavailable|tarball file close failed|",
+    r"tarball exceeds size limit|",
     r"Transport error(?:: (?:[A-Z_]+|connection refused|DNS lookup failed|TLS failure))?)$",
 )).unwrap());
 
@@ -107,6 +112,8 @@ pub struct GitHubContentFetcher {
     pub token: Option<ReadCredential>,
     /// Of one request, its credential and body included; four times as long for the tarball.
     pub timeout: Duration,
+    /// Maximum compressed tarball bytes accepted during download.
+    pub max_tarball_bytes: u64,
     etags: Mutex<Etags>,
 }
 
@@ -151,7 +158,12 @@ async fn read_commit(r: Response) -> Result<CommitInfo, Failure> {
 
 impl GitHubContentFetcher {
     pub fn new(http: Http, api: Base, repo: &str, token: Option<ReadCredential>, timeout: Duration) -> GitHubContentFetcher {
-        GitHubContentFetcher { http, api, repo: repo.to_owned(), token, timeout, etags: Mutex::default() }
+        GitHubContentFetcher { http, api, repo: repo.to_owned(), token, timeout, max_tarball_bytes: MAX_TARBALL_BYTES, etags: Mutex::default() }
+    }
+
+    pub fn with_max_tarball_bytes(mut self, max_tarball_bytes: u64) -> GitHubContentFetcher {
+        self.max_tarball_bytes = max_tarball_bytes;
+        self
     }
 
     async fn open(&self, path: &str, etag: Option<&str>) -> Result<Response, Failure> {
@@ -181,9 +193,18 @@ impl GitHubContentFetcher {
         if !response.status().is_success() {
             return Err(Failure::Status(response.status().as_u16()));
         }
+        if response.content_length().is_some_and(|len| len > self.max_tarball_bytes) {
+            return Err(Failure::Text("tarball exceeds size limit"));
+        }
+        let mut total: u64 = 0;
         let mut body = response.bytes_stream();
         while let Some(chunk) = body.next().await {
-            if chunks.send(chunk.map_err(|_| Failure::Fault(Fault::Body))?).await.is_err() {
+            let chunk = chunk.map_err(|_| Failure::Fault(Fault::Body))?;
+            total = total.saturating_add(chunk.len() as u64);
+            if total > self.max_tarball_bytes {
+                return Err(Failure::Text("tarball exceeds size limit"));
+            }
+            if chunks.send(chunk).await.is_err() {
                 break; // The writer failed and says so.
             }
         }
@@ -383,6 +404,8 @@ pub struct ContentSync {
     app: Arc<App>,
     writer: Shared,
     opts: ContentSyncOptions,
+    max_tarball_bytes: u64,
+    max_extracted_bytes: u64,
     stop: Stop,
     state: Mutex<State>,
     /// Called when new content has come into force and the writer is free again.
@@ -412,8 +435,13 @@ const CANCELLED: &str = "content sync cancelled";
 
 impl ContentSync {
     pub fn new(app: Arc<App>, writer: Shared, opts: ContentSyncOptions) -> Arc<ContentSync> {
+        Self::new_with_limits(app, writer, opts, MAX_TARBALL_BYTES, MAX_EXTRACTED_BYTES)
+    }
+    pub fn new_with_limits(app: Arc<App>, writer: Shared, opts: ContentSyncOptions, max_tarball_bytes: u64, max_extracted_bytes: u64) -> Arc<ContentSync> {
         let state = State { sha: opts.sha.clone(), date: opts.date.clone(), ..State::default() };
-        Arc::new(ContentSync { app, writer, opts, stop: Stop::default(), state: Mutex::new(state), imported: OnceLock::new(), handing_over: OnceLock::new() })
+        Arc::new(ContentSync {
+            app, writer, opts, max_tarball_bytes, max_extracted_bytes, stop: Stop::default(), state: Mutex::new(state), imported: OnceLock::new(), handing_over: OnceLock::new(),
+        })
     }
     pub fn current_sha(&self) -> Option<String> {
         self.state.lock().sha.clone()
@@ -738,8 +766,19 @@ impl ContentSync {
         }).await)
     }
 
-    /// Never returns while tar still writes into the workspace.
+    /// Never returns while tar still writes into the workspace. Enforces explicit compressed and extracted byte ceilings.
     async fn untar(&self, file: &Path, out: &Path) -> Result<Result<(), SyncError>, Cancelled> {
+        let meta = match fs::symlink_metadata(file) {
+            Ok(m) => m,
+            Err(e) => return Ok(Err(SyncError::new(format!("tar: {e}")))),
+        };
+        if meta.is_file() {
+            if meta.len() > self.max_tarball_bytes {
+                return Ok(Err(SyncError::new("tarball exceeds size limit")));
+            }
+            return self.untar_bounded_file(file, out).await;
+        }
+        // Non-regular archive path (e.g. FIFO used by cancellation tests): invoke tar directly so stop kills it cleanly.
         let child = tokio::process::Command::new("tar").arg("-xzf").arg(file).arg("-C").arg(out).args(["--no-same-owner", "--no-same-permissions"])
             .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped()).kill_on_drop(true).spawn();
         let mut child = match child { Ok(c) => c, Err(e) => return Ok(Err(SyncError::new(format!("tar: {e}")))) };
@@ -766,6 +805,82 @@ impl ContentSync {
                 Err(SyncError::new(format!("tar: {}", js::slice(&text, 0, 200))))
             }
         })
+    }
+
+    /// Decompresses a regular `.tar.gz` through a byte-capped `GzDecoder` pipe into `tar -x`, preventing decompression bombs
+    /// from exhausting disk space, then verifies total extracted file sizes (catching sparse files).
+    async fn untar_bounded_file(&self, file: &Path, out: &Path) -> Result<Result<(), SyncError>, Cancelled> {
+        let child = tokio::process::Command::new("tar").arg("-x").arg("-C").arg(out).args(["--no-same-owner", "--no-same-permissions"])
+            .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::piped()).kill_on_drop(true).spawn();
+        let mut child = match child { Ok(c) => c, Err(e) => return Ok(Err(SyncError::new(format!("tar: {e}")))) };
+        let mut stdin = child.stdin.take().expect("piped");
+        let mut stderr = child.stderr.take().expect("piped");
+        let (tx, mut rx) = mpsc::channel::<Vec<u8>>(4);
+        let src = file.to_owned();
+        let max_extracted = self.max_extracted_bytes;
+        let reader = spawn_blocking(move || -> Result<(), SyncError> {
+            use std::io::Read as _;
+            let f = fs::File::open(&src).map_err(|e| SyncError::new(format!("tar: {e}")))?;
+            let mut dec = flate2::read::GzDecoder::new(f);
+            let mut total: u64 = 0;
+            let mut buf = vec![0u8; 64 * 1024];
+            loop {
+                let n = dec.read(&mut buf).map_err(|e| SyncError::new(format!("tar: {e}")))?;
+                if n == 0 {
+                    break;
+                }
+                total = total.saturating_add(n as u64);
+                if total > max_extracted {
+                    return Err(SyncError::new("tarball extracted bytes exceed limit"));
+                }
+                if tx.blocking_send(buf[..n].to_vec()).is_err() {
+                    break;
+                }
+            }
+            Ok(())
+        });
+        let feed = async {
+            while let Some(chunk) = rx.recv().await {
+                if stdin.write_all(&chunk).await.is_err() {
+                    break;
+                }
+            }
+            drop(stdin);
+            reader.await.unwrap_or_else(|_| Err(SyncError::new("tar: decompression panicked")))
+        };
+        let err_read = async {
+            let (mut text, mut chunk) = (Vec::new(), [0; 1024]);
+            while let Ok(n @ 1..) = stderr.read(&mut chunk).await {
+                if text.len() < 500 {
+                    text.extend_from_slice(&chunk[..n]);
+                }
+            }
+            String::from_utf8_lossy(&text).trim().to_owned()
+        };
+        let work = async {
+            let (feed_res, err_text) = tokio::join!(feed, err_read);
+            if feed_res.is_err() {
+                let _ = child.kill().await;
+            }
+            (feed_res, child.wait().await, err_text)
+        };
+        let ended = tokio::select! { r = work => Some(r), () = self.stop.wait() => None };
+        let Some((feed_res, status, text)) = ended else {
+            let _ = child.kill().await;
+            return Err(Cancelled);
+        };
+        if let Err(e) = feed_res {
+            return Ok(Err(e));
+        }
+        match status {
+            Ok(s) if s.success() => {}
+            s => {
+                let text = if text.is_empty() { s.map_or_else(|e| e.to_string(), |s| s.code().map_or("killed".into(), |c| format!("exit {c}"))) } else { text };
+                return Ok(Err(SyncError::new(format!("tar: {}", js::slice(&text, 0, 200)))));
+            }
+        }
+        let out_dir = out.to_owned();
+        Ok(blocking(move || check_extracted_tree_bytes(&out_dir, max_extracted)).await)
     }
 
     /// Import first; swap `current` and state.json only after the import succeeded. None: the server stopped before it began.
@@ -869,6 +984,27 @@ struct Progress {
 
 fn internal(e: Error) -> SyncError {
     SyncError::from(match e { Error::Api(e) => e.message(), Error::Internal(text) => text, Error::NotPorted(what) => format!("not ported: {what}") })
+}
+
+/// Walks an extracted directory tree without following symlinks and ensures total file bytes stay within `max_bytes`.
+fn check_extracted_tree_bytes(root: &Path, max_bytes: u64) -> Result<(), SyncError> {
+    let mut total: u64 = 0;
+    let mut stack = vec![root.to_owned()];
+    while let Some(dir) = stack.pop() {
+        for entry in fs::read_dir(&dir).map_err(|e| SyncError::io(&e))? {
+            let entry = entry.map_err(|e| SyncError::io(&e))?;
+            let meta = fs::symlink_metadata(entry.path()).map_err(|e| SyncError::io(&e))?;
+            if meta.is_dir() {
+                stack.push(entry.path());
+            } else if meta.is_file() {
+                total = total.saturating_add(meta.len());
+                if total > max_bytes {
+                    return Err(SyncError::new("tarball extracted bytes exceed limit"));
+                }
+            }
+        }
+    }
+    Ok(())
 }
 
 /// `mkdtemp`: a new directory for this process only, `prefix` and six random characters.

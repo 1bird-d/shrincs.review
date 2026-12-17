@@ -7,7 +7,7 @@
  * - exact seed_count match (unless --allow-partial)
  * - zero title/question collisions against existing tasks (`normaliseText` + Jaccard similarity)
  * - valid pin/target references
- * - task IDs strictly below GENERATED_TASK_ID_FLOOR (900_000)
+ * - task IDs strictly below CONTRIBUTOR_TASK_ID_FLOOR (800_000), disjoint from contributor /ids/reserve (800_000..900_000) and API-generated tasks (> 900_000)
  * - depth-0 follow-up contract (`follow_up_depth: 0`, `max_follow_up_depth`, `follow_up_min`, `follow_up_max`)
  *
  * Usage:
@@ -17,7 +17,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseCampaignYaml, type CampaignConfig } from "../../checker/src/campaigns.ts";
 import { jaccard, normaliseText, tokens } from "../../checker/src/follow-ups.ts";
-import { GENERATED_TASK_ID_FLOOR } from "../../checker/src/ids.ts";
+import { CONTRIBUTOR_TASK_ID_FLOOR } from "../../checker/src/ids.ts";
 import { loadRepo } from "../../checker/src/loader.ts";
 import type { SkillTrack } from "../../checker/src/model.ts";
 
@@ -82,7 +82,8 @@ if (!allowPartial && questions.length !== camp.seeding.seed_count) {
   process.exit(1);
 }
 
-// Determine highest existing curated TASK-nnnnnn below GENERATED_TASK_ID_FLOOR on disk.
+// Determine highest existing curated TASK-nnnnnn below CONTRIBUTOR_TASK_ID_FLOOR on disk
+// (ignoring contributor-reserved proposals in 800_000..=900_000 and API-generated tasks > 900_000, #61180).
 const tasksDir = join(repoRoot, "tasks");
 let maxExisting = 0;
 if (existsSync(tasksDir)) {
@@ -90,7 +91,7 @@ if (existsSync(tasksDir)) {
     const m = /^TASK-(\d+)\.md$/.exec(name);
     if (m) {
       const n = Number(m[1]);
-      if (n < GENERATED_TASK_ID_FLOOR) maxExisting = Math.max(maxExisting, n);
+      if (n < CONTRIBUTOR_TASK_ID_FLOOR) maxExisting = Math.max(maxExisting, n);
     }
   }
 }
@@ -100,8 +101,8 @@ if (firstId <= maxExisting) {
   console.error(`start-id ${firstId} collides with existing max curated TASK-${String(maxExisting).padStart(6, "0")}`);
   process.exit(1);
 }
-if (lastId >= GENERATED_TASK_ID_FLOOR) {
-  console.error(`last task ID ${lastId} must be strictly below GENERATED_TASK_ID_FLOOR (${GENERATED_TASK_ID_FLOOR})`);
+if (lastId >= CONTRIBUTOR_TASK_ID_FLOOR) {
+  console.error(`last task ID ${lastId} must be strictly below CONTRIBUTOR_TASK_ID_FLOOR (${CONTRIBUTOR_TASK_ID_FLOOR})`);
   process.exit(1);
 }
 

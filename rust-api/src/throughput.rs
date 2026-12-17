@@ -89,7 +89,7 @@ struct PreloadedActivity(Arc<HashMap<i64, EarnedActivity>>);
 /// one's PR by primary key. The inner EXISTS fixes that order. Written as a join, SQLite started from every PR of the
 /// holder instead (440 ms a snapshot build on production data against 40 ms). One EXISTS with an OR inside took 4 s a
 /// build and pinned the API on 2026-12-15.
-const LEASE_HAS_HOLDER_PR_SQL: &str = "(
+pub(crate) const LEASE_HAS_HOLDER_PR_SQL: &str = "(
   EXISTS (SELECT 1 FROM prs p WHERE p.lease = l.id AND p.author = l.holder AND p.state IN ('open', 'merged'))
   OR EXISTS (SELECT 1 FROM submissions s WHERE s.lease = l.id AND EXISTS (
     SELECT 1 FROM prs p WHERE p.pr = s.pr AND p.author = l.holder AND p.state IN ('open', 'merged')))

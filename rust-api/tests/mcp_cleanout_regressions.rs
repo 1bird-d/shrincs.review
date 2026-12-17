@@ -80,9 +80,10 @@ fn issue_51153_curl_example_and_auth_isolation_from_anonymous_work_budget() {
         }
     }
 
-    // Exhaust the global anonymous work budget (`mcp_work`).
+    // Exhaust the anonymous work budget (`mcp_work`) of one address.
     let tok = api.device(9_511_530)["access_token"].as_str().unwrap().to_owned();
-    api.env.app.mcp_work.lock().charge(600_000.0, 10_000.0, 0.5, 1_000_000_000.0);
+    let key = shrincs_api::app::addr_key_of(&api.env.app.secrets.read(), Some("198.51.100.1"));
+    api.env.app.mcp_work.lock().charge(&key, 600_000.0, 10_000.0, 0.5, 1_000_000_000.0, 4_096, 300_000.0);
 
     // Anonymous caller is 429'd on mcp-anonymous-work.
     let (anon_status, anon_body) = mcp_post(&api, "198.51.100.1", None, None, &ping_rpc());
@@ -93,7 +94,7 @@ fn issue_51153_curl_example_and_auth_isolation_from_anonymous_work_budget() {
     );
 
     // Signed-in bearer caller is unaffected by the exhausted anonymous work budget.
-    let (auth_status, auth_body) = mcp_post(&api, "198.51.100.2", Some(&tok), None, &ping_rpc());
+    let (auth_status, auth_body) = mcp_post(&api, "198.51.100.1", Some(&tok), None, &ping_rpc());
     assert_eq!(auth_status, 200, "{auth_body}");
     assert_eq!(auth_body["id"], 1, "{auth_body}");
 }

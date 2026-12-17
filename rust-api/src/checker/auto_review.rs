@@ -84,7 +84,9 @@ fn check_output(text: &str, kind: &str, citations: &[Value], panel_size: usize) 
     if kind == "object" && verdict == "trivial" {
         return refuse("trivial verdict is only valid for findings");
     }
-    if kind == "object" {
+    // Severity only means something for a valid verdict. Kept on a rejection, it would stand in for the claimed
+    // severity and take a claimed high or critical finding out of maintainer confirmation.
+    if kind == "object" || verdict != "valid" {
         severity = None;
     }
     let Some(confidence) = o.get("confidence").and_then(Value::as_f64).filter(|c| (0.0..=1.0).contains(c)) else { return refuse("confidence") };
@@ -174,30 +176,47 @@ fn needs_confirmation_at(severity: Option<&str>) -> bool {
     matches!(severity, Some("high" | "critical"))
 }
 
+fn severity_rank(severity: Option<&str>) -> Option<usize> {
+    let s = severity?;
+    SEVERITIES.iter().position(|x| *x == s)
+}
+
+fn max_severity<'a>(a: Option<&'a str>, b: Option<&'a str>) -> Option<&'a str> {
+    match (severity_rank(a), severity_rank(b)) {
+        (Some(ra), Some(rb)) => if ra >= rb { a } else { b },
+        (Some(_), None) => a,
+        (None, Some(_)) => b,
+        (None, None) => None,
+    }
+}
+
 fn is_high_confirm_verdict(verdict: &str) -> bool {
-    matches!(verdict, "valid" | "invalid" | "out-of-scope" | "trivial")
+    matches!(verdict, "valid" | "invalid" | "duplicate" | "out-of-scope" | "trivial")
 }
 
 /// "decides" or "provisional". `opts` of TypeScript: `object`, `claimed_severity`, `confidence`, `reasoning`, `execution_verified`.
 pub fn designation_effect(
-    kind: &str, severity: Option<&str>, verdict: &str, object: Option<&str>, claimed_severity: Option<&str>, confidence: Option<f64>, reasoning: Option<&str>, execution_verified: bool,
+    kind: &str, severity: Option<&str>, verdict: &str, object: Option<&str>, claimed_severity: Option<&str>, confidence: Option<f64>, _reasoning: Option<&str>, execution_verified: bool,
 ) -> &'static str {
     if kind == "object" {
         let provisional = verdict == "valid"
             && object.is_some_and(is_execution_deliverable)
-            && ((reasoning.is_some_and(has_unverified_execution_caveat) && !execution_verified) || confidence.is_some_and(|c| c < DELIVERABLE_CONFIRM_MIN_CONFIDENCE));
+            && (!execution_verified || confidence.is_some_and(|c| c < DELIVERABLE_CONFIRM_MIN_CONFIDENCE));
         return if provisional { "provisional" } else { "decides" };
     }
-    if is_high_confirm_verdict(verdict) && needs_confirmation_at(severity.or(claimed_severity)) {
+    if is_high_confirm_verdict(verdict) && needs_confirmation_at(max_severity(severity, claimed_severity)) {
         "provisional"
     } else {
         "decides"
     }
 }
 
-/// Prover rule detection from the record alone: any target or link to a proof node (PRF-*), any reference to a
-/// `PIN-*-sa-lean-*` pin, or a `PIN-*-libshrincs` pin cited at a proof path. The caller adds the model's own flag.
+/// Prover rule detection from the record alone: a proof node (`PRF-*`), any target or link to a proof node (`PRF-*`),
+/// any reference to a `PIN-*-sa-lean-*` pin, or a `PIN-*-libshrincs` pin cited at a proof path. The caller adds the model's own flag.
 pub fn is_proof_related(record: &RecordFile) -> bool {
+    if record.id().starts_with("PRF-") {
+        return true;
+    }
     /// A pinned proof path: `.v` / `.lean` files or a proof directory.
     static PROOF_PATH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i-u)(^|/)(proofs?|lean|rocq|coq|theories)(/|$)|\.(v|lean)$").unwrap());
     static SA_LEAN_PIN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^PIN-[A-Za-z0-9]+-sa-lean-").unwrap());
@@ -249,13 +268,18 @@ pub fn designation_advisory(d: &Designation) -> bool {
 
 /// Whether a designation requires maintainer confirmation (`d.confirmed`) before deciding an outcome:
 /// 1. Any designation explicitly marked `effect == "provisional"`;
-/// 2. Any `valid`, `invalid`, `out-of-scope`, or `trivial` designation whose designated (or fallback claimed) severity is `high` or `critical`;
+/// 2. Any `valid` designation whose designated (or fallback claimed) severity is `high` or `critical`, and any `invalid`,
+///    `out-of-scope`, or `trivial` one whose claimed severity is;
 /// 3. Any `valid` designation on a `TVS-*` or `ADP-*` deliverable with confidence < 0.75 or an unverified-execution caveat.
+///
+/// `designation_effect` is stricter (duplicates, the higher of the two severities, execution of every deliverable) and stores its
+/// answer as `effect`. It is not repeated here: that would take back outcomes, and points, that were decided before it.
 pub fn designation_requires_confirmation(d: &Designation, claimed_severity: Option<&str>) -> bool {
     if d.effect == "provisional" {
         return true;
     }
-    if is_high_confirm_verdict(&d.verdict) && needs_confirmation_at(d.severity.as_deref().or(claimed_severity)) {
+    let effective_sev = if d.verdict == "valid" { d.severity.as_deref().or(claimed_severity) } else { claimed_severity };
+    if d.verdict != "duplicate" && is_high_confirm_verdict(&d.verdict) && needs_confirmation_at(effective_sev) {
         return true;
     }
     d.verdict == "valid"

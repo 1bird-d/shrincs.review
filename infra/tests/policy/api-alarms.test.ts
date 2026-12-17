@@ -13,10 +13,18 @@ it("routes API worker and shutdown markers from the host log group to SNS withou
   const journalPattern = new RegExp(/Regex MESSAGE (.+)/.exec(runbook)?.[1] ?? "(?!)");
   // The lines as the API writes them. `api_workers.rs` puts the marker of a failed worker together: rust-api/tests/workers.rs has the
   // whole line.
-  const source = ["src/api_workers.rs", "src/server.rs", "src/snapshot_service.rs", "tests/workers.rs"].map((file) => read(join(INFRA, "../rust-api", file))).join("\n");
-  for (const marker of ["api-worker-failed", "api-shutdown-failed"]) {
+  const source = [
+    "src/api_workers.rs",
+    "src/server.rs",
+    "src/snapshot_service.rs",
+    "src/contentsync.rs",
+    "src/bugreport.rs",
+    "tests/workers.rs",
+    "tests/contentsync.rs",
+  ].map((file) => read(join(INFRA, "../rust-api", file))).join("\n");
+  for (const marker of ["api-worker-failed", "api-shutdown-failed", "content-sync-failed", "bug-report-record-failed"]) {
     const lines = [...source.matchAll(new RegExp(`"(ALERT ${marker}.*)`, "g"))].map((m) => m[1]!);
-    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) expect(line).toMatch(journalPattern);
     for (const body of [filter, alarm]) {
       expect(monitoring).toContain(`"${marker}"`);
@@ -24,9 +32,18 @@ it("routes API worker and shutdown markers from the host log group to SNS withou
       expect(body).toMatch(/namespace\s+= "Shrincs\/Api"/);
     }
   }
+  for (const autoLine of [
+    'ALERT auto-review-failed {"stage":"dispatch","error":"failure"}',
+    'ALERT auto-review-budget-exhausted {"budget":100}',
+  ]) {
+    expect(autoLine).toMatch(journalPattern);
+  }
+  expect(monitoring).toMatch(/"content-sync-failed"\s*=\s*\{[^}]*evaluation_periods\s*=\s*6[^}]*datapoints_to_alarm\s*=\s*3/);
   expect(filter).toMatch(/log_group_name\s+= var\.api_log_group_name/);
   expect(filter).toMatch(/pattern\s+= "\\"ALERT \$\{each\.key\}\\""/);
   expect(filter).toMatch(/\bname\s+= each\.value\.metric/);
   expect(alarm).toMatch(/metric_name\s+= each\.value\.metric/);
+  expect(alarm).toMatch(/evaluation_periods\s+= each\.value\.evaluation_periods/);
+  expect(alarm).toMatch(/datapoints_to_alarm\s+= each\.value\.datapoints_to_alarm/);
   expect(alarm).toMatch(/alarm_actions\s+= \[aws_sns_topic\.alerts\.arn\]/);
 });

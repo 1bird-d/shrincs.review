@@ -115,7 +115,7 @@ pub fn scan(ctx: &Ctx, from: i64, to: i64) -> Res {
             let t = part.tasks.get_mut(&*task).expect("just added");
             t.active += i64::from(live);
             t.fulfilled += i64::from(fulfilled);
-            t.held |= active;
+            t.held |= live;
             if let Some(l) = link {
                 t.merged += i64::from(fulfilled && l.merged_closing && !l.open);
                 t.answered |= l.answered;

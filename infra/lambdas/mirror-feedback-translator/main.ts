@@ -4,7 +4,7 @@ import { CachedSecretStore } from "../lib/aws/secrets.ts";
 import { makeLogger, readEnv } from "../lib/env.ts";
 import { GitHubClient, assertOrgRepo } from "../lib/github.ts";
 import { StaticTokenSource } from "../lib/broker-client.ts";
-import type { MirrorFeedbackQueueMessage } from "../mirror-webhook/core.ts";
+import { DEFAULT_MIRROR_BOT_LOGINS, extractTrustedFindingIds, type MirrorFeedbackQueueMessage } from "../mirror-webhook/core.ts";
 import { translateMirrorFeedback } from "./core.ts";
 
 export const REQUIRED_ENV = [
@@ -20,6 +20,13 @@ export const OPTIONAL_ENV = ["POST_ACK_COMMENTS"] as const;
 
 interface SqsEvent {
   Records?: Array<{ messageId: string; body: string }>;
+}
+
+interface MirrorItem {
+  body?: string | null;
+  user?: { login?: string } | null;
+  head?: { repo?: { full_name?: string } | null } | null;
+  pull_request?: unknown;
 }
 
 const secrets = new CachedSecretStore();
@@ -57,6 +64,25 @@ export async function handler(event: SqsEvent) {
         },
         {
           fetch,
+          lookupFindingIds: async (mirrorRepo, githubNumber) => {
+            try {
+              const tok = await mintRepoToken(cfg.BROKER_FUNCTION_NAME, mirrorRepo);
+              const gh = new GitHubClient({ tokens: new StaticTokenSource(tok), repo: mirrorRepo, budget: 4, maxWaitMs: 5_000 });
+              // The webhook also sends no finding when it did not trust the thread: apply the same author check here.
+              const item = `/repos/${mirrorRepo}/issues/${githubNumber}`;
+              const issue = (await gh.request<MirrorItem>("GET", item)).data;
+              const isPull = Boolean(issue?.pull_request);
+              const source = isPull
+                ? (await gh.request<MirrorItem>("GET", `/repos/${mirrorRepo}/pulls/${githubNumber}`)).data
+                : issue;
+              return extractTrustedFindingIds(source, mirrorRepo, {
+                botLogins: new Set(DEFAULT_MIRROR_BOT_LOGINS),
+                pullHeadRequired: isPull,
+              });
+            } catch {
+              return [];
+            }
+          },
           lookupRepoPermission: async (mirrorRepo, login) => {
             try {
               const tok = await mintRepoToken(cfg.BROKER_FUNCTION_NAME, mirrorRepo);

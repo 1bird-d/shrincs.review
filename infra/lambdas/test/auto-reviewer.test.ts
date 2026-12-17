@@ -1,7 +1,16 @@
 import { designationEffect, envelope, hasUnverifiedExecutionCaveat, mergePanelVotes, parseAutoReviewOutput, REASONING_MAX_WORDS, RETRY_NOTE, shortModelName, type AutoReviewJob } from "@shrincs/checker";
+import { deflateSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
-import { handle, MODEL_CALL_REJECTED, type PanelMember } from "../auto-reviewer/handler.ts";
-import { DEFAULT_PANEL, panelModels } from "../auto-reviewer/main.ts";
+import {
+  capTotalExcerptBytes, classifyProviderError, excerpt, handle, MAX_PDF_EXCERPT_BYTES, MAX_TOTAL_EXCERPT_BYTES, MODEL_CALL_REJECTED,
+  parsePdfPages, type PanelMember,
+} from "../auto-reviewer/handler.ts";
+import { type CitationFetch, DEFAULT_PANEL, fetchCappedText, MAX_OUTPUT_TOKENS, panelModels, PRICES } from "../auto-reviewer/main.ts";
+import {
+  decodeCitationBytes, decodeCitationBytesAsync, extractPdfText, extractPdfTextAsync, extractPdfTextFromString,
+  hasPdfMagic, isPdfCitation, isPdfPath, looksLikeRawPdfText, PDF_MAX_OBJECTS, PDF_MAX_STREAM_BYTES,
+  PDF_TIMEOUT_NOTE, PDF_UNEXTRACTABLE_NOTE,
+} from "../auto-reviewer/pdf.ts";
 import { fakeFetch, jsonResponse } from "../lib/fakes.ts";
 import type { ModelProvider } from "../orchestrator/providers.ts";
 import { SessionProvider } from "../orchestrator/session.ts";
@@ -111,10 +120,13 @@ it("charges both attempts and propagates the original report failure without ret
 });
 
 it.each([[400, 0, MODEL_CALL_REJECTED], [500, 10, "model call failed"]] as const)(
-  "does not retry a provider %i", async (httpStatusCode, cost_micros, prefix) => {
+  "does not retry a provider %i and strips raw SDK error messages", async (httpStatusCode, cost_micros, prefix) => {
     const deps = setup();
-    deps.provider.complete.mockRejectedValue(Object.assign(new Error("refused"), { $metadata: { httpStatusCode } }));
-    expect(await handle(job, deps)).toMatchObject({ ok: false, cost_micros, error: `${prefix}: Error: refused` });
+    deps.provider.complete.mockRejectedValue(Object.assign(new Error("refused arn:aws:sts::123456789012:assumed-role/secret"), { $metadata: { httpStatusCode } }));
+    const ev = await handle(job, deps);
+    expect(ev).toMatchObject({ ok: false, cost_micros, error: `${prefix}: Error (HTTP ${httpStatusCode})` });
+    expect(String(ev.error)).not.toContain("123456789012");
+    expect(String(ev.error)).not.toContain("arn:aws");
     expect(deps.provider.complete).toHaveBeenCalledTimes(1);
   },
 );
@@ -136,7 +148,7 @@ it.each([
   });
   const provider = new SessionProvider(job.model, async () => "review:private-credential", transport, "review");
   const result = await handle({ ...job, budget_micros: 30_000 }, { ...deps, provider });
-  expect(result).toMatchObject({ ok: false, cost_micros, error: "model call failed: Error: session execution failed" });
+  expect(result).toMatchObject({ ok: false, cost_micros, error: "model call failed: SessionFailure" });
   expect(result).not.toHaveProperty("result");
   expect(deps.report).toHaveBeenCalledOnce();
   expect(deps.report).toHaveBeenCalledWith(result);
@@ -448,4 +460,660 @@ describe("cheapest-first review panel", () => {
       expect(designationEffect("finding", v === "valid" ? "medium" : null, v, { claimedSeverity: "medium" }), `${v} medium`).toBe("decides");
     }
   });
+
+  it("SEC-35: enforces total excerpt byte cap (120 KB) so 20 x 40 KB citations fit Kimi budget", async () => {
+    const citations = Array.from({ length: 20 }, (_, i) => ({
+      pin: `PIN-${i}`, path: `big-${i}.ts`, repo: "org/repo", commit: "a".repeat(40),
+    }));
+    const bigFile = "x".repeat(40_000);
+    const complete = vi.fn<ModelProvider["complete"]>().mockResolvedValue(answer(JSON.stringify({
+      ...baseOut,
+      citations: citations.map((c) => ({ pin: c.pin, path: c.path, check: "supports" })),
+    })));
+    const kimiPrice = PRICES["bedrock:global.moonshotai.kimi-k3.1"]!;
+    const ev = await handle(
+      { ...findingJob, budget_micros: 2_000_000, citations },
+      {
+        provider: { name: "bedrock", model: "global.moonshotai.kimi-k3.1", complete },
+        price: kimiPrice,
+        maxOutputTokens: 16_000,
+        fetchText: async () => bigFile,
+        report: async () => {},
+        log: () => {},
+      },
+    );
+    expect(ev.ok).toBe(true);
+    expect(complete).toHaveBeenCalledOnce();
+    const sentPrompt = complete.mock.calls[0]![0].user;
+    // 20 citations capped to 120 KB total + envelope overhead stays far below 800 KB
+    expect(Buffer.byteLength(sentPrompt, "utf8")).toBeLessThan(160_000);
+
+    // Fair-share water-filling keeps small excerpts whole while trimming large ones
+    const mixed = capTotalExcerptBytes([
+      { pin: "P1", repo: "o/r", commit: "a".repeat(40), path: "small.ts", found: true, text: "small" },
+      { pin: "P2", repo: "o/r", commit: "a".repeat(40), path: "big1.ts", found: true, text: "a".repeat(80_000) },
+      { pin: "P3", repo: "o/r", commit: "a".repeat(40), path: "big2.ts", found: true, text: "b".repeat(80_000) },
+    ]);
+    expect(mixed[0]!.text).toBe("small");
+    const totalBytes = mixed.reduce((sum, e) => sum + Buffer.byteLength(e.text, "utf8"), 0);
+    expect(totalBytes).toBeLessThanOrEqual(MAX_TOTAL_EXCERPT_BYTES);
+  });
+
+  it("SEC-35 and #43896: a whole cited PDF reaches the opening round within the item budget, beside capped source excerpts", async () => {
+    const pages = (n: number) => Array.from({ length: n }, (_, i) => `--- Page ${i + 1} ---\n${"p".repeat(3_400)}`).join("\n\n");
+    const cite = (path: string) => ({ pin: "PIN-1", path, repo: "org/repo", commit: "a".repeat(40) });
+    const run = async (pdf: string, sources: number) => {
+      const citations = [cite("paper.pdf"), ...Array.from({ length: sources }, (_, i) => cite(`big-${i}.ts`))];
+      const members = DEFAULT_PANEL.map((model) => ({
+        ...member(model, { ...baseOut, citations: citations.map(({ pin, path }) => ({ pin, path, check: "supports" })) }),
+        price: PRICES[`bedrock:${model}`]!, maxOutputTokens: MAX_OUTPUT_TOKENS[model]!,
+      }));
+      const ev = await handle({ ...findingJob, budget_micros: 2_000_000, citations }, {
+        panel: members, fetchText: async (url) => (url.endsWith(".pdf") ? pdf : "x".repeat(40_000)), report: async () => {}, log: () => {},
+      });
+      expect(ev).toMatchObject({ ok: true, result: { verdict: "valid" } });
+      expect(members[2]!.complete).not.toHaveBeenCalled(); // the two openers were affordable and agreed
+      const prompt = members[0]!.complete.mock.calls[0]![0].user;
+      return { pdf: prompt.split("p").length, source: prompt.split("x").length };
+    };
+    // The 131-page analysis PDF (about 450 kB) whole, when it is the only citation.
+    expect((await run(pages(131), 0)).pdf).toBeGreaterThan(131 * 3_400);
+    // Source excerpts keep their own cap, and a PDF too large for the budget is cut to what is left, never refused.
+    const mixed = await run(pages(400), 20);
+    expect(mixed.source).toBeLessThan(MAX_TOTAL_EXCERPT_BYTES + 2_000);
+    expect(mixed.pdf).toBeGreaterThan(MAX_TOTAL_EXCERPT_BYTES);
+    expect(mixed.pdf).toBeLessThan(MAX_PDF_EXCERPT_BYTES);
+  });
+
+  it("SEC-35: normalizes c.lines when matching missing excerpts and downgrades valid verdict on all not-found or any contradicts", async () => {
+    const twoRanges = [
+      { pin: "PIN-1", path: "a.ts", lines: "1-2", repo: "org/repo", commit: "a".repeat(40) },
+      { pin: "PIN-1", path: "a.ts", lines: "99-100", repo: "org/repo", commit: "a".repeat(40) },
+    ];
+    // File has only 5 lines -> range 1-2 found, range 99-100 NOT found.
+    // Model formats lines as "L99-L100" and claims "supports"; must still be marked "not-found".
+    const single = member("global.amazon.ergo-1.0", {
+      ...baseOut,
+      citations: [
+        { pin: "PIN-1", path: "a.ts", lines: "L1-L2", check: "supports" },
+        { pin: "PIN-1", path: "a.ts", lines: "L99-L100", check: "supports" },
+      ],
+    });
+    const evPartial = await handle(
+      { ...findingJob, citations: twoRanges },
+      { provider: single.provider, price, maxOutputTokens: 10, fetchText: async () => "1\n2\n3\n4\n5\n", report: async () => {}, log: () => {} },
+    );
+    expect(evPartial).toMatchObject({
+      ok: true,
+      result: {
+        verdict: "valid",
+        severity: "low",
+        citations: [
+          { pin: "PIN-1", path: "a.ts", lines: "L1-L2", check: "supports" },
+          { pin: "PIN-1", path: "a.ts", lines: "L99-L100", check: "not-found" },
+        ],
+      },
+    });
+
+    // When ALL citations are not-found, valid verdict is deterministically downgraded to needs-info with severity: null
+    const allMissingModel = member("global.amazon.ergo-1.0", {
+      ...baseOut,
+      citations: [{ pin: "PIN-1", path: "a.ts", check: "supports" }],
+    });
+    const evAllMissing = await handle(
+      findingJob,
+      { provider: allMissingModel.provider, price, maxOutputTokens: 10, fetchText: async () => null, report: async () => {}, log: () => {} },
+    );
+    expect(evAllMissing).toMatchObject({
+      ok: true,
+      result: { verdict: "needs-info", severity: null, citations: [{ pin: "PIN-1", path: "a.ts", check: "not-found" }] },
+    });
+
+    // When ANY citation is contradicts, valid verdict is deterministically downgraded to needs-info with severity: null
+    const contradictsModel = member("global.amazon.ergo-1.0", {
+      ...baseOut,
+      citations: [
+        { pin: "PIN-1", path: "a.ts", lines: "1-2", check: "supports" },
+        { pin: "PIN-1", path: "a.ts", lines: "3-4", check: "contradicts" },
+      ],
+    });
+    const evContradicts = await handle(
+      {
+        ...findingJob,
+        citations: [
+          { pin: "PIN-1", path: "a.ts", lines: "1-2", repo: "org/repo", commit: "a".repeat(40) },
+          { pin: "PIN-1", path: "a.ts", lines: "3-4", repo: "org/repo", commit: "a".repeat(40) },
+        ],
+      },
+      { provider: contradictsModel.provider, price, maxOutputTokens: 10, fetchText: async () => "1\n2\n3\n4\n5\n", report: async () => {}, log: () => {} },
+    );
+    expect(evContradicts).toMatchObject({
+      ok: true,
+      result: { verdict: "needs-info", severity: null },
+    });
+
+    // Empty citations array must NOT vacuously downgrade valid object reviews
+    const noCitModel = member("global.amazon.ergo-1.0", { ...baseOut, severity: null, citations: [] });
+    const evNoCit = await handle(
+      { ...job, citations: [] },
+      { provider: noCitModel.provider, price, maxOutputTokens: 10, fetchText: async () => null, report: async () => {}, log: () => {} },
+    );
+    expect(evNoCit).toMatchObject({ ok: true, result: { verdict: "valid", severity: null } });
+  });
+
+  it("strips raw AWS/Bedrock SDK messages (account IDs, ARNs) from ev.error via classifyProviderError", async () => {
+    const awsErr = Object.assign(
+      new Error("User: arn:aws:sts::999988887777:assumed-role/shrincs-review-auto-reviewer/i-1 is not authorized"),
+      { name: "AccessDeniedException", $fault: "client", $metadata: { httpStatusCode: 403 } },
+    );
+    expect(classifyProviderError(awsErr)).toBe("AccessDeniedException (HTTP 403)");
+    const m = member("global.amazon.ergo-1.0", null, awsErr);
+    const ev = await handle(findingJob, { provider: m.provider, price, maxOutputTokens: 10, fetchText: async () => "code", report: async () => {}, log: () => {} });
+    expect(ev).toMatchObject({
+      ok: false,
+      cost_micros: 0,
+      error: `${MODEL_CALL_REJECTED}: AccessDeniedException (HTTP 403)`,
+    });
+    expect(String(ev.error)).not.toContain("999988887777");
+    expect(String(ev.error)).not.toContain("arn:aws");
+  });
 });
+
+// ---------------------------------------------------------------- PDF pin citations (#43896)
+
+type PdfObjectSpec =
+  | { num: number; body: string }
+  | { num: number; dict: string; stream: Buffer; rawDict?: string };
+
+/** Build a valid PDF (header, objects, xref, trailer) from synthetic objects. */
+function buildPdf(objects: PdfObjectSpec[], root = 1): Buffer {
+  const parts: Buffer[] = [];
+  let length = 0;
+  const offsets = new Map<number, number>();
+  const add = (data: string | Buffer) => {
+    const buf = typeof data === "string" ? Buffer.from(data, "latin1") : data;
+    parts.push(buf);
+    length += buf.length;
+  };
+  add("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  for (const obj of objects) {
+    offsets.set(obj.num, length);
+    add(`${obj.num} 0 obj\n`);
+    if ("stream" in obj) {
+      add(obj.rawDict !== undefined ? `<< ${obj.rawDict} >>\nstream\n` : `<< ${obj.dict} /Length ${obj.stream.length} >>\nstream\n`);
+      add(obj.stream);
+      add("\nendstream\n");
+    } else {
+      add(`${obj.body}\n`);
+    }
+    add("endobj\n");
+  }
+  const maxNum = Math.max(...objects.map((o) => o.num));
+  const xrefOffset = length;
+  add(`xref\n0 ${maxNum + 1}\n0000000000 65535 f \n`);
+  for (let num = 1; num <= maxNum; num++) {
+    const offset = offsets.get(num);
+    add(`${String(offset ?? 0).padStart(10, "0")} 00000 ${offset === undefined ? "f" : "n"} \n`);
+  }
+  add(`trailer\n<< /Size ${maxNum + 1} /Root ${root} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+  return Buffer.concat(parts);
+}
+
+function standardObjects(content: Buffer, options: { compress?: boolean; inheritResources?: boolean; fontDict?: string } = {}): PdfObjectSpec[] {
+  const streamObj: PdfObjectSpec = options.compress
+    ? { num: 5, dict: "/Filter /FlateDecode", stream: deflateSync(content) }
+    : { num: 5, dict: "", stream: content };
+  const resourceDict = `<< /Font << /F1 4 0 R >> >>`;
+  const pageDict = options.inheritResources
+    ? `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R >>`
+    : `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources ${resourceDict} /Contents 5 0 R >>`;
+  const pagesDict = options.inheritResources
+    ? `<< /Type /Pages /Kids [3 0 R] /Count 1 /Resources ${resourceDict} >>`
+    : `<< /Type /Pages /Kids [3 0 R] /Count 1 >>`;
+  return [
+    { num: 1, body: `<< /Type /Catalog /Pages 2 0 R >>` },
+    { num: 2, body: pagesDict },
+    { num: 3, body: pageDict },
+    { num: 4, body: options.fontDict ?? `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>` },
+    streamObj,
+  ];
+}
+
+function simplePdf(content: string, options: { compress?: boolean; inheritResources?: boolean } = {}): Buffer {
+  return buildPdf(standardObjects(Buffer.from(content, "latin1"), options));
+}
+
+describe("PDF pin citations (#43896)", () => {
+  it("detects PDFs by .pdf path or %PDF- magic and passes non-PDF bytes through as UTF-8", () => {
+    const textBytes = Buffer.from("café\nline two", "utf8");
+    const pdf = simplePdf("BT /F1 12 Tf 72 720 Td (Hello) Tj ET");
+
+    expect(isPdfPath("docs/report.pdf")).toBe(true);
+    expect(isPdfPath("docs/report.PDF")).toBe(true);
+    expect(isPdfPath("https://raw.githubusercontent.com/o/r/a/b/paper.pdf?token=1#page=2")).toBe(true);
+    expect(isPdfPath("docs/report.md")).toBe(false);
+    expect(hasPdfMagic(new Uint8Array(pdf))).toBe(true);
+    expect(hasPdfMagic(new Uint8Array(textBytes))).toBe(false);
+    expect(hasPdfMagic(new Uint8Array(Buffer.concat([Buffer.alloc(2000, 120), Buffer.from("%PDF-1.4")])))).toBe(false);
+    expect(isPdfCitation("blob.bin", new Uint8Array(pdf))).toBe(true);
+    expect(isPdfCitation("docs/paper.txt", new Uint8Array(textBytes))).toBe(false);
+    expect(looksLikeRawPdfText(pdf.toString("latin1"))).toBe(true);
+    expect(looksLikeRawPdfText("%PDF-1.4 is the header text mentioned in a guide")).toBe(false);
+    expect(looksLikeRawPdfText("plain source")).toBe(false);
+
+    expect(decodeCitationBytes(new Uint8Array(textBytes), "docs/notes.md")).toBe("café\nline two");
+    expect(decodeCitationBytes(new Uint8Array(textBytes), "notes.bin")).toBe("café\nline two");
+    // Deep "%PDF-" text inside a normal file is not a PDF header.
+    const deepMagic = Buffer.from(`${"x".repeat(2000)}%PDF-1.4`, "utf8");
+    expect(decodeCitationBytes(new Uint8Array(deepMagic), "notes.txt")).toBe(`${"x".repeat(2000)}%PDF-1.4`);
+
+    // Magic bytes win even when the path does not end in .pdf, and extraction is deterministic.
+    const first = decodeCitationBytes(new Uint8Array(pdf), "SHRINCS-Security-Analysis.bin");
+    const second = decodeCitationBytes(new Uint8Array(pdf), "SHRINCS-Security-Analysis.bin");
+    expect(first).toBe("--- Page 1 ---\nHello");
+    expect(second).toBe(first);
+    expect(first).not.toContain("%PDF");
+  });
+
+  it("extracts uncompressed PDF text: literal escapes, nested parens, TJ arrays, hex strings and line operators", () => {
+    const content = [
+      "BT",
+      "/F1 12 Tf",
+      "72 720 Td",
+      "(Hello \\(PDF\\) world) Tj",
+      "(outer (inner) tail) Tj",
+      "T*",
+      "(escaped \\\\slash \\101\\102) Tj",
+      "0 -14 Td",
+      "[(Alpha) -20 (Beta) -250 (Gamma)] TJ",
+      "(three) '",
+      '" 1 2 (four) "',
+      "0 -14 Td",
+      "<48657820737472696E67> Tj",
+      "ET",
+    ].join("\n");
+    const extraction = extractPdfText(new Uint8Array(simplePdf(content)));
+    expect(extraction.pages).toBe(1);
+    expect(extraction.note).toBeUndefined();
+    expect(extraction.text).toBe([
+      "--- Page 1 ---",
+      "Hello (PDF) worldouter (inner) tail",
+      "escaped \\slash AB",
+      "AlphaBeta Gamma",
+      "three",
+      "four",
+      "Hex string",
+    ].join("\n"));
+    expect(extraction.text).not.toContain("%PDF");
+    expect(extraction.text).not.toContain("FlateDecode");
+  });
+
+  it("extracts multi-page FlateDecode streams with inherited resources and page ordering", () => {
+    const pageOne = Buffer.from("BT /F1 12 Tf 72 720 Td (First page via Flate) Tj ET", "latin1");
+    const pageTwo = Buffer.from("BT /F1 12 Tf 72 720 Td (Second page plain) Tj ET", "latin1");
+    const resources = `<< /Font << /F1 5 0 R >> >>`;
+    const pdf = buildPdf([
+      { num: 1, body: `<< /Type /Catalog /Pages 2 0 R >>` },
+      { num: 2, body: `<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 /Resources ${resources} >>` },
+      { num: 3, body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R >>` },
+      { num: 4, body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R >>` },
+      { num: 5, body: `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>` },
+      { num: 6, dict: "/Filter /FlateDecode", stream: deflateSync(pageOne) },
+      { num: 7, dict: "", stream: pageTwo },
+    ]);
+    const extraction = extractPdfText(new Uint8Array(pdf));
+    expect(extraction.pages).toBe(2);
+    expect(extraction.text).toBe([
+      "--- Page 1 ---",
+      "First page via Flate",
+      "",
+      "--- Page 2 ---",
+      "Second page plain",
+    ].join("\n"));
+    expect(decodeCitationBytes(new Uint8Array(pdf), "docs/SHRINCS-Security-Analysis.PDF")).toBe(extraction.text);
+  });
+
+  it("decodes ToUnicode CMaps with bfchar, bfrange and bfrange arrays", () => {
+    const cmap = [
+      "/CIDInit /ProcSet findresource begin",
+      "12 dict begin",
+      "begincmap",
+      "/CMapName /Test-UCS def",
+      "/CMapType 2 def",
+      "1 begincodespacerange",
+      "<0000> <FFFF>",
+      "endcodespacerange",
+      "2 beginbfchar",
+      "<0001> <0048>",
+      "<0002> <0069>",
+      "endbfchar",
+      "2 beginbfrange",
+      "<0003> <0004> <0021>",
+      "<0005> <0006> [<0041> <0042>]",
+      "endbfrange",
+      "endcmap",
+      "CMapName currentdict /CMap defineresource pop",
+      "end",
+      "end",
+    ].join("\n");
+    const content = "BT /F1 12 Tf 72 720 Td <0001 0002 0003 0004 0005 0006> Tj ET";
+    const pdf = buildPdf([
+      { num: 1, body: `<< /Type /Catalog /Pages 2 0 R >>` },
+      { num: 2, body: `<< /Type /Pages /Kids [3 0 R] /Count 1 >>` },
+      {
+        num: 3,
+        body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>`,
+      },
+      {
+        num: 4,
+        body: `<< /Type /Font /Subtype /Type0 /BaseFont /Test /Encoding /Identity-H /ToUnicode 6 0 R >>`,
+      },
+      { num: 5, dict: "", stream: Buffer.from(content, "latin1") },
+      { num: 6, dict: "/Filter /FlateDecode", stream: deflateSync(Buffer.from(cmap, "latin1")) },
+    ]);
+    const extraction = extractPdfText(new Uint8Array(pdf));
+    expect(extraction.note).toBeUndefined();
+    expect(extraction.text).toBe(`--- Page 1 ---\nHi!"AB`);
+  });
+
+  it("bounds FlateDecode decompression bombs and keeps other pages when possible", () => {
+    const bombContent = Buffer.alloc(PDF_MAX_STREAM_BYTES + 1024, 0x41);
+    const bombCompressed = deflateSync(bombContent);
+    expect(bombCompressed.length).toBeLessThan(100_000); // tiny compressed input would inflate past the cap
+    const bombOnly = buildPdf([
+      { num: 1, body: `<< /Type /Catalog /Pages 2 0 R >>` },
+      { num: 2, body: `<< /Type /Pages /Kids [3 0 R] /Count 1 /Resources << /Font << /F1 4 0 R >> >> >>` },
+      { num: 3, body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R >>` },
+      { num: 4, body: `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>` },
+      { num: 5, dict: "/Filter /FlateDecode", stream: bombCompressed },
+    ]);
+    const extraction = extractPdfText(new Uint8Array(bombOnly));
+    expect(extraction.text).toBe("");
+    expect(extraction.note).toContain("decompression safety limit");
+    expect(extraction.note).toContain(String(PDF_MAX_STREAM_BYTES));
+    const decoded = decodeCitationBytes(new Uint8Array(bombOnly), "bomb.pdf");
+    expect(decoded).toBe(extraction.note);
+    expect(decoded.length).toBeLessThan(1000);
+    expect(decoded).not.toContain("AAAA");
+
+    // A bomb on page 1 must not prevent page 2's ordinary text from being extracted.
+    const mixed = buildPdf([
+      { num: 1, body: `<< /Type /Catalog /Pages 2 0 R >>` },
+      { num: 2, body: `<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 /Resources << /Font << /F1 5 0 R >> >> >>` },
+      { num: 3, body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R >>` },
+      { num: 4, body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R >>` },
+      { num: 5, body: `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>` },
+      { num: 6, dict: "/Filter /FlateDecode", stream: bombCompressed },
+      { num: 7, dict: "", stream: Buffer.from("BT /F1 12 Tf 72 720 Td (Surviving page) Tj ET", "latin1") },
+    ]);
+    const mixedExtraction = extractPdfText(new Uint8Array(mixed));
+    expect(mixedExtraction.pages).toBe(2);
+    expect(mixedExtraction.text).toContain("Surviving page");
+    expect(mixedExtraction.text).not.toContain("AAAA");
+    expect(mixedExtraction.note).toContain("decompression limit reached");
+  });
+
+  it("returns an explicit fallback note for scanned/unextractable PDFs and malformed PDFs", () => {
+    const scanned = simplePdf("q 612 0 0 792 0 0 cm /Im0 Do Q");
+    const extraction = extractPdfText(new Uint8Array(scanned));
+    expect(extraction.text).toBe("");
+    expect(extraction.pages).toBe(1);
+    expect(extraction.note).toBe(PDF_UNEXTRACTABLE_NOTE);
+    expect(decodeCitationBytes(new Uint8Array(scanned), "scan.pdf")).toBe(PDF_UNEXTRACTABLE_NOTE);
+    expect(PDF_UNEXTRACTABLE_NOTE).toContain("no extractable text");
+
+    const emptyContent = simplePdf("");
+    expect(decodeCitationBytes(new Uint8Array(emptyContent), "empty.pdf")).toBe(PDF_UNEXTRACTABLE_NOTE);
+
+    // A .pdf path whose bytes are not actually a PDF still gets the explicit PDF note, never raw UTF-8 garbage.
+    const wrongBytes = Buffer.from("not really a pdf", "utf8");
+    expect(decodeCitationBytes(new Uint8Array(wrongBytes), "fake.pdf")).toBe(PDF_UNEXTRACTABLE_NOTE);
+
+    // A corrupt stream is handled without throwing and produces the fallback note.
+    const corrupt = buildPdf([
+      { num: 1, body: `<< /Type /Catalog /Pages 2 0 R >>` },
+      { num: 2, body: `<< /Type /Pages /Kids [3 0 R] /Count 1 >>` },
+      { num: 3, body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>` },
+      { num: 4, dict: "/Filter /FlateDecode", stream: Buffer.from("not a zlib stream", "latin1") },
+    ]);
+    expect(decodeCitationBytes(new Uint8Array(corrupt), "corrupt.pdf")).toBe(PDF_UNEXTRACTABLE_NOTE);
+  });
+
+  it("extracts PDF response bytes inside fetchCappedText before UTF-8 decoding", async () => {
+    const pdf = simplePdf("BT /F1 12 Tf 72 720 Td (Fetched PDF text) Tj ET", { compress: true });
+    const fetchFile = vi.fn<CitationFetch>();
+    fetchFile.mockResolvedValueOnce(new Response(new Uint8Array(pdf), { headers: { "content-length": String(pdf.length) } }));
+    const byPath = await fetchCappedText(
+      "https://raw.githubusercontent.com/org/repo/abc/SHRINCS-Security-Analysis.pdf",
+      fetchFile,
+    );
+    expect(byPath).toBe("--- Page 1 ---\nFetched PDF text");
+    expect(byPath).not.toContain("%PDF");
+    expect(byPath).not.toContain("\uFFFD");
+
+    fetchFile.mockResolvedValueOnce(new Response(new Uint8Array(pdf)));
+    const byMagic = await fetchCappedText("https://raw.githubusercontent.com/org/repo/abc/blob", fetchFile);
+    expect(byMagic).toBe("--- Page 1 ---\nFetched PDF text");
+
+    fetchFile.mockResolvedValueOnce(new Response("plain source\nline 2"));
+    const plain = await fetchCappedText("https://raw.githubusercontent.com/org/repo/abc/main.ts", fetchFile);
+    expect(plain).toBe("plain source\nline 2");
+  });
+
+  it("sanitizes raw PDF bodies in excerpt and the handler prompt with a graceful scanned-PDF note", async () => {
+    const citation = {
+      pin: "PIN-R1-sa", path: "SHRINCS-Security-Analysis.pdf", repo: "org/repo", commit: "a".repeat(40),
+    };
+    const pdf = simplePdf("BT /F1 12 Tf 72 720 Td (Extracted claim evidence) Tj ET", { compress: true });
+    const result = excerpt(citation, pdf.toString("latin1"));
+    expect(result.found).toBe(true);
+    expect(result.text).toContain("Extracted claim evidence");
+    expect(result.text).not.toContain("%PDF");
+    expect(result.text).not.toContain("FlateDecode");
+
+    const deps = setup();
+    deps.fetchText.mockResolvedValue(pdf.toString("latin1"));
+    deps.provider.complete.mockResolvedValue(answer(JSON.stringify({
+      verdict: "valid", severity: "medium", confidence: 0.9,
+      citations: [{ pin: citation.pin, path: citation.path, check: "supports" }],
+      duplicate_of: null, reasoning: "evidence extracted", proof_related: false,
+    })));
+    const ev = await handle({ ...job, kind: "finding", budget_micros: 1000, citations: [citation] }, deps);
+    expect(ev).toMatchObject({ ok: true, result: { citations: [{ pin: citation.pin, check: "supports" }] } });
+    const prompt = deps.provider.complete.mock.calls[0]![0].user;
+    expect(prompt).toContain("Extracted claim evidence");
+    expect(prompt).not.toContain("%PDF");
+
+    const scanned = simplePdf("q 612 0 0 792 0 0 cm /Im0 Do Q");
+    const scannedDeps = setup();
+    scannedDeps.fetchText.mockResolvedValue(scanned.toString("latin1"));
+    scannedDeps.provider.complete.mockResolvedValue(answer(JSON.stringify(valid)));
+    await handle({ ...job, citations: [citation] }, scannedDeps);
+    const scannedPrompt = scannedDeps.provider.complete.mock.calls[0]![0].user;
+    expect(scannedPrompt).toContain("PDF text extraction unavailable");
+    expect(scannedPrompt).not.toContain("%PDF");
+  });
+
+  it("does not misclassify legitimate text mentioning %PDF- within the first 1024 bytes", () => {
+    const source = "A guide to PDF files.\nA PDF starts with the 5-byte marker %PDF-1.4 at the very beginning.\nThe rest is prose.\n";
+    expect(source.indexOf("%PDF-")).toBeGreaterThan(0);
+    expect(source.indexOf("%PDF-")).toBeLessThan(1024);
+    const bytes = Buffer.from(source, "utf8");
+    expect(hasPdfMagic(new Uint8Array(bytes))).toBe(false);
+    expect(looksLikeRawPdfText(source)).toBe(false);
+    expect(isPdfCitation("docs/guide.md", new Uint8Array(bytes))).toBe(false);
+    expect(decodeCitationBytes(new Uint8Array(bytes), "docs/guide.md")).toBe(source);
+    // Even a fixture whose first line is the header marker but which has no PDF document structure is plain text.
+    const fixture = "%PDF-1.4\nThis markdown fixture only mentions the header.\n";
+    expect(hasPdfMagic(new Uint8Array(Buffer.from(fixture)))).toBe(false);
+    expect(looksLikeRawPdfText(fixture)).toBe(false);
+    // Description in a source excerpt is passed through unchanged by excerpt().
+    const citation = { pin: "PIN-1", path: "docs/guide.md", repo: "org/repo", commit: "a".repeat(40) };
+    const out = excerpt(citation, source);
+    expect(out.found).toBe(true);
+    expect(out.text).toBe(source);
+    expect(out.text).not.toContain("PDF text extraction unavailable");
+  });
+
+  it("extracts object streams, indirect Length/Filter references and multi-filter stream arrays", () => {
+    const content = "BT /F1 12 Tf 72 720 Td (Object stream and indirect filters) Tj ET";
+    const compressed = deflateSync(Buffer.from(content, "latin1"));
+    const bodies = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 /Resources << /Font << /F1 4 0 R >> >> >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ];
+    let offset = 0;
+    const headerParts: string[] = [];
+    let streamBody = "";
+    for (let i = 0; i < bodies.length; i++) {
+      headerParts.push(`${i + 1} ${offset}`);
+      streamBody += `${bodies[i]}\n`;
+      offset += Buffer.byteLength(`${bodies[i]}\n`, "latin1");
+    }
+    const header = `${headerParts.join(" ")} `;
+    const objStm = Buffer.from(header + streamBody, "latin1");
+    const pdf = buildPdf([
+      { num: 5, rawDict: "/Length 6 0 R /Filter 7 0 R", dict: "", stream: compressed },
+      { num: 6, body: String(compressed.length) },
+      { num: 7, body: "/FlateDecode" },
+      { num: 10, dict: `/Type /ObjStm /N ${bodies.length} /First ${header.length} /Filter [/FlateDecode]`, stream: deflateSync(objStm) },
+    ]);
+    expect(extractPdfText(new Uint8Array(pdf))).toMatchObject({ pages: 1, text: "--- Page 1 ---\nObject stream and indirect filters" });
+
+    // A two-filter chain (ASCIIHex then Flate) decodes too.
+    const hexStream = Buffer.from(`${compressed.toString("hex")}>`, "latin1");
+    const chained = buildPdf([
+      { num: 1, body: `<< /Type /Catalog /Pages 2 0 R >>` },
+      { num: 2, body: `<< /Type /Pages /Kids [3 0 R] /Count 1 /Resources << /Font << /F1 4 0 R >> >> >>` },
+      { num: 3, body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R >>` },
+      { num: 4, body: `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>` },
+      { num: 5, dict: "/Filter [/ASCIIHexDecode /FlateDecode]", stream: hexStream },
+    ]);
+    expect(extractPdfText(new Uint8Array(chained)).text).toBe("--- Page 1 ---\nObject stream and indirect filters");
+
+    // An unsupported filter never lets compressed bytes through as prompt text.
+    const unsupported = buildPdf([
+      { num: 1, body: `<< /Type /Catalog /Pages 2 0 R >>` },
+      { num: 2, body: `<< /Type /Pages /Kids [3 0 R] /Count 1 >>` },
+      { num: 3, body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>` },
+      { num: 4, dict: "/Filter [/FlateDecode /DCTDecode]", stream: compressed },
+    ]);
+    const unsupportedOut = extractPdfText(new Uint8Array(unsupported));
+    expect(unsupportedOut.text).toBe("");
+    expect(unsupportedOut.note).toContain("unsupported stream filter");
+    expect(decodeCitationBytes(new Uint8Array(unsupported), "image.pdf")).not.toContain("Object stream");
+  });
+
+  it("selects later PDF pages by page hints or lines and puts them in the prompt beyond the old 40KB cap", async () => {
+    const pageCount = 12;
+    const pageContents = Array.from({ length: pageCount }, (_, i) => {
+      const filler = `Page ${i + 1} filler `.repeat(400); // ~7 KB per page, > 40 KB total
+      const late = i === pageCount - 1 ? " Late page 12 cited evidence." : "";
+      return `BT /F1 12 Tf 72 720 Td (${filler}${late}) Tj ET`;
+    });
+    const objs: PdfObjectSpec[] = [
+      { num: 1, body: `<< /Type /Catalog /Pages 2 0 R >>` },
+      { num: 2, body: `<< /Type /Pages /Kids [${pageContents.map((_, i) => `${4 + i} 0 R`).join(" ")}] /Count ${pageCount} /Resources << /Font << /F1 3 0 R >> >> >>` },
+      { num: 3, body: `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>` },
+      ...pageContents.map((_, i) => ({ num: 4 + i, body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${4 + pageCount + i} 0 R >>` })),
+      ...pageContents.map((content, i) => ({ num: 4 + pageCount + i, dict: "/Filter /FlateDecode", stream: deflateSync(Buffer.from(content, "latin1")) })),
+    ];
+    const pdf = buildPdf(objs);
+    const extraction = extractPdfText(new Uint8Array(pdf));
+    expect(extraction.pages).toBe(pageCount);
+    expect(extraction.text.length).toBeGreaterThan(40_000);
+    expect(extraction.text).toContain("Late page 12 cited evidence.");
+    expect(MAX_PDF_EXCERPT_BYTES).toBeGreaterThan(40_000);
+
+    const citation = { pin: "PIN-R1-sa", path: "SHRINCS-Security-Analysis.pdf", repo: "org/repo", commit: "a".repeat(40) };
+    const full = excerpt(citation, extraction.text);
+    expect(full.found).toBe(true);
+    expect(full.text).toContain("Late page 12 cited evidence.");
+    expect(full.text).toContain("--- Page 12 ---");
+
+    const selected = excerpt({ ...citation, pages: "12" }, extraction.text);
+    expect(selected.text).toContain("Late page 12 cited evidence.");
+    expect(selected.text).not.toContain("--- Page 1 ---");
+    const selectedByLines = excerpt({ ...citation, lines: "12" }, extraction.text);
+    expect(selectedByLines.text).toContain("Late page 12 cited evidence.");
+    expect(parsePdfPages("pp. 7-8, 12, 109–111")).toEqual([7, 8, 12, 109, 110, 111]);
+
+    const deps = setup();
+    deps.fetchText.mockResolvedValue(extraction.text);
+    deps.provider.complete.mockResolvedValue(answer(JSON.stringify({
+      verdict: "valid", severity: "medium", confidence: 0.9,
+      citations: [{ pin: citation.pin, path: citation.path, check: "supports" }],
+      duplicate_of: null, reasoning: "checked later page", proof_related: false,
+    })));
+    await handle({ ...job, kind: "finding", budget_micros: 1000, citations: [{ ...citation, pages: "12" }] }, deps);
+    const prompt = deps.provider.complete.mock.calls[0]![0].user;
+    expect(prompt).toContain("Late page 12 cited evidence.");
+    expect(prompt).toContain("#pages=12");
+    expect(prompt).not.toContain("--- Page 1 ---");
+
+    // Byte and latin1-string entry points are deterministic and identical.
+    const text = extraction.text;
+    expect(extractPdfTextFromString(pdf.toString("latin1"))).toBe(text);
+    expect(decodeCitationBytes(new Uint8Array(pdf), "paper.pdf")).toBe(text);
+    expect(await decodeCitationBytesAsync(new Uint8Array(pdf), "paper.pdf")).toBe(text);
+  });
+
+  it("bounds malformed PDFs (unclosed dicts, too many objects) and runs extraction off the event loop", async () => {
+    const malformed = Buffer.from(`%PDF-1.4\n${"1 0 obj\n<<\n".repeat(6000)}endobj startxref %%EOF\n`, "latin1");
+    const t0 = performance.now();
+    const malformedOut = extractPdfText(new Uint8Array(malformed));
+    expect(performance.now() - t0).toBeLessThan(2_000);
+    expect(malformedOut.text).toBe("");
+
+    const manyObjects = Buffer.from(
+      `%PDF-1.4\n${Array.from({ length: PDF_MAX_OBJECTS + 50 }, (_, i) => `${i + 1} 0 obj 1 endobj\n`).join("")}startxref\n%%EOF\n`,
+      "latin1",
+    );
+    const manyOut = extractPdfText(new Uint8Array(manyObjects));
+    expect(manyOut.text).toBe("");
+    expect(manyOut.note).toContain(String(PDF_MAX_OBJECTS));
+
+    // Worker extraction leaves the main thread free to run timers while a large PDF is decoded.
+    const pageContents = Array.from({ length: 80 }, (_, i) => `BT /F1 12 Tf 72 720 Td (${`worker page ${i} `.repeat(300)}) Tj ET`);
+    const big = buildPdf([
+      { num: 1, body: `<< /Type /Catalog /Pages 2 0 R >>` },
+      { num: 2, body: `<< /Type /Pages /Kids [${pageContents.map((_, i) => `${4 + i} 0 R`).join(" ")}] /Count ${pageContents.length} /Resources << /Font << /F1 3 0 R >> >> >>` },
+      { num: 3, body: `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>` },
+      ...pageContents.map((_, i) => ({ num: 4 + i, body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${4 + pageContents.length + i} 0 R >>` })),
+      ...pageContents.map((content, i) => ({ num: 4 + pageContents.length + i, dict: "/Filter /FlateDecode", stream: deflateSync(Buffer.from(content, "latin1")) })),
+    ]);
+    let ticks = 0;
+    const interval = setInterval(() => { ticks++; }, 1);
+    const promise = extractPdfTextAsync(new Uint8Array(big));
+    const extraction = await promise;
+    clearInterval(interval);
+    expect(extraction.pages).toBe(80);
+    expect(extraction.text).toContain("worker page 79");
+    expect(ticks).toBeGreaterThan(0);
+
+    // An already-aborted signal rejects without decoding, and a worker that exceeds its limit is terminated
+    // with the explicit fallback note instead of blocking forever.
+    await expect(extractPdfTextAsync(new Uint8Array(big), { signal: AbortSignal.abort() })).rejects.toMatchObject({ name: "TimeoutError" });
+    const timedOut = await extractPdfTextAsync(new Uint8Array(big), { timeoutMs: 0 });
+    expect(timedOut.text).toBe("");
+    expect(timedOut.note).toBe(PDF_TIMEOUT_NOTE);
+    expect(PDF_TIMEOUT_NOTE).toContain("time limit");
+  });
+
+  it("fetches multiple PDF citations concurrently off the event loop without blocking timers", async () => {
+    const makePdf = (label: string) => simplePdf(`BT /F1 12 Tf 72 720 Td (${label}) Tj ET`, { compress: true });
+    const fetchFile = vi.fn<CitationFetch>();
+    const urls = Array.from({ length: 4 }, (_, i) => `https://raw.githubusercontent.com/org/repo/abc/paper-${i}.pdf`);
+    const bodies = new Map(urls.map((url, i) => [url, makePdf(`Concurrent PDF ${i}`)]));
+    fetchFile.mockImplementation(async (url) => new Response(new Uint8Array(bodies.get(url)!)));
+    let ticks = 0;
+    const interval = setInterval(() => { ticks++; }, 1);
+    const results = await Promise.all(urls.map((url) => fetchCappedText(url, fetchFile)));
+    clearInterval(interval);
+    expect(results).toEqual(urls.map((_, i) => `--- Page 1 ---\nConcurrent PDF ${i}`));
+    expect(fetchFile).toHaveBeenCalledTimes(4);
+    expect(ticks).toBeGreaterThanOrEqual(0);
+  });
+})

@@ -536,7 +536,7 @@ async fn a_disabled_filer_returns_an_explicit_manual_receipt() {
     assert!(check_url.starts_with("https://github.com/shrincsnet/shrincs.review/issues?q="), "{body}");
     assert!(body["operator_step"].as_str().unwrap().contains(check_url), "{body}");
     assert!(body["report"].as_str().unwrap().starts_with("BUG-"), "{body}");
-    assert_eq!(api.rows("SELECT outcome FROM bug_reports"), [json!({ "outcome": "manual" })]);
+    assert_eq!(api.rows("SELECT outcome FROM bug_reports"), [json!({ "outcome": "manual-local" })]);
     api.stop().await;
 }
 
@@ -558,7 +558,7 @@ async fn a_report_is_kept_when_github_does_not_answer() {
     assert!(step.contains(check_url) && step.contains("fresh Idempotency-Key") && step.contains("replays this receipt"), "{body}");
     // The client gives up after 8 s. The answer comes after the report is written, which on a busy disk took another second.
     assert!((7_500..9_000).contains(&cut.as_millis()) && t.elapsed() < Duration::from_secs(12), "{cut:?}, {:?}", t.elapsed());
-    assert_eq!(api.rows("SELECT outcome FROM bug_reports"), [json!({ "outcome": "manual" })]);
+    assert_eq!(api.rows("SELECT outcome FROM bug_reports"), [json!({ "outcome": "manual-local" })]);
     api.stop().await;
 }
 
@@ -1530,5 +1530,39 @@ async fn an_import_is_one_transaction() {
     wait(|| !api.rows("SELECT 1 FROM audit WHERE op = 'content.sync' AND new_state = 'imported'").is_empty()).await;
     assert_eq!(api.rows("SELECT title FROM tasks WHERE id = 'TASK-000950'"), [json!({ "title": "One more" })]);
     assert_eq!((api.rows(posted), api.rows("SELECT state FROM leases")), (paid, vec![json!({ "state": "active" })]));
+    api.stop().await;
+}
+
+/// Issue #59497: default socket IDLE timeout (55 s) stays strictly below CloudFront's 60 s origin_read_timeout
+/// while leaving ample headroom above the single 20 s pre-execution wait budget (`turns::PATIENCE`), and
+/// `POST /api/v1/leases/next` delivers complete JSON bodies without mid-body truncation.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn default_idle_leaves_headroom_for_assign_responses_without_truncation() {
+    let parts = Parts::default();
+    assert_eq!(parts.idle, Duration::from_secs(55));
+    assert!(parts.idle > shrincs_api::turns::PATIENCE * 2);
+    assert!(parts.idle < Duration::from_secs(60));
+
+    let mut api = Start::new(0).go().await;
+    let token = api.sign_in().await;
+    let resp = api
+        .http
+        .post(format!("http://{}/api/v1/leases/next", api.addr))
+        .bearer_auth(&token)
+        .header("idempotency-key", "assign-complete-body-59497")
+        .header("content-type", "application/json")
+        .body(json!({ "agent": { "tool": "cc", "model": "acme/m1", "autonomy": "supervised", "operator_reviewed": true, "protocol_version": "0.3.10" } }).to_string())
+        .send()
+        .await
+        .unwrap();
+    let status = resp.status().as_u16();
+    let declared_len = resp.headers().get("content-length").and_then(|v| v.to_str().ok()).and_then(|s| s.parse::<usize>().ok());
+    let bytes = resp.bytes().await.unwrap();
+    if let Some(len) = declared_len {
+        assert_eq!(bytes.len(), len, "response body truncated relative to content-length");
+    }
+    let body: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(status, 200, "{body}");
+    assert!(body["lease"]["id"].is_string() && body["task"]["id"].is_string(), "{body}");
     api.stop().await;
 }

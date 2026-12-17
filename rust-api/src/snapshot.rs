@@ -4,24 +4,32 @@ use crate::attestations::{all_execution_attestations, replay_execution_attestati
 use crate::mirror_feedback::mirror_snapshot_data;
 use crate::{
     audit::{AuditRow, all_audit, audit_tail, verify_chain}, autoreview::{all_designations, replay_auto_review},
-    checker::{loader::read_content, follow_ups::{FollowUpLeads, follow_up_leads, follow_up_views}, minisign::{MinisignKey, effective_keyring, minisign_verify_keyring, protocol_date}, model::{RecordFile, RepoContent}},
+    checker::{loader::read_content, follow_ups::{FollowUpLeads, follow_up_leads, follow_up_views}, minisign::{MinisignKey, effective_keyring, minisign_verify_keyring_with, protocol_date}, model::{RecordFile, RepoContent}},
     context::Ctx, controls::{mode, pauses}, db::{Args, FromRow, bind, number}, graveyard_mission::{MISALIGNMENT_SUFFIX, replay_graveyard_mission_audit, restore_misalignment_task},
     guardrail::guardrail_stats, implementers::{FOCUS_SUFFIX, FOCUS_SYNTHESIS_SUFFIX, QUESTION_OP, QUESTION_SUFFIX, SECOND_LOOK_SUFFIX, restore_ask_task, restore_focus_synthesis_task, restore_second_look, snapshot_section}, js::{self, Utf8}, leases::{LeaseRow, lease_fields},
     ledger_reads::read_ledger_entries, people::{PersonRow, public_person}, questions::{QUEUE_OP, REVIEW_OP, question_views},
     replenish::{DIGEST_SUFFIX, SOURCING_CLOSE_REASONS, SOURCING_SUFFIX, restore_digest_task, restore_sourcing_task}, research::read_research_board, task_catalog::read_task_summaries,
     tasks::{ANSWER_REVERTED, ANSWERED_RETIRED, ESCALATION_SUFFIX, FOLLOW_UP_RESTORED, ROUND_SUPERSEDED, bump_counter, closed_escalations, import_repo, repair_task_counters, require_final_auto_review},
-    throughput::preload_earned_activity, util::{DAY, Error, Object, Res, iso, parse_id_number, parse_json, sha256}, window::{replay_placement, replay_window, window_status},
+    throughput::preload_earned_activity, util::{DAY, Error, Object, Res, iso, parse_id_number, parse_json, sha256, sha256_bytes}, window::{replay_placement, replay_window, window_status},
 };
 use parking_lot::Mutex;
 use regex::Regex;
 use rusqlite::{params, types::Value as Sql};
 use serde_json::{Value, json};
-use std::{collections::{HashMap, HashSet}, fs, path::Path, sync::{Arc, LazyLock, Weak}};
+use std::{collections::{HashMap, HashSet}, fs, path::Path, sync::{Arc, LazyLock, Weak, atomic::{AtomicU64, Ordering}}};
 
-/// The key ID of a signature that verifies.
-fn verifies(ctx: &Ctx, bytes: &[u8], signature: &str) -> Option<String> {
+/// The key ID of a signature that verifies. When `require_current` is true (active `protocol/protocol.txt`),
+/// only a key with `status == "current"` is accepted (SEC-14).
+fn verifies(ctx: &Ctx, bytes: &[u8], signature: &str, require_current: bool, expected_version: Option<&str>) -> Option<String> {
     let keys = effective_keyring(ctx.config.minisign_keys.clone(), ctx.config.minisign_pubkey.as_deref());
-    minisign_verify_keyring(bytes, signature, &keys, protocol_date(&String::from_utf8_lossy(bytes)).as_deref()).ok()
+    minisign_verify_keyring_with(
+        bytes,
+        signature,
+        &keys,
+        protocol_date(&String::from_utf8_lossy(bytes)).as_deref(),
+        require_current,
+        expected_version,
+    ).ok()
 }
 
 /// The `Version: X.Y.Z` header of a protocol text, or None.
@@ -67,11 +75,12 @@ pub fn protocol_info(ctx: &Ctx, version: &str) -> Res<Option<ProtocolInfo>> {
         if named.as_ref().is_some_and(|n| *n != v) || (named.is_none() && rel == CURRENT && v != ctx.config.protocol_version) {
             continue;
         }
+        let require_current = rel == CURRENT;
         let mut signed = None;
         for file in [format!("{rel}.minisig"), format!("protocol/versions/protocol-v{v}.txt.minisig")] {
             if signed.is_none() && let Some(signature) = read(root, &file)? {
                 let signature = String::from_utf8_lossy(&signature).into_owned();
-                signed = verifies(ctx, &bytes, &signature).map(|key| (signature, key));
+                signed = verifies(ctx, &bytes, &signature, require_current, Some(&v)).map(|key| (signature, key));
             }
         }
         let (minisign_signature, minisign_key_id) = signed.unzip();
@@ -128,8 +137,9 @@ fn scan_signed_protocol_version(ctx: &Ctx) -> Res<Option<String>> {
     for entry in fs::read_dir(root.join(versions)).into_iter().flatten().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
         let Some(m) = SIGNATURE.captures(&name) else { continue };
+        let ver = format!("{}.{}.{}", &m[2], &m[3], &m[4]);
         let (text, signature) = (read(root, &format!("{versions}/{}", &m[1]))?, read(root, &format!("{versions}/{name}"))?);
-        if let (Some(text), Some(signature)) = (text, signature) && verifies(ctx, &text, &String::from_utf8_lossy(&signature)).is_some() {
+        if let (Some(text), Some(signature)) = (text, signature) && verifies(ctx, &text, &String::from_utf8_lossy(&signature), false, Some(&ver)).is_some() {
             signed.push([2, 3, 4].map(|i| js::to_number(&m[i])));
         }
     }
@@ -265,6 +275,8 @@ pub fn read_leases(ctx: &Ctx, selection: LeaseSelection) -> Res<Vec<Value>> {
     for (lease, url) in ctx.db.all::<(String, String)>(&format!("SELECT lease, pr_url FROM submissions WHERE {selected} ORDER BY lease, at"), p.clone())? {
         submissions.entry(lease).or_default().push(url);
     }
+    /// Maximum notes embedded per lease in `GET /api/v1/leases` and `GET /api/v1/snapshot` (SEC-28).
+    const MAX_EMBEDDED_LEASE_NOTES: i64 = 20;
     let mut notes: HashMap<String, Vec<Value>> = HashMap::new();
     if !matches!(selection, LeaseSelection::Id(_)) {
         // The snapshot has tens of thousands of closed leases, and the site never shows their notes: it has those of active leases.
@@ -272,7 +284,15 @@ pub fn read_leases(ctx: &Ctx, selection: LeaseSelection) -> Res<Vec<Value>> {
             LeaseSelection::RecentSince(_) => ("lease IN (SELECT id FROM leases WHERE state = 'active')".to_owned(), crate::db::params_from_iter(vec![])),
             _ => (selected, p),
         };
-        for (lease, kind, at, content) in ctx.db.all::<(String, String, String, String)>(&format!("SELECT lease, type, at, content FROM notes WHERE {selected} ORDER BY lease, seq"), p)? {
+        let sql = format!(
+            "SELECT lease, type, at, content FROM (
+               SELECT lease, type, at, content, seq,
+                      ROW_NUMBER() OVER (PARTITION BY lease ORDER BY seq DESC) AS rn
+               FROM notes WHERE {selected}
+             ) WHERE rn <= {MAX_EMBEDDED_LEASE_NOTES}
+             ORDER BY lease, seq"
+        );
+        for (lease, kind, at, content) in ctx.db.all::<(String, String, String, String)>(&sql, p)? {
             notes.entry(lease).or_default().push(json!({ "type": kind, "at": at, "content": content }));
         }
     }
@@ -460,6 +480,24 @@ pub fn build_snapshot(source: &Ctx, audit_tail_size: i64, all_tasks: bool) -> Re
 
 // ---- the export --------------------------------------------------------------------------------------------------------------
 
+/// Atomic same-directory write (`<dest>.tmp.<pid>.<seq>` + `fs::rename`) so a mid-write crash/OOM/timeout
+/// can never leave a torn content-addressed segment or manifest at its final path (#62221).
+fn write_atomic(dest: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    static SEQ: AtomicU64 = AtomicU64::new(0);
+    let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+    let name = dest.file_name().and_then(|n| n.to_str()).unwrap_or("export");
+    let tmp = dest.with_file_name(format!(".{name}.tmp.{}.{seq}", std::process::id()));
+    if let Err(e) = fs::write(&tmp, bytes) {
+        let _ = fs::remove_file(&tmp);
+        return Err(e);
+    }
+    if let Err(e) = fs::rename(&tmp, dest) {
+        let _ = fs::remove_file(&tmp);
+        return Err(e);
+    }
+    Ok(())
+}
+
 /// Write data/api-manifest.json and content-addressed segments (REQ-612, REQ-1303). `segment_size` is 1000 by default.
 /// Returns `{ manifest, files }`.
 pub fn export_data(ctx: &Ctx, dir: &Path, segment_size: usize) -> Res<Value> {
@@ -477,10 +515,17 @@ pub fn export_data(ctx: &Ctx, dir: &Path, segment_size: usize) -> Res<Value> {
     let mut files: Vec<Value> = vec![];
     let mut put = |kind: &str, value: &Value, seqs: Option<(i64, i64)>| -> Res {
         let text = js::stringify(value) + "\n";
+        let raw = text.utf8();
         let h = sha256(&text);
         let path = format!("api/{kind}-{h}.json");
-        if !dir.join(&path).exists() {
-            fs::write(dir.join(&path), text.utf8()).map_err(io)?;
+        let dest = dir.join(&path);
+        // Verify on-disk length and SHA-256 before skipping so a previously torn file is self-healed (#62221).
+        let intact = match fs::read(&dest) {
+            Ok(existing) => existing.len() == raw.len() && sha256_bytes(&existing) == h,
+            Err(_) => false,
+        };
+        if !intact {
+            write_atomic(&dest, &raw).map_err(io)?;
         }
         let mut file = json!({ "kind": kind, "path": path, "sha256": h, "bytes": js::byte_len(&text) });
         if let Some((first, last)) = seqs {
@@ -506,7 +551,8 @@ pub fn export_data(ctx: &Ctx, dir: &Path, segment_size: usize) -> Res<Value> {
         "schema": "shrincs-api-manifest/1", "generated_at": status["generated_at"], "ledger_entry_count": ledger_count, "ledger_max_seq": ledger_max_seq, "audit_head": chain.head, "audit_entries": audit.len(), "chain_ok": chain.ok, "files": files,
     });
     let path = dir.join("api-manifest.json");
-    fs::write(&path, (js::stringify_indented(&manifest, 2) + "\n").utf8()).map_err(io)?;
+    let manifest_text = js::stringify_indented(&manifest, 2) + "\n";
+    write_atomic(&path, &manifest_text.utf8()).map_err(io)?;
     Ok(json!({ "manifest": path.to_string_lossy(), "files": files }))
 }
 
@@ -675,13 +721,14 @@ fn replay_entry(ctx: &Ctx, row: &AuditRow) -> Res<bool> {
         "lease.release" => drop(db.run("UPDATE leases SET state = 'released', release_reason = ?, ended_at = ? WHERE id = ?", params![d.text("release_reason"), d.text("ended_at"), e.object])?),
         "lease.expire" => drop(db.run("UPDATE leases SET state = 'expired', ended_at = ? WHERE id = ?", params![d.text("ended_at"), e.object])?),
         "lease.fulfill" => drop(db.run("UPDATE leases SET state = 'fulfilled', ended_at = COALESCE(ended_at, ?) WHERE id = ?", [&e.at, &e.object])?),
+        "lease.reopen" => drop(db.run("UPDATE leases SET state = 'active', release_reason = NULL, ended_at = NULL WHERE id = ?", [&e.object])?),
         "lease.revoke" => drop(db.run("UPDATE leases SET state = 'revoked', ended_at = ?, public_reason = ? WHERE id = ?", params![d.text("ended_at"), e.reason, e.object])?),
         "lease.reassign" => drop(db.run("UPDATE leases SET reassigned_at = ? WHERE id = ?", [&e.at, &e.object])?),
         "lease.submission" => {
             db.run(
                 "INSERT INTO submissions (lease, pr, pr_url, claim_hash, receipt_time, closing, finding_id, at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(lease, pr) DO UPDATE SET claim_hash = excluded.claim_hash, receipt_time = excluded.receipt_time, closing = excluded.closing",
+                ON CONFLICT(lease, pr) DO UPDATE SET claim_hash = excluded.claim_hash, receipt_time = excluded.receipt_time, closing = excluded.closing, finding_id = excluded.finding_id",
                 params![e.object, d.number("pr")?, d.text("pr_url"), d.text("claim_hash"), d.text("receipt_time"), d.truthy("closing"), d.text("finding_id"), e.at],
             )?;
         }
@@ -698,10 +745,10 @@ fn replay_entry(ctx: &Ctx, row: &AuditRow) -> Res<bool> {
         }
         "ledger.post" => {
             db.run(
-                "INSERT INTO ledger (seq, person, centipoints, event, subject, policy_version, at, agent, reverses) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO ledger (seq, person, centipoints, event, subject, policy_version, at, agent, reverses, reversal_reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 params![
                     d.number("seq")?, d.number("person")?, d.number("centipoints")?, d.text("event"), d.text("subject"), d.text("policy_version"), d.text("at"),
-                    Some("agent").filter(|k| d.truthy(k)).map(|k| js::stringify(&data[k])), d.number_or_null("reverses")?,
+                    Some("agent").filter(|k| d.truthy(k)).map(|k| js::stringify(&data[k])), d.number_or_null("reverses")?, d.text("reversal_reason"),
                 ],
             )?;
         }

@@ -280,12 +280,16 @@ fn run(ctx: &Ctx, c: &TaskRequest, a: &Auth, body: &Object, command: Command, (i
     let (status, text, retry_after) = match http::attempt(command(ctx, a, body, c)) {
         Ok(v) => (200, js::stringify(&v), None),
         Err(Error::Api(e)) => {
-            let committed = e.status >= 500 && ctx.db.exists("SELECT 1 AS x FROM audit WHERE request_id = ? LIMIT 1", [&c.request_id])?;
-            if matches!(e.category, Category::RateLimited | Category::Unauthenticated) || (e.status >= 500 && !committed) {
+            // Uncommitted 5xx errors and temporary retryable refusals (those carrying `retry_after`, e.g. 403
+            // unverified-submissions, 403 question-queue-window, 409 reserved-pending-confirmation) must not lock the
+            // Idempotency-Key for 24 h (issue #50950); release the pending row so callers can retry with the same key.
+            let retryable = e.status >= 500 || e.retry_after.is_some();
+            let committed = retryable && ctx.db.exists("SELECT 1 AS x FROM audit WHERE request_id = ? LIMIT 1", [&c.request_id])?;
+            if matches!(e.category, Category::RateLimited | Category::Unauthenticated) || (retryable && !committed) {
                 release()?;
                 return Err(Error::Api(e));
             }
-            if committed {
+            if committed && e.status >= 500 {
                 return fail(Category::Unavailable, "mutation-outcome-unknown");
             }
             (e.status, js::stringify(&e.to_json()), e.retry_after)

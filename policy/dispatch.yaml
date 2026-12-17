@@ -72,7 +72,8 @@ no_reoffer_release_reasons: [already-reported, premise-doubtful, out-of-scope]
 # waits in an open pull request; the next release or import checks again. Question-sourcing tasks are not covered
 # (replenish.close_after_declined). One person releasing twice counts once. Each import checks again, so earlier
 # releases count. 0 or absent turns the rule off.
-already_reported_retire_after: 2
+# SEC-15: Require 3 distinct non-cluster people before retiring an unanswered question under already-reported-unlinked.
+already_reported_retire_after: 3
 # Refilling the question pool (ADR 0040, owner direction 2026-12-13, dispatch-5). This block replaces
 # seed_autospawn_when_general_slots_below, which no code ever read. The pool is the question tasks the API could issue
 # now: open lead-research tasks with a free slot, no active holder, no merged answer and no answer waiting in an open
@@ -83,12 +84,16 @@ already_reported_retire_after: 2
 # POST /api/v1/questions and the lease attached: no pull request. A question that repeats existing work (questions,
 # tasks, findings, graveyard records, leads, follow-ups; rates.yaml follow_ups.similarity) is refused and not counted.
 # One person holds at most per_person_concurrent sourcing leases at once and takes at most per_person_tasks_per_day per
-# UTC day. priority puts sourcing tasks ahead of the remaining questions (rates.yaml questions.priority 92,
+# UTC day. After a contributor fulfills a sourcing lease or releases one as already-reported, the same <part>#sourcing
+# scope on the same baseline is not offered or claimed by them again for per_person_area_cooldown_hours, so they get a
+# fresh part while someone else can claim the next round; a baseline change allows the scope again. 0 turns the
+# cooldown off. priority puts sourcing tasks ahead of the remaining questions (rates.yaml questions.priority 92,
 # implementer_focus.priority 95), so a low pool is refilled before it runs dry. The part is drawn at random among the
 # area_pool least explored (ties included). A part is a graph node of an area_kinds kind (spec sections and code
 # regions) that pins at least min_area_lines lines of a source file and has no sections of its own. A sourcing task
 # that close_after_declined people released with nothing accepted (already-reported, premise-doubtful, out-of-scope)
-# is closed and its part is not chosen again. The pool is counted at most every check_interval_seconds. Pay:
+# is closed and its part is not chosen again while recycle_productive_areas is off; with it on, only zero-question
+# parts stay exhausted. The pool is counted at most every check_interval_seconds. Pay:
 # points.yaml question_batch_full. enabled: false turns the rule off: nothing is opened, unheld sourcing tasks close,
 # leases already held finish and are paid.
 replenish:
@@ -99,6 +104,7 @@ replenish:
   max_open_sourcing_tasks: 20
   per_person_concurrent: 1
   per_person_tasks_per_day: 10
+  per_person_area_cooldown_hours: 24
   priority: 96
   area_pool: 12
   area_kinds: [SPC, COD, IMP, CON]

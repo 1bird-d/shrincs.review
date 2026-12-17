@@ -85,12 +85,12 @@ impl AttEnv {
 
 #[test]
 fn v27_migration_and_http_internal_ingestion_snapshot_and_audit_replay() {
-    assert_eq!(MIGRATIONS.len(), 27);
+    assert_eq!(MIGRATIONS.len(), 28);
     let env = AttEnv::new("quarantine");
     {
         let db = Db::hold(&env.db);
         let ver: i64 = db.count("SELECT version FROM schema_version", []).unwrap();
-        assert_eq!(ver, 27);
+        assert_eq!(ver, 28);
     }
 
     let hash = "a".repeat(64);
@@ -409,4 +409,92 @@ fn api_config_parses_and_validates_runner_fleet_mode() {
 
     // Keep fixture() referenced so unused warning never fires if common changes.
     let _ = fixture();
+}
+
+#[test]
+fn live_attestation_rolls_back_atomically_when_post_insert_settlement_fails_so_retry_succeeds() {
+    // Issue #61902: if prover_verified / resettle fails inside http_internal::events (`ctx.db.at_once`),
+    // execution_attestations must roll back atomically so retrying with the same delivery_key runs to completion
+    // instead of returning `duplicate: true` and permanently skipping prover_verified/resettle.
+    let env = common::Env::new();
+    let mut cfg = (**env.app.config.read()).clone();
+    cfg.runner_fleet_mode = "live".into();
+    *env.app.config.write() = Arc::new(cfg);
+
+    let ctx = env.app.ctx(Db::hold(&env.db));
+    let now = ctx.now_iso();
+    let f_hash = "b".repeat(64);
+    ctx.db
+        .run(
+            "INSERT INTO auto_review_jobs (id, kind, object, content_hash, state, reserved_micros, finding_hash, created_at, updated_at)
+             VALUES ('ARJ-atomic-1', 'finding', 'FND-961902', ?, 'dispatched', 1000, ?, ?, ?)",
+            params![f_hash, f_hash, now, now],
+        )
+        .unwrap();
+    apply_result(
+        &ctx,
+        json!({
+            "job_id": "ARJ-atomic-1",
+            "ok": true,
+            "cost_micros": 10,
+            "model": "ergo-1.0",
+            "input_citations": [],
+            "result": {
+                "verdict": "valid",
+                "severity": "medium",
+                "confidence": 0.9,
+                "citations": [],
+                "duplicate_of": null,
+                "reasoning": "Proof-related finding awaiting prover verification.",
+                "proof_related": true
+            }
+        })
+        .as_object()
+        .unwrap(),
+        "req-designate-61902",
+    )
+    .unwrap();
+
+    // Inject a transient failure during prover_verified's UPDATE on designations.
+    ctx.db
+        .batch("CREATE TEMP TRIGGER fail_pv BEFORE UPDATE OF prover_verified_by ON designations BEGIN SELECT RAISE(ABORT, 'transient-resettle-failure'); END;")
+        .unwrap();
+
+    let ev = json!({
+        "type": "execution.attested",
+        "delivery_key": "exec-atomic-61902",
+        "object": "FND-961902",
+        "content_hash": f_hash,
+        "job_type": "lean-build",
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 5,
+        "at": now
+    });
+
+    // Run inside `db.at_once`, matching `http_internal::events`.
+    let first = ctx.db.at_once(|| record_execution_attestation(&ctx, ev.as_object().unwrap(), "req-att-fail")).unwrap();
+    assert!(first.is_err(), "injected trigger should fail the first delivery");
+
+    // Crucial: execution_attestations row MUST have rolled back so retry does not hit duplicate: true!
+    let rows_after_fail: i64 = ctx
+        .db
+        .count("SELECT COUNT(*) FROM execution_attestations WHERE delivery_key = 'exec-atomic-61902'", [])
+        .unwrap();
+    assert_eq!(rows_after_fail, 0, "failed post-insert effect must roll back execution_attestations");
+    assert_eq!(designation_row(&ctx, "FND-961902").unwrap().unwrap().prover_verified_by, None);
+
+    // Clear the transient failure and retry with the exact same delivery_key.
+    ctx.db.batch("DROP TRIGGER temp.fail_pv;").unwrap();
+    let retry = ctx
+        .db
+        .at_once(|| record_execution_attestation(&ctx, ev.as_object().unwrap(), "req-att-retry"))
+        .unwrap()
+        .unwrap();
+    assert_eq!(retry["duplicate"], false, "{retry}");
+    assert_eq!(retry["prover_verified"], true, "{retry}");
+    assert_eq!(
+        designation_row(&ctx, "FND-961902").unwrap().unwrap().prover_verified_by.as_deref(),
+        Some("system:witness-runner")
+    );
 }

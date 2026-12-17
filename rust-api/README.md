@@ -103,6 +103,7 @@ Check that each difference follows from the change that the pull request describ
 **What it cannot do:**
 
 - **A step that calls the outside in another way** cannot be updated: nobody knows what GitHub would have answered. Remove the trace and write a test in Rust.
+  The auto-reviewer is the one exception: its stand-in in the tests answers as the test programmed it, whatever job it is sent, so `--update` writes a changed job and keeps the recorded answer. A check still fails on a job that differs from the recording.
 - **Tables that a test filled itself** later in the trace keep their old rows.
 - **New behavior** has no steps. Write a test in Rust for it.
 

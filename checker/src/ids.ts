@@ -20,8 +20,8 @@ export function isExternalPinId(pinId: string): boolean {
 }
 /** Parameterized campaign slugs (`campaigns/<slug>/campaign.yaml`). */
 export const CAMPAIGN_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-/** Explainer modules are `EXP-<nn>-<slug>` (01 §3). */
-export const EXP_ID = /^EXP-\d{2}-[a-z0-9-]+$/;
+/** Explainer modules are `EXP-<nn or nnn>-<slug>` (01 §3); two digits are historical, reservations use three. */
+export const EXP_ID = /^EXP-\d{2,3}-[a-z0-9-]+$/;
 /** Coverage notes are `COV-<lease>`; the lease may be written with or without its `LSE-` prefix (ADR-1001). */
 export const COV_ID = /^COV-(?:LSE-)?\d{6,}$/;
 /** Knowledge-web Map digest cards (`DIG-000001` or `DIG-core-protocol-0001`). */
@@ -78,6 +78,12 @@ export function isValidId(id: string, type?: NodeType): boolean {
 export function isUrl(s: string): boolean {
   return /^https?:\/\/[^\s/]+/.test(s);
 }
+
+/**
+ * Contributor `POST /api/v1/ids/reserve` `TASK-` IDs live in `[CONTRIBUTOR_TASK_ID_FLOOR, GENERATED_TASK_ID_FLOOR]`,
+ * disjoint from maintainer campaign/wave seeders (`< CONTRIBUTOR_TASK_ID_FLOOR`) and API-generated tasks (`> GENERATED_TASK_ID_FLOOR`).
+ */
+export const CONTRIBUTOR_TASK_ID_FLOOR = 800_000;
 
 /**
  * Task IDs above this number belong to tasks the Task API generates (review and follow-up tasks). Repo task files

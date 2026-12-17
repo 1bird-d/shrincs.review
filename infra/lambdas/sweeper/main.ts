@@ -21,7 +21,7 @@ import { runHttpClient } from "../lib/http-attempt.ts";
 import type { FetchLike, FunctionInvoker, ObjectStore, SecretStore, TokenSource } from "../lib/ports.ts";
 import { TaskApiClient } from "../lib/task-api.ts";
 import { extractTarGzEffect } from "../lib/tar.ts";
-import { Sweeper, type SweepResult } from "./handler.ts";
+import { Sweeper, type SweepPullMetadata, type SweepResult } from "./handler.ts";
 import type { SweepCheckRun, SweepDiscussion, SweepPull, SweeperConfig, SweeperGithubPort } from "./ports.ts";
 
 export const REQUIRED_ENV = [
@@ -35,6 +35,28 @@ export const REQUIRED_ENV = [
 export const OPTIONAL_ENV = ["GITHUB_API_BASE", "DEFAULT_BRANCH", "CHECKPOINT_KEY"] as const;
 export const DEFAULT_LAMBDA_DEADLINE_MS = 840_000;
 export const GITHUB_BUDGET_HEADROOM = 60;
+
+const SWEEPER_ARCHIVE_PREFIXES = [
+  "findings/",
+  "reviews/",
+  "graveyard/",
+  "policy/",
+  "governance/",
+  "baseline/",
+  "decisions/",
+  "leads/",
+  "graph/",
+  "config/",
+] as const;
+
+/**
+ * Repository paths `sweeper` needs to derive finding outcomes (`deriveAll` + `loadPolicy`).
+ * Skips `tasks/` (~65k files, ~333 MiB on 2026-12-17) and non-record directories (`site/`, `rust-api/`,
+ * `infra/`, `docs/`, `tests/`, `scripts/`, etc.) so extraction stays well within `sweeper`'s `/tmp` disk.
+ */
+export function shouldKeepSweeperPath(relPath: string): boolean {
+  return SWEEPER_ARCHIVE_PREFIXES.some((prefix) => relPath.startsWith(prefix));
+}
 
 export function configFromEnv(env: Record<string, string | undefined>): SweeperConfig & { checkpointKey: string } {
   const missing = REQUIRED_ENV.filter((k) => !env[k]);
@@ -107,7 +129,7 @@ export function githubPort(gh: GitHubClient, repo: string): SweeperGithubPort {
 
   return {
     listPulls: (q) => runHttpClient(Effect.tryPromise({
-      try: () => gh.request<SweepPull[]>("GET", `/repos/${repo}/pulls`, {
+      try: () => gh.request<(SweepPull & SweepPullMetadata)[]>("GET", `/repos/${repo}/pulls`, {
         query: { state: q.state, per_page: q.per_page, page: q.page, sort: "created", direction: "asc" },
       }),
       catch: (error) => error,
@@ -115,7 +137,11 @@ export function githubPort(gh: GitHubClient, repo: string): SweeperGithubPort {
       Effect.map((res) => res.data.map((p) => ({
         number: p.number,
         draft: p.draft === true,
-        head: { sha: p.head.sha, ref: p.head.ref },
+        // `isTrustedMaintainerPull` needs the author and both repositories: without them every m/* PR looks untrusted
+        // and is closed as stale or conflicting.
+        user: p.user ? { id: p.user.id, login: p.user.login } : null,
+        head: { sha: p.head.sha, ref: p.head.ref, repo: p.head.repo ? { full_name: p.head.repo.full_name } : null },
+        base: { repo: p.base?.repo ? { full_name: p.base.repo.full_name } : null },
         labels: (p.labels ?? []).map((l) => ({ name: l.name })),
       }))),
     )),
@@ -244,7 +270,7 @@ export const loadMainArchiveEffect = Effect.fn("sweeper.loadMainArchive")(
               }),
               { interruptible: true },
             );
-            yield* extractTarGzEffect(archive.body, acquiredDir);
+            yield* extractTarGzEffect(archive.body, acquiredDir, undefined, shouldKeepSweeperPath);
             const issues: Issue[] = []; // malformed records are skipped, not fatal (CI rejects them at PR time)
             return yield* Effect.try({
               try: () => ({ sha, repo: loadRepo(acquiredDir, issues), policy: loadPolicy(acquiredDir) }),

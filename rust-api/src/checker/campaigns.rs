@@ -26,3 +26,17 @@ pub fn bypass_window_campaign_ids(campaigns: &[Value]) -> IndexSet<&str> {
     campaigns.iter().filter_map(|c| c.get("data")).filter(|d| d.pointer("/dispatch/bypass_active_window") == Some(&Value::Bool(true)))
         .filter_map(|d| d.get("id")?.as_str()).collect()
 }
+
+/// Per-campaign `dispatch.max_window_share_pct` (1..=100) for windowed campaigns (those without `bypass_active_window: true`).
+pub fn campaign_max_window_share_pct(campaigns: &[Value]) -> IndexMap<&str, i64> {
+    campaigns
+        .iter()
+        .filter_map(|c| c.get("data"))
+        .filter(|d| d.pointer("/dispatch/bypass_active_window") != Some(&Value::Bool(true)))
+        .filter_map(|d| {
+            let id = d.get("id")?.as_str()?;
+            let pct = d.pointer("/dispatch/max_window_share_pct")?.as_i64().filter(|p| (1..=100).contains(p))?;
+            Some((id, pct))
+        })
+        .collect()
+}

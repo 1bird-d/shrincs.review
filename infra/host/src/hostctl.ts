@@ -6,6 +6,7 @@
 // `shrincs-api ctl` too (shrincs-admin). Nothing here knows the API's rules or tables.
 // Configuration comes from /etc/shrincs/api.env (see infra/host/README.md).
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { dirname, join } from "node:path";
@@ -177,6 +178,8 @@ export async function snapshot(env: Env, f: Fetch, now = new Date()): Promise<st
 /** One entry of `files` in api-manifest.json, as far as the upload needs it. */
 export interface ManifestFile {
   path: string;
+  sha256: string;
+  bytes: number;
 }
 
 /** Content-addressed files not uploaded yet (the manifest itself is always uploaded last). */
@@ -196,8 +199,34 @@ const runExport: WriteExport = (env, dir) => {
 /** The files that the manifest names. Their paths become paths in the bucket and on the disk. */
 function readManifest(dir: string): ManifestFile[] {
   const { files } = JSON.parse(readFileSync(join(dir, "api-manifest.json"), "utf8")) as { files?: ManifestFile[] };
-  if (!Array.isArray(files) || files.length === 0 || files.some((f) => !/^api\/[a-z-]+-[0-9a-f]{64}\.json$/.test(f?.path))) throw new Error("api-manifest.json: unexpected files");
+  if (
+    !Array.isArray(files)
+    || files.length === 0
+    || files.some(
+      (f) =>
+        !/^api\/[a-z-]+-[0-9a-f]{64}\.json$/.test(f?.path)
+        || typeof f?.sha256 !== "string"
+        || !/^[0-9a-f]{64}$/.test(f.sha256)
+        || typeof f?.bytes !== "number"
+        || !Number.isInteger(f.bytes)
+        || f.bytes < 0,
+    )
+  ) {
+    throw new Error("api-manifest.json: unexpected files");
+  }
   return files;
+}
+
+/** Atomic same-directory JSON write (`<path>.tmp.<pid>` + `renameSync`) so crashes never corrupt `.uploaded.json` (#62221). */
+function writeJsonAtomic(path: string, value: unknown): void {
+  const tmp = `${path}.tmp.${process.pid}`;
+  try {
+    writeFileSync(tmp, JSON.stringify(value));
+    renameSync(tmp, path);
+  } catch (err) {
+    try { rmSync(tmp, { force: true }); } catch { /* ignore cleanup errors */ }
+    throw err;
+  }
 }
 
 export async function exportAndUpload(env: Env, f: Fetch, write: WriteExport = runExport): Promise<{ uploaded: number; manifest: string }> {
@@ -209,27 +238,41 @@ export async function exportAndUpload(env: Env, f: Fetch, write: WriteExport = r
   const uploaded = new Set<string>(existsSync(statePath) ? (JSON.parse(readFileSync(statePath, "utf8")) as string[]) : []);
   const a = await aws(env, f);
   const todo = planUploads(files, uploaded);
-  const put = (path: string, cacheControl: string) => Effect.tryPromise({
-    try: () => s3Put(a, bucket, `data/${path}`, readFileSync(join(dir, path)), { contentType: "application/json", cacheControl }),
+  const putSegment = (file: ManifestFile) => Effect.tryPromise({
+    try: () => {
+      const body = readFileSync(join(dir, file.path));
+      if (body.byteLength !== file.bytes) {
+        throw new Error(`export integrity mismatch for ${file.path}: expected ${file.bytes} bytes, got ${body.byteLength}`);
+      }
+      const actualSha = createHash("sha256").update(body).digest("hex");
+      if (actualSha !== file.sha256) {
+        throw new Error(`export integrity mismatch for ${file.path}: expected sha256 ${file.sha256}, got ${actualSha}`);
+      }
+      return s3Put(a, bucket, `data/${file.path}`, body, { contentType: "application/json", cacheControl: "public, max-age=31536000, immutable" });
+    },
+    catch: (cause) => cause,
+  });
+  const putManifest = () => Effect.tryPromise({
+    try: () => s3Put(a, bucket, "data/api-manifest.json", readFileSync(join(dir, "api-manifest.json")), { contentType: "application/json", cacheControl: "public, max-age=60" }),
     catch: (cause) => cause,
   });
   const checkpoint = (path: string) => Effect.try({
     try: () => {
       uploaded.add(path);
-      writeFileSync(statePath, JSON.stringify([...uploaded].sort()));
+      writeJsonAtomic(statePath, [...uploaded].sort());
     },
     catch: (cause) => cause,
   });
   const segments = Effect.forEach(
     todo,
-    ({ path }) => Effect.andThen(put(path, "public, max-age=31536000, immutable"), checkpoint(path)),
+    (file) => Effect.andThen(putSegment(file), checkpoint(file.path)),
     { concurrency: 1, discard: true },
   );
-  await Effect.runPromise(Effect.andThen(segments, put("api-manifest.json", "public, max-age=60")));
-  // Keep only what the current manifest references locally (old status/tasks segments accumulate otherwise).
+  await Effect.runPromise(Effect.andThen(segments, putManifest()));
+  // Keep only what the current manifest references locally (old status/tasks segments and stale temp files accumulate otherwise).
   const keep = new Set(files.map((x) => x.path));
   for (const n of readdirSync(join(dir, "api"))) if (!keep.has(`api/${n}`)) rmSync(join(dir, "api", n), { force: true });
-  writeFileSync(statePath, JSON.stringify([...uploaded].filter((p) => keep.has(p)).sort()));
+  writeJsonAtomic(statePath, [...uploaded].filter((p) => keep.has(p)).sort());
   return { uploaded: todo.length, manifest: `s3://${bucket}/data/api-manifest.json` };
 }
 

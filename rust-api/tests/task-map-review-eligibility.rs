@@ -61,8 +61,8 @@ fn map_reports_review_eligibility_author_false_reviewer_true_filled_false_and_om
     assert_eq!(author["review_counts"], reviewer["review_counts"]);
     assert_eq!(reviewer["review_counts"]["global"], json!(true));
     assert_eq!(reviewer["review_counts"]["dispatcher_only"], json!(true));
-    assert_eq!(reviewer["review_counts"]["kinds"]["statement-check"], json!({ "open_tasks": 1, "unfilled_slots": 1 }));
-    assert_eq!(reviewer["review_counts"]["kinds"]["finding-review"], json!({ "open_tasks": 0, "unfilled_slots": 0 }));
+    assert_eq!(reviewer["review_counts"]["kinds"]["statement-check"], json!({ "open_tasks": 1, "unfilled_slots": 1, "unfilled_general_slots": 1, "unfilled_badge_slots": 0 }));
+    assert_eq!(reviewer["review_counts"]["kinds"]["finding-review"], json!({ "open_tasks": 0, "unfilled_slots": 0, "unfilled_general_slots": 0, "unfilled_badge_slots": 0 }));
 
     let signed_out = map(&env, None, None);
     assert!(signed_out.get("caller_standing").is_none(), "{signed_out}");
@@ -84,7 +84,7 @@ fn map_reports_review_eligibility_author_false_reviewer_true_filled_false_and_om
     assert_eq!(author_filled["caller_standing"]["has_eligible_review"], json!(false), "{author_filled}");
     assert_eq!(reviewer_filled["caller_standing"]["has_eligible_review"], json!(false), "{reviewer_filled}");
     assert_eq!(author_filled["review_counts"], reviewer_filled["review_counts"]);
-    assert_eq!(reviewer_filled["review_counts"]["kinds"]["statement-check"], json!({ "open_tasks": 0, "unfilled_slots": 0 }));
+    assert_eq!(reviewer_filled["review_counts"]["kinds"]["statement-check"], json!({ "open_tasks": 0, "unfilled_slots": 0, "unfilled_general_slots": 0, "unfilled_badge_slots": 0 }));
 }
 
 #[test]

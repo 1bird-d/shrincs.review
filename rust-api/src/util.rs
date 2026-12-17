@@ -121,8 +121,11 @@ pub fn hex(b: &[u8]) -> String {
         s
     })
 }
+pub fn sha256_bytes(b: &[u8]) -> String {
+    hex(&Sha256::digest(b))
+}
 pub fn sha256(s: impl js::Utf8) -> String {
-    hex(&Sha256::digest(s.utf8()))
+    sha256_bytes(&s.utf8())
 }
 pub fn hmac_hex(key: &str, s: impl js::Utf8) -> String {
     let mut mac = Hmac::<Sha256>::new_from_slice(&js::Utf8::utf8(key)).unwrap();
@@ -139,12 +142,27 @@ pub fn safe_equal(a: &str, b: &str) -> bool {
 }
 
 pub fn format_id(prefix: &str, n: i64) -> String {
-    format!("{prefix}-{n:06}")
+    if prefix == "EXP" { format!("EXP-{n:03}") } else { format!("{prefix}-{n:06}") }
 }
-/// `^[A-Z]+-(\d{6,})$`
+/// Sequential IDs are `PREFIX-<6+ digits>`; explainer IDs are `EXP-<2 or 3 digits>` with an optional `-<slug>` suffix.
 pub fn parse_id_number(id: &str) -> Option<i64> {
-    let (p, n) = id.split_once('-')?;
-    (!p.is_empty() && p.bytes().all(|b| b.is_ascii_uppercase()) && n.len() >= 6 && n.bytes().all(|b| b.is_ascii_digit())).then(|| n.parse().ok()).flatten()
+    let (p, rest) = id.split_once('-')?;
+    if p.is_empty() || !p.bytes().all(|b| b.is_ascii_uppercase()) {
+        return None;
+    }
+    let n = if p == "EXP" {
+        let digits = rest.split_once('-').map_or(rest, |(digits, _)| digits);
+        if !(2..=3).contains(&digits.len()) {
+            return None;
+        }
+        digits
+    } else {
+        if rest.len() < 6 {
+            return None;
+        }
+        rest
+    };
+    n.bytes().all(|b| b.is_ascii_digit()).then(|| n.parse().ok()).flatten()
 }
 
 /// Stable JSON (sorted keys) for hashing.
@@ -252,5 +270,22 @@ mod tests {
     fn hashes() {
         assert_eq!(sha256("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
         assert_eq!((parse_id_number("TASK-000012"), parse_id_number("TASK-12")), (Some(12), None));
+    }
+
+    #[test]
+    fn explainer_ids() {
+        assert_eq!((format_id("EXP", 3).as_str(), format_id("TASK", 12).as_str()), ("EXP-003", "TASK-000012"));
+        assert_eq!(
+            (
+                parse_id_number("EXP-02-existing"),
+                parse_id_number("EXP-003-reserved"),
+                parse_id_number("EXP-003"),
+                parse_id_number("EXP-100"),
+            ),
+            (Some(2), Some(3), Some(3), Some(100))
+        );
+        for bad in ["EXP-1-short", "EXP-0003-long", "EXP-abc-slug", "EXP-0034", "EXP-"] {
+            assert_eq!(parse_id_number(bad), None, "{bad}");
+        }
     }
 }

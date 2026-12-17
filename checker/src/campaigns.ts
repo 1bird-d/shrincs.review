@@ -57,9 +57,10 @@ export interface CampaignFanOut {
 }
 
 export interface CampaignDispatch {
+  /** Maximum share of `active_window.size` (1..100%) for windowed campaigns. Ignored when `bypass_active_window: true`, which excludes the campaign from the windowed pool entirely so it never crowds out windowed strata. */
   max_window_share_pct?: number;
   replenish_auto_source: boolean;
-  /** When true, campaign seed and depth-bounded follow-up tasks enter the active window immediately (backlog = 0) and are protected from window trim. */
+  /** When true, campaign seed and depth-bounded follow-up tasks enter the active window immediately (backlog = 0), are excluded from windowed `on_offer` counts, and are protected from window trim. */
   bypass_active_window?: boolean;
 }
 

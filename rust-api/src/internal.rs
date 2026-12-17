@@ -1,9 +1,9 @@
 //! Public queue snapshot and signed internal reads for hygiene (approver involvement, REQ-813/REQ-755) and the
 //! orchestrator (reassignable leases, 01 §8.4). Also the sweeper-driven lease release on `pr.closed` (§7.5).
 use crate::{
-    audit::{AuditInput, append_audit}, context::Ctx, graveyard_mission::restore_misalignment_slots_for_closed_prs, controls::{clusters, mode}, db::{AnyCell, Args}, js, leases::{LeaseRow, lease_row},
+    audit::{AuditInput, append_audit}, context::Ctx, graveyard_mission::restore_misalignment_slots_for_closed_prs, controls::{clusters, mode, paused_scopes}, db::{AnyCell, Args}, js, leases::{LeaseRow, lease_row},
     people::{PersonRow, effective_tier, is_conflicted, is_maintainer},
-    tasks::{UNBOUNDED, all_slot_counts, answered_or_pending_task_ids, single_answer_kinds, withheld_sets}, util::{DAY, Object, Res, invalid, iso}, window::task_window,
+    tasks::{LIVE_LEASE_SQL, UNBOUNDED, answered_or_pending_task_ids, live_slot_counts, single_answer_kinds, withheld_sets}, util::{DAY, Ms, Object, Res, invalid, iso}, window::task_window,
 };
 use indexmap::IndexMap;
 use regex::Regex;
@@ -18,6 +18,10 @@ struct QueueKind {
     open_tasks: i64,
     /// Free slots on open bounded tasks. NaN, written as null, once a task has legacy text for `slots`.
     open_slots: f64,
+    /// Free non-badge-reserved slots on open bounded tasks.
+    open_general_slots: f64,
+    /// Free badge-reserved slots (`slot <= badge_slots`) on open bounded tasks.
+    open_badge_slots: f64,
     /// Open tasks with unbounded slots (e.g. unsolicited-finding).
     unbounded_tasks: i64,
 }
@@ -26,15 +30,38 @@ struct QueueKind {
 /// Active leases include tasks outside the available queue, even when leasing is paused.
 pub fn queue_snapshot(ctx: &Ctx) -> Res<Value> {
     let now = ctx.now_iso();
-    let counts = all_slot_counts(ctx)?;
+    let counts = live_slot_counts(ctx, &now)?;
+    let paused = paused_scopes(ctx)?;
     let strict_kinds = single_answer_kinds(ctx);
     let strict = if strict_kinds.is_empty() { None } else { Some(withheld_sets(ctx, answered_or_pending_task_ids(ctx)?)?) };
     let on_offer = if task_window(ctx).enabled { "AND backlog = 0" } else { "" };
-    let tasks = ctx.db.all::<(String, String, AnyCell)>(&format!(
-        "SELECT id, kind, slots FROM tasks
+    let tasks = ctx.db.all::<(String, String, AnyCell, f64)>(&format!(
+        "SELECT id, kind, slots, badge_slots FROM tasks
     WHERE base_state = 'open' {on_offer} AND available_at <= ? ORDER BY id"), [&now])?;
+    let mut badge_task_ids: Vec<String> = Vec::new();
+    for (id, kind, slots, badge_slots) in &tasks {
+        if !paused.global && !paused.kinds.contains(kind) && !paused.tasks.contains(id) && *badge_slots > 0.0 && slots.0.as_f64() != Some(UNBOUNDED) {
+            badge_task_ids.push(id.clone());
+        }
+    }
+    let mut taken_badge_slots: HashMap<String, HashSet<i64>> = HashMap::new();
+    if !badge_task_ids.is_empty() {
+        let mut a = Args::default();
+        let sql = format!(
+            "SELECT l.task, l.slot FROM leases l, (SELECT {} AS now) clock
+             WHERE l.task IN {} AND (l.state = 'fulfilled' OR ({LIVE_LEASE_SQL}))",
+            a.put(now.clone()),
+            a.list(badge_task_ids),
+        );
+        for (task, slot) in ctx.db.all::<(String, i64)>(&sql, a.params())? {
+            taken_badge_slots.entry(task).or_default().insert(slot);
+        }
+    }
     let mut by_kind: IndexMap<String, QueueKind> = IndexMap::new();
-    for (id, kind, slots) in tasks {
+    for (id, kind, slots, badge_slots) in tasks {
+        if paused.global || paused.kinds.contains(&kind) || paused.tasks.contains(&id) {
+            continue;
+        }
         let unbounded = slots.0.as_f64() == Some(UNBOUNDED);
         let taken = counts.get(&id).map_or(0.0, |c| (c.active + c.fulfilled) as f64);
         let free = js::number_of(Some(&slots.0)) - taken;
@@ -47,14 +74,43 @@ pub fn queue_snapshot(ctx: &Ctx) -> Res<Value> {
         }
         let k = by_kind.entry(kind).or_default();
         k.open_tasks += 1;
-        if unbounded { k.unbounded_tasks += 1 } else { k.open_slots += if is_strict { 1.0 } else { free } }
+        if unbounded {
+            k.unbounded_tasks += 1;
+        } else if is_strict {
+            k.open_slots += 1.0;
+            k.open_general_slots += 1.0;
+        } else if badge_slots > 0.0 && slots.0.as_f64().is_some_and(|s| s.is_finite() && s > 0.0) {
+            let total = slots.0.as_f64().unwrap() as i64;
+            let used = taken_badge_slots.get(&id);
+            let (mut gen_free, mut bdg_free) = (0.0, 0.0);
+            for s in 1..=total {
+                if used.is_some_and(|u| u.contains(&s)) {
+                    continue;
+                }
+                if (s as f64) <= badge_slots { bdg_free += 1.0; } else { gen_free += 1.0; }
+            }
+            k.open_slots += gen_free + bdg_free;
+            k.open_general_slots += gen_free;
+            k.open_badge_slots += bdg_free;
+        } else {
+            k.open_slots += free;
+            k.open_general_slots += free;
+        }
     }
     by_kind.sort_by(|a, _, b, _| js::cmp(a, b));
     Ok(json!({
-        "generated_at": now, "mode": mode(ctx)?, "open_tasks": by_kind.values().map(|k| k.open_tasks).sum::<i64>(), "open_slots": js::num(by_kind.values().map(|k| k.open_slots).sum::<f64>()),
+        "generated_at": now, "mode": mode(ctx)?,
+        "open_tasks": by_kind.values().map(|k| k.open_tasks).sum::<i64>(),
+        "open_slots": js::num(by_kind.values().map(|k| k.open_slots).sum::<f64>()),
+        "open_general_slots": js::num(by_kind.values().map(|k| k.open_general_slots).sum::<f64>()),
+        "open_badge_slots": js::num(by_kind.values().map(|k| k.open_badge_slots).sum::<f64>()),
         "active_leases": counts.values().map(|c| c.active).sum::<i64>(),
         "kinds": by_kind.iter().map(|(kind, k)| {
-            json!({ "kind": kind, "open_tasks": k.open_tasks, "open_slots": js::num(k.open_slots), "unbounded_tasks": k.unbounded_tasks })
+            json!({
+                "kind": kind, "open_tasks": k.open_tasks, "open_slots": js::num(k.open_slots),
+                "open_general_slots": js::num(k.open_general_slots), "open_badge_slots": js::num(k.open_badge_slots),
+                "unbounded_tasks": k.unbounded_tasks,
+            })
         }).collect::<Vec<_>>(),
     }))
 }
@@ -179,9 +235,71 @@ pub fn reassignable_leases(ctx: &Ctx, after: Option<&str>, limit: Option<&str>) 
 
 // ---- pr.closed lease release (sweeper, §7.5) ----------------------------------------------------------
 
+/// A fulfilled lease released because its closing PR closed unmerged with no remaining open/merged closing PR.
+pub struct ReleasedClosedPrLease {
+    pub lease: String,
+    pub task: String,
+    pub pr: i64,
+}
+
+/// How long the holder of a lease may open and link another pull request after the last one closed unmerged. The merge train
+/// closes what it drops, and tells the author to rebase and to link a new pull request to the same lease, which only a lease
+/// that is still fulfilled accepts.
+pub const CLOSED_PR_RESUBMIT: Ms = DAY;
+
+/// Release fulfilled leases whose closing pull request(s) all closed unmerged `CLOSED_PR_RESUBMIT` ago or earlier
+/// (policy/dispatch.yaml dispatch-5, issue #61850). Uses system release reason `no-progress` (never `submitted`, so same-task
+/// pick cooldown still applies and callers cannot loop claim -> open -> close). Skips verifying misalignment tasks (handled by
+/// `restore_misalignment_slots_for_closed_prs`), tasks already marked `done` or `retired`, and leases with a pull request
+/// that is open or merged. The timer of `pr_reconcile` calls it; a second call changes nothing.
+pub fn release_fulfilled_leases_for_closed_prs(ctx: &Ctx, request_id: &str, actor: &str, now: Ms) -> Res<Vec<ReleasedClosedPrLease>> {
+    let (now, closed_before) = (iso(now), iso(now - CLOSED_PR_RESUBMIT));
+    ctx.db.tx(|| {
+        let rows = ctx.db.all::<(String, String, i64)>(
+            "SELECT l.id AS lease, l.task AS task, MAX(s.pr) AS pr
+             FROM submissions s
+             JOIN leases l ON l.id = s.lease
+             JOIN tasks t ON t.id = l.task
+             JOIN prs p ON p.pr = s.pr
+             WHERE s.closing = 1 AND l.state = 'fulfilled' AND p.state = 'closed'
+               AND t.base_state NOT IN ('done', 'retired')
+               AND NOT EXISTS (
+                 SELECT 1 FROM misalignments m WHERE m.task_id = l.task AND m.state = 'verifying'
+               )
+               AND NOT EXISTS (
+                 SELECT 1 FROM submissions s2 LEFT JOIN prs p2 ON p2.pr = s2.pr
+                 WHERE s2.lease = l.id AND s2.closing = 1 AND (COALESCE(p2.state, 'open') IN ('open', 'merged') OR p2.updated_at > ?1)
+               )
+               AND NOT EXISTS (
+                 SELECT 1 FROM prs p3 WHERE p3.lease = l.id AND p3.state IN ('open', 'merged')
+               )
+             GROUP BY l.id, l.task
+             ORDER BY l.id",
+            [&closed_before],
+        )?;
+        let mut released = vec![];
+        for (lease, task, pr) in rows {
+            if ctx.db.run("UPDATE leases SET state = 'released', release_reason = 'no-progress', ended_at = ? WHERE id = ? AND state = 'fulfilled'", [&now, &lease])? == 0 {
+                continue;
+            }
+            append_audit(ctx, AuditInput {
+                at: now.clone(), actor: actor.into(), op: "lease.release", object: lease.clone(),
+                prior_state: Some("fulfilled".into()), new_state: Some("released".into()),
+                reason: Some("no-progress".into()), request_id: request_id.into(),
+                data: json!({
+                    "ended_at": now, "release_reason": "no-progress", "pr": pr, "closed_pr_unmerged": true,
+                }),
+            })?;
+            released.push(ReleasedClosedPrLease { lease, task, pr });
+        }
+        Ok(released)
+    })
+}
+
 /// Release the lease linked to a closed PR with the sweeper's reason code. Idempotent; no-op when not active.
 /// A plain close (no `lease_release`) still restores a misalignment verification slot whose fulfilled closing link
-/// was closed unmerged without a recorded check; regular task leases keep the closed-unmerged policy (§4.1).
+/// was closed unmerged without a recorded check. Any other fulfilled lease stays for `CLOSED_PR_RESUBMIT`, so that its
+/// holder can link another pull request (`release_fulfilled_leases_for_closed_prs`).
 /// None when nothing was released or asked for.
 pub fn release_on_close(ctx: &Ctx, pr: i64, ev: &Object, request_id: &str) -> Res<Option<Value>> {
     let Some(code) = ev.get("lease_release") else {

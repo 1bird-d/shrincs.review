@@ -11,7 +11,7 @@ use crate::{
     context::Ctx, controls::{mode, paused_scopes}, db::Args, question_match::{QuestionMatchIndex, QuestionScope}, graveyard_mission::is_misalignment_task,
     guardrail::{guardrail_held_task_ids, held_from_agent, is_guardrail_held}, implementers::{is_focus_lab_task, is_focus_symposium_task}, js, latch::OneMaker,
     leases::{
-        ABANDONED_LEASE_SQL, Capability, EligibilityPreload, ORG_ADMIN_REFUSAL, allow_backlog_claim, blocking_obligations, capability_of, check_cooldown, claim_command, declined_tasks, dispatchable_tasks, duplicate_withheld,
+        ABANDONED_LEASE_SQL, Capability, EligibilityPreload, ORG_ADMIN_REFUSAL, allow_backlog_claim, blocking_obligations, capability_of, capability_reason_code, check_cooldown, claim_command, declined_tasks, dispatchable_tasks, duplicate_withheld,
         ineligible, ineligible_with_agent, is_counted_self_pick_task, is_directed, is_exclusive_lease_task, is_finding_kind, is_review_kind, open_review_slots_for, org_admin_entry, pick_cooldown,
         preflight, preload_eligibility, review_debt_withholds, seconds_left, tool_key,
     },
@@ -859,25 +859,84 @@ fn serialize_search_item(ctx: &Ctx, item: &IndexedOpenTask, ev: &EvaluatedTaskSt
 }
 
 /// Global dispatcher-only review workload by review kind for the Open Tasks Map: open tasks and unfilled slots at
-/// the map's generated_at. It reads only counts, omits subjects and identities, and never enters claimable totals.
+/// the map's generated_at, distinguishing general claimable slots from badge-reserved slots and excluding paused
+/// or not-yet-available tasks (#61380). Reads only counts, omits subjects and identities, and never enters claimable totals.
 fn review_counts(ctx: &Ctx, live: &LiveOverlay) -> Res<Value> {
+    #[derive(Default)]
+    struct ReviewKindCount {
+        open_tasks: i64,
+        unfilled_slots: f64,
+        unfilled_general_slots: f64,
+        unfilled_badge_slots: f64,
+    }
     let mut kinds = ctx.policy.strings(&["leases", "review_kinds"]);
     kinds.sort_by(|a, b| js::cmp(a, b));
-    let mut counts: IndexMap<String, (i64, f64)> = kinds.iter().map(|k| (k.clone(), (0, 0.0))).collect();
-    if !kinds.is_empty() {
+    let mut counts: IndexMap<String, ReviewKindCount> = kinds.iter().map(|k| (k.clone(), ReviewKindCount::default())).collect();
+    if !kinds.is_empty() && !live.global_paused {
         let mut a = Args::default();
-        let sql = format!("SELECT id, kind, slots FROM tasks WHERE base_state = 'open' AND kind IN {}", a.list(counts.keys().cloned()));
-        for (id, kind, slots) in ctx.db.all::<(String, String, f64)>(&sql, a.params())? {
+        let sql = format!(
+            "SELECT id, kind, slots, badge_slots, available_at FROM tasks WHERE base_state = 'open' AND kind IN {}",
+            a.list(counts.keys().cloned()),
+        );
+        let rows = ctx.db.all::<(String, String, f64, f64, String)>(&sql, a.params())?;
+        let active_rows: Vec<(String, String, f64, f64)> = rows
+            .into_iter()
+            .filter(|(id, kind, _, _, available_at)| {
+                !live.paused_kinds.contains(kind) && !live.paused_tasks.contains(id) && available_at.as_str() <= live.now_iso.as_str()
+            })
+            .map(|(id, kind, slots, badge_slots, _)| (id, kind, slots, badge_slots))
+            .collect();
+        let mut taken_slots: HashMap<String, HashSet<i64>> = HashMap::new();
+        let bounded_ids: Vec<String> = active_rows.iter().filter(|(_, _, slots, _)| *slots != UNBOUNDED).map(|(id, _, _, _)| id.clone()).collect();
+        if !bounded_ids.is_empty() {
+            let mut sa = Args::default();
+            let ssql = format!(
+                "SELECT l.task, l.slot FROM leases l, (SELECT {} AS now) clock
+                 WHERE l.task IN {} AND (l.state = 'fulfilled' OR ({LIVE_LEASE_SQL}))",
+                sa.put(live.now_iso.clone()),
+                sa.list(bounded_ids),
+            );
+            for (task, slot) in ctx.db.all::<(String, i64)>(&ssql, sa.params())? {
+                taken_slots.entry(task).or_default().insert(slot);
+            }
+        }
+        for (id, kind, slots, badge_slots) in active_rows {
             let Some(entry) = counts.get_mut(&kind) else { continue };
-            let used = (live.holders(&id).len() as i64 + live.fulfilled.get(&id).copied().unwrap_or(0)) as f64;
             if slots == UNBOUNDED {
-                entry.0 += 1;
-            } else if used < slots {
-                *entry = (entry.0 + 1, entry.1 + slots - used);
+                entry.open_tasks += 1;
+            } else {
+                let used = taken_slots.get(&id);
+                let (mut gen_free, mut bdg_free) = (0.0, 0.0);
+                for s in 1..=(slots as i64) {
+                    if used.is_some_and(|u| u.contains(&s)) {
+                        continue;
+                    }
+                    if (s as f64) <= badge_slots { bdg_free += 1.0; } else { gen_free += 1.0; }
+                }
+                let free = gen_free + bdg_free;
+                if free > 0.0 {
+                    entry.open_tasks += 1;
+                    entry.unfilled_slots += free;
+                    entry.unfilled_general_slots += gen_free;
+                    entry.unfilled_badge_slots += bdg_free;
+                }
             }
         }
     }
-    let kinds: Object = counts.into_iter().map(|(kind, (open, unfilled))| (kind, json!({ "open_tasks": open, "unfilled_slots": js::num(unfilled) }))).collect();
+    let kinds: Object = counts
+        .into_iter()
+        .map(|(kind, c)| {
+            (
+                kind,
+                json!({
+                    "open_tasks": c.open_tasks,
+                    "unfilled_slots": js::num(c.unfilled_slots),
+                    "unfilled_general_slots": js::num(c.unfilled_general_slots),
+                    "unfilled_badge_slots": js::num(c.unfilled_badge_slots),
+                }),
+            )
+        })
+        .collect();
     Ok(json!({ "generated_at": live.now_iso, "global": true, "dispatcher_only": true, "kinds": kinds }))
 }
 
@@ -1420,10 +1479,17 @@ pub fn check_task_claimability(ctx: &Ctx, task: &str, input: &CallerFilterInput,
     };
     let blocked_by_other_res = if is_focus_lab { !owned && !other_res.is_empty() && (other_res.len() as f64) >= open_slots } else { reservation.is_some() && !owned };
     let blocking_res = if is_focus_lab { other_res.first().copied() } else { reservation };
-    if row.kind == UNSOLICITED {
-        // Unsolicited finding is claimable by ID, though not in the browse map.
-    } else if row.base_state == "paused" || live.global_paused || live.paused_kinds.contains(&row.kind) || live.paused_tasks.contains(&row.id) {
+    if row.base_state == "paused" || live.global_paused || live.paused_kinds.contains(&row.kind) || live.paused_tasks.contains(&row.id) {
         because("paused", "task-paused");
+    } else if row.kind == UNSOLICITED {
+        // Unsolicited finding is claimable by ID (not in browse map), but still honours paused/open/available/backlog state (#61002, #62110).
+        if row.base_state != "open" {
+            because("done", "answered");
+        } else if row.available_at > live.now_iso {
+            because("paused", "not-yet-available");
+        } else if in_backlog && !live.backlog_claim_allowed {
+            because("paused", "backlog");
+        }
     } else if row.base_state != "open" || state == "done" || (!is_focus_lab && live.answered.answered.contains(&row.id)) {
         because("done", "answered");
     } else if state == "awaiting-outcome" || (live.strict(&row.kind) && !is_focus_lab && live.answered.in_review.contains(&row.id)) {
@@ -1479,8 +1545,9 @@ pub fn check_task_claimability(ctx: &Ctx, task: &str, input: &CallerFilterInput,
             reasons.push("review-debt".into());
         }
         if let Some(why) = ineligible(ctx, &k.person, &row, cap, k.on_probation, k.conflicted, &k.preload)? {
-            let overridable = !caller.has_explicit_capability && (why == "tools" || why == "track");
-            note_capability_gap(&mut reasons, &mut override_reasons, &mut needs_profile_override, &why, overridable);
+            let code = capability_reason_code(&why);
+            let overridable = !caller.has_explicit_capability && code.is_some();
+            note_capability_gap(&mut reasons, &mut override_reasons, &mut needs_profile_override, code.unwrap_or(&why), overridable);
         }
     } else {
         // An anonymous caller with no filter still has no declared tools and only the always-eligible general track.

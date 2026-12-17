@@ -225,7 +225,7 @@ export function lowFindingDecayMultiplier(priorOnTarget: number, pp: Partial<Poi
 }
 
 export interface FindingPointsOptions {
-  ctx: Pick<DeriveContext, "people"> & { policy?: DeriveContext["policy"] };
+  ctx: Pick<DeriveContext, "people" | "reviewRecordedAt"> & { policy?: DeriveContext["policy"] };
   history?: PointsHistory;
   /** When this finding is a duplicate: the canonical finding's receipt time, for the 24 h corroboration window. */
   canonicalReceivedAt?: string;
@@ -513,8 +513,12 @@ function collectFindingPayoutSlots(
     return authors.some((a) => h.linked?.(reviewer, a) === true);
   };
   const addReview = (r: CountedReview, event: string, draft: LedgerDraft | undefined): number => {
+    // Prefer server-recorded review timestamp over author-written front matter so reviewers cannot backdate
+    // or use date-only `created` values to displace earlier paid reviews (#55134).
+    const recorded = r.id ? opts.ctx.reviewRecordedAt?.(r.id, r.reviewer, f.id) : undefined;
+    const recordedMs = typeof recorded === "string" && recorded.length > 0 ? Date.parse(recorded) : NaN;
     const atIso = (r.id ? reviewCreatedById.get(r.id) : undefined) ?? f.created;
-    const atMs = typeof atIso === "string" ? Date.parse(atIso) : NaN;
+    const atMs = Number.isFinite(recordedMs) ? recordedMs : (typeof atIso === "string" ? Date.parse(atIso) : NaN);
     const index = candidates.length;
     candidates.push({
       at: atMs,
@@ -978,8 +982,10 @@ function objectReviewPlan(
     const rec = recordById.get(m.subject);
     const authors = cleanAuthors(rec?.data.authors);
     const linked = authors.some((a) => history.linked?.(m.reviewer, a) === true);
+    const recorded = m.review ? ctx.reviewRecordedAt?.(m.review, m.reviewer, m.subject) : undefined;
+    const recordedMs = typeof recorded === "string" && recorded.length > 0 ? Date.parse(recorded) : NaN;
     const atIso = m.at ?? (typeof rec?.data.created === "string" ? rec.data.created : undefined);
-    const atMs = typeof atIso === "string" ? Date.parse(atIso) : NaN;
+    const atMs = Number.isFinite(recordedMs) ? recordedMs : (typeof atIso === "string" ? Date.parse(atIso) : NaN);
     candidates.push({
       at: atMs,
       subject: m.subject,

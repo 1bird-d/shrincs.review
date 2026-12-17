@@ -214,8 +214,12 @@ const TEMPLATES: Tpl[] = [
     paths: ["proofs/registry/PRF-*.md", "proofs/lean/review/**", "proofs/rocq/**"], form: deliverableForm("proof-new", ["PRF- id:", "system and toolchain:", "statement_ref:", "model_scope:", "claims_about (SPC-/CON- ids):", "assumptions:"]),
   },
   {
-    kind: "statement-check", purpose: "Check that a formal statement's kernel type and hypotheses match the spec text it claims to capture.", slots: ["{{review_id}}", "{{subject_id}}", "{{subject_blob_sha}}", "{{review_round}}", "{{statement}}", "{{checker_report}}"],
-    steps: ["Read the statement and the checker report from the work packet.", "Compare hypotheses and model scope with the pinned spec text.", "Verdict valid only if the statement says what is claimed, in the stated model."],
+    kind: "statement-check", purpose: "Check that a formal statement's kernel type and hypotheses match the spec text it claims to capture.", slots: ["{{review_id}}", "{{subject_id}}", "{{subject_blob_sha}}", "{{review_round}}", "{{statement_ref}}", "{{assumptions}}", "{{checker_report}}"],
+    steps: [
+      "Read the proof registry record and structured `PRF-*` metadata in the work packet (`subject.object`: `system`, `toolchain`, `model_scope`, `origin`, enveloped `statement_ref` and `assumptions`, `prover_verified`, and `checker_report` when an isolated-runner log exists).",
+      "Inspect the referenced `.lean` or `.v` source file read-only at the pinned revision — never execute untrusted proof code outside a `--network none` isolated container (protocol F2). Compare the formal kernel type, axioms, hypotheses, and `model_scope` with the pinned spec text.",
+      "Verdict `valid` only if the formal statement says what is claimed in the stated model and lists all assumptions honestly. When `checker_report` is `null` (no isolated-runner attestation exists yet), record `reproduction: not-attempted` and state that you performed static statement inspection without an isolated-runner log.",
+    ],
     paths: ["reviews/REV-*.md"], form: REVIEW_FORM,
   },
   {
@@ -226,7 +230,7 @@ const TEMPLATES: Tpl[] = [
   },
   {
     kind: "explainer-module", purpose: "Draft one explainer module (published only after review and badge approval).",
-    steps: ["Teach in plain language, linking every term to a CON- node.", "Draw nothing from upstream figures; describe or make your own.", QUOTE],
+    steps: ["Teach in plain language, linking every term to a CON- node.", "Draw nothing from upstream figures; describe or make your own.", "Reserve the `EXP-` prefix with `POST /api/v1/ids/reserve` (`{\"prefix\":\"EXP\",\"count\":1}`) before opening the PR; the returned `EXP-<nnn>` prefix plus `-<slug>` is the module's `id` and file name (`explainer/modules/EXP-<nnn>-<slug>.md`). Do not choose a number by hand. If the reservation fails, leave the PR unopened and report the failure (protocol 9.5).", QUOTE],
     paths: ["explainer/modules/EXP-*.md"], form: deliverableForm("explainer-module", ["EXP- id:", "explains (CON-/SPC- ids):", "learning goal:", "pins cited:"]),
   },
   {
