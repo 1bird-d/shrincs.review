@@ -747,6 +747,10 @@ impl Folded {
     pub fn blank(&self, text: &str) -> String {
         self.0.replace_all(&text.to_ascii_lowercase(), " ").into_owned()
     }
+    /// Underlying linear-time `regex::Regex` (matches against ASCII-lowercased text).
+    pub fn as_regex(&self) -> &regex::Regex {
+        &self.0
+    }
 }
 
 // ---- dates ----------------------------------------------------------------------------------------

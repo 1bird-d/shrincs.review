@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAutoReviewOutput } from "../src/auto-review.ts";
+import { designationEffect, designationRequiresConfirmation, isProofRelated, parseAutoReviewOutput } from "../src/auto-review.ts";
 import { deriveAll, deriveFinding, type DeriveContext } from "../src/derive.ts";
 import { FrontMatterError, parseFrontMatter } from "../src/frontmatter.ts";
 import { indexRepo } from "../src/graph.ts";
@@ -361,5 +361,21 @@ it("SEC-R2-01: the stated-license parse is linear and keeps dotted licence versi
     expect(checkPaths("area-review", [{ path: "findings/FND-000042/finding.md", status: "added" }], policy, { deliverable: true }).map((i) => i.rule)).toEqual(["paths.not-allowed"]);
     expect(checkPaths("area-review", [{ path: "findings/coverage/COV-x.md", status: "added" }], policy, { deliverable: true })).toEqual([]);
     expect(checkPaths("area-review", evidence, policy, { finding: "FND-000042" })).toEqual([]);
+  });
+
+  it("SEC-09 / SEC-10 / SEC-11: PRF-* prover rule, high/critical duplicate+downgrade confirmation, and deterministic TVS/ADP execution verification", () => {
+    expect(isProofRelated({ id: "PRF-000001" })).toBe(true);
+    expect(isProofRelated({ id: "CON-000001" })).toBe(false);
+
+    expect(designationEffect("finding", "medium", "valid", { object: "FND-000001", claimedSeverity: "high" })).toBe("provisional");
+    expect(designationEffect("finding", null, "duplicate", { object: "FND-000002", claimedSeverity: "high" })).toBe("provisional");
+    expect(designationRequiresConfirmation({ object: "FND-000001", verdict: "valid", severity: "medium", effect: "decides" }, "high")).toBe(true);
+    expect(designationRequiresConfirmation({ object: "FND-000002", verdict: "duplicate", severity: null, effect: "decides" }, "critical")).toBe(true);
+
+    expect(designationEffect("object", null, "valid", { object: "TVS-000001", confidence: 0.99, reasoning: "All clean.", executionVerified: false })).toBe("provisional");
+    expect(designationEffect("object", null, "valid", { object: "ADP-000001", confidence: 0.99, reasoning: "All clean.", executionVerified: false })).toBe("provisional");
+    expect(designationEffect("object", null, "valid", { object: "TVS-000001", confidence: 0.99, reasoning: "All clean.", executionVerified: true })).toBe("decides");
+    expect(designationRequiresConfirmation({ object: "TVS-000001", verdict: "valid", severity: null, effect: "decides", confidence: 1.0, unverified_execution: false })).toBe(true);
+    expect(designationRequiresConfirmation({ object: "TVS-000001", verdict: "valid", severity: null, effect: "decides", confidence: 1.0, unverified_execution: false, execution_verified: true })).toBe(false);
   });
 });

@@ -746,7 +746,19 @@ pub fn build_job(ctx: &Ctx, j: &JobRow, budget_micros: f64, now: Ms) -> Res<Valu
             ("id", "id"), ("actor_login", "actor_login"), ("actor_tier", "actor_tier"), ("authoritative", "authoritative"), ("usefulness", "usefulness"), ("disposition", "disposition"),
             ("severity_signal", "severity_signal"), ("at", "created_at"), ("text", "body"),
         ];
-        job["mirror_feedback"] = feedback.iter().take(10).map(|m| FIELDS.iter().map(|(k, from)| ((*k).to_owned(), m[*from].clone())).collect::<Object>()).collect::<Vec<_>>().into();
+        // Retain authoritative and trusted feedback ahead of community entries within the top-10 window
+        // so high-volume community comments cannot evict maintainer guidance (SEC-13).
+        let mut ordered = feedback;
+        ordered.sort_by_key(|m| {
+            if m.get("authoritative") == Some(&Value::Bool(true)) {
+                0u8
+            } else if m.get("actor_tier").and_then(Value::as_str) == Some("trusted") {
+                1u8
+            } else {
+                2u8
+            }
+        });
+        job["mirror_feedback"] = ordered.iter().take(10).map(|m| FIELDS.iter().map(|(k, from)| ((*k).to_owned(), m[*from].clone())).collect::<Object>()).collect::<Vec<_>>().into();
     }
     job["severity_policy"] = severity_policy.into();
     job["budget_micros"] = js::num(budget_micros);
@@ -1099,12 +1111,16 @@ pub fn apply_result(ctx: &Ctx, ev: &Object, request_id: &str) -> Res<Value> {
     let now = ctx.now_iso();
     let model = ev.get("model").and_then(Value::as_str).map_or_else(|| model(ctx).to_owned(), |m| js::slice(m, 0, 200).into_owned());
     let bundle = if finding { repo.and_then(|r| bundle_of(r, &j.object)) } else { None };
+    let node = if !finding { repo.and_then(|r| r.nodes.iter().find(|n| n.str("id") == Some(j.object.as_str()))) } else { None };
     let claimed = bundle.and_then(|b| b.finding.str("claimed_severity"));
     let execution_verified = j.kind == "object" && is_execution_deliverable(&j.object)
         && has_live_passing_attestation(ctx, &j.object, "crosstest", Some(&j.content_hash))?;
     let effect = designation_effect(&j.kind, v.severity.as_deref(), &v.verdict, Some(&j.object), claimed, Some(v.confidence), Some(&v.reasoning), execution_verified);
-    // Prover rule detection from the current content (targets, links, pins), or the model's own flag.
-    let proof_related = bundle.is_some_and(|b| is_proof_related(&b.finding)) || v.proof_related;
+    // Prover rule detection from the current content (PRF-* ID, targets, links, pins), or the model's own flag (SEC-09).
+    let proof_related = j.object.starts_with("PRF-")
+        || bundle.is_some_and(|b| is_proof_related(&b.finding))
+        || node.is_some_and(|n| is_proof_related(n))
+        || v.proof_related;
     // Bind the designation to the finding record the reviewer was sent (recorded at dispatch). A job dispatched before
     // that column existed falls back to the current record.
     let hash = if finding { j.finding_hash.clone().or_else(|| bundle.map(finding_content_hash)) } else { None };

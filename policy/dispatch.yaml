@@ -72,7 +72,8 @@ no_reoffer_release_reasons: [already-reported, premise-doubtful, out-of-scope]
 # waits in an open pull request; the next release or import checks again. Question-sourcing tasks are not covered
 # (replenish.close_after_declined). One person releasing twice counts once. Each import checks again, so earlier
 # releases count. 0 or absent turns the rule off.
-already_reported_retire_after: 2
+# SEC-15: Require 3 distinct non-cluster people before retiring an unanswered question under already-reported-unlinked.
+already_reported_retire_after: 3
 # Refilling the question pool (ADR 0040, owner direction 2026-12-13, dispatch-5). This block replaces
 # seed_autospawn_when_general_slots_below, which no code ever read. The pool is the question tasks the API could issue
 # now: open lead-research tasks with a free slot, no active holder, no merged answer and no answer waiting in an open

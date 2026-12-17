@@ -178,6 +178,19 @@ pub fn record_mirror_feedback(ctx: &Ctx, ev: &Object, request_id: &str) -> Res<V
             "duplicate": true, "id": r.id, "finding_id": r.finding_id, "actor_tier": r.actor_tier, "authoritative": r.authoritative == 1, "second_look_task": r.second_look_task,
         }));
     }
+    // SEC-13: Require an authoritative `mirror_publications` row matching the exact
+    // `(finding_id, mirror_key, mirror_repo, github_number)` tuple before ingesting feedback or triggering second-look.
+    // Returning an ignored status (rather than 4xx) avoids DLQ amplification when spoofed external issues hit the webhook.
+    let published = ctx.db.exists(
+        "SELECT 1 AS x FROM mirror_publications WHERE finding_id = ? AND mirror_key = ? AND LOWER(mirror_repo) = LOWER(?) AND github_number = ? LIMIT 1",
+        params![finding, key, repo, number(n)],
+    )?;
+    if !published {
+        return Ok(json!({
+            "recorded": false, "ignored": true, "reason": "unlinked-mirror-thread",
+            "finding_id": finding, "mirror_key": key, "mirror_repo": repo, "github_number": js::num(n),
+        }));
+    }
     // Every number up to 2^53 is an i64; above it no account has the ID.
     let tier = resolve_mirror_actor_tier(ctx, &key, actor as i64, login, ev.get("repo_permission").and_then(Value::as_str))?;
     let authoritative = is_authoritative_mirror_tier(tier);

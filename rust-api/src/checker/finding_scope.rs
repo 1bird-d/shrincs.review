@@ -63,25 +63,17 @@ static ALLOWED_NET_NODE_RPC_PATH_RE: LazyLock<Folded> = LazyLock::new(|| Folded:
 
 static ANY_RPC_PIN_PATH_RE: LazyLock<Folded> = LazyLock::new(|| Folded::new(r"^src/rpc/"));
 
-fn rpc_text_ref_re() -> Arc<js::Regex> {
-    static RE: LazyLock<Arc<js::Regex>> = LazyLock::new(|| {
-        js::regex(r#"(?:^|[\s"'`([/_:-])(src/rpc/[A-Za-z0-9_./-]*)"#, "i").expect("valid RPC_TEXT_REF_RE")
-    });
-    RE.clone()
-}
+static RPC_TEXT_REF_RE: LazyLock<Folded> = LazyLock::new(|| {
+    Folded::new(r#"(?:^|[\s"'`(\[/_:-])(src/rpc/[A-Za-z0-9_./-]*)"#)
+});
 
 static QT_GUI_PIN_PATH_RE: LazyLock<Folded> = LazyLock::new(|| Folded::new(r"^(?:src/qt/|src/gui/)|\.ui$"));
 
-fn qt_gui_text_re() -> Arc<js::Regex> {
-    static RE: LazyLock<Arc<js::Regex>> = LazyLock::new(|| {
-        js::regex(
-            r#"(?:^|[\s"'`([/_:-])(?:src/qt/|src/gui/|[A-Za-z0-9_./-]+\.ui(?:$|[\s"'`)\].?!,:;/_*&-]))|(?:^|[\s"'`([/_:-])(?:bitcoin-qt|QDialog|QWidget|QMainWindow|QMessageBox|PSBTOperationsDialog|WalletModel|ClientModel|OptionsModel|BitcoinGUI|GUIUtil|SendCoinsDialog|ReceiveCoinsDialog|CoinControlDialog|TransactionTableModel|AddressTableModel|RecentRequestsTableModel|SignVerifyMessageDialog|OpenURIDialog|RPCConsole|FreespaceChecker)(?:$|[\s"'`)\].?!,:;/_*&-])"#,
-            "i",
-        )
-        .expect("valid QT_GUI_TEXT_RE")
-    });
-    RE.clone()
-}
+static QT_GUI_TEXT_RE: LazyLock<Folded> = LazyLock::new(|| {
+    Folded::new(
+        r#"(?:^|[\s"'`(\[/_:-])(?:src/qt/|src/gui/|[A-Za-z0-9_./-]+\.ui(?:$|[\s"'`)\].?!,:;/_*&-]))|(?:^|[\s"'`(\[/_:-])(?:bitcoin-qt|QDialog|QWidget|QMainWindow|QMessageBox|PSBTOperationsDialog|WalletModel|ClientModel|OptionsModel|BitcoinGUI|GUIUtil|SendCoinsDialog|ReceiveCoinsDialog|CoinControlDialog|TransactionTableModel|AddressTableModel|RecentRequestsTableModel|SignVerifyMessageDialog|OpenURIDialog|RPCConsole|FreespaceChecker)(?:$|[\s"'`)\].?!,:;/_*&-])"#,
+    )
+});
 
 struct PinEntry<'a> {
     pin: Option<&'a str>,
@@ -139,11 +131,10 @@ fn check_qt_scope(file_path: &str, title: &str, summary: &str, claim: &str, pins
         let norm = normalize_pin_path(p.path);
         !norm.is_empty() && QT_GUI_PIN_PATH_RE.is_match(norm)
     });
-    let qt_text_re = qt_gui_text_re();
     let has_qt_text = [title, summary, claim]
         .into_iter()
         .chain(pins.iter().map(|p| p.symbol.unwrap_or("")))
-        .any(|s| !s.is_empty() && qt_text_re.is_match(s));
+        .any(|s| !s.is_empty() && QT_GUI_TEXT_RE.is_match(s));
     if !(has_qt_pin_path || has_qt_text) {
         return vec![];
     }
@@ -317,23 +308,23 @@ pub fn check_finding_record_scope(file_path: &str, data: &Value, opts: FindingSc
         line_pinned_allowed_rpc_paths.insert(norm.to_lowercase());
     }
     if rpc_violation.is_none() {
-        let rpc_re = rpc_text_ref_re();
         let rpc_texts = [title, summary, claim].into_iter().chain(pins.iter().map(|p| p.symbol.unwrap_or("")));
         'outer: for text in rpc_texts {
             if text.is_empty() {
                 continue;
             }
-            for m in rpc_re.find_all(text) {
-                let raw = m.group(1).map_or("", |r| &text[r]);
-                let ref_path = raw.trim_end_matches([')', ',', '.', ':', ';', '\'', '"', '`']).to_lowercase();
-                if !ALLOWED_NET_NODE_RPC_PATH_RE.is_match(&ref_path) {
-                    let shown = if ref_path.is_empty() { "src/rpc/" } else { ref_path.as_str() };
+            let lower = text.to_ascii_lowercase();
+            for caps in RPC_TEXT_REF_RE.as_regex().captures_iter(&lower) {
+                let raw = caps.get(1).map_or("", |m| m.as_str());
+                let ref_path = raw.trim_end_matches([')', ',', '.', ':', ';', '\'', '"', '`']);
+                if !ALLOWED_NET_NODE_RPC_PATH_RE.is_match_lower(ref_path) {
+                    let shown = if ref_path.is_empty() { "src/rpc/" } else { ref_path };
                     rpc_violation = Some(format!(
                         "unmodified upstream Bitcoin Core RPC reference ({shown}) is out of scope (only line-pinned src/rpc/{{blockchain,rawtransaction,mempool}}.cpp are permitted)"
                     ));
                     break 'outer;
                 }
-                if !line_pinned_allowed_rpc_paths.contains(&ref_path) {
+                if !line_pinned_allowed_rpc_paths.contains(ref_path) {
                     rpc_violation = Some(format!(
                         "RPC reference {ref_path} must be explicitly line-pinned in frontmatter `pins:` with `lines:`"
                     ));

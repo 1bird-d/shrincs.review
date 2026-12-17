@@ -52,8 +52,12 @@ pub fn is_badge(ctx: &Ctx, id: i64) -> bool {
 }
 
 /// Listed in the maintainer-curated conflicts register (governance/conflicts.yaml, REQ-204). No self-declarations (ADR 0019).
+/// SEC-30: When `c.id` is set, match exclusively by numeric GitHub ID; only fall back to `c.login` when `c.id` is absent.
 pub fn is_conflicted(ctx: &Ctx, p: &PersonRow) -> Res<bool> {
-    let listed = ctx.governance.conflicts.iter().any(|c| c.id == Some(p.id) || c.login.as_ref().is_some_and(|l| !l.is_empty() && l.to_lowercase() == p.login.to_lowercase()));
+    let listed = ctx.governance.conflicts.iter().any(|c| match c.id {
+        Some(id) => id == p.id,
+        None => c.login.as_ref().is_some_and(|l| !l.is_empty() && l.eq_ignore_ascii_case(&p.login)),
+    });
     Ok(listed || is_implementer_id(ctx, p.id)?)
 }
 
@@ -667,7 +671,8 @@ pub fn limits(ctx: &Ctx, p: &PersonRow, on_probation: Option<bool>) -> Res<Limit
     // or expiries stop counting toward `lease_penalty` without mutating historical leases or exempting future hoarding.
     let reset = get_control(ctx, &format!("penalty-reset:{}", p.id))?.and_then(|c| c.value.get("since")?.as_str().map(str::to_owned)).filter(|s| *s > window_since);
     // Releases the sweep made (`system_release_reasons`: no-progress) are not the holder's choice and do not count (issue 356).
-    // Nor do guardrail releases (ADR 0043) or `already-reported` releases (Protocol §5.7).
+    // Guardrail (ADR 0043) and `already-reported` (Protocol §5.7) releases are penalty-free up to
+    // `hoarding.exempt_release_cap_per_24h` (default 2) per rolling 24h; excess releases count toward hoarding (SEC-15).
     let excluded = ["submitted", "already-reported", GUARDRAIL_REASON].map(str::to_owned).into_iter().chain(strings(ctx.policy.at(&["leases", "system_release_reasons"])));
     let (op, since) = match &reset { Some(s) => (">", s), None => (">=", &window_since) };
     let expiries = ctx.db.count(&format!("SELECT COUNT(*) AS n FROM leases WHERE holder = ? AND state = 'expired' AND ended_at {op} ?"), params![p.id, since])?;
@@ -676,7 +681,27 @@ pub fn limits(ctx: &Ctx, p: &PersonRow, on_probation: Option<bool>) -> Res<Limit
         "SELECT COUNT(*) AS n FROM leases WHERE holder = {} AND state = 'released' AND release_reason NOT IN {} AND ended_at {op} {}",
         a.put(p.id), a.list(excluded), a.put(since.clone()),
     );
-    let releases = ctx.db.count(&sql, a.params())?;
+    let mut releases = ctx.db.count(&sql, a.params())?;
+    let exempt_cap = ctx.policy.num(&["leases", "exempt_release_cap_per_24h"])
+        .or_else(|| ctx.policy.num(&["leases", "hoarding", "exempt_release_cap_per_24h"]))
+        .filter(|n| *n >= 0.0)
+        .unwrap_or(2.0);
+    let exempt_rows = ctx.db.all::<String>(
+        &format!("SELECT ended_at FROM leases WHERE holder = ? AND state = 'released' AND release_reason IN ('already-reported', ?) AND ended_at {op} ? ORDER BY ended_at ASC"),
+        params![p.id, GUARDRAIL_REASON, since],
+    )?;
+    let mut free_in_24h: std::collections::VecDeque<Ms> = std::collections::VecDeque::new();
+    for at in exempt_rows {
+        let Some(ts) = js::parse_date(&at) else { continue };
+        while free_in_24h.front().is_some_and(|&prev| ts - prev >= DAY) {
+            free_in_24h.pop_front();
+        }
+        if (free_in_24h.len() as f64) < exempt_cap {
+            free_in_24h.push_back(ts);
+        } else {
+            releases += 1;
+        }
+    }
     let schnitzel = is_schnitzel(ctx, p.id)?;
     let penalty = !schnitzel && (expiries as f64 > hoarding("expiries_per_7d") || releases as f64 > hoarding("non_submitted_releases_per_7d"));
     let th = throughput(ctx, p, penalty, on_probation)?;

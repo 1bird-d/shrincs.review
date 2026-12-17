@@ -41,6 +41,7 @@ guardrail:
   pay_per_person_per_day: 3
   note_required: true
   hold_after_releases: 2
+  exclude_kinds: [finding-review]
   held_from_model_pattern: "claude|opus|sonnet|haiku|fable|mythos|anthropic|gpt|codex|openai|(^|[^a-z0-9])o[1-9]([^a-z0-9]|$)"
 # Set only by the sweep (stuck leases below); holders cannot release with them.
 system_release_reasons: [no-progress]
@@ -49,8 +50,9 @@ note_max_chars: 3000
 notes_per_lease: 40
 # Not counted toward notes_per_lease (issue 356, ADR 0037 amendment 2026-12-12): the stuck rule below needs a note at
 # least every 150 minutes, and 40 notes at that pace last about 100 h, short of a 48 h lease with its four extensions
-# (144 h). Progress notes stay uncapped so such a lease can run to its deadline.
+# (144 h). Progress notes are still hard-capped at `progress_notes_per_lease` (200) to bound storage/snapshot growth (SEC-28).
 notes_cap_exempt_types: [progress]
+progress_notes_per_lease: 200
 # Launch-phase limits (owner decision 2026-12-12, ADR 0037): notes_per_lease 15 -> 40, cannot_assess_per_24h 2 -> 6,
 # expiries_per_7d 3 -> 10, non_submitted_releases_per_7d 4 -> 15, slot_penalty_days 7 -> 2. slot_penalty_days is
 # also the look-back the Task API counts expiries and releases over (rust-api/src/people.rs `limits`), so both counts
@@ -66,6 +68,9 @@ hoarding:
   # cannot-assess, time-exhausted and other releases of review leases, not sweep releases (no-progress), out-of-scope,
   # premise-doubtful, already-reported or blocked-*. Sweep releases also no longer count toward the slot penalty.
   cooldown_release_reasons: [cannot-assess, time-exhausted, other]
+# SEC-15: `guardrail` and `already-reported` releases are penalty-free up to this many per person per 24h;
+# additional releases trigger review_release_cooldown on review leases and count toward hoarding lease_penalty.
+exempt_release_cap_per_24h: 2
 premise_flag_releases: 3
 attention_block_hours: 24
 # Stuck leases (session 21). Progress = a note that does not say blocked/waiting, or a linked submission (heartbeats

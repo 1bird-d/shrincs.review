@@ -104,7 +104,10 @@ fn backfill_pull(ctx: &Ctx, person: i64, lease: &str, pr: i64) -> Res {
         Err(CallError::NotPorted(what)) => return Err(Error::NotPorted(what)),
         _ => return Ok(()),
     };
-    let author = match &pull["author_id"] { Value::Null => person, v => v.as_i64().unwrap_or(0) };
+    // Reject null/missing author_id rather than attributing an unverified PR to the caller.
+    let Some(author) = pull.get("author_id").and_then(Value::as_i64).filter(|a| *a > 0) else {
+        return Ok(());
+    };
     if author == person {
         ctx.db.run(
             "INSERT OR IGNORE INTO prs (pr, author, state, failing_since, lease, updated_at) VALUES (?, ?, 'open', NULL, ?, ?)", params![pr, author, lease, ctx.now_iso()],

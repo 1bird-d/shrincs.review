@@ -104,17 +104,71 @@ pub fn protocol_date(text: &str) -> Option<String> {
     DATE.find(&head).map(|m| head[m.group(1).unwrap()].to_owned())
 }
 
-/// Verify a protocol version's signature against the key valid for it: the keyring key the signature names, if the
-/// version's date lies inside that key's window. An unknown key, or a key outside its window, never verifies.
-/// Returns the key ID of the signature (`signedBy`), or the reason.
-pub fn minisign_verify_keyring(message: &[u8], signature_file: &str, keys: &[MinisignKey], version_date: Option<&str>) -> Result<String, &'static str> {
+/// The `Version: X.Y.Z` header of a protocol text, or None.
+pub fn protocol_version(text: &str) -> Option<String> {
+    static VERSION: LazyLock<std::sync::Arc<js::Regex>> = LazyLock::new(|| js::regex(r"^Version:\s*(\d+\.\d+\.\d+)\s*$", "m").unwrap());
+    let head = text.split('\n').take(12).collect::<Vec<_>>().join("\n");
+    VERSION.find(&head).map(|m| head[m.group(1).unwrap()].to_owned())
+}
+
+/// Verify `version:<v>` and `sha256:<hex>` tokens in a minisign trusted comment when present (SEC-14).
+fn verify_trusted_comment_binding(message: &[u8], trusted_comment: &str, expected_version: Option<&str>) -> Result<(), &'static str> {
+    let mut computed_sha256: Option<String> = None;
+    let mut header_version: Option<Option<String>> = None;
+    for tok in trusted_comment.split_whitespace() {
+        if let Some(claimed_hash) = tok.strip_prefix("sha256:") {
+            let actual = computed_sha256.get_or_insert_with(|| {
+                use sha2::Digest as _;
+                sha2::Sha256::digest(message).iter().map(|b| format!("{b:02x}")).collect()
+            });
+            if claimed_hash.len() != 64 || !claimed_hash.eq_ignore_ascii_case(actual) {
+                return Err("trusted-comment-sha256-mismatch");
+            }
+        } else if let Some(claimed_ver) = tok.strip_prefix("version:") {
+            let actual = match expected_version {
+                Some(v) => Some(v),
+                None => header_version.get_or_insert_with(|| protocol_version(&String::from_utf8_lossy(message))).as_deref(),
+            };
+            if actual != Some(claimed_ver) {
+                return Err("trusted-comment-version-mismatch");
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Verify a protocol version's signature against the key valid for it, with optional current-key requirement
+/// (preventing rollback of active `protocol.txt` to a retired key) and trusted-comment `version:`/`sha256:` binding (SEC-14).
+pub fn minisign_verify_keyring_with(
+    message: &[u8],
+    signature_file: &str,
+    keys: &[MinisignKey],
+    version_date: Option<&str>,
+    require_current: bool,
+    expected_version: Option<&str>,
+) -> Result<String, &'static str> {
     let signed_by = minisign_signature_key_id(signature_file).ok_or("bad-signature-file")?;
     let key = keys.iter().find(|k| k.key_id == signed_by).ok_or("unknown-key")?;
+    if require_current && key.status != "current" {
+        return Err("key-retired");
+    }
     let in_window = version_date.is_some_and(|d| key.valid_from.as_deref().is_none_or(|from| from.is_empty() || d >= from) && key.valid_until.as_deref().is_none_or(|until| until.is_empty() || d <= until));
     if !in_window {
         return Err("key-not-valid-for-version");
     }
-    minisign_verify(message, signature_file, &key.pubkey).result.map(|()| signed_by)
+    let verified = minisign_verify(message, signature_file, &key.pubkey);
+    verified.result?;
+    if let Some(tc) = verified.trusted_comment.as_deref() {
+        verify_trusted_comment_binding(message, tc, expected_version)?;
+    }
+    Ok(signed_by)
+}
+
+/// Verify a protocol version's signature against the key valid for it: the keyring key the signature names, if the
+/// version's date lies inside that key's window. An unknown key, or a key outside its window, never verifies.
+/// Returns the key ID of the signature (`signedBy`), or the reason.
+pub fn minisign_verify_keyring(message: &[u8], signature_file: &str, keys: &[MinisignKey], version_date: Option<&str>) -> Result<String, &'static str> {
+    minisign_verify_keyring_with(message, signature_file, keys, version_date, false, None)
 }
 
 /// The keyring in effect: the repo's keys, plus a configured current key (e.g. MINISIGN_PUBKEY) if the repo lacks it.

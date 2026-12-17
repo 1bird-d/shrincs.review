@@ -96,20 +96,58 @@ export function protocolDate(text: string): string | null {
   return /^Date:\s*(\d{4}-\d{2}-\d{2})\s*$/m.exec(text.split("\n").slice(0, 12).join("\n"))?.[1] ?? null;
 }
 
+/** The `Version: X.Y.Z` header of a protocol text, or null. */
+export function protocolVersion(text: string): string | null {
+  return /^Version:\s*(\d+\.\d+\.\d+)\s*$/m.exec(text.split("\n").slice(0, 12).join("\n"))?.[1] ?? null;
+}
+
+function checkTrustedCommentBinding(message: Uint8Array | string, trustedComment: string, expectedVersion?: string | null): string | null {
+  const msg = typeof message === "string" ? Buffer.from(message, "utf8") : Buffer.from(message);
+  let computedSha: string | null = null;
+  let headerVer: string | null | undefined;
+  for (const tok of trustedComment.trim().split(/\s+/)) {
+    if (tok.startsWith("sha256:")) {
+      const claimed = tok.slice("sha256:".length);
+      computedSha ??= createHash("sha256").update(msg).digest("hex");
+      if (claimed.length !== 64 || claimed.toLowerCase() !== computedSha) return "trusted-comment-sha256-mismatch";
+    } else if (tok.startsWith("version:")) {
+      const claimed = tok.slice("version:".length);
+      const actual = expectedVersion ?? (headerVer === undefined ? (headerVer = protocolVersion(msg.toString("utf8"))) : headerVer);
+      if (actual !== claimed) return "trusted-comment-version-mismatch";
+    }
+  }
+  return null;
+}
+
 /**
  * Verify a protocol version's signature against the key valid for it: the keyring key the signature names, if the
  * version's date lies inside that key's window. An unknown key, or a key outside its window, never verifies.
+ * When `opts.requireCurrent` is true (active `protocol.txt`), retired keys are rejected (SEC-14).
  */
-export function minisignVerifyKeyring(message: Uint8Array | string, signatureFile: string, keys: readonly MinisignKey[], versionDate: string | null): KeyringResult {
+export function minisignVerifyKeyring(
+  message: Uint8Array | string,
+  signatureFile: string,
+  keys: readonly MinisignKey[],
+  versionDate: string | null,
+  opts?: { requireCurrent?: boolean; expectedVersion?: string | null },
+): KeyringResult {
   const signedBy = minisignSignatureKeyId(signatureFile);
   const out = (r: MinisignResult, status: KeyringResult["keyStatus"] = null): KeyringResult => ({ ...r, signedBy, keyStatus: status });
   if (!signedBy) return out({ ok: false, keyId: null, trustedComment: null, reason: "bad-signature-file" });
   const key = keys.find((k) => k.keyId === signedBy);
   if (!key) return out({ ok: false, keyId: null, trustedComment: null, reason: "unknown-key" });
+  if (opts?.requireCurrent && key.status !== "current") {
+    return out({ ok: false, keyId: key.keyId, trustedComment: null, reason: "key-retired" }, key.status);
+  }
   if (!versionDate || (key.validFrom && versionDate < key.validFrom) || (key.validUntil && versionDate > key.validUntil)) {
     return out({ ok: false, keyId: key.keyId, trustedComment: null, reason: "key-not-valid-for-version" }, key.status);
   }
-  return out(minisignVerify(message, signatureFile, key.pubkey), key.status);
+  const res = minisignVerify(message, signatureFile, key.pubkey);
+  if (res.ok && res.trustedComment) {
+    const mismatch = checkTrustedCommentBinding(message, res.trustedComment, opts?.expectedVersion);
+    if (mismatch) return out({ ...res, ok: false, reason: mismatch }, key.status);
+  }
+  return out(res, key.status);
 }
 
 /**

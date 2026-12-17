@@ -28,7 +28,7 @@ describe("the shipped policy", () => {
 
   it("offers work: the window, the pool of questions, review debt, and who repeats what", () => {
     expect(policy.dispatch).toMatchObject({
-      version: "dispatch-15", allow_backlog_claim: true, question_pick_delay_minutes: 120, already_reported_retire_after: 2,
+      version: "dispatch-15", allow_backlog_claim: true, question_pick_delay_minutes: 120, already_reported_retire_after: 3,
       active_window: {
         enabled: true, size: 5000, refill_below: 500, kinds: ["lead-research"], check_interval_seconds: 15,
         stratum_weights: { "core-protocol": 50, "core-consensus": 22, "core-node": 18, "auxiliary-apps": 10 },
