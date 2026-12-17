@@ -266,4 +266,50 @@ describe("pair-order: chronological rolling pair cap (#54834)", () => {
     expect(objectPoints(repo, ctx(), pp, { paidTimestamps: stampsOnly })
       .filter((d) => d.person === 2 && d.event === OBJECT_REVIEW_MATCHED_EVENT)).toEqual([]);
   });
+
+  it("uses server-recorded reviewRecordedAt over author-written backdated or date-only created (#55134)", () => {
+    // Reviewer 2 filed three medium reviews earlier (10:01..10:03), then files a 4th high-value review at 11:00
+    // with a backdated `created` (2 days earlier) and a 5th with a date-only `created` ("2026-12-05").
+    const b1 = findingBundle("FND-000101", "2026-12-05T10:01:00Z", "medium");
+    const b2 = findingBundle("FND-000102", "2026-12-05T10:02:00Z", "medium");
+    const b3 = findingBundle("FND-000103", "2026-12-05T10:03:00Z", "medium");
+    const b4Backdated = findingBundle("FND-000104", "2026-12-03T00:00:00Z", "high");
+    const b5DateOnly = findingBundle("FND-000105", "2026-12-05", "high");
+    const bundles = [b1, b2, b3, b4Backdated, b5DateOnly];
+
+    const recorded = new Map<string, string>([
+      [b1.reviews[0]!.data.id, "2026-12-05T10:01:00Z"],
+      [b2.reviews[0]!.data.id, "2026-12-05T10:02:00Z"],
+      [b3.reviews[0]!.data.id, "2026-12-05T10:03:00Z"],
+      [b4Backdated.reviews[0]!.data.id, "2026-12-05T11:00:00Z"],
+      [b5DateOnly.reviews[0]!.data.id, "2026-12-05T11:05:00Z"],
+    ]);
+    const c = ctx({}, { reviewRecordedAt: (id) => recorded.get(id) });
+    const outcomes = bundles.map((b) => deriveFinding(b, c));
+    const paid = pointsForOutcomes(bundles, outcomes, pp, { ctx: c })
+      .filter((d) => d.person === 2 && d.event === "review-matched")
+      .map((d) => d.subject)
+      .sort();
+    // Server-recorded times prevent the backdated/date-only high-value reviews from displacing FND-000101..103.
+    expect(paid).toEqual(["FND-000101", "FND-000102", "FND-000103"]);
+
+    // Same guarantee for object reviews.
+    const nodes = [101, 102, 103, 104].map((n) => tvs(`TVS-000${n}`));
+    const r1 = rev("TVS-000101", 8, "valid", "2026-12-05T10:01:00Z");
+    const r2 = rev("TVS-000102", 8, "valid", "2026-12-05T10:02:00Z");
+    const r3 = rev("TVS-000103", 8, "valid", "2026-12-05T10:03:00Z");
+    const r4Backdated = rev("TVS-000104", 8, "valid", "2026-12-03T00:00:00Z");
+    const others = nodes.map((n) => rev(String(n.data.id), 9, "valid", "2026-12-05T10:00:00Z"));
+    const objRecorded = new Map<string, string>([
+      [r1.data.id, "2026-12-05T10:01:00Z"],
+      [r2.data.id, "2026-12-05T10:02:00Z"],
+      [r3.data.id, "2026-12-05T10:03:00Z"],
+      [r4Backdated.data.id, "2026-12-05T11:00:00Z"],
+    ]);
+    const objPaid = objectPoints(objectRepo([r1, r2, r3, r4Backdated, ...others], nodes), ctx({}, { reviewRecordedAt: (id) => objRecorded.get(id) }), pp)
+      .filter((d) => d.person === 8 && d.event === OBJECT_REVIEW_MATCHED_EVENT)
+      .map((d) => d.subject)
+      .sort();
+    expect(objPaid).toEqual(["TVS-000101", "TVS-000102", "TVS-000103"]);
+  });
 });

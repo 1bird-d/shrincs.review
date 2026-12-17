@@ -221,6 +221,11 @@ fn feedback_of(ctx: &Ctx, finding: &str) -> Res<Vec<MirrorFeedbackRow>> {
     ctx.db.all("SELECT * FROM mirror_feedback WHERE finding_id = ? ORDER BY created_at DESC, id DESC", [finding])
 }
 
+/// Raw mirror feedback rows for a finding, newest first (for callers that need budget-aware enveloping).
+pub fn mirror_feedback_rows_for_finding(ctx: &Ctx, finding: &str) -> Res<Vec<MirrorFeedbackRow>> {
+    feedback_of(ctx, finding)
+}
+
 fn all_feedback(ctx: &Ctx) -> Res<Vec<MirrorFeedbackRow>> {
     ctx.db.all("SELECT * FROM mirror_feedback ORDER BY created_at DESC, id DESC", [])
 }

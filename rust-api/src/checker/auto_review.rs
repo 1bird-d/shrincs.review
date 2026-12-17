@@ -84,7 +84,9 @@ fn check_output(text: &str, kind: &str, citations: &[Value], panel_size: usize) 
     if kind == "object" && verdict == "trivial" {
         return refuse("trivial verdict is only valid for findings");
     }
-    if kind == "object" {
+    // Severity only means something for a valid verdict. Kept on a rejection, it would stand in for the claimed
+    // severity and take a claimed high or critical finding out of maintainer confirmation.
+    if kind == "object" || verdict != "valid" {
         severity = None;
     }
     let Some(confidence) = o.get("confidence").and_then(Value::as_f64).filter(|c| (0.0..=1.0).contains(c)) else { return refuse("confidence") };
@@ -188,7 +190,8 @@ pub fn designation_effect(
             && ((reasoning.is_some_and(has_unverified_execution_caveat) && !execution_verified) || confidence.is_some_and(|c| c < DELIVERABLE_CONFIRM_MIN_CONFIDENCE));
         return if provisional { "provisional" } else { "decides" };
     }
-    if is_high_confirm_verdict(verdict) && needs_confirmation_at(severity.or(claimed_severity)) {
+    let effective_sev = if verdict == "valid" { severity.or(claimed_severity) } else { claimed_severity };
+    if is_high_confirm_verdict(verdict) && needs_confirmation_at(effective_sev) {
         "provisional"
     } else {
         "decides"
@@ -255,7 +258,8 @@ pub fn designation_requires_confirmation(d: &Designation, claimed_severity: Opti
     if d.effect == "provisional" {
         return true;
     }
-    if is_high_confirm_verdict(&d.verdict) && needs_confirmation_at(d.severity.as_deref().or(claimed_severity)) {
+    let effective_sev = if d.verdict == "valid" { d.severity.as_deref().or(claimed_severity) } else { claimed_severity };
+    if is_high_confirm_verdict(&d.verdict) && needs_confirmation_at(effective_sev) {
         return true;
     }
     d.verdict == "valid"

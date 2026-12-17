@@ -650,7 +650,22 @@ fn admit_review_candidates(
     Ok(admitted)
 }
 
+/// Prefer server-recorded review timestamp over author-written `created` so reviewers cannot backdate
+/// or use date-only front matter to displace earlier paid reviews (#55134).
+fn review_pair_cap_at(dctx: &DeriveContext, review_id: &str, reviewer: i64, subject_id: &str, fallback: Option<&str>) -> Res<f64> {
+    if !review_id.is_empty() && let Some(lookup) = &dctx.review_recorded_at
+        && let Some(recorded) = lookup(review_id, reviewer, subject_id)?
+    {
+        let ms = date_ms(Some(recorded.as_str()));
+        if ms.is_finite() {
+            return Ok(ms);
+        }
+    }
+    Ok(date_ms(fallback))
+}
+
 struct FindingPointsOptions<'a> {
+    dctx: &'a DeriveContext,
     history: &'a PointsHistory,
     /// Non-corroborating duplicates of each person in the last 30 days, from `history` and from this call.
     duplicates_30d: &'a dyn Fn(i64) -> Res<f64>,
@@ -707,7 +722,7 @@ fn collect_finding_slots(
     let mut slots: Vec<FindingSlot> = vec![];
 
     let created: HashMap<&str, &str> = bundle.reviews.iter().filter_map(|r| Some((r.str("id")?, r.str("created")?))).collect();
-    let review_at = |r: &CountedReview| date_ms(created.get(r.id.as_str()).copied().or(f.str("created")));
+    let review_at = |r: &CountedReview| review_pair_cap_at(opts.dctx, &r.id, r.reviewer, f.id(), created.get(r.id.as_str()).copied().or(f.str("created")));
     let counted = || outcome.reviews.iter().filter(|r| r.counted);
     let supporters: Vec<&CountedReview> = counted().filter(|r| matches!(r.verdict.as_str(), "valid" | "valid-narrower")).collect();
     let refuters: Vec<&CountedReview> = counted().filter(|r| matches!(r.verdict.as_str(), "invalid" | "not-reproducible" | "out-of-scope" | "trivial")).collect();
@@ -757,7 +772,7 @@ fn collect_finding_slots(
                         continue;
                     }
                     let linked = is_linked(opts.history, r.reviewer, &authors)?;
-                    push_review_slot(candidates, &mut slots, f.id(), review_at(r), r, &authors, linked, "review-matched", Some(draft(r.reviewer, award, "review-matched", Some(r))));
+                    push_review_slot(candidates, &mut slots, f.id(), review_at(r)?, r, &authors, linked, "review-matched", Some(draft(r.reviewer, award, "review-matched", Some(r))));
                 }
             }
             let wrong_refute_penalty = num(pp, &["review_mismatched_refute", s]).unwrap_or(0.0);
@@ -774,7 +789,7 @@ fn collect_finding_slots(
                 if pay > 0.0 {
                     for r in counted().filter(|r| r.verdict == "trivial") {
                         let linked = is_linked(opts.history, r.reviewer, &authors)?;
-                        push_review_slot(candidates, &mut slots, f.id(), review_at(r), r, &authors, linked, "review-matched", Some(draft(r.reviewer, pay, "review-matched", Some(r))));
+                        push_review_slot(candidates, &mut slots, f.id(), review_at(r)?, r, &authors, linked, "review-matched", Some(draft(r.reviewer, pay, "review-matched", Some(r))));
                     }
                 }
             } else {
@@ -808,7 +823,7 @@ fn collect_finding_slots(
                         }
                         // Capped, linked or zero shares are simply not paid: the pool is never redistributed, so the sum stays ≤ 0.
                         let linked = is_linked(opts.history, r.reviewer, &authors)?;
-                        push_review_slot(candidates, &mut slots, f.id(), review_at(r), r, &authors, linked, "refutation-correct", Some(draft(r.reviewer, part, "refutation-correct", Some(r))));
+                        push_review_slot(candidates, &mut slots, f.id(), review_at(r)?, r, &authors, linked, "refutation-correct", Some(draft(r.reviewer, part, "refutation-correct", Some(r))));
                     }
                 }
             }
@@ -818,7 +833,7 @@ fn collect_finding_slots(
             if duplicate_review_award != 0.0 {
                 for r in counted().filter(|r| r.verdict == "duplicate-of" && r.duplicate_of == outcome.duplicate_of) {
                     let linked = is_linked(opts.history, r.reviewer, &authors)?;
-                    push_review_slot(candidates, &mut slots, f.id(), review_at(r), r, &authors, linked, "review-matched", Some(draft(r.reviewer, duplicate_review_award, "review-matched", Some(r))));
+                    push_review_slot(candidates, &mut slots, f.id(), review_at(r)?, r, &authors, linked, "review-matched", Some(draft(r.reviewer, duplicate_review_award, "review-matched", Some(r))));
                 }
             }
             if let Some(finder) = authors.first() && !opts.corroborates && (opts.duplicates_30d)(*finder)? >= raw(pp, &["duplicate_free_count_30d"]) {
@@ -863,6 +878,7 @@ pub fn points_for_outcomes(bundles: &[FindingBundle], outcomes: &[FindingOutcome
         let corroborates = (at - canon).abs() <= raw(pp, &["corroboration_window_hours"]) * HOUR as f64;
         let cls = missions.finding(&b.finding)?;
         finding_slots.push(collect_finding_slots(b, o, pp, &mut FindingPointsOptions {
+            dctx: opts.dctx,
             history: opts.history,
             duplicates_30d: &|person| {
                 let base = match &opts.history.duplicates_30d { Some(f) => f(person)?, None => 0.0 };
@@ -1215,6 +1231,7 @@ struct ObjectReviewPlan {
 
 fn push_object_review_candidate(
     candidates: &mut Vec<ReviewCandidate>,
+    dctx: &DeriveContext,
     record_by_id: &HashMap<&str, &Arc<RecordFile>>,
     history: &PointsHistory,
     pp: &PointsPolicy,
@@ -1224,7 +1241,7 @@ fn push_object_review_candidate(
     let rec = record_by_id.get(m.subject.as_str()).copied();
     let authors = rec.map(|r| clean_authors(r)).unwrap_or_default();
     let linked = is_linked(history, m.reviewer, &authors)?;
-    let at = date_ms(m.at.as_deref().or_else(|| rec.and_then(|r| r.str("created"))));
+    let at = review_pair_cap_at(dctx, &m.review, m.reviewer, &m.subject, m.at.as_deref().or_else(|| rec.and_then(|r| r.str("created"))))?;
     candidates.push(ReviewCandidate {
         at,
         subject: m.subject.clone(),
@@ -1311,7 +1328,7 @@ fn object_review_plan(
                 base_review
             };
             if cp > 0.0 {
-                push_object_review_candidate(&mut candidates, record_by_id, history, pp, &m, cp)?;
+                push_object_review_candidate(&mut candidates, objects.dctx, record_by_id, history, pp, &m, cp)?;
             }
         }
         for (subject, refuters) in &rejected_by_subject {
@@ -1332,7 +1349,7 @@ fn object_review_plan(
             }
             for (m, cp) in refuters.iter().zip(split_half_even(pool, &vec![1.0; refuters.len()])) {
                 if cp > 0.0 {
-                    push_object_review_candidate(&mut candidates, record_by_id, history, pp, m, cp)?;
+                    push_object_review_candidate(&mut candidates, objects.dctx, record_by_id, history, pp, m, cp)?;
                 }
             }
         }

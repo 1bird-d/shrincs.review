@@ -243,7 +243,7 @@ fn compute_project_inputs(entries: &[LedgerInputRow], review_rows: &[ReviewInput
         match_rate: if decided.is_empty() { 0.0 } else { js::round(matched.len() as f64 / decided.len() as f64 * 1000.0) / 1000.0 },
         independence_violations: reviews.iter().filter(|r| r.violation).count() as f64,
         centipoints: entries.iter().map(|e| e.centipoints).sum(),
-        findings_refuted: entries.iter().filter(|e| e.event == "finding-refuted").count() as f64,
+        findings_refuted: entries.iter().filter(|e| e.event == "finding-refuted" && !reversed.contains(&e.seq)).count() as f64,
         findings_accepted: entries.iter().filter(|e| e.event == "finding-accepted" && !reversed.contains(&e.seq)).count() as f64,
     }
 }
@@ -551,20 +551,22 @@ fn fourth_matched_review_at(ctx: &Ctx, reviewer: i64, start: Ms, needed: f64) ->
 
 /// Earliest ledger event at which the current adverse condition first became true (stable when no marker was stored).
 fn first_probation_trigger_at<'a>(entries: &'a [LedgerInputRow], pol: &ProbationPolicy) -> Option<&'a str> {
-    let (mut centipoints, mut refuted) = (0.0, 0);
+    let mut centipoints = 0.0;
+    let mut refuted: HashSet<i64> = HashSet::new();
     let mut accepted: HashSet<i64> = HashSet::new();
     for e in entries {
         centipoints += e.centipoints;
-        if e.event == "finding-refuted" {
-            refuted += 1;
-        }
         if let Some(seq) = e.reverses {
+            refuted.remove(&seq);
             accepted.remove(&seq);
+        }
+        if e.event == "finding-refuted" {
+            refuted.insert(e.seq);
         }
         if e.event == "finding-accepted" {
             accepted.insert(e.seq);
         }
-        if pol.triggered(centipoints, f64::from(refuted), accepted.len() as f64) {
+        if pol.triggered(centipoints, refuted.len() as f64, accepted.len() as f64) {
             return Some(&e.at);
         }
     }
@@ -601,9 +603,18 @@ pub fn probation(ctx: &Ctx, p: &PersonRow) -> Res<Option<String>> {
         if !condition {
             return Ok(None);
         }
-        // Earliest refutation strictly after a served pause boundary that can start a genuinely new pause.
+        // Earliest active non-repriced refutation strictly after a served pause boundary that can start a genuinely new pause.
+        let end_iso = iso(end);
         let next = ctx.db.get::<String>(
-            "SELECT at FROM ledger WHERE person = ? AND event = 'finding-refuted' AND at > ? ORDER BY at ASC, seq ASC LIMIT 1", params![p.id, iso(end)],
+            "SELECT at FROM ledger
+             WHERE person = ? AND event = 'finding-refuted' AND at > ?
+               AND NOT EXISTS (SELECT 1 FROM ledger r WHERE r.reverses = ledger.seq)
+               AND NOT EXISTS (
+                   SELECT 1 FROM ledger prev
+                   WHERE prev.person = ledger.person AND prev.event = 'finding-refuted' AND prev.subject = ledger.subject AND prev.at <= ?
+               )
+             ORDER BY at ASC, seq ASC LIMIT 1",
+            params![p.id, end_iso, end_iso],
         )?;
         match next.and_then(|at| js::parse_date(&at)).filter(|at| *at > start) { Some(at) => start = at, None => return Ok(None) }
     }

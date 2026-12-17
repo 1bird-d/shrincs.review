@@ -321,14 +321,27 @@ pub struct StuckState {
     pub release_at: String,
 }
 
-/// Whether an active lease is stuck (policy leases.stuck). Progress is a note that does not say blocked/waiting, or a
-/// linked submission; heartbeats are not progress. A note says blocked only when its type is in `blocked_note_types`
-/// (policy: `obstacle`; absent = every type) and its text matches `blocked_note_pattern`, so a progress note such as
-/// "no longer blocked" is progress (issue 356). None when the rule is off, the lease has a submission, or it is not
-/// stuck yet.
+fn normalize_note_text(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+}
+
+fn says_unblocked(content: &str) -> bool {
+    static UNBLOCKED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i-u)\b(no longer|not|unblocked|resolved)\s+(blocked|waiting|stuck)\b|\bunblocked\b").unwrap());
+    UNBLOCKED.is_match(content)
+}
+
+/// Whether an active lease is stuck (policy leases.stuck). Progress is a note that does not say blocked/waiting, or an
+/// open/merged linked submission; heartbeats are not progress. A note says blocked only when its type is in
+/// `blocked_note_types` (policy: `obstacle`; absent = every type) and its text matches `blocked_note_pattern`, so a
+/// progress note such as "no longer blocked" is progress (issue 356). Identical consecutive `progress` notes and
+/// repeated waiting/stuck `progress` notes do not advance the no-progress timer (#61385). None when the rule is off,
+/// the lease has an open/merged submission, or it is not stuck yet.
 pub fn stuck_state(ctx: &Ctx, l: &LeaseRow, now: Ms) -> Res<Option<StuckState>> {
     let Some(rule) = ctx.policy.at(&["leases", "stuck"]).filter(|r| js::truthy(Some(r)) && l.state == "active") else { return Ok(None) };
-    if ctx.db.exists("SELECT 1 AS x FROM submissions WHERE lease = ? LIMIT 1", [&l.id])? {
+    if ctx.db.exists(
+        "SELECT 1 AS x FROM submissions s LEFT JOIN prs p ON p.pr = s.pr WHERE s.lease = ? AND COALESCE(p.state, 'open') IN ('open', 'merged') LIMIT 1",
+        [&l.id],
+    )? {
         return Ok(None);
     }
     let minutes = |k: &str| (js::number_of(rule.get(k)) * MIN as f64) as i64;
@@ -344,7 +357,27 @@ pub fn stuck_state(ctx: &Ctx, l: &LeaseRow, now: Ms) -> Res<Option<StuckState>> 
             // A question accepted under a question-sourcing lease is progress too (ADR 0040): it stands in for a note.
             // Outage-recovery grace (`applyWorkerOutageGrace`, issue #28884) also advances the no-progress baseline.
             let grace = lease_outage_grace_at(ctx, &l.id)?.filter(|g| !g.is_empty());
-            let last = std::iter::once(l.issued_at.clone()).chain(grace).chain(notes.iter().map(|n| n.2.clone())).chain(sourcing_progress(ctx, &l.id)?).max();
+            let mut progress_times: Vec<String> = Vec::with_capacity(notes.len());
+            let mut prev_progress_norm: Option<String> = None;
+            let mut prev_progress_waiting = false;
+            for (kind, content, at) in &notes {
+                if kind == "progress" {
+                    let norm = normalize_note_text(content);
+                    let waiting = pattern.find(content).is_some() && !says_unblocked(content);
+                    let duplicate_consecutive = prev_progress_norm.as_deref() == Some(norm.as_str());
+                    let repeated_waiting = waiting && prev_progress_waiting;
+                    prev_progress_norm = Some(norm);
+                    prev_progress_waiting = waiting;
+                    if duplicate_consecutive || repeated_waiting {
+                        continue;
+                    }
+                } else {
+                    prev_progress_norm = None;
+                    prev_progress_waiting = false;
+                }
+                progress_times.push(at.clone());
+            }
+            let last = std::iter::once(l.issued_at.clone()).chain(grace).chain(progress_times).chain(sourcing_progress(ctx, &l.id)?).max();
             last.and_then(|at| js::parse_date(&at)).map(|at| at + minutes("no_progress_minutes"))
         }
     };
@@ -2217,9 +2250,10 @@ pub fn work_packet(ctx: &Ctx, l: &LeaseRow) -> Res<Value> {
         Some(sid) => format!("Assigned {kind} of {sid}. Follow protocol/templates/{kind}.md.", kind = t.kind).into(),
         None => if trusted { t.scope.as_str().into() } else { wrap(&t.scope) },
     };
+    let legacy_misalignment_title = t.subject.as_deref().is_some_and(|s| s.ends_with(crate::graveyard_mission::MISALIGNMENT_SUFFIX)) && t.title.contains(": ");
     let title: Value = match routed {
         Some(sid) => format!("Review {sid} (round {})", t.subject_round.unwrap_or(1)).into(),
-        None => if trusted { task_display_title(&t).into() } else { wrap(&t.title) },
+        None => if trusted && !legacy_misalignment_title { task_display_title(&t).into() } else { wrap(&t.title) },
     };
     let subject = packet_subject(ctx, &t, sid, independent, &boundary)?;
     let reserved = ctx.db.all::<String>("SELECT id FROM lease_ids WHERE lease = ? ORDER BY id", [&l.id])?;
@@ -2456,14 +2490,19 @@ pub fn post_note(ctx: &Ctx, person: i64, id: &str, body: &Object, request_id: &s
         if js::points(content) as f64 > max {
             return bad_input(format!("content longer than {} characters", js::number_text(max)));
         }
-        // `notes_cap_exempt_types` (policy: `progress`) are not counted, so a long lease can keep reporting the progress
-        // the stuck rule asks for (issue 356: 40 notes, one per 150 minutes, last about 100 h; a 48 h lease with its four
-        // extensions runs 144 h).
+        // `notes_cap_exempt_types` (policy: `progress`) are not counted toward `notes_per_lease` so a long lease can
+        // keep reporting progress, but still carry a generous hard upper ceiling to prevent unbounded DB/audit bloat (#61385).
         let exempt = ctx.policy.strings(&["leases", "notes_cap_exempt_types"]);
+        let notes_cap = js::number_of(ctx.policy.at(&["leases", "notes_per_lease"]));
         if !exempt.iter().any(|x| x == kind) {
             let mut a = Args::default();
             let sql = format!("SELECT COUNT(*) AS n FROM notes WHERE lease = {} AND type NOT IN {}", a.put(l.id.clone()), a.list(exempt));
-            if ctx.db.count(&sql, a.params())? as f64 >= js::number_of(ctx.policy.at(&["leases", "notes_per_lease"])) {
+            if ctx.db.count(&sql, a.params())? as f64 >= notes_cap {
+                return fail(Category::LimitReached, "notes-per-lease");
+            }
+        } else {
+            let exempt_cap = (notes_cap * 3.0).max(120.0);
+            if ctx.db.count("SELECT COUNT(*) AS n FROM notes WHERE lease = ? AND type = ?", params![l.id, kind])? as f64 >= exempt_cap {
                 return fail(Category::LimitReached, "notes-per-lease");
             }
         }

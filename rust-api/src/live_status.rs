@@ -564,7 +564,7 @@ pub fn live_status_object(ctx: &Ctx) -> Res<Value> {
             "buckets_5m": throughput.buckets_json(),
             "budgets": {
                 "auto_review": { "enabled": auto_review.is_some(), "day_usd": day_usd, "day_cap_usd": caps["perDayUsd"], "month_usd": month_usd, "month_cap_usd": caps["perMonthUsd"] },
-                "bug_reports_today": { "day": day, "new_issues": of(&bugs, "filed"), "new_issue_cap": BUGS_PER_DAY, "plus_ones": of(&bugs, "plus-one"), "manual_fallbacks": of(&bugs, "manual") },
+                "bug_reports_today": { "day": day, "new_issues": of(&bugs, "filed"), "new_issue_cap": BUGS_PER_DAY, "plus_ones": of(&bugs, "plus-one"), "manual_fallbacks": of(&bugs, "manual") + of(&bugs, "manual-local") },
             },
         },
         "queues": {

@@ -1,13 +1,16 @@
 //! Reports on records, and the two badge actions: `report`, `confirmHuman`, `acceptAnswer`. The rest is in ops.rs.
 use crate::{
-    audit::{AuditInput, append_audit}, context::Ctx, js, people::{is_badge, require_person},
-    util::{Category, Object, Res, aliased, canonical, fail, hmac_hex, invalid, sha256, utc_day},
+    audit::{AuditInput, append_audit}, bugreport::seconds_until_utc_day_reset, context::Ctx, js, people::{is_badge, require_person},
+    util::{ApiError, Category, Object, Res, aliased, canonical, fail, hmac_hex, invalid, sha256, utc_day},
 };
 use rusqlite::params;
 use serde_json::{Value, json};
 
 /// Reports a day (UTC), as for bug reports: every report stays in the database, the audit log and its exports.
+/// Caps are isolated per report `kind` so high-volume `prior-work` traffic cannot DoS `content-concern` (#48696).
 pub const REPORTS_PER_PERSON_PER_DAY: i64 = 25;
+pub const PRIOR_WORK_REPORTS_PER_DAY: i64 = 5_000;
+pub const CONTENT_CONCERN_REPORTS_PER_DAY: i64 = 1_000;
 pub const REPORTS_PER_DAY: i64 = 500;
 
 /// `/^[A-Za-z]+-[A-Za-z0-9-#]+$/`
@@ -35,12 +38,20 @@ pub fn report(ctx: &Ctx, person: i64, kind: &str, body: &Object, request_id: &st
     ctx.db.tx(|| {
         require_person(ctx, person)?;
         let now = ctx.now_iso();
-        let (mine, all) = ctx.db.get::<(Option<i64>, i64)>("SELECT SUM(reporter = ?) AS mine, COUNT(*) AS n FROM reports WHERE at >= ?", params![person, utc_day(ctx.now())])?.unwrap_or_default();
+        let (mine, all) = ctx.db.get::<(Option<i64>, i64)>(
+            "SELECT SUM(reporter = ?) AS mine, COUNT(*) AS n FROM reports WHERE at >= ? AND kind = ?",
+            params![person, utc_day(ctx.now()), kind],
+        )?.unwrap_or_default();
+        let global_cap = match kind {
+            "prior-work" => PRIOR_WORK_REPORTS_PER_DAY,
+            "content-concern" => CONTENT_CONCERN_REPORTS_PER_DAY,
+            _ => REPORTS_PER_DAY,
+        };
         if mine.unwrap_or(0) >= REPORTS_PER_PERSON_PER_DAY {
-            return fail(Category::LimitReached, "reports-per-person-per-day");
+            return Err(ApiError::new(Category::LimitReached, "reports-per-person-per-day").retry(seconds_until_utc_day_reset(ctx.now())).into());
         }
-        if all >= REPORTS_PER_DAY {
-            return fail(Category::LimitReached, "reports-per-day");
+        if all >= global_cap {
+            return Err(ApiError::new(Category::LimitReached, format!("{kind}-reports-per-day")).retry(seconds_until_utc_day_reset(ctx.now())).into());
         }
         let id = format!("RPT-{}", ctx.random_token(8));
         ctx.db.run(

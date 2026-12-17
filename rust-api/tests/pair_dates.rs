@@ -629,3 +629,53 @@ fn pair_order_joint_plan_rejects_stale_cap_history_and_paid_inputs() {
     *paid.in_call.borrow_mut().entry((AUTHOR, AUTHOR)).or_default() += 1.0;
     assert!(run_objects(pp, &history, &paid).is_err());
 }
+
+#[test]
+fn pair_dates_prefers_server_recorded_review_time_over_author_created() {
+    let policy = Arc::new(loader::load_policy(common::checkout()).unwrap());
+    let pp = policy.at(&["points"]).unwrap();
+
+    // Reviewer filed three medium reviews earlier (10:01..10:03), then files a 4th high-value review at 11:00
+    // with a backdated `created` (2 days earlier) and a 5th with date-only `created` ("2026-12-05").
+    let bundles = vec![
+        finding_bundle_full("FND-990001", &[AUTHOR], "medium", "2026-12-05T10:01:00Z"),
+        finding_bundle_full("FND-990002", &[AUTHOR], "medium", "2026-12-05T10:02:00Z"),
+        finding_bundle_full("FND-990003", &[AUTHOR], "medium", "2026-12-05T10:03:00Z"),
+        finding_bundle_full("FND-990004", &[AUTHOR], "high", "2026-12-03T00:00:00Z"),
+        finding_bundle_full("FND-990005", &[AUTHOR], "high", "2026-12-05"),
+    ];
+    let recorded = std::collections::HashMap::from([
+        ("REV-990001-2", "2026-12-05T10:01:00Z"),
+        ("REV-990002-2", "2026-12-05T10:02:00Z"),
+        ("REV-990003-2", "2026-12-05T10:03:00Z"),
+        ("REV-990004-2", "2026-12-05T11:00:00Z"),
+        ("REV-990005-2", "2026-12-05T11:05:00Z"),
+    ]);
+    let mut dctx = test_dctx(policy.clone());
+    dctx.review_recorded_at = Some(Rc::new(move |id, _, _| Ok(recorded.get(id).map(|s| (*s).to_owned()))));
+
+    let expected = vec!["FND-990001".to_owned(), "FND-990002".to_owned(), "FND-990003".to_owned()];
+    assert_eq!(finding_paid_subjects(&bundles, pp, &dctx), expected);
+    assert_eq!(finding_paid_subjects(&reversed(&bundles), pp, &dctx), expected);
+
+    // Same guarantee for object reviews.
+    let obj_entries = [
+        ("TVS-990001", "2026-12-05T10:01:00Z"),
+        ("TVS-990002", "2026-12-05T10:02:00Z"),
+        ("TVS-990003", "2026-12-05T10:03:00Z"),
+        ("TVS-990004", "2026-12-03T00:00:00Z"),
+    ];
+    let obj_repo = object_repo(&obj_entries);
+    let obj_recorded = std::collections::HashMap::from([
+        ("REV-990001-8", "2026-12-05T10:01:00Z"),
+        ("REV-990002-8", "2026-12-05T10:02:00Z"),
+        ("REV-990003-8", "2026-12-05T10:03:00Z"),
+        ("REV-990004-8", "2026-12-05T11:00:00Z"),
+    ]);
+    let mut obj_dctx = test_dctx(policy.clone());
+    obj_dctx.review_recorded_at = Some(Rc::new(move |id, _, _| Ok(obj_recorded.get(id).map(|s| (*s).to_owned()))));
+    assert_eq!(
+        object_paid_subjects(&obj_repo, pp, &obj_dctx),
+        vec!["TVS-990001".to_owned(), "TVS-990002".to_owned(), "TVS-990003".to_owned()]
+    );
+}

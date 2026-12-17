@@ -16,16 +16,16 @@
 //! keep their effect until a maintainer clears them. The Lambda client is an `Outbound` dependency, `autoReview.invoke`; there
 //! is none yet (part 11).
 use crate::attestations::{attestations_for_object, has_live_passing_attestation};
-use crate::mirror_feedback::mirror_view_for_finding;
+use crate::mirror_feedback::{MirrorFeedbackRow, mirror_feedback_rows_for_finding};
 use crate::{
     audit::{AuditEntry, AuditInput, append_audit},
     checker::{
         auto_review::{Designation, designation_effect, designation_requires_confirmation, has_unverified_execution_caveat, is_execution_deliverable, is_proof_related, parse_auto_review_output},
-        derive::{DeriveContext, classify_reviews, current_round, derive_finding, derive_node_status}, envelope::envelope, model::{FindingBundle, RecordFile, Records, RepoContent},
+        derive::{DeriveContext, classify_reviews, current_round, derive_finding, derive_node_status}, envelope::{envelope, new_boundary}, model::{FindingBundle, RecordFile, Records, RepoContent},
         text::locale_cmp,
     },
     context::{CallError, Ctx}, db::{bind, number}, graveyard_mission::promoted_misalignment_designations, js, people::refresh_all_tiers, settle::settle_ledger,
-    tasks::{derive_ctx_without_designations, memoized_reads}, util::{Error, MIN, Ms, Object, Res, invalid, iso, not_found, sha256},
+    tasks::{derive_ctx, derive_ctx_without_designations, memoized_reads}, util::{Error, MIN, Ms, Object, Res, invalid, iso, not_found, sha256},
 };
 use indexmap::IndexMap;
 use parking_lot::Mutex;
@@ -643,9 +643,9 @@ fn citations_for(repo: &RepoContent, r: &RecordFile) -> Vec<Value> {
 }
 
 /// Finding IDs are allocated in order, so a lower number is an earlier finding.
-fn finding_number(id: &str) -> Option<u32> {
+fn finding_number(id: &str) -> Option<u64> {
     let n = id.strip_prefix("FND-")?;
-    (n.len() == 6 && n.bytes().all(|b| b.is_ascii_digit())).then(|| n.parse().ok()).flatten()
+    (n.len() >= 6 && n.bytes().all(|b| b.is_ascii_digit())).then(|| n.parse().ok()).flatten()
 }
 
 /// A finding can only be a duplicate of an earlier one. Without this rule two findings could each be marked a
@@ -654,8 +654,51 @@ pub fn is_earlier_finding(target: &str, own: &str) -> bool {
     finding_number(target).zip(finding_number(own)).is_some_and(|(a, b)| a < b)
 }
 
+const NEIGHBOUR_STOPWORDS: &[&str] = &[
+    "about", "after", "also", "because", "been", "before", "being", "between", "both", "claim", "could", "does",
+    "each", "finding", "from", "have", "into", "issue", "just", "made", "make", "more", "most", "must", "only",
+    "other", "over", "same", "should", "shrincs", "some", "such", "than", "that", "their", "them", "then",
+    "there", "these", "they", "this", "those", "through", "under", "used", "using", "very", "when", "where",
+    "which", "while", "will", "with", "without", "would",
+];
+
 fn tokens(s: &str) -> HashSet<String> {
-    s.to_lowercase().split(|c: char| !c.is_ascii_lowercase() && !c.is_ascii_digit()).filter(|w| w.len() > 3).map(str::to_owned).collect()
+    s.to_lowercase()
+        .split(|c: char| !c.is_ascii_lowercase() && !c.is_ascii_digit())
+        .filter(|w| w.len() > 3 && NEIGHBOUR_STOPWORDS.binary_search(w).is_err())
+        .map(str::to_owned)
+        .collect()
+}
+
+fn record_targets(r: &RecordFile) -> HashSet<String> {
+    r.get("targets")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect()
+}
+
+fn record_pin_paths(r: &RecordFile) -> HashSet<(String, String)> {
+    r.get("pins")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|p| Some((p.get("pin")?.as_str()?.to_owned(), p.get("path")?.as_str()?.to_owned())))
+        .collect()
+}
+
+fn set_jaccard<T: Eq + std::hash::Hash>(a: &HashSet<T>, b: &HashSet<T>) -> f64 {
+    if a.is_empty() || b.is_empty() {
+        return 0.0;
+    }
+    let inter = a.iter().filter(|x| b.contains(*x)).count();
+    if inter == 0 {
+        return 0.0;
+    }
+    let union = a.len() + b.len() - inter;
+    inter as f64 / union.max(1) as f64
 }
 
 /// `String(v ?? "")`.
@@ -663,34 +706,281 @@ fn text_of(r: &RecordFile, key: &str) -> String {
     r.get(key).filter(|v| !v.is_null()).map_or_else(String::new, |v| js::string_of(Some(v)))
 }
 
-fn neighbours(ctx: &Ctx, repo: &RepoContent, own: &str, text: &str) -> Vec<Value> {
+struct RawNeighbour {
+    id: String,
+    author: Option<i64>,
+    text: String,
+}
+
+fn neighbours(ctx: &Ctx, repo: &RepoContent, own: &str, own_record: &RecordFile, text: &str) -> Res<Vec<RawNeighbour>> {
     let mine = tokens(text);
-    // Only earlier findings are offered as duplicate candidates (see `is_earlier_finding`).
-    let mut near: Vec<(f64, &RecordFile, String)> = repo.findings.iter().map(|b| b.finding.as_ref()).filter(|f| f.id() != own && is_earlier_finding(f.id(), own)).map(|f| {
+    let own_targets = record_targets(own_record);
+    let own_pins = record_pin_paths(own_record);
+    let dctx = memoized_reads(derive_ctx(ctx, ctx.repo.as_ref())?);
+    // Only earlier live/accepted findings are offered as duplicate candidates (excluding withdrawn and closed non-accepted states).
+    let mut eligible: Vec<(&RecordFile, String, HashSet<String>)> = vec![];
+    for b in &repo.findings {
+        let f = b.finding.as_ref();
+        if f.id() == own || !is_earlier_finding(f.id(), own) || b.withdrawal.is_some() {
+            continue;
+        }
+        let state = derive_finding(b, &dctx)?.state;
+        if matches!(state.as_str(), "withdrawn" | "refuted" | "duplicate" | "out-of-scope" | "intake-rejected") {
+            continue;
+        }
         let t = format!("{}\n{}", js::slice(&text_of(f, "title"), 0, 240), js::slice(&text_of(f, "claim"), 0, 800));
         let other = tokens(&t);
-        let shared = mine.iter().filter(|w| other.contains(*w)).count();
-        (shared as f64 / mine.len().min(other.len()).max(1) as f64, f, t)
-    }).collect();
-    near.sort_by(|a, b| b.0.total_cmp(&a.0));
-    near.into_iter().take(5).map(|(_, f, t)| json!({ "id": f.id(), "text": envelope(ctx, &t, f.id(), first_author(f), None) })).collect()
+        eligible.push((f, t, other));
+    }
+    let total_docs = eligible.len() + 1;
+    let mut df: HashMap<&str, usize> = HashMap::new();
+    for w in &mine {
+        *df.entry(w.as_str()).or_default() += 1;
+    }
+    for (_, _, other) in &eligible {
+        for w in other {
+            *df.entry(w.as_str()).or_default() += 1;
+        }
+    }
+    let idf = |w: &str| -> f64 {
+        let count = df.get(w).copied().unwrap_or(1);
+        ((total_docs as f64 + 1.0) / (count as f64 + 1.0)).ln() + 1.0
+    };
+    let mut near: Vec<(f64, &RecordFile, &str)> = eligible
+        .iter()
+        .filter_map(|(f, t, other)| {
+            let mut inter_w = 0.0;
+            let mut union_w = 0.0;
+            for w in &mine {
+                let weight = idf(w);
+                union_w += weight;
+                if other.contains(w) {
+                    inter_w += weight;
+                }
+            }
+            for w in other {
+                if !mine.contains(w) {
+                    union_w += idf(w);
+                }
+            }
+            let text_score = if union_w > 0.0 { inter_w / union_w } else { 0.0 };
+            let target_bonus = 0.25 * set_jaccard(&own_targets, &record_targets(f));
+            let pin_bonus = 0.35 * set_jaccard(&own_pins, &record_pin_paths(f));
+            let score = text_score + target_bonus + pin_bonus;
+            (score > 0.0).then_some((score, *f, t.as_str()))
+        })
+        .collect();
+    near.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.id().cmp(b.1.id())));
+    Ok(near
+        .into_iter()
+        .take(5)
+        .map(|(_, f, t)| RawNeighbour { id: f.id().to_owned(), author: first_author(f), text: t.to_owned() })
+        .collect())
+}
+
+fn json_char_len(c: char) -> usize {
+    match c {
+        '"' | '\\' | '\x08' | '\x0c' | '\n' | '\r' | '\t' => 2,
+        c if (c as u32) < 0x20 => 6,
+        c => c.len_utf8(),
+    }
+}
+
+fn json_encoded_len(s: &str) -> usize {
+    s.chars().map(json_char_len).sum()
+}
+
+/// Longest valid UTF-8 prefix of `s` whose serialized JSON string body length is <= `max_json_bytes`.
+fn truncate_json_bytes(s: &str, max_json_bytes: usize) -> &str {
+    let mut used = 0usize;
+    let mut end = 0usize;
+    for (idx, c) in s.char_indices() {
+        let clen = json_char_len(c);
+        if used + clen > max_json_bytes {
+            break;
+        }
+        used += clen;
+        end = idx + c.len_utf8();
+    }
+    &s[..end]
 }
 
 /// A record as the reviewer reads it: front matter as JSON, then the body.
-fn record_text(r: &RecordFile, cap: usize) -> String {
-    js::slice(&format!("---\n{}\n---\n{}", js::stringify_indented(&r.data, 1), r.body), 0, cap).into_owned()
+fn record_text(r: &RecordFile, max_json_bytes: usize) -> String {
+    let full = format!("---\n{}\n---\n{}", js::stringify_indented(&r.data, 1), r.body);
+    truncate_json_bytes(&full, max_json_bytes).to_owned()
 }
 
-fn swarm_reviews_for_job(ctx: &Ctx, b: &FindingBundle) -> Res<Vec<Value>> {
-    let reviews = counted_swarm_reviews(b, &derive_ctx_without_designations(ctx, ctx.repo.as_ref()))?;
-    Ok(reviews.iter().map(|r| {
-        let author = first_author(r);
-        json!({
-            "id": r.id(), "reviewer": author, "verdict": text_of(r, "verdict"), "severity": r.get("severity_assessment").and_then(|s| s.get("level")).and_then(Value::as_str),
-            "confidence": r.get("reviewer_confidence").filter(|c| c.is_number()), "reproduction": r.str("reproduction"), "duplicate_of": r.str("duplicate_of"),
-            "created": text_of(r, "created"), "text": envelope(ctx, &record_text(r, 12_000), r.id(), author, None),
+const MAX_JOB_REVIEWS: usize = 16;
+
+struct RawReview {
+    id: String,
+    reviewer: Option<i64>,
+    verdict: String,
+    severity: Option<String>,
+    confidence: Option<Value>,
+    reproduction: Option<String>,
+    duplicate_of: Option<String>,
+    narrower_claim: Option<String>,
+    evidence_receipts: Vec<String>,
+    created: String,
+    text: String,
+}
+
+fn compact_receipt_summary(r: &RecordFile) -> Vec<String> {
+    let clean = |s: &str| -> String { s.chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-')).collect() };
+    r.get("evidence_receipts")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .take(8)
+        .filter_map(|item| {
+            let method = clean(item.get("method")?.as_str()?);
+            let result = clean(item.get("result")?.as_str()?);
+            (!method.is_empty() && !result.is_empty()).then(|| format!("{method}:{result}"))
         })
-    }).collect())
+        .collect()
+}
+
+fn raw_reviews_for_job(ctx: &Ctx, b: &FindingBundle) -> Res<Vec<RawReview>> {
+    let reviews = counted_swarm_reviews(b, &derive_ctx_without_designations(ctx, ctx.repo.as_ref()))?;
+    let all: Vec<RawReview> = reviews
+        .iter()
+        .map(|r| {
+            let verdict = text_of(r, "verdict");
+            let narrower_claim = (verdict == "valid-narrower")
+                .then(|| r.str("narrower_claim").map(js::trim).filter(|s| !s.is_empty()).map(|s| truncate_json_bytes(s, 1_000).to_owned()))
+                .flatten();
+            RawReview {
+                id: r.id().to_owned(),
+                reviewer: first_author(r),
+                verdict,
+                severity: r.get("severity_assessment").and_then(|s| s.get("level")).and_then(Value::as_str).map(str::to_owned),
+                confidence: r.get("reviewer_confidence").filter(|c| c.is_number()).cloned(),
+                reproduction: r.str("reproduction").map(str::to_owned),
+                duplicate_of: r.str("duplicate_of").map(str::to_owned),
+                narrower_claim,
+                evidence_receipts: compact_receipt_summary(r),
+                created: text_of(r, "created"),
+                text: record_text(r, 12_000),
+            }
+        })
+        .collect();
+    if all.len() <= MAX_JOB_REVIEWS {
+        return Ok(all);
+    }
+    // Preserve verdict diversity first (at least one latest review per distinct verdict), then fill with most recent.
+    let mut order: Vec<usize> = (0..all.len()).collect();
+    order.sort_by(|&a, &b| all[b].created.cmp(&all[a].created).then_with(|| all[b].id.cmp(&all[a].id)));
+    let mut picked: Vec<usize> = Vec::with_capacity(MAX_JOB_REVIEWS);
+    let mut seen_verdicts: HashSet<&str> = HashSet::new();
+    for &idx in &order {
+        if picked.len() >= MAX_JOB_REVIEWS {
+            break;
+        }
+        if seen_verdicts.insert(all[idx].verdict.as_str()) {
+            picked.push(idx);
+        }
+    }
+    for &idx in &order {
+        if picked.len() >= MAX_JOB_REVIEWS {
+            break;
+        }
+        if !picked.contains(&idx) {
+            picked.push(idx);
+        }
+    }
+    picked.sort_unstable();
+    let mut out = Vec::with_capacity(picked.len());
+    let mut indexed: HashMap<usize, RawReview> = all.into_iter().enumerate().collect();
+    for idx in picked {
+        if let Some(r) = indexed.remove(&idx) {
+            out.push(r);
+        }
+    }
+    Ok(out)
+}
+
+fn review_to_json(ctx: &Ctx, r: &RawReview, body_cap: usize, narrower_cap: usize) -> Value {
+    let body = truncate_json_bytes(&r.text, body_cap);
+    let mut obj = json!({
+        "id": r.id,
+        "reviewer": r.reviewer,
+        "verdict": r.verdict,
+        "severity": r.severity,
+        "confidence": r.confidence,
+        "reproduction": r.reproduction,
+        "duplicate_of": r.duplicate_of,
+        "created": r.created,
+        "text": envelope(ctx, body, &r.id, r.reviewer, None),
+    });
+    if let Some(nc) = r.narrower_claim.as_deref() {
+        let trimmed = truncate_json_bytes(nc, narrower_cap);
+        if !trimmed.is_empty() {
+            obj["narrower_claim"] = envelope(ctx, trimmed, &format!("{}#narrower_claim", r.id), r.reviewer, None);
+        }
+    }
+    if !r.evidence_receipts.is_empty() {
+        obj["evidence_receipts"] = json!(r.evidence_receipts);
+    }
+    obj
+}
+
+struct RawAttestation {
+    job_type: String,
+    status: String,
+    exit_code: i64,
+    duration_s: i64,
+    toolchain_digest: Option<String>,
+    check_url: Option<String>,
+    at: String,
+    log_excerpt: String,
+}
+
+fn attestation_to_json(ctx: &Ctx, object: &str, a: &RawAttestation, log_cap: usize) -> Value {
+    let label = format!("{object}:{}", a.job_type);
+    let excerpt = truncate_json_bytes(&a.log_excerpt, log_cap);
+    json!({
+        "job_type": a.job_type,
+        "status": a.status,
+        "exit_code": a.exit_code,
+        "duration_s": a.duration_s,
+        "toolchain_digest": a.toolchain_digest,
+        "check_url": a.check_url,
+        "at": a.at,
+        "log_excerpt": envelope(ctx, excerpt, &label, None, None),
+    })
+}
+
+fn mirror_tier_rank(r: &MirrorFeedbackRow) -> u8 {
+    if r.authoritative == 1 {
+        0
+    } else if r.actor_tier == "trusted" {
+        1
+    } else {
+        2
+    }
+}
+
+fn mirror_row_to_json(ctx: &Ctx, r: &MirrorFeedbackRow, boundary: &str, body_cap: usize) -> Value {
+    let trimmed = truncate_json_bytes(&r.body, body_cap);
+    let body = (!js::trim(trimmed).is_empty()).then(|| envelope(ctx, trimmed, &r.id, Some(r.actor_github_id), Some(boundary)));
+    json!({
+        "id": r.id,
+        "actor_login": r.actor_login,
+        "actor_tier": r.actor_tier,
+        "authoritative": r.authoritative == 1,
+        "usefulness": r.usefulness,
+        "disposition": r.disposition,
+        "severity_signal": r.severity_signal,
+        "at": r.created_at,
+        "text": body,
+    })
+}
+
+fn neighbour_to_json(ctx: &Ctx, n: &RawNeighbour, body_cap: usize) -> Value {
+    let trimmed = truncate_json_bytes(&n.text, body_cap);
+    json!({ "id": n.id, "text": envelope(ctx, trimmed, &n.id, n.author, None) })
 }
 
 /// The `AutoReviewJob` sent to the Lambda. `now` defaults to `ctx.now()`.
@@ -702,38 +992,45 @@ pub fn build_job(ctx: &Ctx, j: &JobRow, budget_micros: f64, now: Ms) -> Res<Valu
     let author = first_author(record);
     let text = record_text(record, 120_000);
     let severity_policy = match crate::checker::loader::read_content(std::path::Path::new(&*ctx.repo_root), "policy/severity.yaml") {
-        Ok(b) => js::slice(&js::from_utf8(&b), 0, 20_000).into_owned(),
+        Ok(b) => truncate_json_bytes(&js::from_utf8(&b), 20_000).to_owned(),
         Err(_) => "(policy/severity.yaml unavailable)".into(),
     };
     // Each envelope draws a boundary: reviews, attestations, mirror_feedback, record, neighbours.
-    let reviews = match bundle { Some(b) => swarm_reviews_for_job(ctx, b)?, None => vec![] };
+    let raw_reviews = match bundle { Some(b) => raw_reviews_for_job(ctx, b)?, None => vec![] };
+    let reviews: Vec<Value> = raw_reviews.iter().map(|r| review_to_json(ctx, r, 12_000, 1_000)).collect();
     let finding_hash = bundle.map(finding_content_hash);
     let mut match_hashes: Vec<&str> = vec![j.content_hash.as_str()];
     if let Some(fh) = finding_hash.as_deref() {
         match_hashes.push(fh);
     }
-    let attestations: Vec<Value> = attestations_for_object(ctx, &j.object, Some(&match_hashes))?.into_iter().map(|a| {
-        let label = format!("{}:{}", j.object, a.job_type);
-        json!({
-            "job_type": a.job_type,
-            "status": a.status,
-            "exit_code": a.exit_code,
-            "duration_s": a.duration_s,
-            "toolchain_digest": a.toolchain_digest,
-            "check_url": a.check_url,
-            "at": a.at,
-            "log_excerpt": envelope(ctx, &a.log_excerpt, &label, None, None),
+    let raw_attestations: Vec<RawAttestation> = attestations_for_object(ctx, &j.object, Some(&match_hashes))?
+        .into_iter()
+        .map(|a| RawAttestation {
+            job_type: a.job_type,
+            status: a.status,
+            exit_code: a.exit_code,
+            duration_s: a.duration_s,
+            toolchain_digest: a.toolchain_digest,
+            check_url: a.check_url,
+            at: a.at,
+            log_excerpt: a.log_excerpt,
         })
-    }).collect();
-    let feedback = if bundle.is_some() { mirror_view_for_finding(ctx, &j.object, None)?.feedback } else { vec![] };
+        .collect();
+    let attestations: Vec<Value> = raw_attestations.iter().map(|a| attestation_to_json(ctx, &j.object, a, 16_000)).collect();
+    let mut raw_feedback: Vec<MirrorFeedbackRow> = if bundle.is_some() { mirror_feedback_rows_for_finding(ctx, &j.object)? } else { vec![] };
+    // Prioritize authoritative maintainer/implementer feedback before trusted and community rows (keeping newest-first within each tier).
+    raw_feedback.sort_by_key(mirror_tier_rank);
+    raw_feedback.truncate(10);
+    let mirror_boundary = (!raw_feedback.is_empty()).then(|| new_boundary(ctx));
+    let raw_neighbours = if j.kind == "finding" {
+        neighbours(ctx, repo, &j.object, record, &format!("{}\n{}", js::string_of(record.get("title")), text_of(record, "claim")))?
+    } else {
+        vec![]
+    };
     let mut job = json!({
         "job_id": j.id, "kind": j.kind, "object": j.object, "content_hash": j.content_hash, "record": envelope(ctx, &text, &j.object, author, None),
         "citations": citations_for(repo, record),
-        "neighbours": if j.kind == "finding" {
-            neighbours(ctx, repo, &j.object, &format!("{}\n{}", js::string_of(record.get("title")), text_of(record, "claim")))
-        } else {
-            vec![]
-        },
+        "neighbours": raw_neighbours.iter().map(|n| neighbour_to_json(ctx, n, 1_200)).collect::<Vec<_>>(),
     });
     if !reviews.is_empty() {
         job["reviews"] = reviews.into();
@@ -741,22 +1038,111 @@ pub fn build_job(ctx: &Ctx, j: &JobRow, budget_micros: f64, now: Ms) -> Res<Valu
     if !attestations.is_empty() {
         job["attestations"] = attestations.into();
     }
-    if !feedback.is_empty() {
-        const FIELDS: [(&str, &str); 9] = [
-            ("id", "id"), ("actor_login", "actor_login"), ("actor_tier", "actor_tier"), ("authoritative", "authoritative"), ("usefulness", "usefulness"), ("disposition", "disposition"),
-            ("severity_signal", "severity_signal"), ("at", "created_at"), ("text", "body"),
-        ];
-        job["mirror_feedback"] = feedback.iter().take(10).map(|m| FIELDS.iter().map(|(k, from)| ((*k).to_owned(), m[*from].clone())).collect::<Object>()).collect::<Vec<_>>().into();
+    if let Some(boundary) = mirror_boundary.as_deref() {
+        job["mirror_feedback"] = raw_feedback.iter().map(|m| mirror_row_to_json(ctx, m, boundary, 16_000)).collect::<Vec<_>>().into();
     }
-    job["severity_policy"] = severity_policy.into();
+    job["severity_policy"] = severity_policy.clone().into();
     job["budget_micros"] = js::num(budget_micros);
     job["model"] = model(ctx).into();
     job["dispatched_at"] = iso(now).into();
-    let bytes = js::byte_len(&js::stringify(&job));
-    if bytes > MAX_LAMBDA_EVENT_BYTES {
-        let trim_by = bytes - MAX_LAMBDA_EVENT_BYTES + 2048;
-        let trimmed = js::slice(&text, 0, js::len(&text).saturating_sub(trim_by).max(4096)).into_owned();
-        job["record"] = envelope(ctx, &trimmed, &j.object, author, None);
+
+    // Enforce strict serialized UTF-8 byte budget (AWS Lambda async Event hard cap is 256 KiB; MAX_LAMBDA_EVENT_BYTES leaves headroom).
+    let fits = |job: &Value| js::byte_len(&js::stringify(job)) <= MAX_LAMBDA_EVENT_BYTES;
+    if !fits(&job) {
+        // Pass 1: trim neighbours bodies, then drop trailing neighbours.
+        if !raw_neighbours.is_empty() {
+            job["neighbours"] = raw_neighbours.iter().map(|n| neighbour_to_json(ctx, n, 400)).collect::<Vec<_>>().into();
+        }
+        if !fits(&job) && !raw_neighbours.is_empty() {
+            job["neighbours"] = json!([]);
+        }
+
+        // Pass 2: trim non-authoritative mirror_feedback first, then authoritative mirror_feedback bodies (preserving metadata).
+        if !fits(&job) && let Some(boundary) = mirror_boundary.as_deref() {
+            let auth_only: Vec<&MirrorFeedbackRow> = raw_feedback.iter().filter(|m| m.authoritative == 1).collect();
+            if auth_only.len() < raw_feedback.len() {
+                job["mirror_feedback"] = raw_feedback
+                    .iter()
+                    .map(|m| mirror_row_to_json(ctx, m, boundary, if m.authoritative == 1 { 8_000 } else { 0 }))
+                    .collect::<Vec<_>>()
+                    .into();
+            }
+            if !fits(&job) && auth_only.len() < raw_feedback.len() {
+                if auth_only.is_empty() {
+                    job.as_object_mut().map(|o| o.remove("mirror_feedback"));
+                } else {
+                    job["mirror_feedback"] = auth_only.iter().map(|m| mirror_row_to_json(ctx, m, boundary, 8_000)).collect::<Vec<_>>().into();
+                }
+            }
+            for cap in [4_000usize, 1_500, 400, 0] {
+                if fits(&job) || auth_only.is_empty() {
+                    break;
+                }
+                job["mirror_feedback"] = auth_only.iter().map(|m| mirror_row_to_json(ctx, m, boundary, cap)).collect::<Vec<_>>().into();
+            }
+        }
+
+        // Pass 3: trim attestation log excerpts (preserving metadata), then keep most recent if still over.
+        if !fits(&job) && !raw_attestations.is_empty() {
+            for cap in [4_000usize, 1_500, 400, 0] {
+                if fits(&job) {
+                    break;
+                }
+                job["attestations"] = raw_attestations.iter().map(|a| attestation_to_json(ctx, &j.object, a, cap)).collect::<Vec<_>>().into();
+            }
+            if !fits(&job) && raw_attestations.len() > 3 {
+                job["attestations"] = raw_attestations.iter().take(3).map(|a| attestation_to_json(ctx, &j.object, a, 0)).collect::<Vec<_>>().into();
+            }
+        }
+
+        // Pass 4: progressively trim swarm review bodies (preserving verdict/metadata), then reduce review count if needed.
+        if !fits(&job) && !raw_reviews.is_empty() {
+            for (body_cap, nc_cap) in [(6_000usize, 500usize), (3_000, 400), (1_500, 300), (600, 200), (200, 120), (0, 0)] {
+                if fits(&job) {
+                    break;
+                }
+                job["reviews"] = raw_reviews.iter().map(|r| review_to_json(ctx, r, body_cap, nc_cap)).collect::<Vec<_>>().into();
+            }
+            if !fits(&job) && raw_reviews.len() > 4 {
+                job["reviews"] = raw_reviews.iter().take(4).map(|r| review_to_json(ctx, r, 0, 0)).collect::<Vec<_>>().into();
+            }
+        }
+
+        // Pass 5: trim record body using exact serialized JSON byte budget.
+        if !fits(&job) {
+            let cur_bytes = js::byte_len(&js::stringify(&job));
+            let excess = cur_bytes.saturating_sub(MAX_LAMBDA_EVENT_BYTES) + 2048;
+            let cur_record_json_bytes = json_encoded_len(&text);
+            let target = cur_record_json_bytes.saturating_sub(excess).max(4_096);
+            let trimmed = truncate_json_bytes(&text, target);
+            job["record"] = envelope(ctx, trimmed, &j.object, author, None);
+            if !fits(&job) {
+                let mut cap = target;
+                while !fits(&job) && cap > 0 {
+                    let over = js::byte_len(&js::stringify(&job)).saturating_sub(MAX_LAMBDA_EVENT_BYTES) + 512;
+                    cap = cap.saturating_sub(over.max(cap / 2).max(1));
+                    let trimmed = truncate_json_bytes(&text, cap);
+                    job["record"] = envelope(ctx, trimmed, &j.object, author, None);
+                }
+            }
+        }
+
+        // Pass 6: trim severity_policy and finally drop optional sections if an extreme input still exceeds budget.
+        for cap in [2_000usize, 500, 128] {
+            if fits(&job) {
+                break;
+            }
+            job["severity_policy"] = truncate_json_bytes(&severity_policy, cap).into();
+        }
+        for key in ["mirror_feedback", "attestations", "reviews"] {
+            if fits(&job) {
+                break;
+            }
+            job.as_object_mut().map(|o| o.remove(key));
+        }
+        if !fits(&job) {
+            job["citations"] = json!([]);
+        }
     }
     Ok(job)
 }

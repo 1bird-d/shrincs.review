@@ -536,7 +536,7 @@ async fn a_disabled_filer_returns_an_explicit_manual_receipt() {
     assert!(check_url.starts_with("https://github.com/shrincsnet/shrincs.review/issues?q="), "{body}");
     assert!(body["operator_step"].as_str().unwrap().contains(check_url), "{body}");
     assert!(body["report"].as_str().unwrap().starts_with("BUG-"), "{body}");
-    assert_eq!(api.rows("SELECT outcome FROM bug_reports"), [json!({ "outcome": "manual" })]);
+    assert_eq!(api.rows("SELECT outcome FROM bug_reports"), [json!({ "outcome": "manual-local" })]);
     api.stop().await;
 }
 
@@ -558,7 +558,7 @@ async fn a_report_is_kept_when_github_does_not_answer() {
     assert!(step.contains(check_url) && step.contains("fresh Idempotency-Key") && step.contains("replays this receipt"), "{body}");
     // The client gives up after 8 s. The answer comes after the report is written, which on a busy disk took another second.
     assert!((7_500..9_000).contains(&cut.as_millis()) && t.elapsed() < Duration::from_secs(12), "{cut:?}, {:?}", t.elapsed());
-    assert_eq!(api.rows("SELECT outcome FROM bug_reports"), [json!({ "outcome": "manual" })]);
+    assert_eq!(api.rows("SELECT outcome FROM bug_reports"), [json!({ "outcome": "manual-local" })]);
     api.stop().await;
 }
 
