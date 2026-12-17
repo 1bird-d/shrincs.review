@@ -3,6 +3,8 @@
 // AND across distinct facet groups and the search input. Syncs state to URL query parameters for shareable links.
 // Strict CSP compliance: external script only, zero inline styles.
 (() => {
+  const INPUT_DEBOUNCE_MS = 120;
+
   function splitTokens(raw) {
     return String(raw || "")
       .trim()
@@ -20,6 +22,8 @@
     const itemsLabel = root.getAttribute("data-mf-noun-plural") || `${itemLabel}s`;
     const rows = [...scope.querySelectorAll("[data-mf-item]")];
     if (!rows.length) return;
+    // Cache lowercased search text and facet token sets per row once so typing on large lists never re-walks the DOM.
+    const items = rows.map((el) => ({ el, groups: new Map(), searchText: null }));
 
     const pills = [...root.querySelectorAll("button[data-mf-group][data-mf-value]")];
     const searchInput = root.querySelector("input[data-mf-search]");
@@ -107,7 +111,32 @@
       activeWrap.hidden = count === 0;
     }
 
+    let inputTimer = null;
+    function cancelPendingInput() {
+      if (inputTimer !== null) {
+        clearTimeout(inputTimer);
+        inputTimer = null;
+      }
+    }
+
+    function getGroupTokens(item, group) {
+      let tokens = item.groups.get(group);
+      if (!tokens) {
+        tokens = new Set(splitTokens(item.el.getAttribute(`data-${group}`)));
+        item.groups.set(group, tokens);
+      }
+      return tokens;
+    }
+
+    function getSearchText(item) {
+      if (item.searchText === null) {
+        item.searchText = (item.el.getAttribute("data-search") || item.el.textContent || "").toLowerCase();
+      }
+      return item.searchText;
+    }
+
     function apply() {
+      cancelPendingInput();
       const qTokens = (searchInput?.value || "")
         .toLowerCase()
         .trim()
@@ -115,14 +144,14 @@
         .filter(Boolean);
 
       let shown = 0;
-      for (const row of rows) {
+      for (const item of items) {
         let ok = true;
         for (const [group, set] of selected.entries()) {
           if (set.size === 0) continue;
-          const rowTokens = splitTokens(row.getAttribute(`data-${group}`));
+          const rowTokens = getGroupTokens(item, group);
           let groupMatch = false;
           for (const want of set) {
-            if (rowTokens.includes(want)) {
+            if (rowTokens.has(want)) {
               groupMatch = true;
               break;
             }
@@ -133,7 +162,7 @@
           }
         }
         if (ok && qTokens.length > 0) {
-          const hay = (row.getAttribute("data-search") || row.textContent || "").toLowerCase();
+          const hay = getSearchText(item);
           for (const tok of qTokens) {
             if (!hay.includes(tok)) {
               ok = false;
@@ -141,7 +170,8 @@
             }
           }
         }
-        row.hidden = !ok;
+        const shouldHide = !ok;
+        if (item.el.hidden !== shouldHide) item.el.hidden = shouldHide;
         if (ok) shown++;
       }
 
@@ -166,7 +196,13 @@
     }
 
     if (searchInput) {
-      searchInput.addEventListener("input", apply);
+      searchInput.addEventListener("input", () => {
+        cancelPendingInput();
+        inputTimer = setTimeout(() => {
+          inputTimer = null;
+          apply();
+        }, INPUT_DEBOUNCE_MS);
+      });
     }
     if (clearBtn) {
       clearBtn.addEventListener("click", () => {

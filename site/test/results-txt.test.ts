@@ -68,6 +68,24 @@ describe("results.txt, the read line's guide", () => {
     }
   });
 
+  it("llms.txt and llms-full.txt include the corpus summary header and high-value platform routes", () => {
+    const expectedRoutes = [
+      "/misalignment/",
+      "/whiteboard/",
+      "/errata/",
+      "/implementers/",
+      "/status/live/",
+      "/data/content-manifest.json",
+    ];
+    for (const t of [ctx.llmsTxt(), ctx.llmsFullTxt()]) {
+      expect(t).toMatch(/Corpus summary(?: \(snapshot [^)]+\))?: baseline R\d+ \(\d+ pins\), [\d,]+ findings \([\d,]+ accepted, [\d,]+ in review\), [\d,]+ graveyard entries, [\d,]+ tasks \([\d,]+ open\), [\d,]+ graph\/web nodes\./);
+      expect(t).toContain("## Key pages");
+      for (const route of expectedRoutes) {
+        expect(t, route).toContain(`- ${config.siteOrigin}${route}: `);
+      }
+    }
+  });
+
   it("writes no count, so it is never out of date", () => {
     // Numbers in it are versions of the API, the JSON-RPC id and the like, never a count of records.
     expect(text).not.toMatch(/\b\d{1,3}(?:,\d{3})+\b/);

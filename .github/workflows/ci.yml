@@ -239,6 +239,8 @@ jobs:
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_TERM_COLOR: always
+      # Run rules parity against the deterministic ~1.5k slice (O(1) with live record count).
+      SHRINCS_RULES_SLICE: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
