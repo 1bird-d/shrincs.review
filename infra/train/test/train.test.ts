@@ -89,6 +89,7 @@ function fakeGitHubLayer(
     lastRate?: RateLimit;
     rest?: (path: string) => unknown;
     graphql?: (query: string) => unknown;
+    gitEnv?: Record<string, string>;
   } = {},
 ) {
   return Layer.succeed(
@@ -124,7 +125,7 @@ function fakeGitHubLayer(
           const out = (opts.rest as (p: string, o?: { method?: string; body?: unknown }) => unknown)(path, restOpts);
           return (Effect.isEffect(out) ? out : Effect.succeed(out)) as Effect.Effect<T, GitHubError>;
         }),
-      gitEnv: () => Effect.succeed({}),
+      gitEnv: () => Effect.succeed(opts.gitEnv ?? {}),
       stats: () => Effect.succeed({ spent: 0, lastRate: opts.lastRate, rateLimitWaits: 0, restCalls: 0 }),
     }),
   );
@@ -450,6 +451,40 @@ describe("Train.cycle (ADR 5098)", () => {
       ),
     );
     expect(prs).toEqual([undefined, [2], [1]]);
+  });
+
+  describe("a push git reports as failed", () => {
+    const cycle = async (gitEnv: Record<string, string> = {}) => {
+      const bases: string[] = [];
+      const checks = Layer.succeed(CheckRunner, CheckRunner.of({ run: (b) => Effect.sync(() => (bases.push(b.base), passOutcome)) }));
+      const exit = await Effect.runPromiseExit(Effect.gen(function* () {
+        const t = yield* Train.Service;
+        yield* t.ensureMirror();
+        return yield* t.cycle();
+      }).pipe(Effect.provide(makeTrainLayer(cfg("live"), fakeGitHubLayer(() => [pull(1)], { gitEnv }), { checks }))));
+      return { bases, exit };
+    };
+
+    it("is not retried when main has not moved", async () => {
+      const base = setup([1]);
+      writeFileSync(join(remote, "hooks", "pre-receive"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+      const { bases, exit } = await cycle();
+      expect(Exit.isFailure(exit)).toBe(true);
+      expect(bases).toEqual([base]);
+      expect(states).toEqual([]);
+    });
+
+    it("counts as pushed when it landed all the same (a lost connection)", async () => {
+      const base = setup([1]);
+      const bin = join(root, `late-failure-${n}`);
+      mkdirSync(bin);
+      const real = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
+      writeFileSync(join(bin, "git"), `#!/bin/sh\n${real} "$@" || exit\ncase " $* " in *" push "*) exit 1;; esac\n`, { mode: 0o755 });
+      const { bases, exit } = await cycle({ PATH: `${bin}:${process.env.PATH}` });
+      expect(Exit.isSuccess(exit) && exit.value.pushed?.tip).toBe(g(remote, "rev-parse", "main"));
+      expect(bases).toEqual([base]);
+      expect(states).toEqual([[1, "merged"]]);
+    });
   });
 
   it("never pushes a head that moved after the batch was built", async () => {
@@ -921,5 +956,405 @@ describe("Train.cycle (ADR 5098)", () => {
       const { calls } = await twoCycles("PATCH", 1, false);
       expect(calls).toEqual(["POST /repos/o/r/pulls/1/reviews", "PATCH /repos/o/r/pulls/1"]);
     });
+  });
+
+  it("defers intra-batch follow-up.duplicate collisions without a solo checks.run", async () => {
+    setup([1, 2]);
+    let calls = 0;
+    const checksLayer = Layer.succeed(
+      CheckRunner,
+      CheckRunner.of({
+        run: (batch: Batch) => Effect.sync(() => {
+          calls++;
+          if (batch.entries.length === 2) {
+            return {
+              ok: false,
+              steps: [{
+                name: "validate" as const,
+                ok: false,
+                code: 1,
+                ms: 1,
+                tail: "error reviews/REV-000002.md: [follow-up.duplicate] follow_ups[0] (LEAD-auto-REV-000002-1) duplicates LEAD-auto-REV-000001-1; link to it in your notes instead",
+              }],
+            };
+          }
+          return passOutcome;
+        }),
+      }),
+    );
+    const layer = makeTrainLayer(cfg("live"), fakeGitHubLayer(() => [pull(1), pull(2)]), { checks: checksLayer });
+    const r = await Effect.runPromise(
+      Effect.gen(function* () {
+        const t = yield* Train.Service;
+        yield* t.ensureMirror();
+        return yield* t.cycle();
+      }).pipe(Effect.provide(layer)),
+    );
+    expect(r.pushed?.prs).toEqual([1]);
+    expect(r.batch?.dropped).toEqual([]);
+    // Only 2 checks.run calls (initial 2-PR batch + rebuilt 1-PR batch); no solo recheck of PR 2.
+    expect(calls).toBe(2);
+  });
+
+  describe("SEC-05 non-fast-forward push replay re-verifies freshness and train.verdict", () => {
+    /** Push an external commit directly onto `remote`'s `main`, forcing the train's next push to get non-fast-forward. */
+    function advanceRemoteMain(files: Record<string, string>) {
+      const adv = join(root, `adv-${++n}`);
+      g(root, "clone", "-q", remote, adv);
+      for (const [path, text] of Object.entries(files)) {
+        mkdirSync(join(adv, path, ".."), { recursive: true });
+        writeFileSync(join(adv, path), text);
+      }
+      g(adv, "add", "-A");
+      g(adv, "commit", "-qm", "concurrent main push");
+      g(adv, "push", "-q", "origin", "main");
+      return g(remote, "rev-parse", "main");
+    }
+
+    it("re-runs refresh on NFF replay, drops a PR that moved/closed during replay, re-runs verdict, and pushes only the surviving PR", async () => {
+      setup([1, 2]);
+      let pr2Moved = false;
+      const verdictCalls: number[][] = [];
+      let mainAdvanced = false;
+      const verdictLayer = Layer.succeed(
+        VerdictProvider,
+        VerdictProvider.of({
+          evaluate: (prs) =>
+            Effect.sync(() => {
+              verdictCalls.push(prs.map((p) => p.number));
+              if (!mainAdvanced) {
+                mainAdvanced = true;
+                advanceRemoteMain({ "site/other.ts": "moved\n" });
+                pr2Moved = true;
+              }
+              return new Map<number, VerdictDecision>(prs.map((p) => [p.number, { conclusion: "success", reasons: ["ok"] }]));
+            }),
+        }),
+      );
+      const ghLayer = fakeGitHubLayer(() => [
+        pull(1),
+        pr2Moved ? pull(2, { headRefOid: "e".repeat(40) }) : pull(2),
+      ]);
+      const layer = makeTrainLayer(cfg("live"), ghLayer, { verdict: verdictLayer });
+      const r = await Effect.runPromise(
+        Effect.gen(function* () {
+          const t = yield* Train.Service;
+          yield* t.ensureMirror();
+          return yield* t.cycle();
+        }).pipe(Effect.provide(layer)),
+      );
+      expect(r.pushed).toMatchObject({ prs: [1], dryRun: false });
+      expect(r.batch?.dropped).toContainEqual({ number: 2, reason: "head-moved", detail: "changed during push replay" });
+      expect(states).toContainEqual([2, "dropped"]);
+      expect(states).toContainEqual([1, "merged"]);
+      // Verdict was evaluated once before initial push ([1, 2]) AND again on replay for the surviving PR ([1]).
+      expect(verdictCalls).toEqual([[1, 2], [1]]);
+      expect(() => g(remote, "merge-base", "--is-ancestor", heads.get(2)!, "main")).toThrow();
+      expect(g(remote, "merge-base", "--is-ancestor", heads.get(1)!, "main")).toBe("");
+    });
+
+    it("fails closed when replayed train.verdict fails (does not push, parks and closes the failed PR)", async () => {
+      setup([1, 2]);
+      let movedMainTip = "";
+      let verdictAttempt = 0;
+      const restCalls: { path: string; method?: string; body?: unknown }[] = [];
+      const verdictLayer = Layer.succeed(
+        VerdictProvider,
+        VerdictProvider.of({
+          evaluate: (prs) =>
+            Effect.sync(() => {
+              verdictAttempt++;
+              if (verdictAttempt === 1) {
+                movedMainTip = advanceRemoteMain({ "governance/policy.yaml": "updated\n" });
+                return new Map<number, VerdictDecision>(prs.map((p) => [p.number, { conclusion: "success", reasons: ["ok"] }]));
+              }
+              return new Map<number, VerdictDecision>(
+                prs.map((p) => [
+                  p.number,
+                  p.number === 2
+                    ? { conclusion: "failure", reasons: ["lease-revoked"] }
+                    : { conclusion: "success", reasons: ["ok"] },
+                ]),
+              );
+            }),
+        }),
+      );
+      const ghLayer = fakeGitHubLayer(() => [pull(1), pull(2)], {
+        rest: ((path: string, restOpts?: { method?: string; body?: unknown }) => {
+          restCalls.push({ path, method: restOpts?.method, body: restOpts?.body });
+          return {};
+        }) as unknown as (path: string) => unknown,
+      });
+      const layer = makeTrainLayer(cfg("live", { closeDropped: true }), ghLayer, { verdict: verdictLayer });
+      const r = await Effect.runPromise(
+        Effect.gen(function* () {
+          const t = yield* Train.Service;
+          yield* t.ensureMirror();
+          return yield* t.cycle();
+        }).pipe(Effect.provide(layer)),
+      );
+      expect(verdictAttempt).toBe(2);
+      expect(r.pushed).toBeUndefined();
+      expect(r.batch?.verdict).toEqual({ failed: [2], unavailable: [] });
+      expect(r.batch?.dropped).toContainEqual({ number: 2, reason: "gate-failed", detail: "merge-group gate: lease-revoked" });
+      expect(g(remote, "rev-parse", "main")).toBe(movedMainTip);
+      expect(states).toContainEqual([2, "dropped"]);
+      expect(restCalls).toEqual([
+        expect.objectContaining({ path: "/repos/o/r/pulls/2/reviews", method: "POST" }),
+        expect.objectContaining({ path: "/repos/o/r/pulls/2", method: "PATCH", body: { state: "closed" } }),
+      ]);
+    });
+
+    it("parks, records prState, and auto-closes a PR that conflicts during NFF push replay buildChecked", async () => {
+      setup([1, 2]);
+      let mainAdvanced = false;
+      const restCalls: { path: string; method?: string; body?: unknown }[] = [];
+      const verdictLayer = Layer.succeed(
+        VerdictProvider,
+        VerdictProvider.of({
+          evaluate: (prs) =>
+            Effect.sync(() => {
+              if (!mainAdvanced) {
+                mainAdvanced = true;
+                // Conflict directly with PR 2's file on main.
+                advanceRemoteMain({ "reviews/REV-000002.md": "conflicting content\n" });
+              }
+              return new Map<number, VerdictDecision>(prs.map((p) => [p.number, { conclusion: "success", reasons: ["ok"] }]));
+            }),
+        }),
+      );
+      const ghLayer = fakeGitHubLayer(() => [pull(1), pull(2)], {
+        rest: ((path: string, restOpts?: { method?: string; body?: unknown }) => {
+          restCalls.push({ path, method: restOpts?.method, body: restOpts?.body });
+          return {};
+        }) as unknown as (path: string) => unknown,
+      });
+      const layer = makeTrainLayer(cfg("live", { closeDropped: true }), ghLayer, { verdict: verdictLayer });
+      const r = await Effect.runPromise(
+        Effect.gen(function* () {
+          const t = yield* Train.Service;
+          yield* t.ensureMirror();
+          return yield* t.cycle();
+        }).pipe(Effect.provide(layer)),
+      );
+      expect(r.pushed).toMatchObject({ prs: [1], dryRun: false });
+      expect(r.batch?.dropped).toContainEqual({ number: 2, reason: "conflict" });
+      expect(states).toContainEqual([2, "dropped"]);
+      expect(restCalls).toEqual([
+        expect.objectContaining({ path: "/repos/o/r/pulls/2/reviews", method: "POST" }),
+        expect.objectContaining({ path: "/repos/o/r/pulls/2", method: "PATCH", body: { state: "closed" } }),
+      ]);
+    });
+  });
+
+  it("confirmedGates cache key includes PR number so two PRs with identical headOid cannot share REST confirmation", async () => {
+    setup([1, 2]);
+    // Point PR 2 at PR 1's exact head commit on remote.
+    const sharedHead = heads.get(1)!;
+    g(remote, "update-ref", "refs/pull/2/head", sharedHead);
+    heads.set(2, sharedHead);
+    const sameGateAt = "2026-12-14T10:00:01Z";
+    const hiddenShared = (p: number): GqlPull => ({
+      ...pull(p),
+      headRefOid: sharedHead,
+      commits: {
+        nodes: [{
+          commit: {
+            oid: sharedHead,
+            checkSuites: {
+              nodes: [
+                {
+                  app: null,
+                  checkRuns: {
+                    nodes: [{ databaseId: 10, name: "shrincs-gate", status: "COMPLETED", conclusion: "SUCCESS", externalId: `pr:${p}`, completedAt: sameGateAt }],
+                  },
+                },
+                {
+                  app: { slug: "github-actions" },
+                  checkRuns: {
+                    nodes: [{ databaseId: 11, name: "record-pr", status: "COMPLETED", conclusion: "SUCCESS", externalId: null, completedAt: null }],
+                  },
+                },
+              ],
+            },
+          },
+        }],
+      },
+    });
+    const asked: string[] = [];
+    const ghLayer = fakeGitHubLayer(() => [hiddenShared(1), hiddenShared(2)], {
+      rest: (path: string) => {
+        asked.push(path);
+        // Only PR 1 has a legitimate bot gate (`external_id: "pr:1"`).
+        return {
+          check_runs: [{ id: 10, status: "completed", conclusion: "success", external_id: "pr:1", app: { slug: "shrincs-review-bot" } }],
+        };
+      },
+    });
+    const layer = makeTrainLayer(cfg("live"), ghLayer);
+    const r = await Effect.runPromise(
+      Effect.gen(function* () {
+        const t = yield* Train.Service;
+        yield* t.ensureMirror();
+        return yield* t.cycle();
+      }).pipe(Effect.provide(layer)),
+    );
+    // Both PR 1 and PR 2 were checked over REST; PR 2 was rejected because external_id is "pr:1" not "pr:2".
+    expect(asked).toHaveLength(2);
+    expect(r.pushed?.prs).toEqual([1]);
+    expect(r.gateRejected).toEqual([2]);
+  });
+
+  it("strips backticks from detail in formatTrainCloseComment so untrusted output cannot break out of inline code spans", async () => {
+    setup([1, 2]);
+    const bodies: string[] = [];
+    const ghLayer = fakeGitHubLayer(() => [pull(1), pull(2)], {
+      rest: ((path: string, restOpts?: { method?: string; body?: { body?: string } }) => {
+        if (path.endsWith("/reviews") && restOpts?.body?.body) bodies.push(restOpts.body.body);
+        return {};
+      }) as unknown as (path: string) => unknown,
+    });
+    const checkLayer = Layer.succeed(
+      CheckRunner,
+      CheckRunner.of({
+        run: (batch: Batch) =>
+          Effect.succeed(
+            batch.entries.some((e) => e.number === 1)
+              ? { ok: false, steps: [{ name: "validate", ok: false, code: 1, ms: 1, tail: "error reviews/REV-000001.md: bad `](https://evil.example)` @mention" }] }
+              : passOutcome,
+          ),
+      }),
+    );
+    const layer = makeTrainLayer(cfg("live", { closeDropped: true }), ghLayer, { checks: checkLayer });
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const t = yield* Train.Service;
+        yield* t.ensureMirror();
+        return yield* t.cycle();
+      }).pipe(Effect.provide(layer)),
+    );
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toContain("**Validation detail:** `bad ](https://evil.example) mention`");
+    expect(bodies[0]).not.toContain("`](https://evil.example)`");
+  });
+
+  it("holds out an evidence PR whose GraphQL file list was omitted when full `check` has not passed (SEC-18)", async () => {
+    setup([1, 2], {
+      1: { "reviews/REV-000001.md": "ok\n" },
+      2: { "findings/FND-000002/finding.md": "f\n", "findings/FND-000002/evidence/repro.sh": "echo hi\n" },
+    });
+    const layer = makeTrainLayer(cfg("live"), fakeGitHubLayer(() => [pull(1), pull(2, { files: null, changedFiles: 25 })]));
+    const r = await Effect.runPromise(
+      Effect.gen(function* () {
+        const t = yield* Train.Service;
+        yield* t.ensureMirror();
+        return yield* t.cycle();
+      }).pipe(Effect.provide(layer)),
+    );
+    expect(r.pushed?.prs).toEqual([1]);
+    expect(() => g(remote, "merge-base", "--is-ancestor", heads.get(2)!, "main")).toThrow();
+  });
+
+  it("drops main-proven follow-up.duplicate and prior-work.citation-required failures without solo checks", async () => {
+    setup([1, 2, 3, 4]);
+    let calls = 0;
+    const checksLayer = Layer.succeed(
+      CheckRunner,
+      CheckRunner.of({
+        run: (batch: Batch) => Effect.sync(() => {
+          calls++;
+          if (batch.entries.length === 4) {
+            return {
+              ok: false,
+              steps: [{
+                name: "validate" as const,
+                ok: false,
+                code: 1,
+                ms: 1,
+                tail: [
+                  "error reviews/REV-000002.md: [follow-up.duplicate] follow_ups[0] (LEAD-auto-REV-000002-1) duplicates LEAD-auto-GRV-050001-1; link to it in your notes instead",
+                  "error reviews/REV-000003.md: [prior-work.citation-required] target IMP-ext-fiat-crypto already has prior swarm records (GRV-049975); cite at least one",
+                  "error reviews/REV-000004.md: [follow-up.duplicate] follow_ups[0] (LEAD-auto-REV-000004-1) duplicates LEAD-auto-REV-000001-1; link to it in your notes instead",
+                ].join("\n"),
+              }],
+            };
+          }
+          return passOutcome;
+        }),
+      }),
+    );
+    const layer = makeTrainLayer(cfg("live"), fakeGitHubLayer(() => [pull(1), pull(2), pull(3), pull(4)]), { checks: checksLayer });
+    const r = await Effect.runPromise(
+      Effect.gen(function* () {
+        const t = yield* Train.Service;
+        yield* t.ensureMirror();
+        return yield* t.cycle();
+      }).pipe(Effect.provide(layer)),
+    );
+    expect(r.pushed?.prs).toEqual([1]);
+    // PR 2 (dup on main) and PR 3 (prior-work on main) dropped directly; PR 4 (intra-batch dup with PR 1) deferred.
+    expect((r.batch?.dropped ?? []).map((d) => ({ number: d.number, reason: d.reason }))).toEqual([
+      { number: 2, reason: "checks-failed" },
+      { number: 3, reason: "checks-failed" },
+    ]);
+    // Exactly 2 checks.run calls (initial 4-PR batch + rebuilt 1-PR batch): ZERO solo rechecks!
+    expect(calls).toBe(2);
+  });
+
+  it("defers 30-minute full rescan while a full batch is already ready, then rescans at the 2-hour cap", async () => {
+    setup([1, 2, 3]);
+    const allPulls = [
+      pull(1, { updatedAt: "2026-12-14T10:00:03Z" }),
+      pull(2, { updatedAt: "2026-12-14T10:00:02Z" }),
+      pull(3, { updatedAt: "2026-12-14T10:00:01Z" }),
+    ];
+    let scanPages = 0;
+    const ghLayer = Layer.succeed(
+      TrainGitHub.Service,
+      TrainGitHub.Service.of({
+        graphql: ((q: string, vars?: Record<string, unknown>) => {
+          if (q.includes("mergeQueue")) return Effect.succeed({ repository: { mergeQueue: { entries: { totalCount: 0, nodes: [] } } } });
+          if (q.includes("pullRequests(")) {
+            scanPages++;
+            const after = vars?.after as string | null | undefined;
+            if (!after) {
+              return Effect.succeed({
+                repository: { pullRequests: { nodes: [allPulls[0]!, allPulls[1]!], pageInfo: { hasNextPage: true, endCursor: "p2" } } },
+              });
+            }
+            return Effect.succeed({
+              repository: { pullRequests: { nodes: [allPulls[2]!], pageInfo: { hasNextPage: false, endCursor: null } } },
+            });
+          }
+          const repoObj: Record<string, GqlPull | null> = {};
+          for (const p of allPulls) repoObj[`p${p.number}`] = p;
+          return Effect.succeed({ repository: repoObj });
+        }) as never,
+        rest: () => Effect.succeed({ check_runs: [] }) as never,
+        gitEnv: () => Effect.succeed(ENV),
+        stats: () => Effect.succeed({ spent: 0, restCalls: 0, lastRate: { remaining: 5000, resetAt: "2099-01-01T00:00:00Z" } } as never),
+      }),
+    );
+    const layer = makeTrainLayer(cfg("live", { maxBatch: 1 }), ghLayer).pipe(Layer.merge(TestClock.layer()));
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const t = yield* Train.Service;
+        yield* t.ensureMirror();
+        // Cycle 1: initial full scan reads both pages (2 pages) and merges PR 1 (leaving 2 >= maxBatch=1 ready).
+        const r1 = yield* t.cycle();
+        expect(r1.pushed?.prs).toEqual([1]);
+        expect(scanPages).toBe(2);
+        // +35 min: still >= maxBatch ready, so scan stays incremental and stops on page 1 (+1 page, not +2).
+        yield* TestClock.adjust(Duration.minutes(35));
+        const r2 = yield* t.cycle();
+        expect(r2.pushed?.prs).toEqual([2]);
+        expect(scanPages).toBe(3);
+        // +90 min (total 125 min >= 120 min cap): full rescan fires even with ready PRs (+2 pages).
+        yield* TestClock.adjust(Duration.minutes(90));
+        const r3 = yield* t.cycle();
+        expect(r3.pushed?.prs).toEqual([3]);
+        expect(scanPages).toBe(5);
+      }).pipe(Effect.provide(layer)),
+    );
   });
 });

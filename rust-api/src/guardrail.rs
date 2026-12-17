@@ -143,6 +143,12 @@ pub fn held_by_releases(ctx: &Ctx, pol: &GuardrailPolicy) -> Res<Arc<HeldByRelea
     ctx.once_for_all(|| held_task_ids_from_releases(ctx, pol, &ctx.db.all(RELEASES_SQL, [])?).map(HeldByReleases))
 }
 
+/// `held_by_releases`, read for these tasks only.
+pub fn held_by_releases_among(ctx: &Ctx, pol: &GuardrailPolicy, tasks: &[&str]) -> Res<IndexSet<String>> {
+    let sql = format!("{RELEASES_SQL} AND l.task IN (SELECT value FROM json_each(?))");
+    held_task_ids_from_releases(ctx, pol, &ctx.db.all(&sql, [js::stringify(&json!(tasks))])?)
+}
+
 pub fn is_guardrail_held(ctx: &Ctx, task: &str) -> Res<bool> {
     let pol = guardrail_policy(ctx);
     if !pol.holds() {
@@ -252,7 +258,7 @@ pub fn settle_guardrail_release(ctx: &Ctx, l: &LeaseRow, request_id: &str) -> Re
     if ctx.db.count("SELECT COUNT(*) AS n FROM ledger WHERE person = ? AND event = ? AND at >= ?", params![l.holder, GUARDRAIL_EVENT, day])? as f64 >= pol.pay_per_person_per_day {
         return unpaid("daily-cap");
     }
-    let entry = LedgerInput { person: l.holder, centipoints: pol.centipoints, event: GUARDRAIL_EVENT.into(), subject: l.id.clone(), agent: parse_json(Some(&l.agent)) };
+    let entry = LedgerInput { person: l.holder, centipoints: pol.centipoints, event: GUARDRAIL_EVENT.into(), subject: l.id.clone(), agent: parse_json(Some(&l.agent)), reversal_reason: None };
     post_ledger(ctx, &entry, "system:dispatcher", request_id, None)?;
     Ok(GuardrailSettlement { paid: pol.centipoints, unpaid: None })
 }

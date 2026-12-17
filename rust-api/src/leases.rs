@@ -5,13 +5,13 @@ use crate::{checker::derive::is_finding_id, mirror_feedback::mirror_view_for_fin
 use crate::{
     audit::{AuditInput, append_audit}, autoreview::designations_fingerprint,
     checker::{
-        derive::current_round, envelope::{envelope, new_boundary}, follow_ups::{DerivedLead, FOLLOW_UP_SUBJECT_PREFIX, derive_follow_ups, follow_up_policy},
+        derive::current_round, envelope::{envelope, new_boundary}, follow_ups::{DerivedLead, FOLLOW_UP_SUBJECT_PREFIX, follow_up_leads, follow_up_policy},
         knowledge_web::{BuildAtlasOptions, KnowledgeAtlas, LeaseKnowledgeInput, build_knowledge_atlas, build_lease_knowledge_context},
         model::{AUTONOMY, MAX_SUBAGENTS, Member, RecordFile, RepoContent}, research_methods::research_method, text::{locale_cmp, tokens},
     },
     context::Ctx, controls::{clusters, is_paused, mode, paused_scopes}, db::{Args, is_unique_violation, number}, question_match::{QuestionMatchIndex, QuestionScope},
-    graveyard_mission::{is_misalignment_task, record_misalignment_guardrail_release},
-    guardrail::{guardrail_held_task_ids, held_from_agent, is_guardrail_held, settle_guardrail_release},
+    graveyard_mission::{is_misalignment_task, original_author_overturns, record_misalignment_guardrail_release},
+    guardrail::{guardrail_policy, held_by_releases, held_by_releases_among, held_from_agent, is_guardrail_held, settle_guardrail_release},
     implementers::{
         FOCUS_FAMILY_RELAXATION_HOURS, FOCUS_SUFFIX, FOCUS_SYNTHESIS_SUFFIX,
         is_focus_lab_task, is_focus_symposium_task, is_focus_synthesis_task, merged_focus_lab_leases,
@@ -161,6 +161,8 @@ impl AttentionItem {
 
 /// Newest advisory items returned per kind; `total` gives the full count (the table only grows).
 pub const ADVISORY_ITEMS_PER_KIND: i64 = 100;
+/// Kind of a personal, non-blocking notice that a promoted misalignment overturned the caller's graveyard record.
+pub const OVERTURN_NOTICE_KIND: &str = "graveyard-overturned";
 
 /// Effective heartbeat time for expiry, extend silence and stale-lease warnings: the later of the holder's stored
 /// heartbeat and the lease's meta `outage_grace` recovery time, capped at `now` so no future heartbeat is reported.
@@ -209,8 +211,9 @@ pub fn blocking_obligations(ctx: &Ctx, person: i64) -> Res<Vec<AttentionItem>> {
     Ok(items)
 }
 
-/// GET /me/attention: the blocking list, and shared suggestions for everyone (protocol: optional, never blocking),
-/// newest first per kind, capped. The suggestions are left out when `advisory` is false.
+/// GET /me/attention: the blocking list, shared suggestions for everyone (protocol: optional, never blocking),
+/// and personal non-blocking notices of promoted misalignments overturning the caller's graveyard records
+/// (newest first, capped, deduped). The suggestions are left out when `advisory` is false.
 pub fn attention(ctx: &Ctx, person: i64, advisory: bool) -> Res<Value> {
     let items: Vec<Value> = blocking_obligations(ctx, person)?.iter().map(AttentionItem::to_json).collect();
     let mut queues = vec![];
@@ -219,7 +222,16 @@ pub fn attention(ctx: &Ctx, person: i64, advisory: bool) -> Res<Value> {
         let list = ctx.db.all::<String>("SELECT object FROM advisory WHERE kind = ? ORDER BY at DESC, object LIMIT ?", params![kind, ADVISORY_ITEMS_PER_KIND])?;
         queues.push(json!({ "kind": kind, "items": list, "total": total }));
     }
-    Ok(json!({ "blocking_obligations": items, "advisory_queues": queues }))
+    let notices: Vec<Value> = original_author_overturns(ctx, person, ADVISORY_ITEMS_PER_KIND)?
+        .into_iter()
+        .map(|o| json!({
+            "kind": OVERTURN_NOTICE_KIND,
+            "mis_id": o.mis_id,
+            "grv_id": o.grv_id,
+            "promoted_at": o.promoted_at,
+        }))
+        .collect();
+    Ok(json!({ "blocking_obligations": items, "advisory_queues": queues, "overturn_notices": notices }))
 }
 
 /// Live early-warning for an active lease holder when another contributor has already answered or opened a PR on the
@@ -384,6 +396,12 @@ pub struct Capability {
     pub tools: Vec<String>,
 }
 
+/// The code of a capability refusal reason: `track` or `tools`, with or without `: detail`.
+pub fn capability_reason_code(reason: &str) -> Option<&str> {
+    let code = reason.split_once(':').map_or(reason, |(code, _)| code);
+    matches!(code, "track" | "tools").then_some(code)
+}
+
 /// The stored profile, with the lists of a request's `profile` in place of its own.
 pub fn capability_of(p: &PersonRow, request: Option<&Value>) -> Capability {
     let stored = parse_object(&p.capability);
@@ -414,6 +432,56 @@ impl FindingAt {
         FindingAt(repo.findings.iter().enumerate().rev().map(|(i, b)| (b.finding.id().to_owned(), i)).collect())
     }
 }
+
+/// Where in `repo.tasks` the first one with an ID is.
+struct TaskAt(HashMap<String, usize>);
+impl TaskAt {
+    fn of(repo: &RepoContent) -> TaskAt {
+        TaskAt(repo.tasks.iter().enumerate().rev().map(|(i, t)| (t.id().to_owned(), i)).collect())
+    }
+}
+
+/// Where in `repo.nodes` (true) or `repo.graveyard` (false) the first record with an ID is.
+struct NodeOrGraveyardAt(HashMap<String, (bool, usize)>);
+impl NodeOrGraveyardAt {
+    fn of(repo: &RepoContent) -> NodeOrGraveyardAt {
+        let mut map = HashMap::with_capacity(repo.nodes.len() + repo.graveyard.len());
+        for (i, g) in repo.graveyard.iter().enumerate().rev() {
+            map.insert(g.id().to_owned(), (false, i));
+        }
+        for (i, n) in repo.nodes.iter().enumerate().rev() {
+            map.insert(n.id().to_owned(), (true, i));
+        }
+        NodeOrGraveyardAt(map)
+    }
+}
+
+/// Findings and graveyard records grouped by their front-matter `lease` ID, built once per content checkout.
+struct RecordsByLease(HashMap<String, Vec<(String, String)>>);
+impl RecordsByLease {
+    fn of(repo: &RepoContent) -> RecordsByLease {
+        let mut map: HashMap<String, Vec<(String, String)>> = HashMap::new();
+        for b in &repo.findings {
+            if let Some(l) = b.finding.str("lease") {
+                map.entry(l.to_owned()).or_default().push((b.finding.id().to_owned(), b.finding.path.clone()));
+            }
+        }
+        for g in &repo.graveyard {
+            if let Some(l) = g.str("lease") {
+                map.entry(l.to_owned()).or_default().push((g.id().to_owned(), g.path.clone()));
+            }
+        }
+        RecordsByLease(map)
+    }
+}
+
+/// Cached checkout file projections per `RepoContent` so `work_packet` avoids repeated disk I/O and hashing.
+#[derive(Default)]
+struct TemplateCache(Mutex<HashMap<(String, String), Object>>);
+#[derive(Default)]
+struct BlobSha1Cache(Mutex<HashMap<(String, String), Option<String>>>);
+#[derive(Default)]
+struct EvidenceCache(Mutex<HashMap<(String, String), (Object, String)>>);
 
 fn subject_matches_finding(subject: &str, finding: &str) -> bool {
     subject == finding
@@ -530,7 +598,10 @@ pub fn ineligible_with_agent(
         return no("probation");
     }
     if t.skill_track != "general" && !cap.tracks.contains(&t.skill_track) {
-        return no("track");
+        return Ok(Some(format!(
+            "track: {} is not in your capability.tracks (add it with PUT /api/v1/me/profile, or send a per-call \"profile\":{{\"tracks\":[\"{}\"]}}, protocol 3.6)",
+            t.skill_track, t.skill_track,
+        )));
     }
     let have: HashSet<String> = cap.tools.iter().map(|x| tool_key(x)).collect();
     let needed = parse_json_or(&t.tools, json!([]));
@@ -905,9 +976,41 @@ pub struct Ranked {
     pub tracks: TrackDiagnostics,
 }
 
+/// Scoped equivalent of `guardrail_held_task_ids` for the active `dispatchable_tasks` window:
+/// avoids full-table scans over all `tasks` and `leases` rows on every `POST /api/v1/leases/next`.
+fn guardrail_held_for_tasks(ctx: &Ctx, tasks: &[TaskRow]) -> Res<HashSet<String>> {
+    let pol = guardrail_policy(ctx);
+    let mut out = HashSet::new();
+    if pol.held_from.is_some() {
+        for t in tasks {
+            if t.synthetic == 1
+                && t.subject.as_deref().is_some_and(|s| s.len() >= 13 && s.as_bytes()[s.len() - 13..].eq_ignore_ascii_case(b"#misalignment"))
+            {
+                out.insert(t.id.clone());
+            }
+        }
+    }
+    if pol.hold_after_releases > 0.0 && !tasks.is_empty() {
+        if tasks.len() <= 2_000 {
+            let ids: Vec<&str> = tasks.iter().map(|t| t.id.as_str()).collect();
+            out.extend(held_by_releases_among(ctx, &pol, &ids)?);
+        } else {
+            out.extend(held_by_releases(ctx, &pol)?.0.iter().cloned());
+        }
+    }
+    Ok(out)
+}
+
 /// Eligible open tasks for `p`, best first, plus exclusion counts. Takes no lease. `fams`: `declared_families` of the caller.
 /// `guardrail_held`: tasks on hold from the caller's model (ADR 0043).
 pub fn rank_candidates(ctx: &Ctx, p: &PersonRow, cap: &Capability, fams: &[String], guardrail_held: Option<&HashSet<String>>, on_probation: bool) -> Res<Ranked> {
+    let tasks = dispatchable_tasks(ctx)?;
+    rank_candidates_with_tasks(ctx, p, cap, fams, guardrail_held, on_probation, tasks)
+}
+
+fn rank_candidates_with_tasks(
+    ctx: &Ctx, p: &PersonRow, cap: &Capability, fams: &[String], guardrail_held: Option<&HashSet<String>>, on_probation: bool, tasks: Vec<TaskRow>,
+) -> Res<Ranked> {
     let mut out = Ranked::default();
     let degraded = mode(ctx)? == "degraded-no-leases";
     let newcomer = !ctx.db.exists("SELECT 1 FROM leases WHERE holder = ? AND state = 'fulfilled'", [p.id])?;
@@ -920,7 +1023,6 @@ pub fn rank_candidates(ctx: &Ctx, p: &PersonRow, cap: &Capability, fams: &[Strin
     let strict_kinds = single_answer_kinds(ctx);
     let strict = withheld_sets(ctx, answered_or_pending_task_ids(ctx)?)?;
     let (directed_min, directed_kinds) = (directed_min(ctx), directed_kinds(ctx));
-    let tasks = dispatchable_tasks(ctx)?;
     let mut leases = leases_of_offered(ctx, !fams.is_empty())?;
 
     // Duplicates are looked up only when a task that could be offered has a title long enough to compare.
@@ -997,7 +1099,7 @@ pub fn rank_candidates(ctx: &Ctx, p: &PersonRow, cap: &Capability, fams: &[Strin
         let parsed_agents: Vec<Value> = agents.iter().map(|a| parse_json(Some(a))).collect();
         let caller_agent = fams.first().map(|f| json!({ "model": f }));
         if let Some(why) = ineligible_with_agent(ctx, p, &t, cap, on_probation, false, &preload, caller_agent.as_ref(), Some(&parsed_agents))? {
-            exclude(&why);
+            exclude(capability_reason_code(&why).unwrap_or(&why));
             continue;
         }
         let deprioritized_review = review && is_deprioritized_review_task(ctx, &t);
@@ -1247,9 +1349,13 @@ pub fn lease_fields(l: &LeaseRow, login: &str, reserved: &[String], submissions:
 /// `boundary`: None leaves the public reason as it is, without an envelope.
 pub fn lease_public(ctx: &Ctx, l: &LeaseRow, boundary: Option<&str>) -> Res<Object> {
     let reserved = ctx.db.all::<String>("SELECT id FROM lease_ids WHERE lease = ? ORDER BY id", [&l.id])?;
+    lease_public_with_reserved(ctx, l, &reserved, boundary)
+}
+
+fn lease_public_with_reserved(ctx: &Ctx, l: &LeaseRow, reserved: &[String], boundary: Option<&str>) -> Res<Object> {
     let submissions = ctx.db.all::<String>("SELECT pr_url FROM submissions WHERE lease = ? ORDER BY at", [&l.id])?;
     let login = ctx.db.get::<String>("SELECT login FROM people WHERE id = ?", [l.holder])?.unwrap_or_default();
-    let mut out = lease_fields(l, &login, &reserved, &submissions);
+    let mut out = lease_fields(l, &login, reserved, &submissions);
     if let Some(reason) = l.public_reason.as_deref().filter(|r| !r.is_empty()) {
         out.insert("public_reason".into(), match boundary { Some(b) => envelope(ctx, reason, &l.id, None, Some(b)), None => reason.into() });
     }
@@ -1514,9 +1620,10 @@ pub fn next_task(ctx: &Ctx, person: i64, body: &Object, request_id: &str) -> Res
     if is_conflicted(ctx, &p)? {
         return fail(Category::NotEligible, "conflict");
     }
-    let held: Option<HashSet<String>> = if held_from_agent(ctx, &declared) { Some(guardrail_held_task_ids(ctx)?.into_iter().collect()) } else { None };
+    let tasks = dispatchable_tasks(ctx)?;
+    let held: Option<HashSet<String>> = if held_from_agent(ctx, &declared) { Some(guardrail_held_for_tasks(ctx, &tasks)?) } else { None };
     let cap = capability_of(&p, body.get("profile"));
-    let Ranked { mut eligible, reasons, tracks } = rank_candidates(ctx, &p, &cap, &declared_families(&declared), held.as_ref(), on_probation)?;
+    let Ranked { mut eligible, reasons, tracks } = rank_candidates_with_tasks(ctx, &p, &cap, &declared_families(&declared), held.as_ref(), on_probation, tasks)?;
     if eligible.is_empty() {
         // The first of the most common ones.
         let top = reasons.iter().rev().max_by_key(|r| *r.1);
@@ -1674,7 +1781,7 @@ fn check_pick(ctx: &Ctx, c: &Pick) -> Res {
     let on_probation = c.on_probation;
     let agent_val = c.agent.map(|a| Value::Object(a.clone()));
     if let Some(why) = ineligible_with_agent(ctx, p, t, &c.cap, on_probation, conflicted, &preload_eligibility(ctx, p.id)?, agent_val.as_ref(), None)?
-        && !(c.any_capability && matches!(why.as_str(), "track" | "tools"))
+        && !(c.any_capability && capability_reason_code(&why).is_some())
     {
         return fail(Category::NotEligible, why);
     }
@@ -1724,7 +1831,7 @@ fn named_task(ctx: &Ctx, id: &str) -> Res<TaskRow> {
 
 /// A track/tool gap a profile sent with the claim could fix. Dispatch keeps retrying only on `is_lost_race`.
 fn is_capability_refusal(e: &Error) -> bool {
-    matches!(e, Error::Api(e) if e.category == Category::NotEligible && matches!(e.reason.as_deref(), Some("track" | "tools")))
+    matches!(e, Error::Api(e) if e.category == Category::NotEligible && e.reason.as_deref().and_then(capability_reason_code).is_some())
 }
 
 /// The refusal `e`, with other tasks this person could take, when the one they named is gone.
@@ -1956,6 +2063,42 @@ fn protocol_template(root: &str, kind: &str) -> Object {
     out
 }
 
+fn read_evidence_capped_cached(ctx: &Ctx, rel: &str) -> (Object, String) {
+    let Some(repo) = ctx.repo.as_deref() else { return read_evidence_capped(&ctx.repo_root, rel) };
+    let cache = repo.memo.get(EvidenceCache::default);
+    let key = (ctx.repo_root.to_string(), rel.to_owned());
+    if let Some(hit) = cache.0.lock().get(&key) {
+        return hit.clone();
+    }
+    let val = read_evidence_capped(&ctx.repo_root, rel);
+    cache.0.lock().insert(key, val.clone());
+    val
+}
+
+fn protocol_template_cached(ctx: &Ctx, kind: &str) -> Object {
+    let Some(repo) = ctx.repo.as_deref() else { return protocol_template(&ctx.repo_root, kind) };
+    let cache = repo.memo.get(TemplateCache::default);
+    let key = (ctx.repo_root.to_string(), kind.to_owned());
+    if let Some(hit) = cache.0.lock().get(&key) {
+        return hit.clone();
+    }
+    let val = protocol_template(&ctx.repo_root, kind);
+    cache.0.lock().insert(key, val.clone());
+    val
+}
+
+fn git_blob_sha1_cached(ctx: &Ctx, rel: &str) -> Option<String> {
+    let Some(repo) = ctx.repo.as_deref() else { return git_blob_sha1(&ctx.repo_root, rel) };
+    let cache = repo.memo.get(BlobSha1Cache::default);
+    let key = (ctx.repo_root.to_string(), rel.to_owned());
+    if let Some(hit) = cache.0.lock().get(&key) {
+        return hit.clone();
+    }
+    let val = git_blob_sha1(&ctx.repo_root, rel);
+    cache.0.lock().insert(key, val.clone());
+    val
+}
+
 fn git_blob_sha1(root: &str, rel: &str) -> Option<String> {
     let bytes = std::fs::read(checkout_file(root, rel)?.0).ok()?;
     Some(hex(&Sha1::new().chain_update(format!("blob {}\0", bytes.len())).chain_update(&bytes).finalize()))
@@ -1998,7 +2141,7 @@ fn recent_outcomes(ctx: &Ctx, t: &TaskRow, boundary: &str) -> Res<Value> {
 /// Task record (`tasks/<TASK-id>.md`) projection from the loaded content checkout for the work packet.
 /// Maintainer-authored records keep trusted raw text; contributor task text is wrapped in an untrusted envelope.
 fn task_record_fields(ctx: &Ctx, t: &TaskRow, boundary: &str) -> Object {
-    let Some(record) = ctx.repo.as_ref().and_then(|r| r.tasks.iter().find(|r| r.id() == t.id)) else { return Object::new() };
+    let Some(record) = ctx.repo.as_ref().and_then(|r| r.tasks.get(*r.memo.get(|| TaskAt::of(r)).0.get(&t.id)?)) else { return Object::new() };
     let trusted = t.scope_by_maintainer == 1 && t.synthetic == 0;
     let author = record.get("authors").and_then(|a| a.get(0)).and_then(Value::as_i64);
     let mut out = Object::new();
@@ -2034,11 +2177,11 @@ fn subject_record(ctx: &Ctx, repo: &RepoContent, t: &TaskRow, id: &str, boundary
         let mut o = Object::new();
         o.insert("id".into(), id.into());
         o.insert("path".into(), r.path.as_str().into());
-        o.insert("subject_blob_sha".into(), git_blob_sha1(&ctx.repo_root, &r.path).into());
+        o.insert("subject_blob_sha".into(), git_blob_sha1_cached(ctx, &r.path).into());
         o.insert("review_round".into(), t.subject_round.unwrap_or(round).into());
         o
     };
-    if let Some(b) = repo.findings.iter().find(|f| f.finding.id() == id) {
+    if let Some(b) = repo.memo.get(|| FindingAt::of(repo)).0.get(id).and_then(|&i| repo.findings.get(i)) {
         let f = &*b.finding;
         let author = f.get("authors").and_then(|a| a.get(0)).and_then(Value::as_i64);
         let wrap = |text: &str, id: &str| envelope(ctx, text, id, author, Some(boundary));
@@ -2052,7 +2195,7 @@ fn subject_record(ctx: &Ctx, repo: &RepoContent, t: &TaskRow, id: &str, boundary
         }
         out.insert("body".into(), wrap(&f.body, id));
         out.insert("evidence".into(), b.evidence.iter().map(|p| {
-            let (fields, text) = read_evidence_capped(&ctx.repo_root, p);
+            let (fields, text) = read_evidence_capped_cached(ctx, p);
             let mut e = Object::new();
             e.insert("path".into(), p.as_str().into());
             e.extend(fields);
@@ -2061,7 +2204,10 @@ fn subject_record(ctx: &Ctx, repo: &RepoContent, t: &TaskRow, id: &str, boundary
         }).collect());
         return Some(("finding", out.into()));
     }
-    let node = repo.nodes.iter().chain(&repo.graveyard).find(|n| n.id() == id)?;
+    let node = match repo.memo.get(|| NodeOrGraveyardAt::of(repo)).0.get(id).copied()? {
+        (true, i) => repo.nodes.get(i)?,
+        (false, i) => repo.graveyard.get(i)?,
+    };
     let author = node.get("authors").and_then(|a| a.get(0)).and_then(Value::as_i64);
     let mut out = path_and_sha(node, 1);
     copy_field(&mut out, node, "authors");
@@ -2165,19 +2311,14 @@ fn packet_subject(ctx: &Ctx, t: &TaskRow, id: Option<&str>, independent: bool, b
                     }
                 }
                 if let Some(repo) = &ctx.repo {
-                    for b in &repo.findings {
-                        if let Some(l) = b.finding.str("lease") && let Some(slot) = by_lease.get_mut(l) {
+                    let by_repo_lease = repo.memo.get(|| RecordsByLease::of(repo));
+                    for (lease_id, slot) in &mut by_lease {
+                        if let Some(items) = by_repo_lease.0.get(lease_id) {
                             let recs = slot["records"].as_array_mut().unwrap();
-                            if !recs.iter().any(|x| x.get("id").and_then(Value::as_str) == Some(b.finding.id())) {
-                                recs.push(json!({ "id": b.finding.id(), "path": b.finding.path }));
-                            }
-                        }
-                    }
-                    for g in &repo.graveyard {
-                        if let Some(l) = g.str("lease") && let Some(slot) = by_lease.get_mut(l) {
-                            let recs = slot["records"].as_array_mut().unwrap();
-                            if !recs.iter().any(|x| x.get("id").and_then(Value::as_str) == Some(g.id())) {
-                                recs.push(json!({ "id": g.id(), "path": g.path }));
+                            for (rec_id, rec_path) in items {
+                                if !recs.iter().any(|x| x.get("id").and_then(Value::as_str) == Some(rec_id.as_str())) {
+                                    recs.push(json!({ "id": rec_id, "path": rec_path }));
+                                }
                             }
                         }
                     }
@@ -2197,7 +2338,7 @@ fn packet_subject(ctx: &Ctx, t: &TaskRow, id: Option<&str>, independent: bool, b
             }));
         }
     } else if let Some(repo) = ctx.repo.as_ref().filter(|_| subject.starts_with(FOLLOW_UP_SUBJECT_PREFIX)) {
-        let by_id = repo.memo.get(|| FollowUpsById(derive_follow_ups(repo).into_iter().map(|d| (d.id.clone(), d)).collect()));
+        let by_id = repo.memo.get(|| FollowUpsById(follow_up_leads(repo).0.iter().map(|d| (d.id.clone(), d.clone())).collect()));
         if let Some(f) = by_id.0.get(subject) {
             let wrap = |text: &str| envelope(ctx, text, &f.id, f.credited.first().copied(), Some(boundary));
             let mut v = json!({ "id": f.id, "source": f.source });
@@ -2295,7 +2436,7 @@ pub fn work_packet(ctx: &Ctx, l: &LeaseRow) -> Res<Value> {
     let knowledge = build_lease_knowledge_context(ctx, atlas.as_ref().map(|a| &*a.0), &LeaseKnowledgeInput {
         task_id: &t.id, targets: &target_ids, pins: &pins, subject: t.subject.as_deref(), site_origin: &ctx.config.site_origin, independent, built_at: atlas.as_ref().map(|a| a.1.as_str()),
     }, &boundary)?;
-    let lease = lease_public(ctx, l, Some(&boundary))?;
+    let lease = lease_public_with_reserved(ctx, l, &reserved, Some(&boundary))?;
     let mut task = json!({
         "id": t.id, "kind": t.kind, "title": title, "scope": scope, "scope_trusted": t.scope_by_maintainer == 1,
         "targets": targets, "baseline": t.baseline, "pins": pins, "deliverable": t.deliverable,
@@ -2303,7 +2444,7 @@ pub fn work_packet(ctx: &Ctx, l: &LeaseRow) -> Res<Value> {
     let fields = task.as_object_mut().unwrap();
     fields.extend(task_record_fields(ctx, &t, &boundary));
     fields.insert("template".into(), format!("protocol/templates/{}.md", t.kind).into());
-    fields.extend(protocol_template(&ctx.repo_root, &t.kind));
+    fields.extend(protocol_template_cached(ctx, &t.kind));
     fields.insert("skill_track".into(), t.skill_track.as_str().into());
     fields.insert("subject".into(), json!(if independent { sid } else { t.subject.as_deref() }));
     if let Some(round) = t.subject_round {
@@ -2639,11 +2780,17 @@ pub fn release(ctx: &Ctx, person: i64, id: &str, body: &Object, request_id: &str
 /// Non-exempt release reason emitted by `pr_reconcile` when a fulfilled lease's orphan PR does not exist (404) (SEC-15).
 pub const BOGUS_PR_REASON: &str = "bogus-pr";
 
+/// `leases.exempt_release_cap_per_24h`: how many `guardrail` and `already-reported` releases a person has free in 24 hours.
+/// Without the key, or with a negative number, all of them are free.
+pub(crate) fn exempt_release_cap(ctx: &Ctx) -> Option<f64> {
+    ctx.policy.num(&["leases", "exempt_release_cap_per_24h"]).filter(|n| *n >= 0.0)
+}
+
 /// REQ-216: non-submitted review releases beyond the cap impose a Next-task cooldown. With
 /// `hoarding.cooldown_release_reasons` set, only those reasons count (launch phase: the holder's own cannot-assess,
 /// time-exhausted and other; not sweep releases, out-of-scope or blocked-*; ADR 0037, issue 356).
-/// SEC-15: `bogus-pr` always triggers cooldown on a review lease, and `guardrail`/`already-reported` releases beyond
-/// `hoarding.exempt_release_cap_per_24h` (default 2 per 24h) also trigger cooldown. Returns its end.
+/// SEC-15: `bogus-pr` always triggers cooldown on a review lease. So do `guardrail`/`already-reported` releases beyond
+/// `exempt_release_cap_per_24h`, when the policy sets that. Returns its end.
 pub(crate) fn review_release_cooldown(ctx: &Ctx, person: i64, l: &LeaseRow, reason: &str, now: Ms, request_id: &str) -> Res<Option<String>> {
     let rule = |k: &str| ctx.policy.at(&["leases", "hoarding", k]);
     let counted = rule("cooldown_release_reasons").filter(|v| js::truthy(Some(v))).map(|v| strings(Some(v)));
@@ -2652,11 +2799,7 @@ pub(crate) fn review_release_cooldown(ctx: &Ctx, person: i64, l: &LeaseRow, reas
     }
     let over = if reason == BOGUS_PR_REASON {
         true
-    } else if reason == GUARDRAIL_REASON || reason == "already-reported" {
-        let exempt_cap = ctx.policy.num(&["leases", "exempt_release_cap_per_24h"])
-            .or_else(|| ctx.policy.num(&["leases", "hoarding", "exempt_release_cap_per_24h"]))
-            .filter(|n| *n >= 0.0)
-            .unwrap_or(2.0);
+    } else if let Some(exempt_cap) = exempt_release_cap(ctx).filter(|_| reason == GUARDRAIL_REASON || reason == "already-reported") {
         let exempt_24h = ctx.db.count(
             "SELECT COUNT(*) AS n FROM leases WHERE holder = ? AND state = 'released' AND release_reason IN ('already-reported', ?) AND ended_at >= ?",
             params![person, GUARDRAIL_REASON, iso(now - DAY)],
@@ -3060,14 +3203,17 @@ pub fn void_foreign_submissions(ctx: &Ctx, pr: i64, author: i64, request_id: &st
 
 // ---- reserve IDs ----------------------------------------------------------------------------------------------------------------
 
-pub const RESERVABLE: [&str; 8] = ["FND", "TASK", "LEAD", "PRF", "TVS", "ADP", "QST", "GRV"];
+pub const RESERVABLE: [&str; 9] = ["FND", "TASK", "LEAD", "PRF", "TVS", "ADP", "QST", "GRV", "EXP"];
 
 /// TASK IDs one person may reserve in a UTC day. Task files take their numbers from a finite range (below
 /// `GENERATED_TASK_ID_FLOOR`), a reservation is never given back, and reserving needs no lease: without a limit a
 /// few accounts could use the range up for everyone.
 pub const TASK_ID_RESERVATIONS_PER_DAY: i64 = 25;
-/// Daily per-prefix reservation cap for `LEAD`, `PRF`, `TVS`, `ADP`, `QST`, and `GRV` IDs (Low hardening).
-pub const DAILY_ID_RESERVATIONS_PER_PREFIX: i64 = 25;
+/// `leases.id_reservations_per_prefix_per_day`: IDs of one prefix other than FND and TASK that one person may reserve in a UTC
+/// day. Without the key there is no limit: every lead-research answer takes a GRV ID, and active contributors take hundreds.
+fn prefix_reservations_per_day(ctx: &Ctx) -> Option<i64> {
+    ctx.policy.num(&["leases", "id_reservations_per_prefix_per_day"]).filter(|n| *n >= 0.0).map(|n| n as i64)
+}
 
 /// Stores the IDs and writes the audit entry.
 fn record_reserved_ids(ctx: &Ctx, person: i64, prefix: &str, ids: &[String], lease: Option<&str>, request_id: &str) -> Res<Value> {
@@ -3145,9 +3291,9 @@ pub fn reserve_ids(ctx: &Ctx, person: i64, body: &Object, request_id: &str) -> R
             }
             lease = Some(l.id);
         }
-        if prefix != "FND" && !is_schnitzel(ctx, person)? {
+        let daily = match prefix { "FND" => None, "TASK" => Some(TASK_ID_RESERVATIONS_PER_DAY), _ => prefix_reservations_per_day(ctx) };
+        if let Some(cap) = daily && !is_schnitzel(ctx, person)? {
             let today = ctx.db.count("SELECT COUNT(*) AS n FROM lease_ids WHERE person = ? AND prefix = ? AND at >= ?", params![person, prefix, js::utc_day(ctx.now())])?;
-            let cap = if prefix == "TASK" { TASK_ID_RESERVATIONS_PER_DAY } else { DAILY_ID_RESERVATIONS_PER_PREFIX };
             if today + count > cap {
                 let reason = if prefix == "TASK" { "task-ids-per-day".to_owned() } else { format!("{}-ids-per-day", prefix.to_ascii_lowercase()) };
                 return fail(Category::LimitReached, reason);

@@ -16,6 +16,7 @@ import { BudgetExhaustedError } from "../lib/github.ts";
 import { HttpPortFailure } from "../lib/http-attempt.ts";
 import type { NormalizedEvent } from "../webhook-ingest/core.ts";
 import { OPEN_PR_LIMIT_LABEL, evaluateGate, formatGateCloseComment, formatRecordPrCloseComment, gatePassedCleanly, unreservedRecordIds, waitsOnOthers, type Approval, type GateDecision, type GateInput, type LeaseVerification } from "./gate.ts";
+import { isManualIssueAuthor, manualIssueLabelAdditions } from "./issue-labels.ts";
 
 export const CHECK_NAME = "shrincs-gate";
 
@@ -331,7 +332,7 @@ export const evaluatePrEffect = Effect.fnUntraced(function* (deps: HygieneDeps, 
     }
   }
   // ADR 0047 (no backdating): the gate compares a changed governance/bug-credits.yaml with the base copy, for every author.
-  const bugCreditsBase = gh.readBaseFile && files.some((f) => f.path === BUG_CREDITS_PATH && f.status === "modified")
+  const bugCreditsBase = gh.readBaseFile && files.some((f) => f.path === BUG_CREDITS_PATH && (f.status === "modified" || f.status === "renamed"))
     ? yield* port(() => gh.readBaseFile!(number, BUG_CREDITS_PATH))
     : undefined;
   // An amendment is allowed once, before review (ADR-1002): count what the finding already has on the base branch.
@@ -494,6 +495,15 @@ export function handleHygiene(event: NormalizedEvent, deps: HygieneDeps): Promis
 
 export const handleHygieneEffect = Effect.fnUntraced(function* (event: NormalizedEvent, deps: HygieneDeps) {
   const res: HygieneResult = { evaluated: [], closed: [], intake: [] };
+  if (event.issue && /^issues\.(?:opened|edited)$/.test(event.kind)) {
+    const n = event.issue.number;
+    if (Number.isInteger(n) && n > 0 &&
+        isManualIssueAuthor({ authorType: event.issue.author_type, authorLogin: event.issue.author_login })) {
+      const add = manualIssueLabelAdditions(event.issue);
+      if (add.length > 0) yield* port(() => deps.github.setLabels(n, { add, remove: [] }));
+    }
+    return res;
+  }
   if (event.review && REVIEW_REEVALUATE.test(event.kind)) {
     // A maintainer approval (or a dismissal) changes the approvals the gate counts: re-post `shrincs-gate` and the
     // labels for the PR's current head. No close and no intake here; those stay on pull_request events.
@@ -559,6 +569,9 @@ const handlePrGate = Effect.fnUntraced(function* (deps: HygieneDeps, number: num
   // service, are binding on a queued entry. Never issue a queue success from a PR event.
   const revoke = decision.reasons.some(reason => reason !== "ok" && reason !== "limit-open-prs");
   const reconciliation = yield* Effect.result(port(() => deps.reconcileQueueEligibility?.(pr, revoke) ?? Promise.resolve()));
+  // SEC-08: Apply labels strictly before publishing `shrincs-gate` so a hold label is always applied before
+  // `check_run.completed` can wake downstream consumers (and if applying labels fails, no check run is posted).
+  if (decision.labels.add.length || decision.labels.remove.length) yield* port(() => deps.github.setLabels(pr.number, decision.labels));
   // Only the check is SHA-scoped. Defer queue failures until PR-number moderation completes.
   const tip = yield* Effect.result(port(() => deps.isQueueTip(pr.head_sha)));
   if (Result.isSuccess(tip)) {
@@ -567,7 +580,6 @@ const handlePrGate = Effect.fnUntraced(function* (deps: HygieneDeps, number: num
       yield* port(() => deps.github.postCheckRun({ name: CHECK_NAME, head_sha: pr.head_sha, external_id: `pr:${pr.number}`, conclusion: decision.conclusion, output: checkOutput(decision) }));
     }
   }
-  if (decision.labels.add.length || decision.labels.remove.length) yield* port(() => deps.github.setLabels(pr.number, decision.labels));
   const close = decision.close;
   const shouldClose = Boolean(close) && !REVIEW_REEVALUATE.test(kind) && kind !== RECHECK_KIND && kind !== "pull_request.reopened" && !pr.draft;
   if (shouldClose && close) {

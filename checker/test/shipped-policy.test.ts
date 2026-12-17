@@ -37,7 +37,7 @@ describe("the shipped policy", () => {
     });
     expect(replenishPolicy(policy)).toMatchObject({
       enabled: true, low_water: 500, target: 2000, questions_per_task: 25, max_open_sourcing_tasks: 20, per_person_concurrent: 1, per_person_tasks_per_day: 10,
-      area_kinds: ["SPC", "COD", "IMP", "CON"], min_area_lines: 5, recycle_productive_areas: true,
+      per_person_area_cooldown_hours: 24, area_kinds: ["SPC", "COD", "IMP", "CON"], min_area_lines: 5, recycle_productive_areas: true,
     });
     expect(policy.points).toMatchObject({ version: "points-11", question_batch_full: 125 });
   });
@@ -49,7 +49,7 @@ describe("the shipped policy", () => {
   });
 
   it("asks for two reviews of the swarm before the automatic one", () => {
-    expect(policy.quorum).toMatchObject({ auto_review_min_swarm_reviews: 2, quorum: { medium: 2 } });
+    expect(policy.quorum).toMatchObject({ version: "quorum-4", auto_review_min_swarm_reviews: 2, needs_info_fallback_hours: 24, quorum: { medium: 2 } });
   });
 
   it("publishes throughput profiles: the climb, and `unrestricted` at or above `partner` in every limit", () => {

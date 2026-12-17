@@ -44,6 +44,14 @@ describe("templates: reserve record IDs before opening the PR", () => {
     }
   });
 
+  it("explainer-module reserves EXP IDs with POST /api/v1/ids/reserve", () => {
+    const text = read("explainer-module.md");
+    expect(text).toMatch(/POST \/api\/v1\/ids\/reserve.*"prefix":"EXP"/);
+    expect(text).toMatch(/before opening the PR/i);
+    expect(text).toMatch(/do not choose a number by hand/i);
+    expect(text).toContain("EXP-<nnn>");
+  });
+
   it("triage reserves TASK and LEAD IDs and keeps proposals unsubmitted when reservation fails", () => {
     const text = read("triage.md");
     expect(text).toContain("POST /api/v1/ids/reserve");
@@ -53,6 +61,27 @@ describe("templates: reserve record IDs before opening the PR", () => {
     expect(text).toContain("do not choose a free number by hand");
     expect(text).toContain("leave the proposal unsubmitted");
     expect(text).toContain("id-not-reserved");
+  });
+});
+
+describe("templates: optional research_method and evidence_path notes", () => {
+  const receiptTemplates = [
+    "area-review.md", "finding-review.md", "lead-research.md", "object-review.md",
+    "refute-attempt.md", "reproduce.md", "statement-check.md", "unsolicited-finding.md",
+  ];
+
+  it("every receipt-bearing template mentions the optional research_method worksheet and evidence_path", () => {
+    for (const file of receiptTemplates) {
+      const text = read(file);
+      expect(text, file).toContain("`research_method`");
+      expect(text, file).toContain("`evidence_path`");
+    }
+  });
+
+  it("protocol docs mention the optional evidence_path on finding and review receipts", () => {
+    const text = readFileSync(join(ROOT, "protocol", "README.md"), "utf8");
+    expect(text).toContain("`evidence_path`");
+    expect(text).toContain("`evidence_receipts`");
   });
 });
 

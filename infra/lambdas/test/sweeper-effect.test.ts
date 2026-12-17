@@ -18,12 +18,14 @@ import { BaseBranchMissingError, BudgetExhaustedError, GitHubClient, GitHubError
 import type { FetchLike } from "../lib/ports.ts";
 import { extractTarGz } from "../lib/tar.ts";
 import { writeTar } from "../result-collector/result.ts";
+import { isTrustedMaintainerPull } from "../sweeper/handler.ts";
 import {
   DEFAULT_LAMBDA_DEADLINE_MS,
   githubPort,
   loadMainArchiveEffect,
   makeSweeperHandler,
   makeSweeperHandlerEffect,
+  shouldKeepSweeperPath,
   type ScratchFs,
 } from "../sweeper/main.ts";
 
@@ -103,6 +105,69 @@ describe("loadMainArchiveEffect (acquireRelease / scoped)", () => {
     expect(loaded.sha).toBe(SHA);
     expect(loaded.repo.findings).toEqual([]);
     expect(loaded.policy.paths.platform).toEqual(["infra/**"]);
+    expect(readdirSync(scratchDir)).toEqual([]);
+  });
+
+  it("filters out tasks/ and non-record directories while loading findings and policy", async () => {
+    expect(shouldKeepSweeperPath("findings/FND-000001/finding.md")).toBe(true);
+    expect(shouldKeepSweeperPath("reviews/REV-000001.md")).toBe(true);
+    expect(shouldKeepSweeperPath("graveyard/GRV-000001.md")).toBe(true);
+    expect(shouldKeepSweeperPath("policy/quorum.yaml")).toBe(true);
+    expect(shouldKeepSweeperPath("governance/maintainers.yaml")).toBe(true);
+    expect(shouldKeepSweeperPath("baseline/CURRENT")).toBe(true);
+    expect(shouldKeepSweeperPath("decisions/DEC-000001.md")).toBe(true);
+    expect(shouldKeepSweeperPath("leads/LEAD-000001.md")).toBe(true);
+    expect(shouldKeepSweeperPath("graph/concepts/CON-a.md")).toBe(true);
+    expect(shouldKeepSweeperPath("config/repo.yaml")).toBe(true);
+    expect(shouldKeepSweeperPath("tasks/TASK-000001.md")).toBe(false);
+    expect(shouldKeepSweeperPath("site/src/pages/index.astro")).toBe(false);
+    expect(shouldKeepSweeperPath("rust-api/src/main.rs")).toBe(false);
+    expect(shouldKeepSweeperPath("infra/lambdas/sweeper/main.ts")).toBe(false);
+    expect(shouldKeepSweeperPath("docs/README.md")).toBe(false);
+    expect(shouldKeepSweeperPath("tests/fixtures/x.md")).toBe(false);
+    expect(shouldKeepSweeperPath("scripts/build.ts")).toBe(false);
+
+    const scratchDir = makeScratchDir();
+    const extractedEntries: string[] = [];
+    const finding = "---\nid: FND-000001\ntitle: Demo\nclaimed_severity: medium\n---\nbody\n";
+    const task = "---\nid: TASK-000001\nkind: lead-research\ntitle: Skipped\n---\nbody\n";
+    const tarball = gzipSync(writeTar([
+      ["repo/policy/quorum.yaml", Buffer.from("version: 1\nquorum: 2\n")],
+      ["repo/policy/severity.yaml", Buffer.from("version: 1\nseverities: [critical, high, medium, low, info]\n")],
+      ["repo/policy/points.yaml", Buffer.from("version: 1\n")],
+      ["repo/policy/tiers.yaml", Buffer.from("version: 1\n")],
+      ["repo/policy/leases.yaml", Buffer.from("version: 1\n")],
+      ["repo/policy/rates.yaml", Buffer.from("version: 1\n")],
+      ["repo/policy/dispatch.yaml", Buffer.from("version: 1\n")],
+      ["repo/policy/paths.yaml", Buffer.from("version: 1\nplatform: [\"infra/**\"]\n")],
+      ["repo/policy/labels.yaml", Buffer.from("version: 1\n")],
+      ["repo/policy/link-types.yaml", Buffer.from("version: 1\n")],
+      ["repo/policy/content-lint.yaml", Buffer.from("version: 1\n")],
+      ["repo/policy/quotes.yaml", Buffer.from("version: 1\n")],
+      ["repo/policy/throughput.yaml", Buffer.from("version: 1\n")],
+      ["repo/baseline/CURRENT", Buffer.from("R4\n")],
+      ["repo/findings/FND-000001/finding.md", Buffer.from(finding)],
+      ["repo/tasks/TASK-000001.md", Buffer.from(task)],
+      ["repo/site/index.html", Buffer.from("<html></html>")],
+    ]));
+    const fs: ScratchFs = {
+      mkdirSync,
+      rmSync: (path, opts) => {
+        extractedEntries.push(...readdirSync(path).sort());
+        rmSync(path, opts);
+      },
+    };
+    const f = fakeFetch((req) => {
+      if (req.url.pathname === `/repos/${REPO}/tarball/${SHA}`) {
+        return new Response(new Uint8Array(tarball), { status: 200 });
+      }
+      return undefined;
+    });
+
+    const loaded = await Effect.runPromise(loadMainArchiveEffect(makeGh(f), SHA, scratchDir, fs));
+    expect(loaded.repo.findings.map((b) => b.finding.data.id)).toEqual(["FND-000001"]);
+    expect(loaded.repo.tasks).toEqual([]);
+    expect(extractedEntries).toEqual(["baseline", "findings", "policy"]);
     expect(readdirSync(scratchDir)).toEqual([]);
   });
 
@@ -409,6 +474,21 @@ describe("githubPort Effect adapters", () => {
       { op: "add", id: "D_1", l: ["L_1"] },
       { op: "remove", id: "D_1", l: ["L_1"] },
     ]);
+  });
+
+  it("keeps the author and both repositories of a listed PR, so maintainer m/* PRs stay exempt from closure", async () => {
+    const listed = (number: number, user: { id: number; login: string }, headRepo: string | null) => ({
+      number, draft: false, user, labels: [],
+      head: { sha: SHA, ref: "m/change", repo: headRepo ? { full_name: headRepo } : null },
+      base: { repo: { full_name: REPO } },
+    });
+    const f = fakeFetch((req) => req.url.pathname === `/repos/${REPO}/pulls`
+      ? jsonResponse([listed(1, { id: 100, login: "rob" }, REPO), listed(2, { id: 999, login: "mallory" }, "mallory/shrincs.review"), listed(3, { id: 999, login: "mallory" }, null)])
+      : undefined);
+    const pulls = await githubPort(makeGh(f), REPO).listPulls({ state: "open", per_page: 50, page: 1 });
+    const trusted = (ids: number[]) => pulls.map((p) => isTrustedMaintainerPull(p, { ids: new Set(ids), logins: new Set() }));
+    expect(trusted([100])).toEqual([true, false, false]);
+    expect(trusted([])).toEqual([true, false, false]);
   });
 
   it("preserves exact GitHub error identity across REST and GraphQL port calls", async () => {

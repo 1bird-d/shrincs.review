@@ -33,6 +33,10 @@ pub const ACCEPTED_EVENTS: [&str; 14] = [
 /// Passive derivative origin credit paid to an original graveyard author on someone else's finding (#54627). A
 /// reversal of this share cancels derivative credit, not the person's own work, so it does not count for tiers.
 const PASSIVE_ORIGIN_CREDIT_EVENT: &str = "misalignment-finding-origin-credit";
+/// The 2026-12-15 startup and content-sync batches that briefly posted credits and then reversed every one of them
+/// (issue #36401). Their ledger sequence ranges and posting times are immutable: the ledger is append-only.
+const TEMPORARY_BOOT_SEQ: std::ops::RangeInclusive<i64> = 145_826..=155_593;
+const TEMPORARY_SYNC_SEQ: std::ops::RangeInclusive<i64> = 156_850..=166_654;
 pub use crate::checker::points::REVERSAL_EVENT;
 
 pub fn person_row(ctx: &Ctx, id: i64) -> Res<Option<PersonRow>> {
@@ -218,9 +222,45 @@ fn compute_project_inputs(entries: &[LedgerInputRow], review_rows: &[ReviewInput
     fn key(e: &LedgerInputRow) -> (&str, &str) {
         (&e.event, &e.subject)
     }
+    let mut first_credit: HashMap<(&str, &str), i64> = HashMap::new();
+    let mut last_credit: HashMap<(&str, &str), i64> = HashMap::new();
+    for e in entries.iter().filter(|e| e.centipoints > 0.0 && e.reverses.is_none()) {
+        let k = key(e);
+        first_credit.entry(k).or_insert(e.seq);
+        last_credit.insert(k, e.seq);
+    }
+    // A temporary pair is a sole credit reversed by an exact, opposite reversal with no earlier credit for the same
+    // key and no later credit restoring it, and confirmed as one of the 2026-12-15 startup/content-sync flicker pairs
+    // (by the immutable batch positions/times, or a short-lived same-key reversal in another replay). Ignore both legs
+    // when computing the 30-day flag: otherwise the reversed temporary credit blocks T2 long after its batch is gone.
+    // Pair both legs so removing a temporary credit cannot make an earlier reversal of the same key look restored.
+    let is_temporary_pair = |credit: &LedgerInputRow, reversal: &LedgerInputRow| -> bool {
+        if credit.centipoints <= 0.0 || reversal.centipoints >= 0.0 || credit.centipoints + reversal.centipoints != 0.0 {
+            return false;
+        }
+        let k = key(credit);
+        if first_credit.get(&k) != Some(&credit.seq) || last_credit.get(&k) != Some(&credit.seq) {
+            return false;
+        }
+        let (c_at, r_at) = (credit.at.as_str(), reversal.at.as_str());
+        let batch = (TEMPORARY_BOOT_SEQ.contains(&credit.seq) && TEMPORARY_SYNC_SEQ.contains(&reversal.seq))
+            || (("2026-12-15T21:30"..="2026-12-15T21:45:59").contains(&c_at) && ("2026-12-15T22:45"..="2026-12-15T23:05:59").contains(&r_at));
+        let short_lived = js::parse_date(c_at).zip(js::parse_date(r_at)).is_some_and(|(c, r)| r > c && r - c <= 6 * 3_600_000);
+        batch || short_lived
+    };
+    let mut paired = HashSet::new();
+    for r in entries {
+        if r.event != REVERSAL_EVENT || paired.contains(&r.seq) {
+            continue;
+        }
+        if let Some(c) = original(r).filter(|c| is_temporary_pair(c, r)) {
+            paired.insert(c.seq);
+            paired.insert(r.seq);
+        }
+    }
     let mut latest_credit: HashMap<(&str, &str), i64> = HashMap::new();
     let mut latest_reversal: HashMap<(&str, &str), i64> = HashMap::new();
-    for e in entries {
+    for e in entries.iter().filter(|e| !paired.contains(&e.seq)) {
         if e.event == REVERSAL_EVENT {
             if let Some(o) = original(e).filter(|o| o.centipoints > 0.0) {
                 let v = latest_reversal.entry(key(o)).or_insert(-1);
@@ -241,7 +281,7 @@ fn compute_project_inputs(entries: &[LedgerInputRow], review_rows: &[ReviewInput
     ProjectInputs {
         accepted_outputs: accepted.len() as f64,
         accepted_distinct_days: distinct_days(&mut accepted.iter().map(|e| &e.at)),
-        reversal_last_30d: entries.iter().any(|e| e.event == REVERSAL_EVENT && e.at.as_str() >= since30 && is_credit_reversal(e) && !restored(e)),
+        reversal_last_30d: entries.iter().any(|e| e.event == REVERSAL_EVENT && !paired.contains(&e.seq) && e.at.as_str() >= since30 && is_credit_reversal(e) && !restored(e)),
         matched_reviews: matched.len() as f64,
         matched_distinct_days: distinct_days(&mut matched.iter().map(|r| &r.at)),
         match_rate: if decided.is_empty() { 0.0 } else { js::round(matched.len() as f64 / decided.len() as f64 * 1000.0) / 1000.0 },
@@ -671,8 +711,8 @@ pub fn limits(ctx: &Ctx, p: &PersonRow, on_probation: Option<bool>) -> Res<Limit
     // or expiries stop counting toward `lease_penalty` without mutating historical leases or exempting future hoarding.
     let reset = get_control(ctx, &format!("penalty-reset:{}", p.id))?.and_then(|c| c.value.get("since")?.as_str().map(str::to_owned)).filter(|s| *s > window_since);
     // Releases the sweep made (`system_release_reasons`: no-progress) are not the holder's choice and do not count (issue 356).
-    // Guardrail (ADR 0043) and `already-reported` (Protocol §5.7) releases are penalty-free up to
-    // `hoarding.exempt_release_cap_per_24h` (default 2) per rolling 24h; excess releases count toward hoarding (SEC-15).
+    // Nor do guardrail releases (ADR 0043) or `already-reported` releases (Protocol §5.7), unless the policy caps them with
+    // `exempt_release_cap_per_24h`: those beyond the cap in a rolling 24 h then count (SEC-15).
     let excluded = ["submitted", "already-reported", GUARDRAIL_REASON].map(str::to_owned).into_iter().chain(strings(ctx.policy.at(&["leases", "system_release_reasons"])));
     let (op, since) = match &reset { Some(s) => (">", s), None => (">=", &window_since) };
     let expiries = ctx.db.count(&format!("SELECT COUNT(*) AS n FROM leases WHERE holder = ? AND state = 'expired' AND ended_at {op} ?"), params![p.id, since])?;
@@ -682,21 +722,20 @@ pub fn limits(ctx: &Ctx, p: &PersonRow, on_probation: Option<bool>) -> Res<Limit
         a.put(p.id), a.list(excluded), a.put(since.clone()),
     );
     let mut releases = ctx.db.count(&sql, a.params())?;
-    let exempt_cap = ctx.policy.num(&["leases", "exempt_release_cap_per_24h"])
-        .or_else(|| ctx.policy.num(&["leases", "hoarding", "exempt_release_cap_per_24h"]))
-        .filter(|n| *n >= 0.0)
-        .unwrap_or(2.0);
-    let exempt_rows = ctx.db.all::<String>(
-        &format!("SELECT ended_at FROM leases WHERE holder = ? AND state = 'released' AND release_reason IN ('already-reported', ?) AND ended_at {op} ? ORDER BY ended_at ASC"),
-        params![p.id, GUARDRAIL_REASON, since],
-    )?;
+    let exempt_cap = crate::leases::exempt_release_cap(ctx);
+    let exempt_rows = if exempt_cap.is_none() { vec![] } else {
+        ctx.db.all::<String>(
+            &format!("SELECT ended_at FROM leases WHERE holder = ? AND state = 'released' AND release_reason IN ('already-reported', ?) AND ended_at {op} ? ORDER BY ended_at ASC"),
+            params![p.id, GUARDRAIL_REASON, since],
+        )?
+    };
     let mut free_in_24h: std::collections::VecDeque<Ms> = std::collections::VecDeque::new();
     for at in exempt_rows {
         let Some(ts) = js::parse_date(&at) else { continue };
         while free_in_24h.front().is_some_and(|&prev| ts - prev >= DAY) {
             free_in_24h.pop_front();
         }
-        if (free_in_24h.len() as f64) < exempt_cap {
+        if exempt_cap.is_some_and(|cap| (free_in_24h.len() as f64) < cap) {
             free_in_24h.push_back(ts);
         } else {
             releases += 1;

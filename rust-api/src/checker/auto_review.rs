@@ -266,18 +266,21 @@ pub fn designation_advisory(d: &Designation) -> bool {
 
 /// Whether a designation requires maintainer confirmation (`d.confirmed`) before deciding an outcome:
 /// 1. Any designation explicitly marked `effect == "provisional"`;
-/// 2. Any `valid`, `invalid`, `duplicate`, `out-of-scope`, or `trivial` designation whose designated or claimed severity is `high` or `critical`;
-/// 3. Any `valid` designation on a `TVS-*` or `ADP-*` deliverable without live passing execution verification or with confidence < 0.75.
+/// 2. Any `valid`, `invalid`, `out-of-scope`, or `trivial` designation whose designated (or fallback claimed) severity is `high` or `critical`;
+/// 3. Any `valid` designation on a `TVS-*` or `ADP-*` deliverable with confidence < 0.75 or an unverified-execution caveat.
+///
+/// `designation_effect` is stricter (duplicates, the higher of the two severities, execution of every deliverable) and stores its
+/// answer as `effect`. It is not repeated here: that would take back outcomes, and points, that were decided before it.
 pub fn designation_requires_confirmation(d: &Designation, claimed_severity: Option<&str>) -> bool {
     if d.effect == "provisional" {
         return true;
     }
-    if is_high_confirm_verdict(&d.verdict) && needs_confirmation_at(max_severity(d.severity.as_deref(), claimed_severity)) {
+    if d.verdict != "duplicate" && is_high_confirm_verdict(&d.verdict) && needs_confirmation_at(d.severity.as_deref().or(claimed_severity)) {
         return true;
     }
     d.verdict == "valid"
         && is_execution_deliverable(&d.object)
-        && (d.execution_verified != Some(true) || d.confidence.is_some_and(|c| c < DELIVERABLE_CONFIRM_MIN_CONFIDENCE))
+        && ((d.unverified_execution == Some(true) && d.execution_verified != Some(true)) || d.confidence.is_some_and(|c| c < DELIVERABLE_CONFIRM_MIN_CONFIDENCE))
 }
 
 /// The finding state a designation sets ("accepted", "refuted", "duplicate"), or None when it sets none.

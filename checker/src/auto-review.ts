@@ -47,6 +47,8 @@ export interface CitationRef {
   path: string;
   /** "a-b" or "a"; absent = whole file (capped). */
   lines?: string;
+  /** For PDF pins: selected page numbers/ranges parsed from the pin's page hints (e.g. "7-8,12,109"). */
+  pages?: string;
 }
 
 /** A fetched excerpt (Lambda side). `found: false` when the path or line range does not exist at the commit. */
@@ -274,7 +276,8 @@ export function buildAutoReviewPrompt(job: AutoReviewJob, excerpts: CitationExce
   parts.push("## Cited excerpts (fetched at the pinned commits)");
   if (excerpts.length === 0) parts.push("(the record cites no pinned excerpts)");
   for (const e of excerpts) {
-    const head = `### ${e.pin} ${e.repo}@${e.commit} ${e.path}${e.lines ? `#L${e.lines}` : ""} - ${e.found ? "found" : `NOT FOUND${e.note ? `: ${e.note}` : ""}`}`;
+    const loc = e.pages ? `#pages=${e.pages}` : e.lines ? `#L${e.lines}` : "";
+    const head = `### ${e.pin} ${e.repo}@${e.commit} ${e.path}${loc} - ${e.found ? "found" : `NOT FOUND${e.note ? `: ${e.note}` : ""}`}`;
     const env = envelope(e.found ? `${head}\n${e.text}` : head, e.pin, null);
     parts.push(env.content);
   }
@@ -602,20 +605,23 @@ export function designationAdvisory(d: Pick<Designation, "proof_related" | "prov
 /**
  * Whether a designation requires maintainer confirmation (`d.confirmed === true`) before deciding an outcome:
  * 1. Any designation explicitly marked `effect === "provisional"`;
- * 2. Any `valid`, `invalid`, `duplicate`, `out-of-scope`, or `trivial` designation whose designated or claimed severity is `high` or `critical`;
- * 3. Any `valid` designation on a `TVS-*` or `ADP-*` deliverable without live passing execution verification or with confidence < 0.75.
+ * 2. Any `valid`, `invalid`, `out-of-scope`, or `trivial` designation whose designated (or fallback claimed) severity is `high` or `critical`;
+ * 3. Any `valid` designation on a `TVS-*` or `ADP-*` deliverable with confidence < 0.75 or an unverified-execution caveat.
+ *
+ * `designationEffect` is stricter (duplicates, the higher of the two severities, execution of every deliverable) and its answer is
+ * stored as `effect`. It is not repeated here: that would take back outcomes, and points, that were decided before it.
  */
 export function designationRequiresConfirmation(
   d: Pick<Designation, "object" | "verdict" | "severity" | "effect" | "confidence" | "unverified_execution" | "execution_verified">,
   claimedSeverity?: Severity | null,
 ): boolean {
   if (d.effect === "provisional") return true;
-  if (HIGH_CONFIRM_VERDICTS.has(d.verdict)) {
-    const effectiveSev = maxSeverity(d.severity, claimedSeverity);
+  if (d.verdict !== "duplicate" && HIGH_CONFIRM_VERDICTS.has(d.verdict)) {
+    const effectiveSev = d.severity ?? claimedSeverity ?? null;
     if (effectiveSev === "high" || effectiveSev === "critical") return true;
   }
   if (d.verdict === "valid" && isExecutionDeliverable(d.object)) {
-    if (d.execution_verified !== true) return true;
+    if (d.unverified_execution === true && d.execution_verified !== true) return true;
     if (typeof d.confidence === "number" && d.confidence < DELIVERABLE_CONFIRM_MIN_CONFIDENCE) return true;
   }
   return false;

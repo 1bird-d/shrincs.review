@@ -27,7 +27,7 @@ use shrincs_api::{
     graveyard_mission::verify_misalignment,
     guardrail::is_guardrail_held,
     http_client::Stop,
-    leases::{BOGUS_PR_REASON, DAILY_ID_RESERVATIONS_PER_PREFIX, ineligible, post_note, preload_eligibility, release, reserve_ids, review_debt},
+    leases::{BOGUS_PR_REASON, ineligible, post_note, preload_eligibility, release, reserve_ids, review_debt},
     linked_accounts::{linked_account_not_counted, linked_accounts},
     mirror_feedback::{record_mirror_feedback, record_mirror_published},
     people::{is_conflicted, limits, person_row},
@@ -42,6 +42,14 @@ use std::{
     sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
+
+/// A key of policy/leases.yaml that the shipped file leaves out.
+fn set_lease_policy(api: &Api, key: &str, value: i64) {
+    let mut content = api.env.app.content.write();
+    let mut policy = (*content.policy).clone();
+    policy.0["leases"][key] = json!(value);
+    content.policy = Arc::new(policy);
+}
 
 fn make_record(id: &str, extra: Value) -> RecordFile {
     let mut data = match extra {
@@ -120,13 +128,15 @@ fn sec10_high_critical_duplicate_and_downgrade_require_confirmation() {
     assert_eq!(designation_effect("finding", Some("medium"), "valid", Some("FND-000001"), Some("medium"), Some(0.95), Some("clean"), false), "decides");
     assert_eq!(designation_effect("finding", None, "duplicate", Some("FND-000002"), Some("medium"), Some(0.95), Some("dup"), false), "decides");
 
-    // `designation_requires_confirmation` enforces the same even if stored `effect == "decides"`.
+    // What was decided before this rule stays decided; everything designated since carries effect "provisional".
     let downgraded = Designation { object: "FND-000001".into(), verdict: "valid".into(), severity: Some("medium".into()), effect: "decides".into(), ..Default::default() };
-    assert!(designation_requires_confirmation(&downgraded, Some("high")));
+    assert!(!designation_requires_confirmation(&downgraded, Some("high")));
+    assert!(designation_requires_confirmation(&Designation { effect: "provisional".into(), ..downgraded.clone() }, Some("high")));
     assert!(!designation_requires_confirmation(&downgraded, Some("medium")));
 
     let dup = Designation { object: "FND-000002".into(), verdict: "duplicate".into(), duplicate_of: Some("FND-000001".into()), effect: "decides".into(), ..Default::default() };
-    assert!(designation_requires_confirmation(&dup, Some("high")));
+    assert!(!designation_requires_confirmation(&dup, Some("high")));
+    assert!(designation_requires_confirmation(&Designation { effect: "provisional".into(), ..dup.clone() }, Some("high")));
     assert!(!designation_requires_confirmation(&dup, Some("medium")));
 }
 
@@ -155,7 +165,8 @@ fn sec11_tvs_adp_require_live_execution_verified_deterministically() {
             object: obj.into(), verdict: "valid".into(), effect: "decides".into(), confidence: Some(1.0),
             unverified_execution: Some(false), execution_verified: None, ..Default::default()
         };
-        assert!(designation_requires_confirmation(&d_unverified, None));
+        assert!(!designation_requires_confirmation(&d_unverified, None), "decided before this rule");
+        assert!(designation_requires_confirmation(&Designation { effect: "provisional".into(), ..d_unverified.clone() }, None));
 
         let d_verified = Designation { execution_verified: Some(true), ..d_unverified };
         assert!(!designation_requires_confirmation(&d_verified, None));
@@ -300,6 +311,18 @@ fn sec15_review_debt_release_submitted_bogus_pr_guardrail_and_retire() {
     for u in [&u1, &u2, &u3] {
         assert_eq!(api.ask(u, "PUT", "/api/v1/me/profile", profile()).0, 200);
     }
+    {
+        // As shipped, these releases are free: many a person makes dozens a day, as protocol 5.7 asks.
+        let ctx = api.env.app.ctx(Db::hold(&api.env.db));
+        let (at, until) = (ctx.now_iso(), iso(NOW + 2 * 3_600_000));
+        for i in 1..=40 {
+            ctx.db.run("INSERT INTO leases (id, task, slot, holder, kind, agent, issued_at, last_heartbeat_at, last_checkpoint_at, expires_at, hard_deadline, state, release_reason, ended_at)
+                VALUES (?, 'TASK-x', 1, 5103, 'lead-research', '{}', ?, ?, ?, ?, ?, 'released', 'already-reported', ?)", params![format!("LSE-free-{i}"), at, at, at, until, until, at]).unwrap();
+        }
+        assert!(!limits(&ctx, &person_row(&ctx, 5103).unwrap().unwrap(), Some(false)).unwrap().lease_penalty);
+        ctx.db.run("DELETE FROM leases", []).unwrap();
+    }
+    set_lease_policy(&api, "exempt_release_cap_per_24h", 2);
     let ctx = api.env.app.ctx(Db::hold(&api.env.db));
     let now = ctx.now_iso();
 
@@ -565,9 +588,17 @@ fn low_hardening_reserve_ids_oauth_start_and_backfill_pull() {
     assert_eq!(api.ask(&u, "PUT", "/api/v1/me/profile", profile()).0, 200);
     {
         let ctx = api.env.app.ctx(Db::hold(&api.env.db));
-        // 1. Daily cap of 25/UTC day per prefix on LEAD/PRF/TVS/ADP/QST/GRV.
+        for _ in 0..12 {
+            assert!(reserve_ids(&ctx, 5501, json!({ "prefix": "GRV", "count": 5 }).as_object().unwrap(), "r-free").is_ok(), "no limit as shipped");
+        }
+        ctx.db.run("DELETE FROM lease_ids", []).unwrap();
+    }
+    set_lease_policy(&api, "id_reservations_per_prefix_per_day", 25);
+    {
+        let ctx = api.env.app.ctx(Db::hold(&api.env.db));
+        // 1. With the key set, that many a UTC day per prefix on LEAD/PRF/TVS/ADP/QST/GRV.
         for prefix in ["LEAD", "PRF", "TVS", "ADP", "QST", "GRV"] {
-            for _ in 0..(DAILY_ID_RESERVATIONS_PER_PREFIX / 5) {
+            for _ in 0..5 {
                 assert!(reserve_ids(&ctx, 5501, json!({ "prefix": prefix, "count": 5 }).as_object().unwrap(), "r-id").is_ok());
             }
             let err = reserve_ids(&ctx, 5501, json!({ "prefix": prefix, "count": 1 }).as_object().unwrap(), "r-id-over").unwrap_err();

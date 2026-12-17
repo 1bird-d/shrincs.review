@@ -1,13 +1,13 @@
 //! MCP tools for shrincs.review (ADR 0029). Read-only: no tool here writes anything, anywhere.
 //! Input is validated strictly against each tool's JSON schema (unknown properties rejected); output is JSON text,
 //! size-capped and paginated. Names, descriptions and schemas are in listing.json, written from the TypeScript lists.
-use super::{corpus::{Corpus, ENTRY_KINDS, Entry, Live, MAX_QUERY_TOKENS, Prepared, corpus, pin_of, question_tasks, target_of}, related_records::rank_related_records, views::{brief, full}};
+use super::{corpus::{Corpus, ENTRY_KINDS, Entry, Live, MAX_QUERY_TOKENS, Prepared, corpus, identifier_query, pin_of, question_tasks, target_of}, related_records::rank_related_records, views::{brief, full}};
 use crate::checker::loader::read_content;
 use crate::mirror_feedback::{mirror_learning_index, mirror_view_for_finding};
 use crate::{
     bugreport::OBJECT_PROTOTYPE,
     checker::{
-        envelope::{envelope, new_boundary}, finding_scope::{FindingScopeOpts, check_finding_record_scope}, finding_web::{FindingWebOptions, LineageTreeNode, SyntheticTask, build_finding_web, lineage_tree, synthetic_task_lineage_tree},
+        envelope::{envelope, new_boundary}, finding_scope::{FindingScopeOpts, check_finding_record_scope}, finding_web::{FindingWebOptions, LineageTreeNode, SyntheticTask, build_finding_web_with_index, lineage_tree, synthetic_task_lineage_tree},
         follow_ups::{check_follow_up_task_bounds, follow_up_policy, follow_up_task_bounds, normalise_text},
         frontmatter::parse_front_matter_marked, ids::{is_url, node_type, type_of_id}, issues::{Issue, Level, err, flag},
         knowledge_web::{TopicCluster, compare_source_pin, is_current_topic, research_source_preview}, links::link_allowed, lint_content::lint_content, lint_quotes::lint_quotes, locus::strip_pin,
@@ -259,8 +259,8 @@ fn search(ctx: &Ctx, a: &Object, boundary: &str) -> ToolResult<Value> {
     let raw = js::trim(a["query"].as_str().unwrap_or(""));
     let words = tokens(raw);
     let names_id = raw.split_once('-').is_some_and(|(prefix, _)| !prefix.is_empty() && prefix.bytes().all(|b| b.is_ascii_alphabetic()));
-    if words.is_empty() && !names_id {
-        return refuse("query: needs at least one word of three or more characters, or a record ID");
+    if words.is_empty() && !names_id && identifier_query(raw).is_none() {
+        return refuse("query: needs at least one word of three or more characters, a record ID, or an identifier/symbol");
     }
     let kinds = list(a, "kinds");
     let fits = |e: &Live| {
@@ -1256,7 +1256,8 @@ fn finding_web(ctx: &Ctx, a: &Object, boundary: &str) -> ToolResult<Value> {
         include_in_review: a.get("include_in_review") == Some(&Value::Bool(true)), max_findings: number(a, "max_findings"), max_invariants: number(a, "max_invariants"),
         max_open_questions: number(a, "max_open_questions"), site_origin: &ctx.config.site_origin, resolve_question_tasks: Some(&tasks),
     };
-    let mut web = build_finding_web(ctx, &corpus(ctx)?.atlas, opts, boundary).map_err(ToolError::InvalidParams)?;
+    let c = corpus(ctx)?;
+    let mut web = build_finding_web_with_index(ctx, &c.atlas, &c.finding_web_index(), opts, boundary).map_err(ToolError::InvalidParams)?;
     let learning = mirror_learning_index(ctx)?;
     for f in web.get_mut("findings").and_then(Value::as_array_mut).into_iter().flatten() {
         if let Some(said) = f["id"].as_str().and_then(|id| learning.by_finding.get(id)) {
@@ -1307,16 +1308,21 @@ fn lineage_tree_tool(ctx: &Ctx, a: &Object, boundary: &str) -> ToolResult<Value>
         if let Some(origin) = &r.misalignment_origin {
             out["misalignment_origin"] = origin.clone();
         }
-        with(out.as_object().cloned().unwrap_or_default(), json!({
+        let mut out = with(out.as_object().cloned().unwrap_or_default(), json!({
             "title": title(r), "matching_topics": tree.matching_topics, "ancestors": nodes(&tree.ancestors), "descendants": nodes(&tree.descendants),
-        }))
+        }));
+        if !tree.siblings.is_empty() {
+            out["siblings"] = json!(nodes(&tree.siblings));
+        }
+        out
     };
     let fits = |v: &Value| js::byte_len(&js::stringify(v)) <= MAX_RESULT_BYTES;
     let full = build(depth);
     if fits(&full) {
         return Ok(full);
     }
-    let nodes_count = |v: &Value| 1 + count_nodes(v["ancestors"].as_array().map_or(&[][..], Vec::as_slice)) + count_nodes(v["descendants"].as_array().map_or(&[][..], Vec::as_slice));
+    let nodes_count = |v: &Value| 1 + count_nodes(v["ancestors"].as_array().map_or(&[][..], Vec::as_slice)) + count_nodes(v["descendants"].as_array().map_or(&[][..], Vec::as_slice))
+        + count_nodes(v["siblings"].as_array().map_or(&[][..], Vec::as_slice));
     let total_nodes = nodes_count(&full);
     for effective in (0..depth).rev() {
         let view = build(effective);
