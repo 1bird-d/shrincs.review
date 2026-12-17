@@ -403,6 +403,8 @@ export function streamChecksWhileLoading(pins: PinFrontMatter[], policy: Policy)
 export interface ValidateOptions {
   /** Strict prior-work checks: all paths by default (gate), changed paths for presubmit, empty for a snapshot. */
   citationSubmissionPaths?: ReadonlySet<string>;
+  /** Server/submission UTC date (`YYYY-MM-DD`) so newly submitted records cannot backdate `created` past prior work (#55940). */
+  submissionDate?: string;
   implementerContext?: ImplementerContextIndex;
   /** Live effective tiers from the Task API (person id → Tier), overriding the governance-only fallback (issue 2890). */
   tiers?: ReadonlyMap<number, Tier>;
@@ -592,7 +594,7 @@ export function validateContent(repo: RepoContent, policy: Policy, opts: Validat
   report(`checking knowledge web (${repo.nodes.length} nodes)`);
   issues.push(...validateKnowledgeWeb(repo, policy, streamOpts));
   report("checking prior-work citations");
-  issues.push(...checkPriorWorkCitations(repo, opts.prechecked, opts.citationSubmissionPaths));
+  issues.push(...checkPriorWorkCitations(repo, opts.prechecked, opts.citationSubmissionPaths, opts.submissionDate));
   return issues;
 }
 
@@ -646,18 +648,26 @@ export function checkPriorWorkCitations(
   repo: RepoContent,
   prechecked?: WeakMap<RecordFile<unknown>, PrecheckedRecord>,
   submissionPaths?: ReadonlySet<string>,
+  submissionDate?: string,
 ): Issue[] {
+  const effectiveSubmissionDay = submissionDate && /^\d{4}-\d{2}-\d{2}/.test(submissionDate) ? submissionDate.slice(0, 10) : undefined;
+  const effectiveCreatedFor = (path: string, created: unknown): unknown => {
+    if (!effectiveSubmissionDay) return created;
+    if (submissionPaths !== undefined && !submissionPaths.has(path)) return created;
+    const raw = typeof created === "string" ? created.slice(0, 10) : "";
+    return !raw || effectiveSubmissionDay > raw ? effectiveSubmissionDay : created;
+  };
   const candidates: { kind: "finding" | "graveyard"; rec: RecordFile<unknown> }[] = [];
   for (const b of repo.findings) {
     if (b.withdrawal) continue;
     const d = b.finding.data as unknown as Record<string, unknown>;
     const ag = d.agent && typeof d.agent === "object" && !Array.isArray(d.agent) ? (d.agent as { protocol_version?: unknown }) : undefined;
-    if (requiresPriorWorkCitation(ag, d.created)) candidates.push({ kind: "finding", rec: b.finding });
+    if (requiresPriorWorkCitation(ag, effectiveCreatedFor(b.finding.path, d.created))) candidates.push({ kind: "finding", rec: b.finding });
   }
   for (const g of repo.graveyard) {
     const d = g.data as unknown as Record<string, unknown>;
     const ag = d.agent && typeof d.agent === "object" && !Array.isArray(d.agent) ? (d.agent as { protocol_version?: unknown }) : undefined;
-    if (requiresPriorWorkCitation(ag, d.created)) candidates.push({ kind: "graveyard", rec: g });
+    if (requiresPriorWorkCitation(ag, effectiveCreatedFor(g.path, d.created))) candidates.push({ kind: "graveyard", rec: g });
   }
   if (candidates.length === 0) return [];
 
@@ -720,6 +730,9 @@ export function checkPriorWorkCitations(
     const recLease = typeof d.lease === "string" && d.lease ? d.lease : null;
     const leaseSeq = citationLeaseSequence(recLease);
     const snapshot = submissionPaths !== undefined && !submissionPaths.has(rec.path);
+    const effectiveDate = !snapshot && effectiveSubmissionDay && (!recDate || effectiveSubmissionDay > recDate)
+      ? effectiveSubmissionDay
+      : recDate;
 
     // Fast path: if the record already cites any non-self, non-same-lease indexed record on any of its anchors,
     // no error or flag can be emitted — skip scanning the anchor lists completely.
@@ -750,7 +763,7 @@ export function checkPriorWorkCitations(
         if (e.id === id) continue;
         if (recLease && e.lease === recLease) continue;
         if (e.kind !== "finding" && e.kind !== "graveyard") continue;
-        const isOlderDay = Boolean(e.date && recDate && e.date < recDate);
+        const isOlderDay = Boolean(e.date && effectiveDate && e.date < effectiveDate);
         // A later lease can arrive with yesterday's local date. In a combined train tree that
         // must not retroactively block an earlier lease. The PR gate checks changed paths
         // in submission mode, where an older date still counts regardless of lease order.
@@ -762,7 +775,7 @@ export function checkPriorWorkCitations(
             if (priorOlderDayIds.length >= 5) break outerScan;
           }
         } else if (priorOlderDayIds.length === 0 && ambiguousPriorIds.length < 5) {
-          const isSameDayEarlierSeq = Boolean(e.date && recDate && e.date === recDate) && e.prefix === recPrefix && e.seq < recSeq;
+          const isSameDayEarlierSeq = Boolean(e.date && effectiveDate && e.date === effectiveDate) && e.prefix === recPrefix && e.seq < recSeq;
           if ((isOlderDay || isSameDayEarlierSeq) && !ambiguousPriorIds.includes(e.id)) {
             ambiguousPriorIds.push(e.id);
             firstAmbiguousAnchor ??= a;

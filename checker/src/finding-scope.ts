@@ -297,8 +297,9 @@ export function checkFindingRecordScope(
       if (rpcViolation) break;
     }
   }
-  if (rpcViolation && !opts.amendment) {
-    issues.push(err(filePath, "finding.out-of-scope-rpc", rpcViolation));
+  const rpcEmitted = Boolean(rpcViolation) && !opts.amendment;
+  if (rpcEmitted) {
+    issues.push(err(filePath, "finding.out-of-scope-rpc", rpcViolation!));
   }
 
   // Rule B2: Require verified SHRINCS/P2MR upgrade/modified paths on `net-node` (`bitcoin-dev`) with NO prose keyword bypass.
@@ -307,7 +308,11 @@ export function checkFindingRecordScope(
   const targetsNetNode = targets.some((t) => NET_NODE_REF_RE.test(t));
   const coreLibraryKeys = resolveCoreLibraryPinKeys(opts.policy);
   const targetsCoreLibrary = targets.some((t) => isCoreLibraryTarget(t, coreLibraryKeys));
-  if (referencesNetNode && (targetsNetNode || !targetsCoreLibrary)) {
+  // A core-library finding may cite the node, or pin a node file beside its library pins. One whose pins are all node
+  // pins is a node finding, whatever target it names.
+  const pinsOnlyNetNode =
+    concretePins.length > 0 && concretePins.every((p) => typeof p.pin === "string" && NET_NODE_PIN_ID_RE.test(p.pin));
+  if (referencesNetNode && (targetsNetNode || pinsOnlyNetNode || !targetsCoreLibrary)) {
     const netNodePins = concretePins.filter((p) => !p.pin || NET_NODE_PIN_ID_RE.test(p.pin));
     const hasDedicatedUpgradePin = netNodePins.some((p) => PINNED_SHRINCS_UPGRADE_PATH_RE.test(normalizePinPath(p.path)));
     const hasModifiedCorePin = netNodePins.some((p) => {
@@ -329,7 +334,7 @@ export function checkFindingRecordScope(
     // (When pins are empty on a genuine SHRINCS claim, `finding.pin-required` already blocks it cleanly;
     // when an RPC violation already explains the only pinned RPC path, avoid duplicating generic-node if nexus holds.)
     const onlyRpcPins = netNodePins.length > 0 && netNodePins.every((p) => ANY_RPC_PIN_PATH_RE.test(normalizePinPath(p.path)));
-    if (!passesNetNodeScope && !(rpcViolation && onlyRpcPins && hasUpgradeNexus) && (concretePins.length > 0 || !hasUpgradeNexus)) {
+    if (!passesNetNodeScope && !(rpcEmitted && onlyRpcPins && hasUpgradeNexus) && (concretePins.length > 0 || !hasUpgradeNexus)) {
       issues.push(
         err(
           filePath,
@@ -419,17 +424,37 @@ export function isQtOrGenericNodeOutOfScope(
   return checkFindingRecordScope("<finding>", data, opts).length > 0;
 }
 
+/** The new-file rules an amendment may keep failing when the base copy of the finding already failed them. */
+const KEPT_BY_AMENDMENT: ReadonlySet<string> = new Set([
+  "finding.pin-required",
+  "finding.out-of-scope-rpc",
+  "finding.out-of-scope-excluded-pin",
+]);
+
+/** The scope rules the base copy of a finding fails when read as a new file; `undefined` when there is no readable base copy. */
+function scopeRulesOfBase(path: string, baseText: string | undefined, policy: Policy, branch?: BranchInfo): Set<string> | undefined {
+  if (baseText === undefined) return undefined;
+  try {
+    const base = parseFrontMatter(baseText, path);
+    return new Set(checkFindingRecordScope(path, base.data, { branch, body: base.body, policy }).map((i) => i.rule));
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * PR-level mission-scope check for added or modified `findings/FND-<id>/finding.md` files and the Qt/GUI rule on
  * `graveyard/GRV-<id>.md` records.
  * Rules 0 (pins required), B1 (RPC paths), C (excluded pins) and U1 (unsolicited informational) apply to new files only: a `modified` finding is already on the base branch.
+ * With `baseContents`, a `modified` finding keeps what its base copy already had under rules 0, B1 and C, but may not
+ * introduce it: a finding that passed those rules when it was added cannot be amended out of them.
  * Maintainer PRs (`m/<slug>`) bypass this check; malformed front matter is left to schema validation.
  */
 export function checkFindingMissionScope(
   contents: Record<string, string>,
   files: PrFile[],
   policy: Policy,
-  opts: { branch?: BranchInfo } = {},
+  opts: { branch?: BranchInfo; baseContents?: Record<string, string> } = {},
 ): Issue[] {
   if (opts.branch?.kind === "maintainer") return [];
   const out: Issue[] = [];
@@ -447,9 +472,19 @@ export function checkFindingMissionScope(
     } catch {
       continue;
     }
-    out.push(...checkFindingRecordScope(f.path, parsed.data, {
-      branch: opts.branch, body: parsed.body, policy, amendment: f.status === "modified",
-    }));
+    const baseRules = isFinding && f.status === "modified" ? scopeRulesOfBase(f.path, opts.baseContents?.[f.path], policy, opts.branch) : undefined;
+    if (baseRules === undefined) {
+      out.push(...checkFindingRecordScope(f.path, parsed.data, {
+        branch: opts.branch, body: parsed.body, policy, amendment: f.status === "modified",
+      }));
+      continue;
+    }
+    for (const issue of checkFindingRecordScope(f.path, parsed.data, { branch: opts.branch, body: parsed.body, policy })) {
+      // Lowering a merged finding to informational stays allowed, as before.
+      if (issue.rule === "finding.unsolicited-aux-informational") continue;
+      if (KEPT_BY_AMENDMENT.has(issue.rule) && baseRules.has(issue.rule)) continue;
+      out.push(issue);
+    }
   }
   return out;
 }

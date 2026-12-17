@@ -54,11 +54,13 @@ async function runValidate(root: string, args: string[], flags: Set<string>, sha
       `loaded ${repo.tasks.length} tasks, ${repo.findings.length} findings, ${repo.nodes.length} nodes; running validation checks`,
       true,
     );
+    const isPresubmitValidate = flags.has("--validate");
     issues.push(
       ...validateContent(repo, policy, {
-        citationSubmissionPaths: new Set(flags.has("--validate")
+        citationSubmissionPaths: new Set(isPresubmitValidate
           ? changedRepoPaths(root, args.find((a) => a.startsWith("--base="))?.slice("--base=".length))
           : []),
+        ...(isPresubmitValidate ? { submissionDate: new Date().toISOString().slice(0, 10) } : {}),
         implementerContext,
         prechecked,
         pinIssuesByPath,

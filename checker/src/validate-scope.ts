@@ -60,23 +60,42 @@ function gitRefExists(root: string, ref: string): boolean {
   return runGit(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]).ok;
 }
 
+function refDistance(root: string, ref: string): number | undefined {
+  if (!gitRefExists(root, ref)) return undefined;
+  const mb = runGit(root, ["merge-base", ref, "HEAD"]);
+  if (!mb.ok) return undefined;
+  const cnt = runGit(root, ["rev-list", "--count", `${mb.stdout.trim()}..HEAD`]);
+  if (!cnt.ok) return undefined;
+  const n = Number(cnt.stdout.trim());
+  return Number.isFinite(n) ? n : undefined;
+}
+
 /**
  * Paths changed in a git checkout: committed, staged and unstaged changes since the merge base with `base` (default
- * origin/main, then main, then HEAD), plus untracked files. Deleted paths are included; issues never point at them.
+ * the closer of origin/main and upstream/main, then main, then HEAD), plus untracked files. Deleted paths are included;
+ * issues never point at them.
  */
 export function changedRepoPaths(root: string, base?: string): string[] {
   let selectedBase: string;
   if (base !== undefined) {
     if (!gitRefExists(root, base)) throw new ValidateScopeUsageError(`--changed cannot find git ref ${base}`);
     selectedBase = base;
-  } else if (gitRefExists(root, "origin/main")) {
-    selectedBase = "origin/main";
-  } else if (gitRefExists(root, "main")) {
-    selectedBase = "main";
-  } else if (gitRefExists(root, "HEAD")) {
-    selectedBase = "HEAD";
   } else {
-    throw new ValidateScopeUsageError("--changed needs a git checkout with at least one commit");
+    const originDist = refDistance(root, "origin/main");
+    const upstreamDist = refDistance(root, "upstream/main");
+    if (originDist !== undefined && upstreamDist !== undefined) {
+      selectedBase = upstreamDist < originDist ? "upstream/main" : "origin/main";
+    } else if (originDist !== undefined) {
+      selectedBase = "origin/main";
+    } else if (upstreamDist !== undefined) {
+      selectedBase = "upstream/main";
+    } else if (gitRefExists(root, "main")) {
+      selectedBase = "main";
+    } else if (gitRefExists(root, "HEAD")) {
+      selectedBase = "HEAD";
+    } else {
+      throw new ValidateScopeUsageError("--changed needs a git checkout with at least one commit");
+    }
   }
   const mergeBase = runGit(root, ["merge-base", selectedBase, "HEAD"]);
   if (!mergeBase.ok) {

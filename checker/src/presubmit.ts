@@ -120,24 +120,89 @@ export interface PresubmitGitOptions {
   progress?: ProgressReporter;
 }
 
+function gitOptional(root: string, args: string[]): string | undefined {
+  const r = spawnSync("git", args, { cwd: root, maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) return undefined;
+  return r.stdout.toString("utf8");
+}
+
+function refCommitDistance(root: string, ref: string, head: string): { mergeBase: string; count: number } | undefined {
+  if (gitOptional(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]) === undefined) return undefined;
+  const mb = gitOptional(root, ["merge-base", ref, head])?.trim();
+  if (!mb) return undefined;
+  const countRaw = gitOptional(root, ["rev-list", "--count", `${mb}..${head}`])?.trim();
+  const count = countRaw ? Number(countRaw) : NaN;
+  if (!Number.isFinite(count)) return undefined;
+  return { mergeBase: mb, count };
+}
+
+/** Parse the output of `git log --reverse --format=%H%x00%B%x1e <range>` into `CommitInput[]` (#54206). */
+export function parseBatchedGitLog(raw: string): CommitInput[] {
+  const commits: CommitInput[] = [];
+  for (const record of raw.split("\x1e")) {
+    const trimmed = record.replace(/^\n+/, "");
+    if (!trimmed) continue;
+    const sep = trimmed.indexOf("\x00");
+    if (sep <= 0) continue;
+    const sha = trimmed.slice(0, sep).trim();
+    const message = trimmed.slice(sep + 1);
+    if (sha) commits.push({ sha, message });
+  }
+  return commits;
+}
+
+const DEFAULT_BASE_MAX_COMMITS = 200;
+
 /** Read the branch from git at `root` and run `presubmit` on it. */
 export function presubmitFromGit(o: PresubmitGitOptions, policy: Policy): PresubmitResult {
   // The commits and files are always those of the checked-out commit; `branch` only says what the PR's head branch
   // will be called.
   o.progress?.phase("reading branch and merge base");
   const branch = o.branch ?? git(o.root, ["rev-parse", "--abbrev-ref", "HEAD"]).toString("utf8").trim();
-  const base = o.base ?? "origin/main";
   const head = "HEAD";
+  let base: string;
   let mergeBase: string;
-  try {
-    mergeBase = git(o.root, ["merge-base", base, head]).toString("utf8").trim();
-  } catch (e) {
-    throw new PresubmitUsageError(`cannot compare the checked-out commit with ${base} (${(e as Error).message}); fetch main first or pass --base=<ref>`);
+  if (o.base !== undefined) {
+    base = o.base;
+    try {
+      mergeBase = git(o.root, ["merge-base", base, head]).toString("utf8").trim();
+    } catch (e) {
+      throw new PresubmitUsageError(`cannot compare the checked-out commit with ${base} (${(e as Error).message}); fetch main first or pass --base=<ref>`);
+    }
+  } else {
+    const origin = refCommitDistance(o.root, "origin/main", head);
+    const upstream = refCommitDistance(o.root, "upstream/main", head);
+    let selected: { ref: string; mergeBase: string; count: number } | undefined;
+    if (origin && upstream) {
+      if (upstream.count < origin.count) {
+        selected = { ref: "upstream/main", ...upstream };
+        o.progress?.phase(
+          `default base origin/main is ${origin.count} commit(s) behind HEAD; using closer upstream/main (${upstream.count} commit(s))`,
+          true,
+        );
+      } else {
+        selected = { ref: "origin/main", ...origin };
+      }
+    } else if (origin) {
+      selected = { ref: "origin/main", ...origin };
+    } else if (upstream) {
+      selected = { ref: "upstream/main", ...upstream };
+    }
+    if (!selected) {
+      throw new PresubmitUsageError("cannot compare the checked-out commit with origin/main or upstream/main; fetch main first or pass --base=<ref>");
+    }
+    if (selected.count > DEFAULT_BASE_MAX_COMMITS) {
+      throw new PresubmitUsageError(
+        `default base ${selected.ref} is ${selected.count} commits behind HEAD (> ${DEFAULT_BASE_MAX_COMMITS}); fetch upstream/main or pass --base=upstream/main`,
+      );
+    }
+    base = selected.ref;
+    mergeBase = selected.mergeBase;
   }
   if (o.kind !== undefined && !(TASK_KINDS as readonly string[]).includes(o.kind)) throw new PresubmitUsageError(`unknown task kind ${o.kind}`);
-  o.progress?.phase("reading commits");
-  const shas = git(o.root, ["rev-list", "--reverse", `${mergeBase}..${head}`]).toString("utf8").split("\n").filter(Boolean);
-  const commits = shas.map((sha) => ({ sha, message: git(o.root, ["log", "-1", "--format=%B", sha]).toString("utf8") }));
+  o.progress?.phase(`reading commits against ${base}`);
+  const logRaw = git(o.root, ["log", "--reverse", "--format=%H%x00%B%x1e", `${mergeBase}..${head}`]).toString("utf8");
+  const commits = parseBatchedGitLog(logRaw);
   const { files, contents } = changedFiles(o.root, mergeBase, head, o.progress);
   o.progress?.phase(`checking pull request rules (${commits.length} commit(s), ${files.length} file(s))`);
   return presubmit({ branch, title: o.title, body: o.body, commits, files, contents, taskKind: (o.kind as TaskKind | undefined) ?? taskKindOf(o.root, branch) }, policy);

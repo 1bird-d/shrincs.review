@@ -38,8 +38,10 @@ const bunYamlParse: ((s: string) => unknown) | undefined =
     ? bunGlobal.YAML.parse
     : undefined;
 
-// Reusable flat buffer for zero-allocation duplicate-key checking: triples of (indent, keyStart, keyEnd).
-let keySlots = new Int32Array(3 * 512);
+// Reusable flat buffer for zero-allocation duplicate-key and value-state checking:
+// 4-tuples of (indent, keyStart, keyEnd, hasValue).
+const SLOT_STRIDE = 4;
+let keySlots = new Int32Array(SLOT_STRIDE * 512);
 function ensureKeySlots(need: number): void {
   if (need <= keySlots.length) return;
   const next = new Int32Array(Math.max(need, keySlots.length * 2));
@@ -148,7 +150,9 @@ function isSafeJsonFlowValue(s: string, start: number, end: number): boolean {
       while (k < end) {
         skipWs();
         const key = readJsonString();
-        if (key === null || keys.has(key)) return false;
+        // Reject YAML 1.1 merge key `<<` (including JSON-escaped `\u003c\u003c`): Bun.YAML.parse expands it
+        // and silently drops non-mapping arrays under `<<`, diverging from YAML 1.2 core schema (#60129).
+        if (key === null || key === "<<" || keys.has(key)) return false;
         keys.add(key);
         skipWs();
         if (k >= end || s.charCodeAt(k) !== 58) return false; // ':'
@@ -250,7 +254,9 @@ function isSafeValueSpan(s: string, start: number, end: number): boolean {
       bracketDepth--;
       continue;
     }
-    if (bracketDepth > 0 && ch === 58) return false; // ':' inside [...] could be a flow mapping [a: 1]
+    if (ch === 58 && (bracketDepth > 0 || k + 1 === end || s.charCodeAt(k + 1) === 32 || s.charCodeAt(k + 1) === 9)) {
+      return false; // ':' inside [...] or unquoted ':' followed by whitespace/EOL (nested/malformed mapping, #60129)
+    }
   }
   return !inSingle && !inDouble && bracketDepth === 0;
 }
@@ -264,7 +270,7 @@ function isSafeValueSpan(s: string, start: number, end: number): boolean {
 function isSafeForBunYaml(yamlText: string): boolean {
   if (yamlText.includes("\r")) return false;
   const len = yamlText.length;
-  let slotCount = 0; // number of (indent, k0, k1) triples currently on the active mapping stack
+  let slotCount = 0; // number of (indent, k0, k1, hasValue) 4-tuples currently on the active mapping stack
   let blockScalarIndent = -1;
   let lineStart = 0;
 
@@ -291,7 +297,9 @@ function isSafeForBunYaml(yamlText: string): boolean {
     // Sequence item: `-` or `- ...`
     if (first === 45 && (p + 1 === lineEnd || yamlText.charCodeAt(p + 1) === 32)) {
       // Pop only deeper mappings (> indent); sibling mapping keys at `indent` remain active in the parent mapping.
-      while (slotCount > 0 && keySlots[(slotCount - 1) * 3]! > indent) slotCount--;
+      while (slotCount > 0 && keySlots[(slotCount - 1) * SLOT_STRIDE]! > indent) slotCount--;
+      // A sequence item must belong to an active mapping key that does not already have a scalar or mapping value (#60129).
+      if (slotCount === 0 || keySlots[(slotCount - 1) * SLOT_STRIDE + 3]! !== 0) return false;
       let q = p + 2;
       while (q < lineEnd && (yamlText.charCodeAt(q) === 32 || yamlText.charCodeAt(q) === 9)) q++;
       if (q < lineEnd) {
@@ -305,14 +313,17 @@ function isSafeForBunYaml(yamlText: string): boolean {
           while (v0 < lineEnd && (yamlText.charCodeAt(v0) === 32 || yamlText.charCodeAt(v0) === 9)) v0++;
           let v1 = lineEnd;
           while (v1 > v0 && (yamlText.charCodeAt(v1 - 1) === 32 || yamlText.charCodeAt(v1 - 1) === 9)) v1--;
-          if (v0 < v1) {
+          let hasInlineValue = 0;
+          if (v0 < v1 && yamlText.charCodeAt(v0) !== 35) {
             if (!isSafeValueSpan(yamlText, v0, v1)) return false;
             if (isBlockScalarIndicator(yamlText, v0, v1)) blockScalarIndent = itemIndent;
+            hasInlineValue = 1;
           }
-          ensureKeySlots((slotCount + 1) * 3);
-          keySlots[slotCount * 3] = itemIndent;
-          keySlots[slotCount * 3 + 1] = q;
-          keySlots[slotCount * 3 + 2] = colon;
+          ensureKeySlots((slotCount + 1) * SLOT_STRIDE);
+          keySlots[slotCount * SLOT_STRIDE] = itemIndent;
+          keySlots[slotCount * SLOT_STRIDE + 1] = q;
+          keySlots[slotCount * SLOT_STRIDE + 2] = colon;
+          keySlots[slotCount * SLOT_STRIDE + 3] = hasInlineValue;
           slotCount++;
         } else if (!isSafeValueSpan(yamlText, q, lineEnd)) {
           return false;
@@ -328,25 +339,32 @@ function isSafeForBunYaml(yamlText: string): boolean {
     if (!isSafePlainKey(yamlText, p, colon)) return false;
 
     // Pop any deeper mappings
-    while (slotCount > 0 && keySlots[(slotCount - 1) * 3]! > indent) slotCount--;
-    // Check for duplicate key at this exact indent level (walk backwards while indent matches)
-    for (let s = slotCount - 1; s >= 0 && keySlots[s * 3]! === indent; s--) {
-      if (keysEqual(yamlText, keySlots[s * 3 + 1]!, keySlots[s * 3 + 2]!, p, colon)) return false;
+    while (slotCount > 0 && keySlots[(slotCount - 1) * SLOT_STRIDE]! > indent) slotCount--;
+    // If this mapping key is nested inside a parent mapping key, that parent now holds a mapping (not a sequence).
+    if (slotCount > 0 && keySlots[(slotCount - 1) * SLOT_STRIDE]! < indent) {
+      keySlots[(slotCount - 1) * SLOT_STRIDE + 3] = 1;
     }
-    ensureKeySlots((slotCount + 1) * 3);
-    keySlots[slotCount * 3] = indent;
-    keySlots[slotCount * 3 + 1] = p;
-    keySlots[slotCount * 3 + 2] = colon;
-    slotCount++;
+    // Check for duplicate key at this exact indent level (walk backwards while indent matches)
+    for (let s = slotCount - 1; s >= 0 && keySlots[s * SLOT_STRIDE]! === indent; s--) {
+      if (keysEqual(yamlText, keySlots[s * SLOT_STRIDE + 1]!, keySlots[s * SLOT_STRIDE + 2]!, p, colon)) return false;
+    }
 
     let v0 = colon + 1;
     while (v0 < lineEnd && (yamlText.charCodeAt(v0) === 32 || yamlText.charCodeAt(v0) === 9)) v0++;
     let v1 = lineEnd;
     while (v1 > v0 && (yamlText.charCodeAt(v1 - 1) === 32 || yamlText.charCodeAt(v1 - 1) === 9)) v1--;
-    if (v0 < v1) {
+    let hasInlineValue = 0;
+    if (v0 < v1 && yamlText.charCodeAt(v0) !== 35) {
       if (!isSafeValueSpan(yamlText, v0, v1)) return false;
       if (isBlockScalarIndicator(yamlText, v0, v1)) blockScalarIndent = indent;
+      hasInlineValue = 1;
     }
+    ensureKeySlots((slotCount + 1) * SLOT_STRIDE);
+    keySlots[slotCount * SLOT_STRIDE] = indent;
+    keySlots[slotCount * SLOT_STRIDE + 1] = p;
+    keySlots[slotCount * SLOT_STRIDE + 2] = colon;
+    keySlots[slotCount * SLOT_STRIDE + 3] = hasInlineValue;
+    slotCount++;
   }
   return true;
 }

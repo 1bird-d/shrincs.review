@@ -358,3 +358,46 @@ describe("lead decisions on pins and SPC roots (integration)", () => {
     expect(checkRequiredLinks(idx, res.links)).toEqual([]);
   });
 });
+
+describe("about -> IMN-NNNNNN implementer focus links (#62816)", () => {
+  it("rejects disallowed source node types and duplicate about -> IMN-NNNNNN links", () => {
+    const prf = node("proofs/registry/PRF-000001.md", common("PRF-000001", "proof", { links: [{ type: "about", target: "IMN-000001" }] }));
+    const con = conRec("a", { links: [{ type: "about", target: "IMN-000001" }] });
+    expect(linkRules([prf]).rules).toEqual(["link.type-mismatch"]);
+    expect(linkRules([con]).rules).toEqual(["link.type-mismatch"]);
+
+    const dupFinding = findingData("FND-000001", {
+      links: [
+        { type: "about", target: "IMN-000001" },
+        { type: "about", target: "IMN-000001" },
+      ],
+    });
+    const repo = emptyRepo({ pins: [pinRec()], findings: [bundle(dupFinding)] });
+    const idx = indexRepo(repo);
+    expect(checkLinks(idx, policy).issues.map((i) => i.rule)).toEqual(["link.duplicate"]);
+  });
+
+  it("counts valid about -> IMN-NNNNNN links toward checkRequiredLinks for findings, tasks, and graveyard records", () => {
+    const f = findingData("FND-000001", { links: [{ type: "about", target: "IMN-000001" }] });
+    const t = rec("tasks/TASK-000001.md", {
+      ...common("TASK-000001", "task"),
+      kind: "lead-research",
+      state: "open",
+      links: [{ type: "about", target: "IMN-000001" }],
+    } as never);
+    const g = rec("graveyard/GRV-000001.md", {
+      ...common("GRV-000001", "graveyard"),
+      kind: "null-result",
+      subject: "IMN-000001",
+      reason_code: "claim-survived",
+      what_was_tried: "x",
+      where_it_broke: "y",
+      links: [{ type: "about", target: "IMN-000001" }],
+    } as never);
+    const repo = emptyRepo({ pins: [pinRec()], findings: [bundle(f)], tasks: [t] as never, graveyard: [g] as never });
+    const idx = indexRepo(repo);
+    const res = checkLinks(idx, policy);
+    expect(res.issues).toEqual([]);
+    expect(checkRequiredLinks(idx, res.links)).toEqual([]);
+  });
+});

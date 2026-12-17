@@ -80,11 +80,24 @@ pub fn check_record_task_binding(branch: &BranchInfo, path: &str, data: &Value) 
     for named in own.into_iter().chain(subject.filter(|_| !is_generated(task))).filter(|n| n != task) {
         out.push(err(path, "record.task-mismatch", format!("this record names task {named}, but the branch is for {task}")));
     }
-    if let Some(branch_lease) = branch.lease.as_deref()
-        && let Some(record_lease) = data.get("lease").and_then(Value::as_str).filter(|s| !s.is_empty())
-        && record_lease != branch_lease
-    {
-        out.push(err(path, "record.lease-mismatch", format!("this record names lease {record_lease}, but the branch is for {branch_lease}")));
+    if let Some(branch_lease) = branch.lease.as_deref() {
+        if let Some(record_lease) = data.get("lease").and_then(Value::as_str).filter(|s| !s.is_empty())
+            && record_lease != branch_lease
+        {
+            out.push(err(path, "record.lease-mismatch", format!("this record names lease {record_lease}, but the branch is for {branch_lease}")));
+        }
+        // #58386: Coverage notes are COV-<lease> / COV-LSE-<lease> (ADR-1001). Bind both filename and front-matter id
+        // to branch.lease so an area-review lease cannot collide with or claim another lease's coverage path.
+        static COV_PATH_LEASE_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^findings/coverage/COV-(?:LSE-)?([0-9]{6,})\.md$").unwrap());
+        static COV_ID_LEASE_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^COV-(?:LSE-)?([0-9]{6,})$").unwrap());
+        let cov_path_lease = COV_PATH_LEASE_RE.captures(path).map(|m| lease_id(&m[1]));
+        let cov_id = data.get("id").and_then(Value::as_str);
+        let cov_id_lease = cov_id.and_then(|id| COV_ID_LEASE_RE.captures(id)).map(|m| lease_id(&m[1]));
+        if let Some(pl) = cov_path_lease.filter(|pl| pl != branch_lease) {
+            out.push(err(path, "record.lease-mismatch", format!("coverage file path {path} names lease {pl}, but the branch is for {branch_lease}")));
+        } else if let Some(il) = cov_id_lease.filter(|il| il != branch_lease) {
+            out.push(err(path, "record.lease-mismatch", format!("coverage record id {} names lease {il}, but the branch is for {branch_lease}", cov_id.unwrap_or(""))));
+        }
     }
     out
 }

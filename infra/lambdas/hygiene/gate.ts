@@ -33,6 +33,8 @@ export interface LeaseVerification {
    * API): the reservation check is skipped then.
    */
   reserved_ids?: string[];
+  /** Targets of the leased task (issue #51238); empty or undefined when the task has no targets or on an older API. */
+  task_targets?: string[];
 }
 
 export interface Approval {
@@ -143,7 +145,7 @@ export const GUARDRAIL_PR_NUMBER_MIN = 24600;
 export const AUTHOR_CHECK_PR_NUMBER_MIN = 31500;
 /** Most authors a new record may list. Existing records list at most 3. */
 export const MAX_RECORD_AUTHORS = 5;
-const RECORD_CREATED_SLACK_MS = 3 * 86_400_000;
+const RECORD_CREATED_SLACK_MS = 2 * 86_400_000;
 /** UTC+14 is the furthest time zone ahead of UTC: a date-only `created` from there is at most this far ahead. */
 const RECORD_CREATED_FUTURE_MS = 14 * 3_600_000;
 /** A date-only withdrawal `created` (midnight UTC) of today stays within this; yesterday's never does. */
@@ -302,7 +304,7 @@ function checkRecordOwnershipAndImmutability(
           out.push({
             path,
             rule: "gate.created-stale",
-            message: "new record created date must be within 3 days of submission",
+            message: "new record created date must be within 2 days of submission",
             level: "error",
           });
         } else if (createdMs > nowMs + RECORD_CREATED_FUTURE_MS) {
@@ -402,8 +404,18 @@ function checkRecordOwnershipAndImmutability(
               message: "a finding can only be amended before it has reviews, decisions or a withdrawal",
               level: "error",
             });
+          } else if (kind === "amendment" && Number(baseData.review_round ?? 1) >= 2) {
+            // Protocol 6.2 / ADR-1002: a finding may be amended once (review_round 1 -> 2).
+            out.push({
+              path: fndPath,
+              rule: "gate.amendment-already-amended",
+              message: "a finding may only be amended once (review_round is already >= 2)",
+              level: "error",
+            });
           } else if (kind === "amendment" && input.contents[fndPath] !== undefined) {
             const headData = parseFrontMatter(input.contents[fndPath]!, fndPath).data;
+            const baseRound = Number(baseData.review_round ?? 1);
+            const headRound = Number(headData.review_round ?? 1);
             if (
               headData.id !== baseData.id ||
               String(headData.created ?? "") !== String(baseData.created ?? "") ||
@@ -411,12 +423,13 @@ function checkRecordOwnershipAndImmutability(
               JSON.stringify(headData.co_finder_shares ?? null) !== JSON.stringify(baseData.co_finder_shares ?? null) ||
               // `task` and `lease` tie the finding to the work it answers (follow-up credit, answered tasks).
               String(headData.task ?? "") !== String(baseData.task ?? "") ||
-              String(headData.lease ?? "") !== String(baseData.lease ?? "")
+              String(headData.lease ?? "") !== String(baseData.lease ?? "") ||
+              (Number.isFinite(baseRound) && Number.isFinite(headRound) && headRound < baseRound)
             ) {
               out.push({
                 path: fndPath,
                 rule: "gate.immutable-metadata",
-                message: "amendments may not alter finding id, created date, authors, co_finder_shares, task or lease",
+                message: "amendments may not alter finding id, created date, authors, co_finder_shares, task, lease or lower review_round",
                 level: "error",
               });
             }
@@ -450,6 +463,19 @@ function checkRecordOwnershipAndImmutability(
             path: f.path,
             rule: "gate.immutable-metadata",
             message: "modified records may not alter id, created date, or authors",
+            level: "error",
+          });
+        }
+        // `task`, `lease` and a `subject` that names a task say which leased work a graveyard record answers. A new
+        // record's values are tied to its branch (record.task-mismatch, record.lease-mismatch) and the Task API reads
+        // them from the merged file, so a merged record keeps them, also when its own author edits it (#58180).
+        const answers = (d: Record<string, unknown>) =>
+          JSON.stringify([d.task ?? null, d.lease ?? null, /^TASK-/.test(String(d.subject ?? "")) ? d.subject : null]);
+        if (f.path.startsWith("graveyard/") && answers(headData) !== answers(baseData)) {
+          out.push({
+            path: f.path,
+            rule: "gate.immutable-metadata",
+            message: "modified graveyard records may not alter task, lease, or a subject that names a task",
             level: "error",
           });
         }
@@ -540,7 +566,7 @@ export function evaluateGate(input: GateInput, policy: Policy): GateDecision {
   const r = checkPr(
     {
       branch: input.pr.branch, title: input.pr.title, body: input.pr.body, commits: input.commits, files: input.files,
-      form: input.form, taskKind: input.lease.task_kind, taskSubject: input.lease.task_subject, taskKindUnverified: input.lease.status === "unreachable",
+      form: input.form, taskKind: input.lease.task_kind, taskSubject: input.lease.task_subject, taskTargets: input.lease.task_targets, taskKindUnverified: input.lease.status === "unreachable",
       filesIncomplete: input.filesIncomplete, contents: input.contents,
     },
     policy,
@@ -550,7 +576,7 @@ export function evaluateGate(input: GateInput, policy: Policy): GateDecision {
     ...r.issues,
     ...checkFollowUpCap(input.contents, policy),
     ...checkFollowUpCreated(input.contents, input.files, input.now ?? new Date().toISOString()),
-    ...checkFindingMissionScope(input.contents, input.files, policy, { branch: r.branch }),
+    ...checkFindingMissionScope(input.contents, input.files, policy, { branch: r.branch, baseContents: input.baseContents }),
     ...bugCreditChanges(input),
     ...input.treeIssues,
   ].filter((i) => i.level === "error");

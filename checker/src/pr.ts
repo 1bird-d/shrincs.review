@@ -406,6 +406,21 @@ const FINDING_CONTENT_GLOBS = new Set(["findings/FND-*/finding.md", "findings/FN
 /** Subject pattern of a 4th-pass implementer symposium synthesis task (`IMN-NNNNNN#focus-synthesis`). */
 const FOCUS_SYNTHESIS_SUBJECT_RE = /^(IMN-\d{6,})#focus-synthesis$/;
 
+/** Protocol 6.1: per-PR cardinality limits on newly added deliverables for non-maintainer record PRs (#51238). */
+const DELIVERABLE_CAPS: ReadonlyArray<{
+  kinds?: ReadonlySet<string>;
+  pattern: RegExp;
+  max: number;
+  label: string;
+}> = [
+  { kinds: new Set(["lead-research", "refute-attempt"]), pattern: /^graveyard\/GRV-[^/]+\.md$/, max: 1, label: "graveyard record" },
+  { kinds: new Set(["area-review"]), pattern: /^findings\/coverage\/COV-[^/]+\.md$/, max: 1, label: "coverage note" },
+  { pattern: /^findings\/FND-[^/]+\/finding\.md$/, max: 1, label: "finding" },
+  { kinds: new Set(["finding-review", "reproduce", "object-review", "statement-check"]), pattern: /^(?:findings\/FND-[^/]+\/)?reviews\/REV-[^/]+\.md$/, max: 1, label: "review" },
+  { kinds: new Set(["explainer-module"]), pattern: /^explainer\/modules\/EXP-[^/]+\.md$/, max: 1, label: "explainer module" },
+  { kinds: new Set(["graph-curation"]), pattern: /^graph\/.+\.md$/, max: 10, label: "graph node" },
+];
+
 export function checkPaths(
   kind: string, files: PrFile[], policy: Policy, ids: { finding?: string; review?: string; deliverable?: boolean; taskSubject?: string } = {},
 ): Issue[] {
@@ -433,6 +448,22 @@ export function checkPaths(
       ADD_ONLY_RECORD_PREFIXES.some((p) => f.path.startsWith(p))
     ) {
       out.push(err(f.path, "paths.immutable", "existing finding, review, decision and dossier records are immutable; add a new record or use an a/<FND-id> amendment branch"));
+    }
+  }
+  const added = files.filter((f) => f.status === "added" || f.status === "renamed");
+  for (const cap of DELIVERABLE_CAPS) {
+    if (cap.kinds && !cap.kinds.has(kind)) continue;
+    const matched = added.filter((f) => cap.pattern.test(f.path));
+    if (matched.length > cap.max) {
+      for (const extra of matched.slice(cap.max)) {
+        out.push(
+          err(
+            extra.path,
+            "paths.too-many-deliverables",
+            `a ${kind} PR may add at most ${cap.max} ${cap.label}${cap.max === 1 ? "" : "s"} (protocol 6.1; got ${matched.length})`,
+          ),
+        );
+      }
     }
   }
   return out;
@@ -485,6 +516,8 @@ export interface PrInput {
   taskKind?: TaskKind;
   /** The task's synthetic subject (e.g. `IMN-000001#focus-synthesis`), when verified via the Task API. */
   taskSubject?: string;
+  /** The leased task's targets (issue #51238), when verified via the Task API or read from `tasks/`. */
+  taskTargets?: readonly string[];
   /**
    * True when the task kind could not be fetched because lease verification was unavailable (Task API unreachable).
    * Suppresses the `paths.kind` contributor error so the gate reports `lease-unverified` cleanly (issue 3913).
@@ -541,6 +574,30 @@ export function checkGraveyardTaskRequired(
 }
 
 const TASK_BOUND_RECORD_RE = /^(?:findings\/FND-[^/]+\/finding\.md|findings\/coverage\/COV-[^/]+\.md|graveyard\/GRV-[^/]+\.md|web\/dossiers\/DOS-[^/]+\.md)$/;
+const COV_PATH_LEASE_RE = /^findings\/coverage\/COV-(?:LSE-)?(\d{6,})\.md$/;
+const COV_ID_LEASE_RE = /^COV-(?:LSE-)?(\d{6,})$/;
+
+function recordReferencesAnyTarget(data: Record<string, unknown>, taskTargets: ReadonlySet<string>): boolean {
+  if (typeof data.subject === "string" && taskTargets.has(data.subject)) return true;
+  if (Array.isArray(data.targets)) {
+    for (const t of data.targets) if (typeof t === "string" && taskTargets.has(t)) return true;
+  }
+  if (Array.isArray(data.links)) {
+    for (const l of data.links) {
+      if (l && typeof l === "object" && typeof (l as { target?: unknown }).target === "string" && taskTargets.has((l as { target: string }).target)) {
+        return true;
+      }
+    }
+  }
+  if (Array.isArray(data.pins)) {
+    for (const p of data.pins) {
+      if (p && typeof p === "object" && typeof (p as { pin?: unknown }).pin === "string" && taskTargets.has((p as { pin: string }).pin)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
 
 /**
  * A new finding, coverage, graveyard or dossier record answers the task and lease of the branch it comes on. Its
@@ -548,11 +605,23 @@ const TASK_BOUND_RECORD_RE = /^(?:findings\/FND-[^/]+\/finding\.md|findings\/cov
  * to the task's asker and marks single-answer tasks answered from these fields, so pointing them at any other open
  * task would retire it or mint credit for it. When the record also names a `lease`, that must be the branch's lease:
  * the prior-work citation check exempts records of the same lease, so naming an earlier record's lease would switch
- * that requirement off. The `lease` field is optional on graveyard and dossier records, so an omitted value is left
- * to the schema; only added records are checked, keeping merged legacy records valid.
+ * that requirement off. Coverage note paths and IDs (`COV-<lease>` / `COV-LSE-<lease>`) are likewise bound to the
+ * branch's lease (#58386). When the leased task declares `taskTargets`, newly added findings, graveyard records, and
+ * coverage notes must overlap at least one target (#51238). The `lease` field is optional on graveyard and dossier
+ * records, so an omitted value is left to the schema; only added records are checked, keeping merged legacy records
+ * valid.
  */
-export function checkRecordTaskBinding(branch: BranchInfo | undefined, files: PrFile[], contents: Record<string, string> | undefined): Issue[] {
+export function checkRecordTaskBinding(
+  branch: BranchInfo | undefined,
+  files: PrFile[],
+  contents: Record<string, string> | undefined,
+  opts: { taskTargets?: readonly string[] } = {},
+): Issue[] {
   if (!branch?.task || !contents) return [];
+  const taskTargets =
+    branch.task !== UNSOLICITED_TASK && opts.taskTargets && opts.taskTargets.length > 0
+      ? new Set(opts.taskTargets.filter((t) => typeof t === "string" && t.length > 0))
+      : undefined;
   const out: Issue[] = [];
   for (const f of files) {
     if (f.status !== "added" || !TASK_BOUND_RECORD_RE.test(f.path)) continue;
@@ -582,8 +651,28 @@ export function checkRecordTaskBinding(branch: BranchInfo | undefined, files: Pr
         out.push(err(f.path, "record.task-mismatch", `this record names task ${String(v)}, but the branch is for ${branch.task}`));
       }
     }
-    if (branch.lease && typeof data.lease === "string" && data.lease !== "" && data.lease !== branch.lease) {
-      out.push(err(f.path, "record.lease-mismatch", `this record names lease ${data.lease}, but the branch is for ${branch.lease}`));
+    if (branch.lease) {
+      if (typeof data.lease === "string" && data.lease !== "" && data.lease !== branch.lease) {
+        out.push(err(f.path, "record.lease-mismatch", `this record names lease ${data.lease}, but the branch is for ${branch.lease}`));
+      }
+      const covPathMatch = COV_PATH_LEASE_RE.exec(f.path);
+      const covIdMatch = typeof data.id === "string" ? COV_ID_LEASE_RE.exec(data.id) : null;
+      const covPathLease = covPathMatch ? leaseId(covPathMatch[1]!) : undefined;
+      const covIdLease = covIdMatch ? leaseId(covIdMatch[1]!) : undefined;
+      if (covPathLease && covPathLease !== branch.lease) {
+        out.push(err(f.path, "record.lease-mismatch", `coverage file path ${f.path} names lease ${covPathLease}, but the branch is for ${branch.lease}`));
+      } else if (covIdLease && covIdLease !== branch.lease) {
+        out.push(err(f.path, "record.lease-mismatch", `coverage record id ${String(data.id)} names lease ${covIdLease}, but the branch is for ${branch.lease}`));
+      }
+    }
+    if (taskTargets && taskTargets.size > 0 && !f.path.startsWith("web/dossiers/") && !recordReferencesAnyTarget(data, taskTargets)) {
+      out.push(
+        err(
+          f.path,
+          "record.target-mismatch",
+          `this record shares no target, subject, link or pin with task ${branch.task} targets (${[...taskTargets].join(", ")})`,
+        ),
+      );
     }
   }
   return out;
@@ -662,7 +751,7 @@ export function checkPr(input: PrInput, policy: Policy): PrCheckResult {
     issues.push(err("files", "paths.kind", "task kind unknown; cannot apply path rules"));
   }
   issues.push(...checkGraveyardTaskRequired(branch, files, input.contents));
-  issues.push(...checkRecordTaskBinding(branch, files, input.contents));
+  issues.push(...checkRecordTaskBinding(branch, files, input.contents, { taskTargets: input.taskTargets }));
   issues.push(...checkWitnessManifests(files, input.contents, { validPins: input.validPins, evidenceFiles: input.evidenceFiles }));
   return {
     issues,

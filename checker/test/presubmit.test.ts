@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadPolicy } from "../src/policy.ts";
-import { NOT_CHECKED, PresubmitUsageError, presubmit, presubmitFromGit } from "../src/presubmit.ts";
+import { NOT_CHECKED, PresubmitUsageError, parseBatchedGitLog, presubmit, presubmitFromGit } from "../src/presubmit.ts";
+import { changedRepoPaths } from "../src/validate-scope.ts";
 import { ROOT } from "./fixtures.ts";
 
 const policy = loadPolicy(ROOT);
@@ -124,5 +125,38 @@ describe("presubmit", () => {
     expect((JSON.parse(bad.stdout) as { errors: { rule: string }[] }).errors.map((e) => e.rule)).toEqual(["pr.title"]);
     expect(cli(`--body=${body}`)).toMatchObject({ status: 2, stdout: "" });
     expect(cli(`--title=${TITLE}`, `--body=${body}`, "--base=no-such-ref")).toMatchObject({ status: 2, stdout: "" });
+  });
+
+  it("parses batched git log output cleanly and prefers closer upstream/main over stale origin/main (#54206)", () => {
+    const parsed = parseBatchedGitLog("a".repeat(40) + "\0first subject\n\nbody line\n\x1e\n" + "b".repeat(40) + "\0second\n\x1e\n");
+    expect(parsed).toEqual([
+      { sha: "a".repeat(40), message: "first subject\n\nbody line\n" },
+      { sha: "b".repeat(40), message: "second\n" },
+    ]);
+
+    const { root, git, write, commit } = repo();
+    // Point origin/main at the stale initial commit on main.
+    git("update-ref", "refs/remotes/origin/main", "main");
+    // Advance main by 2 commits and point upstream/main at the fresher commit.
+    git("checkout", "-q", "main");
+    write("notes/a.txt", "a\n");
+    commit("upstream 1");
+    write("notes/b.txt", "b\n");
+    commit("upstream 2");
+    git("update-ref", "refs/remotes/upstream/main", "main");
+    // Create the submission branch off upstream/main with 1 commit.
+    git("checkout", "-q", "-B", BRANCH, "refs/remotes/upstream/main");
+    write("graveyard/GRV-000001.md", record);
+    commit(`TASK-000001 lead-research: nothing found\n\n${TRAILERS}`);
+
+    // Without --base, both presubmitFromGit and changedRepoPaths pick closer upstream/main instead of stale origin/main.
+    const phases: string[] = [];
+    const res = presubmitFromGit(
+      { root, title: TITLE, body: BODY, kind: "lead-research", progress: { phase: (m) => phases.push(m) } as never },
+      policy,
+    );
+    expect(res).toEqual({ errors: [], notes: [] });
+    expect(phases.some((p) => p.includes("upstream/main"))).toBe(true);
+    expect(changedRepoPaths(root)).toEqual(["graveyard/GRV-000001.md"]);
   });
 });

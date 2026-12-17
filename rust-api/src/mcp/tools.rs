@@ -10,7 +10,7 @@ use crate::{
         envelope::{envelope, new_boundary}, finding_scope::{FindingScopeOpts, check_finding_record_scope}, finding_web::{FindingWebOptions, LineageTreeNode, SyntheticTask, build_finding_web, lineage_tree, synthetic_task_lineage_tree},
         follow_ups::{check_follow_up_task_bounds, follow_up_policy, follow_up_task_bounds, normalise_text},
         frontmatter::parse_front_matter_marked, ids::{is_url, node_type, type_of_id}, issues::{Issue, Level, err, flag},
-        knowledge_web::{TopicCluster, compare_source_pin, is_current_topic, research_source_preview}, links::link_allowed, lint_content::lint_content, lint_quotes::lint_quotes, locus::strip_pin,
+        knowledge_web::{TopicCluster, compare_source_pin, is_current_topic, research_source_preview}, links::{from_allowed, link_allowed}, lint_content::lint_content, lint_quotes::lint_quotes, locus::strip_pin,
         model::STRATA, pins::{build_pin_map, check_node_pin_citations}, plain_writing::check_plain_writing, pr::{BranchInfo, check_graveyard_task_required, check_record_task_binding, parse_branch}, schema::{node_kind_of, validate_marked_record}, text::{locale_cmp, neutralize, tokens},
         validate::{extract_mentioned_prior_ids, prefix_of_record_id, record_target_anchors, requires_guardrail_disclosure, requires_prior_work_citation, seq_of_record_id},
     },
@@ -880,10 +880,16 @@ pub fn kind_for_path(path: &str) -> Option<&'static str> {
 }
 
 /// A finding or null result that came before: new work on the same target has to cite one.
-fn prior_work_issue(c: &Corpus, kind: &str, path: &str, data: &Value, body: &str) -> Option<Issue> {
+fn prior_work_issue(c: &Corpus, kind: &str, path: &str, data: &Value, body: &str, submission_day: &str) -> Option<Issue> {
     let field = |k: &str| data.get(k).and_then(Value::as_str).unwrap_or("");
     let (id, lease) = (field("id"), field("lease"));
-    let date = js::slice(field("created"), 0, 10);
+    let rec_date = js::slice(field("created"), 0, 10);
+    // #55940: Prevent backdating `created` past already-merged prior work by flooring at the server UTC day.
+    let date: Cow<'_, str> = if !submission_day.is_empty() && (rec_date.is_empty() || js::cmp(submission_day, &rec_date).is_gt()) {
+        Cow::Borrowed(submission_day)
+    } else {
+        rec_date
+    };
     let (prefix, seq) = (prefix_of_record_id(id), seq_of_record_id(id));
     let anchors = record_target_anchors(data);
     let (mut older, mut same_day): (IndexSet<&str>, IndexSet<&str>) = Default::default();
@@ -959,6 +965,9 @@ fn check_draft_link_types(ctx: &Ctx, c: &Corpus, path: &str, kind: &str, draft_i
         }
         if link == "about" && target.strip_prefix("IMN-").is_some_and(|n| n.len() >= 6 && n.bytes().all(|b| b.is_ascii_digit())) {
             // Implementer focus entries (`IMN-NNNNNN`) live in the Task API database rather than git.
+            if !from_allowed(rule, source) {
+                issues.push(err(path, "link.type-mismatch", format!("{at}: {link} does not allow {source} → implementer-focus")));
+            }
             continue;
         }
         let Some(dest) = c.get(target).and_then(|e| node_type(&e.typ)).or_else(|| type_of_id(target)) else { continue };
@@ -1062,8 +1071,18 @@ fn draft_issues(ctx: &Ctx, kind: &str, path: &str, content: &str, branch: Option
     if kind == "graveyard" && !subject.is_empty() && !links.iter().any(|l| (l["type"] == "about" || l["type"] == "refutes") && l["target"] == subject) {
         issues.push(err(path, "link.required", format!("graveyard {id} must have a refutes or about link to its subject (§11.4)")));
     }
-    if matches!(kind, "finding" | "graveyard") && requires_prior_work_citation(agent, data.get("created")) {
-        issues.extend(prior_work_issue(&c, kind, path, &data, &body));
+    if matches!(kind, "finding" | "graveyard") {
+        let now_iso = ctx.now_iso();
+        let submission_day = js::slice(&now_iso, 0, 10);
+        let raw_created = data.get("created").and_then(Value::as_str).map(|s| js::slice(s, 0, 10)).unwrap_or_default();
+        let effective_created = if !submission_day.is_empty() && (raw_created.is_empty() || js::cmp(&submission_day, &raw_created).is_gt()) {
+            Value::String(submission_day.to_string())
+        } else {
+            data.get("created").cloned().unwrap_or(Value::Null)
+        };
+        if requires_prior_work_citation(agent, Some(&effective_created)) {
+            issues.extend(prior_work_issue(&c, kind, path, &data, &body, &submission_day));
+        }
     }
     Ok(issues)
 }

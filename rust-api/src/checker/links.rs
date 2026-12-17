@@ -3,11 +3,16 @@
 use crate::util::strings;
 use serde_json::Value;
 
-/// Whether a rule of `policy.linkTypes.types` lets a node of type `src` point at one of type `dst`.
-pub fn link_allowed(rule: &Value, src: &str, dst: &str) -> bool {
+/// Whether a rule of `policy.linkTypes.types` allows `src` on its `from` end (mirrors checker/src/links.ts `fromAllowed`).
+pub fn from_allowed(rule: &Value, src: &str) -> bool {
     // "Any content node" (refines). ADR-1003: content = everything a contributor writes about the subject matter, i.e. all
     // node types except process records and baseline pins.
     let content = !matches!(src, "task" | "review" | "decision" | "coverage" | "baseline-pin");
+    strings(rule.get("from")).iter().any(|g| match g.as_str() { "any" => true, "any-content" => content, g => g == src })
+}
+
+/// Whether a rule of `policy.linkTypes.types` lets a node of type `src` point at one of type `dst`.
+pub fn link_allowed(rule: &Value, src: &str, dst: &str) -> bool {
     // Families for `part-of` (ADR-1003). Spec sections are part of other sections or of their spec pin's root (§11.4); code
     // locations are part of an implementation (or a section of code, or the pin); others contain only their own type.
     let family = || dst == src || match src {
@@ -15,6 +20,6 @@ pub fn link_allowed(rule: &Value, src: &str, dst: &str) -> bool {
         "code-location" => matches!(dst, "implementation" | "baseline-pin"),
         _ => false,
     };
-    strings(rule.get("from")).iter().any(|g| match g.as_str() { "any" => true, "any-content" => content, g => g == src })
+    from_allowed(rule, src)
         && strings(rule.get("to")).iter().any(|g| match g.as_str() { "any" => true, "same" => dst == src, "same-family" => family(), g => g == dst })
 }

@@ -71,6 +71,7 @@ export function checkLinks(index: RepoIndex, policy: Policy): LinkCheckResult {
   const seenStr = canPack ? undefined : new Map<string, string>();
 
   const seenUrl = new Map<string, string>();
+  const seenExternal = new Map<string, string>();
   for (const node of index.nodes.values()) {
     const nLinks = node.links;
     for (let i = 0; i < nLinks.length; i++) {
@@ -101,7 +102,19 @@ export function checkLinks(index: RepoIndex, policy: Policy): LinkCheckResult {
         continue;
       }
       if (l.type === "about" && /^IMN-\d{6,}$/.test(l.target)) {
-        // Implementer focus entries (`IMN-NNNNNN`) live in the Task API database rather than git.
+        // Implementer focus entries (`IMN-NNNNNN`) live in the Task API database rather than git (#62816).
+        if (!fromAllowed(rule, node.type)) {
+          issues.push(err(node.path, "link.type-mismatch", `${where()}: ${l.type} does not allow ${node.type} → implementer-focus`));
+          continue;
+        }
+        const extKey = `${l.type}|${node.id}|${l.target}`;
+        const prior = seenExternal.get(extKey);
+        if (prior) {
+          issues.push(err(node.path, "link.duplicate", `${where()}: link already declared in ${prior} (REQ-1103)`));
+          continue;
+        }
+        seenExternal.set(extKey, node.path);
+        links.push({ type: l.type, from: node.id, to: l.target, declaredOn: node.id, path: node.path });
         continue;
       }
       const target = index.nodes.get(l.target);

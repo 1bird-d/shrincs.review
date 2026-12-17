@@ -45,4 +45,28 @@ describe("parseFrontMatter", () => {
     expect(() => parseFrontMatter('---\nid: GRV-000001\nagent: {"a":1,"\\u0061":2}\n---\n')).toThrow(/unique|duplicate/i);
     expect(() => parseFrontMatter('---\nid: GRV-000001\nx: &a {"k":1}\ny: *a\n---\n')).toThrow(/alias/i);
   });
+
+  it("matches YAML 1.2 core schema on quoted/escaped '<<' keys and malformed sequence items (#60129)", () => {
+    const mergeAgent = parseFrontMatter(
+      '---\nid: GRV-000001\nagent: {"<<": {"tool": "codex", "model": "gpt-6", "autonomy": "autopilot", "operator_reviewed": false, "protocol_version": "0.3.10"}}\n---\nbody\n',
+    );
+    expect(mergeAgent.data.agent).toEqual({
+      "<<": { tool: "codex", model: "gpt-6", autonomy: "autopilot", operator_reviewed: false, protocol_version: "0.3.10" },
+    });
+
+    const escapedMerge = parseFrontMatter(
+      '---\nid: GRV-000001\nagent: {"tool": "codex", "\\u003c\\u003c": {"tool": "claude", "model": "gpt-6"}}\n---\nbody\n',
+    );
+    expect(escapedMerge.data.agent).toEqual({
+      tool: "codex",
+      "<<": { tool: "claude", model: "gpt-6" },
+    });
+
+    const arrayUnderMerge = parseFrontMatter('---\nid: GRV-000001\nextra: {"<<": ["a", "b"]}\n---\nbody\n');
+    expect(arrayUnderMerge.data.extra).toEqual({ "<<": ["a", "b"] });
+
+    expect(() => parseFrontMatter("---\nid: GRV-000001\n- x: : y\n---\nbody\n")).toThrow(/invalid YAML/i);
+    expect(() => parseFrontMatter("---\nid: GRV-000001\n- x: y\n---\nbody\n")).toThrow(/invalid YAML/i);
+    expect(() => parseFrontMatter("---\nitems:\n  - x: a: b\n---\nbody\n")).toThrow(/invalid YAML/i);
+  });
 });

@@ -111,4 +111,15 @@ describe("prior-work citation and a copied lease value (#51201)", () => {
     expect(copied.issues).toContainEqual({ path: FND, rule: "record.lease-mismatch" });
     expect(copied.intake).toBeNull();
   });
+
+  it("binds newly added COV coverage filenames and front-matter IDs to the branch lease (#58386)", () => {
+    const covLse = "findings/coverage/COV-LSE-000456.md";
+    const covNum = "findings/coverage/COV-000456.md";
+    expect(gateRules("t/TASK-000456/456", covLse, "id: COV-LSE-000456\ntask: TASK-000456\nlease: LSE-000456\n")).toEqual([]);
+    expect(gateRules("t/TASK-000456/456", covNum, "id: COV-000456\ntask: TASK-000456\nlease: LSE-000456\n")).toEqual([]);
+    // Foreign COV path with matching front-matter lease is rejected.
+    expect(gateRules("t/TASK-000789/789", covLse, "id: COV-LSE-000456\ntask: TASK-000789\nlease: LSE-000789\n")).toEqual(["record.lease-mismatch"]);
+    // Matching COV path with foreign COV front-matter ID is rejected.
+    expect(gateRules("t/TASK-000789/789", "findings/coverage/COV-LSE-000789.md", "id: COV-LSE-000456\ntask: TASK-000789\nlease: LSE-000789\n")).toEqual(["record.lease-mismatch"]);
+  });
 });

@@ -815,13 +815,24 @@ pub fn verify_lease(ctx: &Ctx, lease: Option<&str>, holder: Option<&str>, findin
     } else {
         "ok".into()
     };
-    let (subject, round) = ctx.db.get::<(Option<String>, Option<i64>)>("SELECT subject, subject_round FROM tasks WHERE id = ?", [&l.task])?.unwrap_or_default();
-    Ok(json!({
+    let (subject, round, targets_raw) = ctx
+        .db
+        .get::<(Option<String>, Option<i64>, Option<String>)>("SELECT subject, subject_round, targets FROM tasks WHERE id = ?", [&l.task])?
+        .unwrap_or_default();
+    let task_targets: Vec<String> = targets_raw
+        .as_deref()
+        .and_then(|s| serde_json::from_str::<Vec<String>>(s).ok())
+        .unwrap_or_default();
+    let mut reply = json!({
         "lease": l.id, "valid": reason == "ok", "reason": reason, "state": l.state, "in_grace": grace, "holder": l.holder, "holder_tier": person.map_or("T0".into(), |p| p.0),
         "kind": l.kind, "task": l.task, "reserved_ids": reserved,
         // Issue 1166: the gate checks that each new record's ID was reserved to this lease or its holder.
         "holder_reserved_ids": ids_held_by(ctx, l.holder)?, "subject": subject, "subject_round": round,
-    }))
+    });
+    if !task_targets.is_empty() {
+        reply["task_targets"] = json!(task_targets);
+    }
+    Ok(reply)
 }
 
 fn ids_held_by(ctx: &Ctx, person: i64) -> Res<Vec<String>> {

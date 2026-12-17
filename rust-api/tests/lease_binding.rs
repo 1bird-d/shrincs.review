@@ -176,3 +176,40 @@ fn validate_draft_binds_the_record_lease_to_a_supplied_branch() {
     let task_only = validate(&graveyard_draft("lease: LSE-000999\n"), json!({ "task": "TASK-000123" }));
     assert!(!has_rule(&task_only, "record.lease-mismatch"), "{task_only}");
 }
+
+#[test]
+fn cov_filename_and_id_are_bound_to_branch_lease() {
+    let branch = parse_branch("t/TASK-000789/789").expect("deliverable branch");
+    assert!(
+        rules(
+            &branch,
+            "findings/coverage/COV-LSE-000789.md",
+            &json!({ "id": "COV-LSE-000789", "task": "TASK-000789", "lease": "LSE-000789" }),
+        )
+        .is_empty()
+    );
+    assert!(
+        rules(
+            &branch,
+            "findings/coverage/COV-000789.md",
+            &json!({ "id": "COV-000789", "task": "TASK-000789", "lease": "LSE-000789" }),
+        )
+        .is_empty()
+    );
+    assert_eq!(
+        rules(
+            &branch,
+            "findings/coverage/COV-LSE-000456.md",
+            &json!({ "id": "COV-LSE-000456", "task": "TASK-000789", "lease": "LSE-000789" }),
+        ),
+        vec!["record.lease-mismatch"]
+    );
+    assert_eq!(
+        rules(
+            &branch,
+            "findings/coverage/COV-LSE-000789.md",
+            &json!({ "id": "COV-000456", "task": "TASK-000789", "lease": "LSE-000789" }),
+        ),
+        vec!["record.lease-mismatch"]
+    );
+}

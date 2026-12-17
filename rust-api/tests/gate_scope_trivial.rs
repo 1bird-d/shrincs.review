@@ -616,3 +616,88 @@ fn finding_scope_core_library_policy_and_graveyard_qt() {
         Vec::<String>::new(),
     );
 }
+
+#[test]
+fn node_only_pins_with_core_library_target_and_imn_link_source_type() {
+    let env = Env::new();
+    let policy = env.app.content.read().policy.clone();
+    let branch = parse_branch("t/TASK-000001/7/FND-090001").unwrap();
+    let generic = |targets: Value, pins: Value| {
+        check_finding_record_scope(
+            "findings/FND-090001/finding.md",
+            &json!({
+                "id": "FND-090001",
+                "task": "TASK-000001",
+                "finding_type": "impl-bug",
+                "claimed_severity": "low",
+                "title": "CWallet coin selection rounds the fee down",
+                "summary": "Legacy wallet fee rounding in upstream code.",
+                "claim": "The wallet rounds the fee down by one unit.",
+                "targets": targets,
+                "pins": pins,
+                "links": [],
+            }),
+            FindingScopeOpts { branch: Some(&branch), policy: Some(&policy), ..Default::default() },
+        )
+        .unwrap()
+        .into_iter()
+        .map(|i| i.rule)
+        .collect::<Vec<_>>()
+    };
+    let node_pin = json!({ "pin": "PIN-R4-net-node", "path": "src/wallet/spend.cpp" });
+    let wallet_pin = json!({ "pin": "PIN-R4-net-wallet", "path": "crates/wallet/src/psbt/mod.rs" });
+    assert!(generic(json!(["IMP-net-wallet"]), json!([node_pin])).contains(&"finding.out-of-scope-generic-node".to_string()));
+    assert!(generic(json!(["COD-net-wallet-state"]), json!([node_pin])).contains(&"finding.out-of-scope-generic-node".to_string()));
+    assert!(generic(json!(["IMP-net-miniscript"]), json!([node_pin])).contains(&"finding.out-of-scope-generic-node".to_string()));
+    assert!(generic(json!(["IMP-net-wallet"]), json!([wallet_pin, node_pin])).is_empty());
+
+    // #57933: amendment mode must not double-suppress Rule B2 when Rule B1 is suppressed.
+    let rpc_only = json!({
+        "id": "FND-090001",
+        "title": "getpeerinfo omits a field for P2MR peers",
+        "summary": "The peer listing drops a field. P2MR relay is unaffected.",
+        "claim": "In shrincsnet/bitcoin-dev, getpeerinfo omits the field.",
+        "targets": ["IMP-net-node"],
+        "pins": [{ "pin": "PIN-R4-net-node", "path": "src/rpc/net.cpp" }],
+    });
+    let rpc_amend = check_finding_record_scope(
+        "findings/FND-090001/finding.md",
+        &rpc_only,
+        FindingScopeOpts { policy: Some(&policy), amendment: true, ..Default::default() },
+    )
+    .unwrap();
+    assert!(rpc_amend.iter().any(|i| i.rule == "finding.out-of-scope-generic-node"), "{rpc_amend:?}");
+
+    // #62816: MCP validate_draft rejects disallowed source types linking about -> IMN-NNNNNN.
+    let ctx = env.app.ctx(Db::hold(&env.db));
+    let bad_imn_concept = concat!(
+        "---\n",
+        "id: CON-imn-bad\n",
+        "type: concept\n",
+        "title: Disallowed IMN about source\n",
+        "summary: A concept must not declare about -> IMN-000001.\n",
+        "authors: [9001]\n",
+        "agent: { tool: fixture-agent, model: acme/model-1, autonomy: supervised, operator_reviewed: true, protocol_version: \"0.3.10\", guardrail_encountered: false }\n",
+        "created: \"2026-12-16\"\n",
+        "updated: \"2026-12-16\"\n",
+        "baseline: R0\n",
+        "license: MIT\n",
+        "links:\n",
+        "  - type: about\n",
+        "    target: IMN-000001\n",
+        "---\n",
+        "Details.\n",
+    );
+    let out = call_tool(
+        &ctx,
+        "validate_draft",
+        Some(&json!({ "path": "graph/concepts/CON-imn-bad.md", "content": bad_imn_concept })),
+        &ToolCaller::default(),
+    )
+    .unwrap();
+    let parsed = js::parse(&out).unwrap();
+    assert!(
+        parsed["issues"].as_array().unwrap().iter().any(|i| i["rule"] == "link.type-mismatch"),
+        "concept about -> IMN-000001 must fail link.type-mismatch: {out}",
+    );
+}

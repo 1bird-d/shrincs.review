@@ -80,6 +80,8 @@ export interface LeaseVerifyResponse {
   /** The lease task's subject and round (absent from an older API: reviews are then not bound to them). */
   subject?: string | null;
   subject_round?: number | null;
+  /** The lease task's targets (issue #51238; absent or empty when the task has no targets or on an older API). */
+  task_targets?: string[];
 }
 
 /** The IDs a PR may use for new records: its lease's and its author's reservations (undefined: the API did not say). */
@@ -175,14 +177,15 @@ const verify = Effect.fnUntraced(function* (deps: HygieneDeps, pr: PrDetails, co
   const r = verified.success;
   const kind = r.kind as TaskKind | undefined;
   const taskSubject = typeof r.subject === "string" ? r.subject : undefined;
-  if (r.reason === "finding-id-not-reserved") return { status: "active", lease: b.lease, owns_finding_id: false, task_kind: kind, task_subject: taskSubject, reserved_ids: reservedFor(r) };
-  if (!r.valid) return { status: "none", lease: b.lease, task_kind: kind, task_subject: taskSubject };
-  if (!branchTaskMatchesLease(b.task, r)) return { status: "none", lease: b.lease, task_kind: kind, task_subject: taskSubject };
+  const taskTargets = Array.isArray(r.task_targets) && r.task_targets.length > 0 ? r.task_targets.filter((t): t is string => typeof t === "string" && t.length > 0) : undefined;
+  if (r.reason === "finding-id-not-reserved") return { status: "active", lease: b.lease, owns_finding_id: false, task_kind: kind, task_subject: taskSubject, ...(taskTargets ? { task_targets: taskTargets } : {}), reserved_ids: reservedFor(r) };
+  if (!r.valid) return { status: "none", lease: b.lease, task_kind: kind, task_subject: taskSubject, ...(taskTargets ? { task_targets: taskTargets } : {}) };
+  if (!branchTaskMatchesLease(b.task, r)) return { status: "none", lease: b.lease, task_kind: kind, task_subject: taskSubject, ...(taskTargets ? { task_targets: taskTargets } : {}) };
   // Review form 1 (protocol 6.4) puts a review on a `t/` branch: it is bound to the lease's subject like an `r/` one.
   for (const review of reviewRecordIds(contents)) {
-    if (!reviewMatchesLeaseSubject(review, contents, r)) return { status: "none", lease: b.lease, task_kind: kind, task_subject: taskSubject };
+    if (!reviewMatchesLeaseSubject(review, contents, r)) return { status: "none", lease: b.lease, task_kind: kind, task_subject: taskSubject, ...(taskTargets ? { task_targets: taskTargets } : {}) };
   }
-  return { status: r.in_grace ? "grace" : "active", lease: b.lease, owns_finding_id: b.finding ? true : undefined, task_kind: kind, task_subject: taskSubject, reserved_ids: reservedFor(r) };
+  return { status: r.in_grace ? "grace" : "active", lease: b.lease, owns_finding_id: b.finding ? true : undefined, task_kind: kind, task_subject: taskSubject, ...(taskTargets ? { task_targets: taskTargets } : {}), reserved_ids: reservedFor(r) };
 });
 
 /** A task ID a `t/` branch can name (checker/src/pr.ts `BRANCHES`). Synthetic tasks (`<MIS-id>#misalignment`) cannot. */
