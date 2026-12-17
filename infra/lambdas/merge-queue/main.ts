@@ -15,7 +15,7 @@ import { GitHubClient, GitHubError, RateLimitedError } from "../lib/github.ts";
 import { retryDelay, runHttpClient } from "../lib/http-attempt.ts";
 import type { FetchLike, FunctionInvoker, ObjectStore, TokenSource } from "../lib/ports.ts";
 import { MergeQueue, type MergeQueueEvent, type MergeQueueResult } from "./handler.ts";
-import type { CheckRun, MergeQueueConfig, MergeQueueGithubPort, OpenPull, PullDetail, PullSummary, QueueGroup, ScanCursorState } from "./ports.ts";
+import { CheckRunsTruncatedError, type CheckRun, type MergeQueueConfig, type MergeQueueGithubPort, type OpenPull, type PullDetail, type PullSummary, type QueueGroup, type ScanCursorState } from "./ports.ts";
 import type { NormalizedEvent } from "../webhook-ingest/core.ts";
 
 export const REQUIRED_ENV = ["AWS_REGION", "CONTENT_REPO", "BROKER_FUNCTION_NAME"] as const; // broker-merge
@@ -247,10 +247,15 @@ export const listCheckRunsForRefEffect = Effect.fnUntraced(function* (
     if (batch.length < 100 || runs.length >= total) break;
   }
   if (total > runs.length) {
-    return yield* Effect.fail(new Error(`merge-queue: check-runs truncated (${runs.length}/${total})`));
+    return yield* Effect.fail(new CheckRunsTruncatedError(runs.length, total));
   }
   return runs;
 });
+
+/** GraphQL `timelineItems(last:)` limit needed to enforce `removalHold`'s cumulative `maxRemovals * 3` ceiling. */
+export function queueRemovalHistoryLimit(maxQueueRemovals = 2): number {
+  return Math.min(100, Math.max(10, maxQueueRemovals * 3));
+}
 
 /** MergeQueueGithubPort over the shared GitHubClient. */
 export function githubPort(
@@ -258,8 +263,10 @@ export function githubPort(
   repo: string,
   warn: (msg: string, data?: Record<string, unknown>) => void = () => {},
   sleep?: (ms: number) => Promise<void>,
+  maxQueueRemovals = 2,
 ): MergeQueueGithubPort {
   const [owner, name] = repo.split("/");
+  const historyLimit = queueRemovalHistoryLimit(maxQueueRemovals);
   // Reading checks through GraphQL may need a permission the token lacks. Without them the listing still names
   // every open PR, and the handler reads each gate over REST as before.
   let withGate = true;
@@ -312,7 +319,7 @@ export function githubPort(
     getQueueHistory: async (id) => {
       const query = `query($id: ID!) { node(id: $id) { ... on PullRequest {
         mergeQueueEntry { state }
-        timelineItems(last: 10, itemTypes: [REMOVED_FROM_MERGE_QUEUE_EVENT]) {
+        timelineItems(last: ${historyLimit}, itemTypes: [REMOVED_FROM_MERGE_QUEUE_EVENT]) {
           nodes { ... on RemovedFromMergeQueueEvent { createdAt reason } }
         }
       } } }`;
@@ -414,7 +421,6 @@ export function makeMergeQueueHandlerEffect(env: Record<string, string | undefin
     cycle: 0,
     get: () => nextScanCursor,
     set: (cursor: string | undefined) => {
-      if (nextScanCursor !== undefined && cursor === undefined) scanCursor.cycle++;
       nextScanCursor = cursor;
     },
     ...(cursorBucket && cursorStore ? {
@@ -487,7 +493,7 @@ export function makeMergeQueueHandlerEffect(env: Record<string, string | undefin
     const policy = { paths: { platform: loaded.globs } } as unknown as Policy;
     const queue = new MergeQueue({
       config,
-      github: githubPort(gh, e.CONTENT_REPO, (m, d) => log.warn(m, d), ports.sleep),
+      github: githubPort(gh, e.CONTENT_REPO, (m, d) => log.warn(m, d), ports.sleep, config.maxQueueRemovals),
       isPlatformPath: (p) => isPlatformPath(p, policy),
       log: (m, d) => log.info(m, d),
       sleep: ports.sleep,

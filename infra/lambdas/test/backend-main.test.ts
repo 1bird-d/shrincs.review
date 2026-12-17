@@ -505,13 +505,55 @@ describe("merge-queue main", () => {
     expect(seenAfter).toEqual(["c-saved"]);
     expect(JSON.parse((await store.get("audit-bucket", SCAN_CURSOR_KEY))!.toString("utf8"))).toEqual({ cycle: 4 });
 
-    // Cold-start instance 2 loads { cycle: 4 } (no cursor) and starts from page 1.
+    // Cold-start instance 2 loads { cycle: 4 } (no cursor), starts from page 1, and advances cycle to 5 on single-window completion.
     const h2 = makeMergeQueueHandler(
       { ...base, BROKER_FUNCTION_NAME: "broker-merge", GITHUB_API_BASE: GH, QUEUE_CI_BUCKET: "audit-bucket" },
       { invoker: new FakeInvoker({ "broker-merge": brokerToken }), store, fetch: f, sleep: async () => {}, logger: silentLogger },
     );
     await h2({ source: "aws.events", time: "2026-12-12T12:05:00Z" });
     expect(seenAfter).toEqual(["c-saved", null]);
+    expect(JSON.parse((await store.get("audit-bucket", SCAN_CURSOR_KEY))!.toString("utf8"))).toEqual({ cycle: 5 });
+  });
+
+  it("fetches maxQueueRemovals * 3 removals in getQueueHistory and enforces the cumulative cap of 15 (#58384)", async () => {
+    const pull = {
+      number: 1, node_id: "PR_1", draft: false, state: "open", mergeable: true, changed_files: 1,
+      head: { sha: SHA, ref: "t/TASK-000001/1" }, base: { ref: "main" }, labels: [],
+    };
+    const gateCompletedAt = "2026-12-12T08:00:00Z";
+    const newerGreenAt = "2026-12-12T11:30:00Z";
+    const removals = Array.from({ length: 15 }, (_, i) => ({
+      createdAt: new Date(Date.parse(gateCompletedAt) + (i + 1) * 10 * 60_000).toISOString(),
+      reason: "FAILED_CHECKS",
+    }));
+    const historyQueries: string[] = [];
+    const f = fakeFetch(
+      gh("GET", `/repos/${REPO}/contents/policy/paths.yaml`, () => new Response("platform: ['rust-api/**']")),
+      gh("GET", `/repos/${REPO}/pulls/1`, () => jsonResponse(pull)),
+      gh("GET", `/repos/${REPO}/commits/${SHA}/check-runs`, () => jsonResponse({
+        check_runs: [
+          { id: 1, name: "shrincs-gate", head_sha: SHA, status: "completed", conclusion: "success", completed_at: gateCompletedAt, app: { slug: "shrincs-review-bot" } },
+          { id: 2, name: "record-pr", head_sha: SHA, status: "completed", conclusion: "success", completed_at: newerGreenAt, app: { slug: "github-actions" } },
+        ],
+      })),
+      gh("POST", "/graphql", (r) => {
+        const { query } = JSON.parse(r.body);
+        if (query.includes("node(id: $id)")) {
+          historyQueries.push(query);
+          return jsonResponse({ data: { node: { mergeQueueEntry: null, timelineItems: { nodes: removals } } } });
+        }
+        return jsonResponse({ data: {} });
+      }),
+    );
+    const h = mergeQueueAt(
+      { ...base, BROKER_FUNCTION_NAME: "broker-merge", MAX_QUEUE_REMOVALS: "5" },
+      { invoker: new FakeInvoker({ "broker-merge": brokerToken }), fetch: f, sleep: async () => {}, logger: silentLogger },
+      Date.parse("2026-12-12T12:00:00Z"),
+    );
+    const r = await h({ pr: { number: 1 } });
+    expect(historyQueries).toHaveLength(1);
+    expect(historyQueries[0]).toContain("timelineItems(last: 15, itemTypes: [REMOVED_FROM_MERGE_QUEUE_EVENT])");
+    expect(r).toMatchObject({ enqueued: [], skipped: { 1: "queue-failed-checks" } });
   });
 });
 

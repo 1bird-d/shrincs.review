@@ -109,6 +109,9 @@ export const ensureDeps = Effect.fn("TrainWorkspace.ensureDeps")(function* (
   return { dir, key, installed: true };
 });
 
+/** Bounded grace period for `git archive` to finish closing after `tar` exits 0 on a complete archive. */
+const GIT_EXIT_GRACE_MS = 5_000;
+
 /**
  * `git archive <tip> | tar -x` into `dir`. The archive is the whole repository and grows with every record, so it goes
  * from one process to the other and is never held in memory. Incident 2026-12-17: buffering it (839 MB, twice over
@@ -128,7 +131,15 @@ const extractArchive = Effect.fn("TrainWorkspace.extractArchive")(function* (
       env: childEnv,
       stdio: ["pipe", "ignore", "pipe"],
     });
+    let graceTimer: ReturnType<typeof setTimeout> | undefined;
+    const clearGrace = () => {
+      if (graceTimer !== undefined) {
+        clearTimeout(graceTimer);
+        graceTimer = undefined;
+      }
+    };
     const kill = () => {
+      clearGrace();
       git.kill("SIGKILL");
       tar.kill("SIGKILL");
     };
@@ -148,7 +159,11 @@ const extractArchive = Effect.fn("TrainWorkspace.extractArchive")(function* (
     tar.on("error", spawnFailed("tar"));
     // A tar that exits early breaks the pipe; its exit code below says why. Without the destroy, git's unread output keeps
     // its `close` event from ever firing.
+    let gitStopped = false;
     const stopGit = () => {
+      if (gitStopped) return;
+      gitStopped = true;
+      clearGrace();
       git.stdout.destroy();
       git.kill("SIGKILL");
     };
@@ -161,19 +176,33 @@ const extractArchive = Effect.fn("TrainWorkspace.extractArchive")(function* (
     let tarExit: string | undefined;
     const settle = () => {
       if (gitExit === undefined || tarExit === undefined) return;
+      clearGrace();
       if (gitExit === "0" && tarExit === "0") return resume(Effect.void);
       // When tar fails first, git is only killed by the broken pipe: report tar.
-      const tarFirst = tarExit !== "0" && (gitExit === "0" || gitExit === "SIGKILL" || gitExit === "SIGPIPE");
+      const tarFirst = tarExit !== "0" && (gitStopped || gitExit === "0" || gitExit === "SIGKILL" || gitExit === "SIGPIPE");
       const detail = tarFirst ? `tar exited ${tarExit}: ${tarErr.trim().slice(-500)}` : `git archive exited ${gitExit}: ${gitErr.trim().slice(-500)}`;
       resume(Effect.fail(new WorkspaceError({ operation: tarFirst ? "tar" : "git-archive", detail })));
     };
     git.on("close", (code, signal) => {
+      clearGrace();
       gitExit = String(code ?? signal);
       settle();
     });
     tar.on("close", (code, signal) => {
       tarExit = String(code ?? signal);
-      if (gitExit === undefined) stopGit();
+      if (gitExit === undefined && !gitStopped) {
+        if (tarExit !== "0") {
+          stopGit();
+        } else {
+          // GNU tar exits 0 immediately upon reading the final blocking record containing the two 512-byte EOF zero
+          // blocks without waiting for stdin EOF. Let `git archive` finish its post-write teardown cleanly within a
+          // bounded grace period, while still killing it immediately if unread archive bytes keep arriving.
+          git.stdout.unpipe(tar.stdin);
+          git.stdout.once("data", stopGit);
+          git.stdout.resume();
+          graceTimer = setTimeout(stopGit, GIT_EXIT_GRACE_MS);
+        }
+      }
       settle();
     });
     return Effect.sync(kill);

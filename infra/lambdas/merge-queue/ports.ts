@@ -27,7 +27,7 @@ export interface OpenPull extends PullSummary {
   /** null while GitHub is still computing mergeability. */
   mergeable: boolean | null;
   queued: boolean;
-  /** The last two removals from the merge queue, oldest first. */
+  /** Recent removals from the merge queue (bounded window from the listing query), oldest first. */
   removed: QueueRemoval[];
   /** Last update timestamp (ISO 8601), used to avoid racing newly opened PR webhooks in the missing-gate backstop. */
   updated_at?: string;
@@ -85,7 +85,7 @@ export interface MergeQueueGithubPort {
   listPullFiles(number: number): Promise<{ filename: string; previous_filename?: string; status?: string }[]>;
   /** GET /repos/{owner}/{repo}/commits/{ref}/check-runs, every check on the commit, or only `check_name` when given. */
   listCheckRunsForRef(ref: string, q: { check_name?: string }): Promise<CheckRun[]>;
-  /** Current queue membership and the last two removals for this PR, in one GraphQL read. */
+  /** Current queue membership and recent removals (at least maxQueueRemovals * 3, capped at 100) for this PR, in one GraphQL read. */
   getQueueHistory(pullRequestId: string): Promise<{ queued: boolean; removed: QueueRemoval[] } | null>;
   /** GraphQL `repository.mergeQueue(branch:).entries(first:)`, in queue order. Optional: without it there is no gate backstop. */
   listQueueGroups?(q: { base: string; first: number; gateCheckName: string; gateAppSlug: string }): Promise<QueueGroup[] & { totalCount?: number }>;
@@ -156,4 +156,13 @@ export interface MergeQueueDeps {
     load?(): Promise<ScanCursorState | undefined>;
     save?(state: ScanCursorState): Promise<void>;
   };
+}
+
+/** Raised when a commit has more check runs than MAX_CHECK_RUN_PAGES can fetch, so its checks cannot be verified. */
+export class CheckRunsTruncatedError extends Error {
+  readonly _tag = "MergeQueue.CheckRunsTruncatedError";
+  constructor(readonly fetched: number, readonly total: number) {
+    super(`merge-queue: check-runs truncated (${fetched}/${total})`);
+    this.name = "CheckRunsTruncatedError";
+  }
 }

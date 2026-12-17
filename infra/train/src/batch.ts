@@ -237,21 +237,59 @@ const singleCommitHistoryCheck = Effect.fnUntraced(function* (parent: string, he
   return { offence: Option.none<string>(), changes } satisfies SingleCommitCheck;
 });
 
-/** Check which `<base>:<path>` entries already exist in `base` via one `git cat-file --batch-check` call. */
+/** Return every ancestor directory prefix of a git path (e.g. `a/b/c` -> `["a", "a/b"]`). */
+function pathPrefixes(path: string): string[] {
+  const prefixes: string[] = [];
+  let idx = path.indexOf("/");
+  while (idx !== -1) {
+    prefixes.push(path.slice(0, idx));
+    idx = path.indexOf("/", idx + 1);
+  }
+  return prefixes;
+}
+
+/**
+ * Check which `<base>:<path>` entries collide with `base` (either the path itself exists, or an ancestor prefix is
+ * non-`tree` / non-`missing`, e.g., a blob causing a directory/file conflict) via one `git cat-file --batch-check`.
+ */
 const existingBasePaths = Effect.fnUntraced(function* (base: string, paths: ReadonlyArray<string>) {
   const existing = new Set<string>();
   if (paths.length === 0) return existing;
   const git = yield* TrainGit.Service;
   const unique = [...new Set(paths)];
-  const input = `${unique.map((p) => `${base}:${p}`).join("\n")}\n`;
+  const querySet = new Set<string>();
+  const prefixesByPath = new Map<string, ReadonlyArray<string>>();
+  for (const p of unique) {
+    querySet.add(p);
+    const prefixes = pathPrefixes(p);
+    prefixesByPath.set(p, prefixes);
+    for (const dir of prefixes) querySet.add(dir);
+  }
+  const allQueries = [...querySet];
+  const input = `${allQueries.map((p) => `${base}:${p}`).join("\n")}\n`;
   const res = yield* git.run(["cat-file", "--batch-check=%(objecttype)"], { input }).pipe(
     Effect.catchTag("TrainGit.CommandError", () => Effect.succeed({ stdout: "" })),
   );
   const lines = res.stdout.split("\n");
-  for (let i = 0; i < unique.length; i++) {
-    const line = lines[i]?.trim() ?? "";
+  const types = new Map<string, string>();
+  for (let i = 0; i < allQueries.length; i++) {
+    types.set(allQueries[i]!, lines[i]?.trim() ?? "");
+  }
+  for (const p of unique) {
+    const selfType = types.get(p) ?? "";
     // Any non-missing output (blob, tree, commit, or empty on parse mismatch) conservatively marks the path as existing.
-    if (!line.endsWith(" missing")) existing.add(unique[i]!);
+    if (!selfType.endsWith(" missing")) {
+      existing.add(p);
+      continue;
+    }
+    // Any ancestor prefix that is neither `tree` nor `missing` (e.g. a blob) would cause a D/F conflict in fast-import.
+    for (const dir of prefixesByPath.get(p) ?? []) {
+      const dirType = types.get(dir) ?? "";
+      if (dirType !== "tree" && !dirType.endsWith(" missing")) {
+        existing.add(p);
+        break;
+      }
+    }
   }
   return existing;
 });
@@ -381,28 +419,31 @@ export const buildBatch = Effect.fn("TrainBatch.buildBatch")(function* (
   ]);
   let tipTree = baseTreeRes.stdout.trim();
 
-  // Memoize `isAncestor(parent, base)` across unique parents (most PRs branch off a handful of recent `main` commits).
-  const parentInBase = new Map<string, boolean>();
-  const uniqueSingleParents = [...new Set(
-    verifiedOids
-      .map((oid) => commitMeta.get(oid)?.parents)
-      .filter((p): p is ReadonlyArray<string> => p !== undefined && p.length === 1)
-      .map((p) => p[0]!),
-  )];
+  // Memoize `isAncestor(oid, base)` across both unique single parents and their heads so we exclude any head already
+  // reachable from `base` (e.g. whose added file was later deleted on `main`) and let `mergeSingle` drop it as `empty`.
+  const singleParentHeads = verifiedOids.filter((oid) => {
+    const p = commitMeta.get(oid)?.parents;
+    return p !== undefined && p.length === 1;
+  });
+  const ancestorOfBase = new Map<string, boolean>();
+  const ancestorTargets = [...new Set([
+    ...singleParentHeads.map((oid) => commitMeta.get(oid)!.parents[0]!),
+    ...singleParentHeads,
+  ])];
   yield* Effect.forEach(
-    uniqueSingleParents,
-    (parent) =>
-      TrainGit.isAncestor(parent, base).pipe(
-        Effect.tap((ok) => Effect.sync(() => { parentInBase.set(parent, ok); })),
+    ancestorTargets,
+    (oid) =>
+      TrainGit.isAncestor(oid, base).pipe(
+        Effect.tap((ok) => Effect.sync(() => { ancestorOfBase.set(oid, ok); })),
       ),
     { concurrency: 16, discard: true },
   );
 
-  // Pre-check history in parallel for 1-commit PRs whose parent is already in `base` (skips per-PR `rev-list tip..head`).
+  // Pre-check history in parallel for 1-commit PRs whose parent is already in `base` and whose head is NOT in `base`.
   const singleChecks = new Map<string, SingleCommitCheck>();
-  const singleCommitHeads = verifiedOids.filter((oid) => {
-    const p = commitMeta.get(oid)?.parents;
-    return p !== undefined && p.length === 1 && parentInBase.get(p[0]!) === true;
+  const singleCommitHeads = singleParentHeads.filter((oid) => {
+    const parent = commitMeta.get(oid)!.parents[0]!;
+    return ancestorOfBase.get(parent) === true && ancestorOfBase.get(oid) === false;
   });
   yield* Effect.forEach(
     singleCommitHeads,
@@ -425,6 +466,14 @@ export const buildBatch = Effect.fn("TrainBatch.buildBatch")(function* (
   }
   const inBase = yield* existingBasePaths(base, candidateFastPaths);
   const canFastImportWho = isCleanFastImportIdent(who);
+  const seenPaths = new Set<string>();
+  const seenDirs = new Set<string>();
+  const recordSeenPath = (p: string) => {
+    seenPaths.add(p);
+    for (const dir of pathPrefixes(p)) seenDirs.add(dir);
+  };
+  const hasSeenConflict = (p: string) =>
+    seenPaths.has(p) || seenDirs.has(p) || pathPrefixes(p).some((dir) => seenPaths.has(dir));
 
   const mergeSingle = Effect.fnUntraced(function* (c: Candidate) {
     const treeOpt = yield* TrainGit.mergeTree(tip, c.headOid);
@@ -463,13 +512,12 @@ export const buildBatch = Effect.fn("TrainBatch.buildBatch")(function* (
         author ? TrainGit.commitTree(tree, [tip, c.headOid], mergeMessage(c, trailers), who, undefined) : Effect.fail(e)),
     );
     const paths = changes.map((ch) => ch.path);
-    for (const p of paths) seenPaths.add(p);
+    for (const p of paths) recordSeenPath(p);
     entries.push({ number: c.number, headOid: c.headOid, commit, scope, paths });
     tip = commit;
     tipTree = tree;
   });
 
-  const seenPaths = new Set<string>();
   let pendingFast: FastImportSpec[] = [];
   const flushFast = Effect.fnUntraced(function* () {
     if (pendingFast.length === 0) return;
@@ -513,9 +561,9 @@ export const buildBatch = Effect.fn("TrainBatch.buildBatch")(function* (
         files.length > 0 &&
         scope?.records &&
         isCleanFastImportIdent(author) &&
-        files.every((f) => !inBase.has(f.path) && !seenPaths.has(f.path))
+        files.every((f) => !inBase.has(f.path) && !hasSeenConflict(f.path))
       ) {
-        for (const f of files) seenPaths.add(f.path);
+        for (const f of files) recordSeenPath(f.path);
         pendingFast.push({
           candidate: c,
           scope,

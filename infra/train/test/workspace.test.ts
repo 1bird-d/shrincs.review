@@ -60,4 +60,27 @@ describe("materialize", () => {
     const err = await run(tip, join(root, "cut-off"), withTar("bin-cut", "exit 0"));
     expect(err).toMatchObject({ operation: "git-archive" });
   });
+
+  /** A PATH with the real tar and a git wrapper running `script` around the real git binary. */
+  const withGit = (name: string, script: string) => {
+    const bin = join(root, name);
+    mkdirSync(bin);
+    const realGit = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
+    writeFileSync(join(bin, "git"), `#!/bin/sh\nREAL_GIT=${JSON.stringify(realGit)}\n${script}\n`, { mode: 0o755 });
+    return { ...env, PATH: `${bin}:${process.env.PATH}` };
+  };
+
+  it("succeeds when tar exits 0 before git archive finishes closing (#61195)", async () => {
+    const dir = join(root, "delayed-git");
+    const err = await run(tip, dir, withGit("bin-git-delay", '"$REAL_GIT" "$@"; rc=$?; sleep 0.05; exit $rc'));
+    expect(err).toBeUndefined();
+    expect(readFileSync(join(dir, "big.txt")).equals(big)).toBe(true);
+  });
+
+  it("still fails closed when git archive exits non-zero after tar exits 0 (#61195)", async () => {
+    const dir = join(root, "git-fail-late");
+    const err = await run(tip, dir, withGit("bin-git-fail-late", '"$REAL_GIT" "$@"; sleep 0.03; echo "late git error" >&2; exit 1'));
+    expect(err).toMatchObject({ operation: "git-archive" });
+    expect(err?.detail).toContain("git archive exited 1: late git error");
+  });
 });

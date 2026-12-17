@@ -6,8 +6,8 @@ import { BudgetExhaustedError, RateLimitedError } from "../lib/github.ts";
 import { isPlatformPath } from "../../../checker/src/pr.ts";
 import { loadPolicy } from "../../../checker/src/policy.ts";
 import { CALLS_TO_ENQUEUE, CALLS_TO_UNKNOWN, GATE_BACKSTOP_ENTRIES, GATE_BACKSTOP_GRACE_MS, GITHUB_QUEUE_CAPACITY, MAX_SCAN_CONSECUTIVE_UNPROCESSABLE, MAX_SCAN_PAGES, MERGEABLE_WAITS_MS, MergeQueue, type MergeQueueEvent, PR_GATE_BACKSTOP_MAX, QUEUE_RETRY_COOLDOWN_MS, SCAN_INTERVAL_MS, failedChecks, isDirectMergeRecordFiles, latestGreenAt, makeHandler, pendingChecks, removalHold, touchesPlatform } from "../merge-queue/handler.ts";
-import { REQUIRED_ENV, configFromEnv, groupGateEvent, openPullsQuery } from "../merge-queue/main.ts";
-import type { CheckRun, MergeQueueDeps, PullDetail, QueueGroup } from "../merge-queue/ports.ts";
+import { REQUIRED_ENV, configFromEnv, groupGateEvent, openPullsQuery, queueRemovalHistoryLimit } from "../merge-queue/main.ts";
+import { CheckRunsTruncatedError, type CheckRun, type MergeQueueDeps, type PullDetail, type QueueGroup, type QueueRemoval } from "../merge-queue/ports.ts";
 
 const policy = loadPolicy(new URL("../../..", import.meta.url).pathname);
 const sha = (n: number) => String(n).padStart(40, "0");
@@ -1043,5 +1043,135 @@ describe("merge-queue", () => {
     const r = await mq.run({ source: "aws.events", time: "2026-12-12T12:00:00Z" });
     expect(r.merged).toEqual([1]);
     expect(r.truncated).toBe(true);
+  });
+
+  it("scales queueRemovalHistoryLimit to maxRemovals * 3 (capped at 100) and triggers cumulative cap at 15 (#58384)", () => {
+    expect(queueRemovalHistoryLimit(2)).toBe(10);
+    expect(queueRemovalHistoryLimit(5)).toBe(15);
+    expect(queueRemovalHistoryLimit(40)).toBe(100);
+    const passed = Date.parse("2026-12-12T10:00:00Z");
+    const green = Date.parse("2026-12-12T20:00:00Z");
+    const now = Date.parse("2026-12-12T20:30:00Z");
+    const makeRemovals = (n: number): QueueRemoval[] =>
+      Array.from({ length: n }, (_, i) => ({
+        at: new Date(passed + (i + 1) * 20 * 60_000).toISOString(),
+        reason: "failed_checks",
+      }));
+    // Newer greenAt clears the per-green counter below 15, but cumulative maxRemovals * 3 = 15 stops thrashing.
+    expect(removalHold(makeRemovals(14), now, passed, green, 5)).toBeUndefined();
+    expect(removalHold(makeRemovals(15), now, passed, green, 5)).toBe("queue-failed-checks");
+  });
+
+  it("rotates scanCursor.cycle on single-window scans so a budget-exhausting PR cannot hide later PRs (#61076)", async () => {
+    const prs = [pr(1), pr(2)];
+    let cursor: string | undefined;
+    const saved: { cursor?: string; cycle: number }[] = [];
+    const scanCursor = {
+      cycle: 0,
+      get: () => cursor,
+      set: (c: string | undefined) => { cursor = c; },
+      save: async (s: { cursor?: string; cycle: number }) => { saved.push(s); },
+    };
+    const { mq, deps } = setup(prs);
+    deps.scanCursor = scanCursor;
+    const files = deps.github.listPullFiles;
+    deps.github.listPullFiles = async (n) => {
+      if (n === 1) throw new BudgetExhaustedError(130);
+      return files(n);
+    };
+    const r1 = await mq.run(scanAt(0));
+    expect(r1.truncated).toBe(true);
+    expect(r1.enqueued).toEqual([]);
+    expect(scanCursor.cycle).toBe(1);
+    expect(saved[0]).toEqual({ cycle: 1 });
+
+    const r2 = await mq.run(scanAt(1));
+    expect(r2.enqueued).toEqual([2]);
+    expect(scanCursor.cycle).toBe(2);
+    expect(saved[1]).toEqual({ cycle: 2 });
+  });
+
+  it("clears startCursor after stale-cursor retry so full-queue stop does not revert to the stale cursor (#61076)", async () => {
+    let cursor: string | undefined = "stale-cursor";
+    const { mq, deps } = setup([pr(1), pr(2)], { pageSize: 2, maxScanPages: 1 });
+    deps.scanCursor = { cycle: 0, get: () => cursor, set: (c) => { cursor = c; } };
+    deps.requestGroupGate = async () => {};
+    deps.github.listQueueGroups = async () => Object.assign([] as QueueGroup[], { totalCount: GITHUB_QUEUE_CAPACITY });
+    const origList = deps.github.listOpenPulls;
+    deps.github.listOpenPulls = async (q) => {
+      if (q.after === "stale-cursor") throw new Error("stale cursor");
+      return origList(q);
+    };
+    const r = await mq.run(scanAt(0));
+    expect(r.truncated).toBe(true);
+    expect(cursor).toBeUndefined();
+  });
+
+  it("isolates per-PR truncated check-run errors during scheduled scans and advances scanCursor, while keeping webhook runs strict (#61076)", async () => {
+    const prs = [pr(1), pr(2), pr(3), pr(4)];
+    let cursor: string | undefined;
+    const saved: { cursor?: string; cycle: number }[] = [];
+    const seenAfter: (string | undefined)[] = [];
+    const { mq, deps } = setup(prs, { pageSize: 3, maxScanPages: 1 });
+    const logs: { msg: string; data?: Record<string, unknown> }[] = [];
+    deps.log = (msg, data) => { logs.push({ msg, data }); };
+    deps.scanCursor = {
+      cycle: 0,
+      get: () => cursor,
+      set: (c) => { cursor = c; },
+      save: async (s) => { saved.push(s); },
+    };
+    const origList = deps.github.listOpenPulls;
+    deps.github.listOpenPulls = async (q) => {
+      seenAfter.push(q.after);
+      return origList(q);
+    };
+    const origChecks = deps.github.listCheckRunsForRef;
+    deps.github.listCheckRunsForRef = async (ref, q) => {
+      if (ref === sha(2)) throw new CheckRunsTruncatedError(1000, 1200);
+      return origChecks(ref, q);
+    };
+
+    const r1 = await mq.run(scanAt(0));
+    expect(r1.enqueued).toEqual([1, 3]);
+    expect(r1.skipped[2]).toBe("error");
+    expect(r1.truncated).toBe(true);
+    expect(saved[0]).toEqual({ cursor: "3", cycle: 0 });
+    expect(logs.some((l) => l.msg === "merge-queue.pr-failed" && l.data?.pr === 2)).toBe(true);
+
+    const r2 = await mq.run(scanAt(1));
+    expect(r2.enqueued).toEqual([4]);
+    expect(r2.truncated).toBe(false);
+    expect(saved[1]).toEqual({ cycle: 1 });
+    expect(seenAfter).toEqual([undefined, "3"]);
+
+    // Single-PR webhook runs still propagate the error strictly.
+    await expect(mq.run({ kind: "pull_request.labeled", pr: { number: 2 } })).rejects.toThrow(/check-runs truncated/);
+  });
+
+  it("still admits later PRs and commits scanCursor on an unexpected per-PR error before propagating it (#61076)", async () => {
+    const prs = [pr(1), pr(2), pr(3), pr(4)];
+    let cursor: string | undefined;
+    const saved: { cursor?: string; cycle: number }[] = [];
+    const { mq, deps, calls } = setup(prs, { pageSize: 3, maxScanPages: 1 });
+    deps.scanCursor = {
+      cycle: 0,
+      get: () => cursor,
+      set: (c) => { cursor = c; },
+      save: async (s) => { saved.push(s); },
+    };
+    const origHistory = deps.github.getQueueHistory;
+    deps.github.getQueueHistory = async (id) => {
+      if (id === "PR_2") throw new Error("unexpected history failure");
+      return origHistory(id);
+    };
+
+    await expect(mq.run(scanAt(0))).rejects.toThrow(/unexpected history failure/);
+    // PR 1 and PR 3 were still enqueued, and scanCursor advanced past page 1 so PR 4 is reached next scan.
+    expect(calls.enqueued.map((e) => e.pullRequestId)).toEqual(["PR_1", "PR_3"]);
+    expect(saved[0]).toEqual({ cursor: "3", cycle: 0 });
+
+    const r2 = await mq.run(scanAt(1));
+    expect(r2.enqueued).toEqual([4]);
   });
 });

@@ -12,8 +12,8 @@ import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
-import { BudgetExhaustedError, RateLimitedError } from "../lib/github.ts";
-import type { CheckRun, MergeQueueDeps, OpenPull, PullSummary, QueueRemoval } from "./ports.ts";
+import { BudgetExhaustedError, GitHubError, RateLimitedError } from "../lib/github.ts";
+import { CheckRunsTruncatedError, type CheckRun, type MergeQueueDeps, type OpenPull, type PullSummary, type QueueRemoval } from "./ports.ts";
 
 // Matches merge_queue_schedule in infra/modules/github-app-broker/variables.tf (a test compares the two). It only
 // paces the scan rotation: one turn per scheduled scan.
@@ -26,6 +26,8 @@ export const PR_GATE_BACKSTOP_MAX = 100;
 export const GITHUB_QUEUE_CAPACITY = 1000;
 /** Stop scan admission after this many consecutive UNPROCESSABLE enqueue responses so a full queue does not burn the REST budget. */
 export const MAX_SCAN_CONSECUTIVE_UNPROCESSABLE = 5;
+/** Stop scan admission after this many consecutive unexpected per-PR errors to avoid burning API budget during an outage. */
+export const MAX_SCAN_CONSECUTIVE_PR_ERRORS = 5;
 /** Stop starting new work before Lambda's 300 s hard timeout so the scan commits its cursor cleanly. */
 export const MAX_RUN_DURATION_MS = 240_000;
 // Port calls consider() makes for one PR: gate, queue history and the PR when it stops at an uncomputed
@@ -58,7 +60,9 @@ export type Skip =
   | "head-moved" | "platform" | "files-incomplete" | "closed" | "enqueue-unprocessable" | "merge-conflict" | "queue-cooldown" | "queue-retry-limit"
   | "check-failed" | "check-pending" | "queue-failed-checks" | "queue-removed-manually"
   /** Record-only: the merge train takes it (handOffRecordsToTrain, ADR 5098). */
-  | "train";
+  | "train"
+  /** Per-PR read/admission failure isolated during a scheduled scan. */
+  | "error";
 
 export interface MergeQueueResult {
   enqueued: number[];
@@ -291,6 +295,7 @@ export class MergeQueue {
         if (page === 0 && after !== undefined && !retriedCursor && !(err instanceof BudgetExhaustedError) && !(err instanceof RateLimitedError)) {
           retriedCursor = true;
           after = undefined;
+          this.startCursor = undefined;
           this.d.scanCursor?.set(undefined);
           page--;
           continue;
@@ -411,6 +416,33 @@ export class MergeQueue {
       if (this.isScan && this.hasPendingCursor) this.pendingNextCursor = this.startCursor;
     };
     const direct = Boolean(this.d.config.directMergeRecords);
+    const isTruncatedCheckRuns = (err: unknown): boolean =>
+      err instanceof CheckRunsTruncatedError ||
+      (err instanceof Error && err.message.startsWith("merge-queue: check-runs truncated"));
+    let firstPrError: unknown;
+    let hasPrError = false;
+    let consecutivePrErrors = 0;
+    const handleScanPrError = (prNumber: number, err: unknown): "propagate" | "break" | "continue" => {
+      if (err instanceof BudgetExhaustedError || err instanceof RateLimitedError) return "propagate";
+      if (err instanceof GitHubError && (err.status === 401 || err.status === 403)) return "propagate";
+      this.d.log("merge-queue.pr-failed", {
+        pr: prNumber,
+        error: err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200),
+      });
+      res.skipped[prNumber] = "error";
+      if (isTruncatedCheckRuns(err)) return "continue";
+      if (!hasPrError) {
+        hasPrError = true;
+        firstPrError = err;
+      }
+      consecutivePrErrors++;
+      if (consecutivePrErrors >= MAX_SCAN_CONSECUTIVE_PR_ERRORS) {
+        res.truncated = true;
+        if (this.hasPendingCursor) this.pendingNextCursor = this.startCursor;
+        return "break";
+      }
+      return "continue";
+    };
     const admission = Effect.gen({ self: this }, function* () {
       // Recover missing head gates before admission can spend the scan's entire call budget.
       if (!direct && !ev.kind && !ev.check && !ev.pr && !ev.review) yield* this.gateBackstop(res);
@@ -436,16 +468,51 @@ export class MergeQueue {
           stopFullQueue();
           return;
         }
-        const p = typeof candidate === "number" ? yield* this.call(() => this.d.github.getPull(candidate)) : candidate;
-        // Keep what the second look needs for every PR waiting for it: a first pass that spends the whole budget
-        // would leave them unknown again on the next scan, whenever the base moved in between.
-        if (this.unknown.length && this.d.config.maxApiCalls - this.calls < CALLS_TO_ENQUEUE * (this.unknown.length + 1)) {
-          res.truncated = true;
-          break;
+        if (this.isScan) {
+          const prNumber = typeof candidate === "number" ? candidate : candidate.number;
+          let p: QueueCandidate | Awaited<ReturnType<typeof this.d.github.getPull>>;
+          if (typeof candidate === "number") {
+            const pulled = yield* Effect.result(this.call(() => this.d.github.getPull(candidate)));
+            if (Result.isFailure(pulled)) {
+              const action = handleScanPrError(prNumber, pulled.failure);
+              if (action === "propagate") return yield* Effect.fail(pulled.failure);
+              if (action === "break") break;
+              continue;
+            }
+            p = pulled.success;
+          } else {
+            p = candidate;
+          }
+          // Keep what the second look needs for every PR waiting for it: a first pass that spends the whole budget
+          // would leave them unknown again on the next scan, whenever the base moved in between.
+          if (this.unknown.length && this.d.config.maxApiCalls - this.calls < CALLS_TO_ENQUEUE * (this.unknown.length + 1)) {
+            res.truncated = true;
+            break;
+          }
+          const step = yield* Effect.result(Effect.gen({ self: this }, function* () {
+            if ("state" in p && p.state !== "open") res.skipped[p.number] = "closed";
+            else if (ev.check && p.head.sha !== ev.check.head_sha) res.skipped[p.number] = "head-moved";
+            else yield* this.consider(p, res);
+          }));
+          if (Result.isFailure(step)) {
+            const action = handleScanPrError(p.number, step.failure);
+            if (action === "propagate") return yield* Effect.fail(step.failure);
+            if (action === "break") break;
+          } else {
+            consecutivePrErrors = 0;
+          }
+        } else {
+          const p = typeof candidate === "number" ? yield* this.call(() => this.d.github.getPull(candidate)) : candidate;
+          // Keep what the second look needs for every PR waiting for it: a first pass that spends the whole budget
+          // would leave them unknown again on the next scan, whenever the base moved in between.
+          if (this.unknown.length && this.d.config.maxApiCalls - this.calls < CALLS_TO_ENQUEUE * (this.unknown.length + 1)) {
+            res.truncated = true;
+            break;
+          }
+          if ("state" in p && p.state !== "open") res.skipped[p.number] = "closed";
+          else if (ev.check && p.head.sha !== ev.check.head_sha) res.skipped[p.number] = "head-moved";
+          else yield* this.consider(p, res);
         }
-        if ("state" in p && p.state !== "open") res.skipped[p.number] = "closed";
-        else if (ev.check && p.head.sha !== ev.check.head_sha) res.skipped[p.number] = "head-moved";
-        else yield* this.consider(p, res);
         if (this.attempts >= this.d.config.maxEnqueuePerRun) {
           res.truncated = true;
           return;
@@ -476,6 +543,9 @@ export class MergeQueue {
     if (this.hasPendingCursor && this.d.scanCursor) {
       const scanCursor = this.d.scanCursor;
       scanCursor.set(this.pendingNextCursor);
+      if (this.pendingNextCursor === undefined && scanCursor.cycle !== undefined && consecutivePrErrors < MAX_SCAN_CONSECUTIVE_PR_ERRORS) {
+        scanCursor.cycle++;
+      }
       const save = scanCursor.save;
       if (save) {
         const cur = scanCursor.get();
@@ -488,6 +558,7 @@ export class MergeQueue {
         }));
       }
     }
+    if (hasPrError) return yield* Effect.fail(firstPrError);
     res.calls = this.calls;
     return res;
   });

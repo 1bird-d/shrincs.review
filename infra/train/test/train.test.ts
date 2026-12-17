@@ -922,4 +922,145 @@ describe("Train.cycle (ADR 5098)", () => {
       expect(calls).toEqual(["POST /repos/o/r/pulls/1/reviews", "PATCH /repos/o/r/pulls/1"]);
     });
   });
+
+  describe("push-race retry (#60539)", () => {
+    const runCycle = (layer: ReturnType<typeof makeTrainLayer>) =>
+      Effect.runPromise(
+        Effect.gen(function* () {
+          const t = yield* Train.Service;
+          yield* t.ensureMirror();
+          return yield* t.cycle();
+        }).pipe(Effect.provide(layer)),
+      );
+
+    /** Advance remote `main` with a commit adding `files`, causing the in-flight push to reject as non-fast-forward. */
+    function pushConcurrentMain(files: Record<string, string>) {
+      const tmp = join(root, `concurrent-${++n}`);
+      g(root, "clone", "-q", remote, tmp);
+      for (const [path, text] of Object.entries(files)) {
+        mkdirSync(join(tmp, path, ".."), { recursive: true });
+        writeFileSync(join(tmp, path), text);
+      }
+      g(tmp, "add", "-A");
+      g(tmp, "commit", "-qm", "concurrent main commit");
+      g(tmp, "push", "-q", "origin", "main");
+    }
+
+    it("parks, records, and closes PRs dropped on push-race rebuild (including when all PRs drop)", async () => {
+      // Case 1: PR 1 conflicts with concurrent main, PR 2 survives and is pushed.
+      setup([1, 2]);
+      const restCalls: string[] = [];
+      let raced = false;
+      const raceBeforePush = Layer.succeed(
+        VerdictProvider,
+        VerdictProvider.of({
+          evaluate: (prs) =>
+            Effect.sync(() => {
+              if (!raced) {
+                raced = true;
+                pushConcurrentMain({ "reviews/REV-000001.md": "conflicting content from main\n" });
+              }
+              return new Map(prs.map((p) => [p.number, { conclusion: "success" as const, reasons: ["ok"] }]));
+            }),
+        }),
+      );
+      const ghLayer = fakeGitHubLayer(() => [pull(1), pull(2)], {
+        rest: ((path: string, o?: { method?: string }) => {
+          restCalls.push(`${o?.method} ${path}`);
+          return {};
+        }) as unknown as (path: string) => unknown,
+      });
+      const r1 = await runCycle(makeTrainLayer(cfg("live", { closeDropped: true }), ghLayer, { verdict: raceBeforePush }));
+      expect(r1.pushed).toMatchObject({ prs: [2], dryRun: false });
+      expect(r1.batch?.dropped).toContainEqual({ number: 1, reason: "conflict" });
+      expect(states).toContainEqual([1, "dropped"]);
+      expect(states).toContainEqual([2, "merged"]);
+      expect(restCalls).toEqual(["POST /repos/o/r/pulls/1/reviews", "PATCH /repos/o/r/pulls/1"]);
+
+      // Case 2: Only PR 1 is in the batch and it conflicts with concurrent main -> rebuiltOpt is None,
+      // yet PR 1 must still be parked, recorded as dropped, and closed.
+      setup([1]);
+      states.length = 0;
+      const restCalls2: string[] = [];
+      let raced2 = false;
+      const raceAllDrop = Layer.succeed(
+        VerdictProvider,
+        VerdictProvider.of({
+          evaluate: (prs) =>
+            Effect.sync(() => {
+              if (!raced2) {
+                raced2 = true;
+                pushConcurrentMain({ "reviews/REV-000001.md": "conflicting content from main\n" });
+              }
+              return new Map(prs.map((p) => [p.number, { conclusion: "success" as const, reasons: ["ok"] }]));
+            }),
+        }),
+      );
+      const ghLayer2 = fakeGitHubLayer(() => [pull(1)], {
+        rest: ((path: string, o?: { method?: string }) => {
+          restCalls2.push(`${o?.method} ${path}`);
+          return {};
+        }) as unknown as (path: string) => unknown,
+      });
+      const r2 = await runCycle(makeTrainLayer(cfg("live", { closeDropped: true }), ghLayer2, { verdict: raceAllDrop }));
+      expect(r2.pushed).toBeUndefined();
+      expect(r2.batch?.dropped).toContainEqual({ number: 1, reason: "conflict" });
+      expect(states).toContainEqual([1, "dropped"]);
+      expect(restCalls2).toEqual(["POST /repos/o/r/pulls/1/reviews", "PATCH /repos/o/r/pulls/1"]);
+    });
+
+    it("aborts push-race retry when holdReason() activates before the retry push", async () => {
+      setup([1]);
+      let queueCount = 0;
+      const raceAndHold = Layer.succeed(
+        VerdictProvider,
+        VerdictProvider.of({
+          evaluate: (prs) =>
+            Effect.sync(() => {
+              pushConcurrentMain({ "reviews/REV-000099.md": "unrelated\n" });
+              queueCount = 2;
+              return new Map(prs.map((p) => [p.number, { conclusion: "success" as const, reasons: ["ok"] }]));
+            }),
+        }),
+      );
+      const tipBefore = g(remote, "rev-parse", "refs/heads/main");
+      const r = await runCycle(
+        makeTrainLayer(
+          cfg("live", { holdForQueue: true }),
+          fakeGitHubLayer(() => [pull(1)], { queueEntries: () => queueCount }),
+          { verdict: raceAndHold },
+        ),
+      );
+      expect(r.pushed).toBeUndefined();
+      expect(r.held).toBe("github-queue-has-2-entries");
+      // Concurrent commit is on main, but PR 1 was NOT pushed.
+      const tipAfter = g(remote, "rev-parse", "refs/heads/main");
+      expect(tipAfter).not.toBe(tipBefore);
+      expect(g(remote, "ls-tree", "-r", "--name-only", tipAfter).split("\n")).not.toContain("reviews/REV-000001.md");
+    });
+
+    it("aborts push-race retry when refresh(b.prs) sees a PR was held, closed, or force-pushed", async () => {
+      setup([1]);
+      let heldLabel = false;
+      const raceAndLabel = Layer.succeed(
+        VerdictProvider,
+        VerdictProvider.of({
+          evaluate: (prs) =>
+            Effect.sync(() => {
+              pushConcurrentMain({ "reviews/REV-000099.md": "unrelated\n" });
+              heldLabel = true;
+              return new Map(prs.map((p) => [p.number, { conclusion: "success" as const, reasons: ["ok"] }]));
+            }),
+        }),
+      );
+      const ghLayer = fakeGitHubLayer(() => [
+        pull(1, heldLabel ? { labels: { nodes: [{ name: "hygiene:conflict" }] } } : {}),
+      ]);
+      const r = await runCycle(makeTrainLayer(cfg("live"), ghLayer, { verdict: raceAndLabel }));
+      expect(r.pushed).toBeUndefined();
+      expect(r.batch?.dropped).toContainEqual({ number: 1, reason: "head-moved", detail: "changed before the push" });
+      const tipAfter = g(remote, "rev-parse", "refs/heads/main");
+      expect(g(remote, "ls-tree", "-r", "--name-only", tipAfter).split("\n")).not.toContain("reviews/REV-000001.md");
+    });
+  });
 });

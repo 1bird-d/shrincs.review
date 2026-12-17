@@ -923,7 +923,7 @@ export const layer = Layer.effect(
           ).pipe(
             Effect.map((nowMs) => ({ ok: true as const, nowMs })),
             Effect.catchTag("TrainGit.CommandError", (e) => {
-              const isNonFastForward = /non-fast-forward|fetch first|\[rejected\]/i.test(`${e.message}\n${e.stderr}`);
+              const isNonFastForward = /non-fast-forward|fetch first|\[rejected\]|Updates were rejected|Note about fast-forwards/i.test(`${e.message}\n${e.stderr}`);
               if (!isNonFastForward || pushAttempt >= 2) return Effect.fail(e);
               return Effect.succeed({ ok: false as const, err: e });
             }),
@@ -942,7 +942,15 @@ export const layer = Layer.effect(
           const replayCands = batch.entries
             .map((e) => confirmed.find((c) => c.number === e.number))
             .filter((c): c is Candidate => c !== undefined);
+          const droppedBefore = b.dropped.length;
           const rebuiltOpt = yield* buildChecked(newBase, replayCands, when, b, ms);
+          for (const d of b.dropped.slice(droppedBefore)) {
+            if (!st.parked.has(d.number)) {
+              yield* park(d.number, d.reason, d.reason === "head-missing" || d.reason === "head-moved");
+              yield* stateSink.prState(d.number, "dropped", { reason: d.reason, ...(d.detail ? { detail: d.detail } : {}) });
+              yield* notifyAndCloseDropped(d);
+            }
+          }
           if (Option.isNone(rebuiltOpt)) return yield* finish();
           currentBase = newBase;
           batch = rebuiltOpt.value;
@@ -950,6 +958,25 @@ export const layer = Layer.effect(
           b.tip = batch.tip;
           b.prs = batch.entries.map((e) => e.number);
           b.rebuilds++;
+          const heldRetry = yield* holdReason();
+          if (heldRetry) {
+            report.held = heldRetry;
+            return yield* finish();
+          }
+          const vt = yield* Clock.currentTimeMillis;
+          const again = yield* refresh(b.prs);
+          ms.verify += (yield* Clock.currentTimeMillis) - vt;
+          const stale = batch.entries.filter((e) => {
+            const v = st.eligible.get(e.number);
+            return !again.has(e.number) || !v || v.headOid !== e.headOid;
+          });
+          if (stale.length > 0) {
+            for (const e of stale) {
+              b.dropped.push({ number: e.number, reason: "head-moved", detail: "changed before the push" });
+              yield* park(e.number, "head-moved", true);
+            }
+            return yield* finish();
+          }
         }
         for (const e of batch.entries) {
           yield* stateSink.prState(e.number, "merged", { commit: e.commit, tip: batch.tip });
