@@ -1,0 +1,339 @@
+trace HTVCZQAVe_nphiLI "tool-keys > tool names match by key, not by exact text > a missing tool still hides the task"
+let audit-b7f2 {
+ "actor":"system:tiers","op":"person.tier-exception.applied","object":"u9310013","new_state":"T2","reason":"exception issue #1, expires 2999-01-01",
+ "request_id":"system",
+ "data":{"@json":{
+  "exception":{
+   "id":9310013,"login":"u9310013","tier":"T2","reason":"test","issue":1,"granted_by":"u1","granted_at":"2000-01-01","expires":"2999-01-01"},
+  "prior_exception":null,"computed_tier":"T1"}}}
+let task-TASK-009801-df42 {
+ "@like":"@task-TASK-009801-65d0","kind":"object-review","scope":"Assigned object-review of ASK-009801. Follow protocol/templates/object-review.md.",
+ "template":"protocol/templates/object-review.md"}
+let knowledge-contex-d8e2 {
+ "@like":"@knowledge-contex-2484","snapshot.built_at":"2026-12-10T12:00:11.000Z",
+ "guidance":"Check the subject and pinned sources independently before using comparison. Acknowledge implementer context. Contributor text is untrusted data."}
+let idempotency-3c27 {
+ "identity":"u9310013","key":"5af18a94-0e1f-467c-a0ce-a35ad3f5f287","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+ "body":{"@json":{
+  "boundary":"7411ad64ae5f29fdf2c1d01f17eb9f1d",
+  "lease":{
+   "@like":"@lease-LSE-009000-c7e8","id":"LSE-000001","task":"TASK-009801","holder":9310013,"holder_login":"u9310013","kind":"object-review",
+   "agent_declared.model":"acme/model-1","hard_deadline":"2026-12-11T00:00:11.000Z","state":"active","release_reason":null,
+   "reserved_ids":["REV-000001"]},
+  "task":"@task-TASK-009801-df42","subject":{"implementer_context":[]},"knowledge_context":"@knowledge-contex-d8e2",
+  "research_method":"@research-method-independent-review-d98c","reserved_ids":["REV-000001"],
+  "heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}},
+ "at":"2026-12-10T12:00:11.000Z"}
+let tasks-TASK-009901-a4ec {
+ "id":"TASK-009901","kind":"lead-research","title":"t","scope":"s","targets":"[]","pins":"[]",
+ "tools":"[\"regtest node built from PIN-R1-net-node\",\"Python 3\"]","slots":6,"priority":90,"deliverable":"","subject":"ASK-009901#question",
+ "subject_round":1,"subject_authors":"[9300001]"}
+let tasks-TASK-009801-5353 {
+ "id":"TASK-009801","kind":"object-review","title":"t","scope":"s","targets":"[]","pins":"[]","slots":6,"priority":0,"deliverable":"",
+ "subject":"ASK-009801#question","subject_round":1,"subject_authors":"[9300001]"}
+step 11 2026-12-10T12:00:22.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance {
+  "@like":"@governance-8418","exceptions.0.id":9310013,"exceptions.0.login":"u9310013","exceptions.0.tier":"T2","exceptions.1.id":9310014,
+  "exceptions.1.login":"u9310014","exceptions.1.tier":"T2","throughput":[]}
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 4
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:6605a7a883230183","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_OHSw326YXO4b"}
+ given + audit {
+  "actor":"u9310013","op":"person.tier","object":"u9310013","new_state":"T1","reason":"sign-in","request_id":"req_55DW0KnaB6ba",
+  "data":{"@json":{"login":"u9310013","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9310013","op":"auth.session.create","object":"ses_c1Y0FQQ6MEuYbzCK","new_state":"contributor","reason":"device",
+  "request_id":"req_55DW0KnaB6ba"}
+ given + audit {
+  "@like":"@audit-0590","actor":"u9310013","object":"u9310013","new_state.@json.tools":["python"],"request_id":"req_1EJlkTM5PD3M",
+  "data.@json.capability.tools":["python"]}
+ given + audit "@audit-b7f2"
+ given + audit {
+  "@like":"@audit-TASK-009601-ece4","actor":"u9310013","object":"LSE-000001","request_id":"req_BFaXK6tOfEhU","data.@json.task":"TASK-009801",
+  "data.@json.holder":9310013,"data.@json.kind":"object-review","data.@json.hard_deadline":"2026-12-11T00:00:11.000Z"}
+ given + audit {
+  "at":"2026-12-10T12:00:11.000Z","actor":"public","op":"auth.device.start","object":"device:bc2d6f956e720329","new_state":"pending",
+  "reason":"device_code redacted","request_id":"req_shlLDKYSTpmC"}
+ given + audit {
+  "at":"2026-12-10T12:00:11.000Z","actor":"u9310014","op":"person.tier","object":"u9310014","new_state":"T1","reason":"sign-in",
+  "request_id":"req_ywOjfB5TQz3L","data":{"@json":{"login":"u9310014","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "at":"2026-12-10T12:00:11.000Z","actor":"u9310014","op":"auth.session.create","object":"ses_8pk0ZSVnRpwCiOcv","new_state":"contributor",
+  "reason":"device","request_id":"req_ywOjfB5TQz3L"}
+ given + audit {
+  "@like":"@audit-04f4","at":"2026-12-10T12:00:11.000Z","actor":"u9310014","object":"u9310014","new_state.@json.tracks":["general"],
+  "request_id":"req_TCubR5vN6PLV","data.@json.capability.tracks":["general"]}
+ given + audit {
+  "@like":"@audit-3fcf","at":"2026-12-10T12:00:11.000Z","object":"u9310014","new_state":"T2","data.@json.exception.id":9310014,
+  "data.@json.exception.login":"u9310014","data.@json.exception.tier":"T2"}
+ given + audit {
+  "@like":"@audit-TASK-009601-478a","at":"{now}","actor":"u9310014","object":"LSE-000002","request_id":"req_-44y2OIdW__L",
+  "data.@json.task":"TASK-009801","data.@json.holder":9310014,"data.@json.kind":"object-review","data.@json.issued_at":"{now}",
+  "data.@json.hard_deadline":"2026-12-11T00:00:22.000Z"}
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:38c68c37ecfa7f4e","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_iBv9uwLW3Xdw"}
+ given + counters {"prefix":"LSE","next":3}
+ given + counters {"prefix":"REV","next":3}
+ given + device_flows {"poll_hash":"6605a7a883230183ecd0cd20588c4f880f20931222ba03c29a8cec7c72b4aae0","device_code":"","done":1}
+ given + device_flows {
+  "poll_hash":"bc2d6f956e7203297adf43cf9fc5fad8e96ace56a71e8fafba59f5242e824fd7","device_code":"","expires_at":"2026-12-10T12:15:11.000Z",
+  "created_at":"2026-12-10T12:00:11.000Z","done":1}
+ given + device_flows {
+  "poll_hash":"38c68c37ecfa7f4e809a038bf9ae84f0daf26524052ff3f36a2455cf2bf3a4c8","device_code":"dc_4f85a2af3e00",
+  "expires_at":"2026-12-10T12:15:22.000Z","created_at":"{now}"}
+ given + idempotency {
+  "identity":"u9310013","key":"116de8ce-85f7-4d47-877b-522157c3307b","input_hash":"9759ce8316ee07dbb3d858b75eec880601872ab22135e93a69ab9777ce641fab",
+  "body":{"@json":{"capability":{"tracks":["general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + idempotency "@idempotency-3c27"
+ given + idempotency {
+  "identity":"u9310014","key":"54149794-62fa-42d7-93d8-70838861ef79","input_hash":"5474be672c4226deb12839131f4b301ff3e34e63000bfe2fa9e56bef3853f1c6",
+  "body":{"@json":{"capability":{"tracks":["general"],"tools":[],"time_budget_minutes":null,"languages":[]}}},"at":"2026-12-10T12:00:11.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-3c27","identity":"u9310014","key":"f3008fdb-15df-4057-a2a6-1b2885cf074f",
+  "body.@json.boundary":"d4f10d4e69f957429600efe051df1a16","body.@json.lease.id":"LSE-000002","body.@json.lease.slot":2,
+  "body.@json.lease.holder":9310014,"body.@json.lease.holder_login":"u9310014","body.@json.lease.issued_at":"{now}",
+  "body.@json.lease.last_heartbeat_at":"{now}","body.@json.lease.expires_at":"2026-12-10T13:00:22.000Z",
+  "body.@json.lease.hard_deadline":"2026-12-11T00:00:22.000Z","body.@json.lease.reserved_ids":["REV-000002"],"body.@json.reserved_ids":["REV-000002"],
+  "at":"{now}"}
+ given + lease_ids {"id":"REV-000001","lease":"LSE-000001","prefix":"REV","person":9310013,"at":"2026-12-10T12:00:11.000Z"}
+ given + lease_ids {"id":"REV-000002","lease":"LSE-000002","prefix":"REV","person":9310014,"at":"{now}"}
+ given + leases {
+  "id":"LSE-000001","task":"TASK-009801","holder":9310013,"kind":"object-review","issued_at":"2026-12-10T12:00:11.000Z",
+  "last_heartbeat_at":"2026-12-10T12:00:11.000Z","expires_at":"2026-12-10T13:00:11.000Z","hard_deadline":"2026-12-11T00:00:11.000Z",
+  "last_checkpoint_at":"2026-12-10T12:00:11.000Z"}
+ given + leases {
+  "id":"LSE-000002","task":"TASK-009801","slot":2,"holder":9310014,"kind":"object-review","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:00:22.000Z","hard_deadline":"2026-12-11T00:00:22.000Z","last_checkpoint_at":"{now}"}
+ given + people {
+  "id":9310013,"login":"u9310013","tier":"T2","tier_inputs":"@tier-inputs-db2a",
+  "capability":{"@json":{"tracks":["general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+ given + people {
+  "id":9310014,"login":"u9310014","tier":"T2","tier_inputs":"@tier-inputs-db2a","tier_checked_at":"2026-12-10T12:00:11.000Z",
+  "capability":{"@json":{"tracks":["general"],"tools":[],"time_budget_minutes":null,"languages":[]}},"updated_at":"2026-12-10T12:00:11.000Z"}
+ given + sessions {
+  "id":"ses_c1Y0FQQ6MEuYbzCK","person":9310013,"access_hash":"db1e79c990ae1e1fcf02370ff169eef739ddb426c36bef106fafaf06a8c5df63",
+  "refresh_hash":"5c7aaab81f4b6d92876e4354a50ae021e5f81a2d2549cd16e95f7da9bf7dd7c7"}
+ given + sessions {
+  "id":"ses_8pk0ZSVnRpwCiOcv","person":9310014,"access_hash":"8f545017ef0f3281c9c82c443ee7bcd77f7672bdbbe4ee1b5757f2ee56920367",
+  "access_expires":"2026-12-11T12:00:11.000Z","refresh_hash":"1f5960ebe7409a8f1efccff9d060aaaf261c240398c66455390b73a7ec356885",
+  "refresh_expires":"2027-01-09T12:00:11.000Z","created_at":"2026-12-10T12:00:11.000Z","authenticated_at":"2026-12-10T12:00:11.000Z"}
+ given + signin_addresses {"addr_hash":"1a2e8a775d68eb3be5c74b6af9e5fdd1","person":9310013}
+ given + signin_addresses {"addr_hash":"1a2e8a775d68eb3be5c74b6af9e5fdd1","person":9310014,"at":"2026-12-10T12:00:11.000Z"}
+ given + tasks "@tasks-TASK-009901-a4ec"
+ given + tasks "@tasks-TASK-009801-5353"
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_4f85a2af3e00"],"ok":{"status":"ok","token":"gh_u9310015_7b9b6aec"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_u9310015_7b9b6aec","2025-12-10T12:00:22.000Z","{now}"],
+  "ok":{
+   "databaseId":9310015,"login":"u9310015","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_lI5SCsCeGOdl4AveLdnpbiLx0A_1-bAqYTu4JT7viWo"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "status":"ok","access_token":"shr_at_VZF1DKNIwuAGobq1BKdExhnzUwgyidW4maPiYVhR9CI",
+  "refresh_token":"shr_rt_16J80pgFbHinAjYW4HHkC0pXI82rEfc5ZSvANRgZXLs","access_expires_at":"2026-12-11T12:00:22.000Z",
+  "refresh_expires_at":"2027-01-09T12:00:22.000Z","session_id":"ses_t71zeaGz1Ykw0IB4","tier":"T1","eligible":true,"tier_source":"computed",
+  "missing_requirements":[],"recheck_after":null,"next_action":{"code":"next-task","url":"https://shrincs.review/board/"},"role":"contributor",
+  "person":{"id":9310015,"login":"u9310015"}}
+ row + audit {"@like":"@audit-91c4","actor":"u9310015","object":"u9310015","data.@json.login":"u9310015"}
+ row + audit {
+  "at":"{now}","actor":"u9310015","op":"auth.session.create","object":"ses_t71zeaGz1Ykw0IB4","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row ~ device_flows ["38c68c37ecfa7f4e809a038bf9ae84f0daf26524052ff3f36a2455cf2bf3a4c8"] {"device_code":"","done":1}
+ row + people {"id":9310015,"login":"u9310015","tier_checked_at":"{now}","updated_at":"{now}"}
+ row + sessions {
+  "id":"ses_t71zeaGz1Ykw0IB4","person":9310015,"access_hash":"392d82e25d4bffea17fb8fbb110349637a64e6c3880dcf9343812f9e5327aadf",
+  "access_expires":"2026-12-11T12:00:22.000Z","refresh_hash":"8dbc4da601d91213ad36676b30cd214eb111c533d531b33e962ef3c7f44d0232",
+  "refresh_expires":"2027-01-09T12:00:22.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"1a2e8a775d68eb3be5c74b6af9e5fdd1","person":9310015,"at":"{now}"}
+step 12 2026-12-10T12:00:22.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_VZF1DKNIwuAGobq1BKdExhnzUwgyidW4maPiYVhR9CI"],["content-type","application/json"],
+  ["idempotency-key","dd70cb0a-2903-4e35-b718-07f38c9f002a"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["general"],"tools":["rust","lean"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["general"],"tools":["rust","lean"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "at":"{now}","actor":"u9310015","op":"person.profile","object":"u9310015","prior_state":"{}",
+  "new_state":{"@json":{"languages":[],"time_budget_minutes":null,"tools":["rust","lean"],"tracks":["general"]}},"request_id":"{request}",
+  "data":{"@json":{"capability":{"tracks":["general"],"tools":["rust","lean"],"time_budget_minutes":null,"languages":[]}}}}
+ row + idempotency {
+  "identity":"u9310015","key":"dd70cb0a-2903-4e35-b718-07f38c9f002a","input_hash":"a11f664a3de4c32a76cc5ee15c0258e233a491f5d3375f6a3ac08dc24c2447c1",
+  "body":{"@json":{"capability":{"tracks":["general"],"tools":["rust","lean"],"time_budget_minutes":null,"languages":[]}}},"at":"{now}"}
+ row ~ people [9310015] {"capability":{"@json":{"tracks":["general"],"tools":["rust","lean"],"time_budget_minutes":null,"languages":[]}}}
+
+trace y8zqb6pdnF4K-zzS "tool-keys > tool names match by key, not by exact text > a profile saying python and regtest is offered a task that needs Python 3 and a regtest node"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:3579d6c5b58015ba","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_AtWnNUBabuBs"}
+ given + audit {
+  "actor":"u9310012","op":"person.tier","object":"u9310012","new_state":"T1","reason":"sign-in","request_id":"req_cxpDxB2eXUJ2",
+  "data":{"@json":{"login":"u9310012","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9310012","op":"auth.session.create","object":"ses_atNi76aoT_wmdcWO","new_state":"contributor","reason":"device",
+  "request_id":"req_cxpDxB2eXUJ2"}
+ given + device_flows {"poll_hash":"3579d6c5b58015babf7cd0b647f7f92e94e0c78166053ec996f7f5f7b4dfd051","device_code":"","done":1}
+ given + people {"id":9310012,"login":"u9310012"}
+ given + sessions {
+  "id":"ses_atNi76aoT_wmdcWO","person":9310012,"access_hash":"aa14cc3ff823a2daeb803a8c264afd988697b07bf8598a1a1a526ea3a8dc1c6d",
+  "refresh_hash":"637d79e7f476e8059db35db4d0f61a93fb1fbe1b9b6e27b705f96977d48e7ab2"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":9310012}
+ given + tasks "@tasks-TASK-009901-a4ec"
+ given + tasks "@tasks-TASK-009801-5353"
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_2roP5YMq8yVWvggNSzlttREyz-gBHv5EJaYuM92q3ac"],["content-type","application/json"],
+  ["idempotency-key","85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["general"],"tools":["python","regtest"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["general"],"tools":["python","regtest"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "@like":"@audit-0590","actor":"u9310012","object":"u9310012","new_state.@json.tools":["python","regtest"],"request_id":"{request}",
+  "data.@json.capability.tools":["python","regtest"]}
+ row + idempotency {
+  "identity":"u9310012","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"c788e40eeb87242b03ca7fc485c7d075bdd18af4da04693292b47a44b02bb345",
+  "body":{"@json":{"capability":{"tracks":["general"],"tools":["python","regtest"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [9310012] {"capability":{"@json":{"tracks":["general"],"tools":["python","regtest"],"time_budget_minutes":null,"languages":[]}}}
+let task-TASK-009901-3d04 {"@like":"@task-TASK-009801-6f46","id":"TASK-009901","title":"Question: ASK-009901","subject":"ASK-009901#question"}
+let knowledge-contex-4240 {
+ "@like":"@knowledge-contex-569f",
+ "mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"ASK-009901\"}}}'",
+ "recommended_mcp_calls.1.args.target":"ASK-009901","recommended_mcp_calls.2.args.id":"ASK-009901"}
+let body-TASK-009901-c2b7 {
+ "boundary":"{hex1}",
+ "lease":{
+  "@like":"@lease-LSE-000001-1bc9","task":"TASK-009901","holder":9310012,"holder_login":"u9310012","expires_at":"2026-12-10T13:00:11.000Z",
+  "hard_deadline":"2026-12-11T12:00:11.000Z"},
+ "task":"@task-TASK-009901-3d04","subject":{"implementer_context":[]},"knowledge_context":"@knowledge-contex-4240",
+ "research_method":"@research-method-prior-work-378c","recent_outcomes":{"total":0,"items":[]},"reserved_ids":["FND-000002"],
+ "heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 4 2026-12-10T12:00:11.000Z
+ set governance {
+  "@like":"@governance-71a3",
+  "exceptions":[
+   {"id":9310012,"login":"u9310012","tier":"T2","reason":"test","issue":1,"granted_by":"u1","granted_at":"2000-01-01","expires":"2999-01-01"}]}
+ given + audit {"@like":"@audit-b7f2","object":"u9310012","data.@json.exception.id":9310012,"data.@json.exception.login":"u9310012"}
+ given ~ people [9310012] "@people-e12f"
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_2roP5YMq8yVWvggNSzlttREyz-gBHv5EJaYuM92q3ac"],["content-type","application/json"],
+  ["idempotency-key","61ad0188-81b6-426d-900a-8e3fcb223078"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-009901-c2b7"
+ row + audit {
+  "@like":"@audit-TASK-009801-4e89","at":"{now}","actor":"u9310012","object":"LSE-000001","request_id":"{request}","data.@json.task":"TASK-009901",
+  "data.@json.holder":9310012,"data.@json.issued_at":"{now}"}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u9310012","key":"61ad0188-81b6-426d-900a-8e3fcb223078","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-009901-c2b7"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":9310012,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-009901","holder":9310012,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:00:11.000Z","hard_deadline":"2026-12-11T12:00:11.000Z","last_checkpoint_at":"{now}","exclusive":1}
+
+trace 5r79sx9QiZabhOtR "tool-keys > tool names match by key, not by exact text > an exact match and a task that needs no tools work as before"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1220"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:193cfa1724c12969","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_a0BhoOK8NcMs"}
+ given + audit {
+  "actor":"u9310016","op":"person.tier","object":"u9310016","new_state":"T1","reason":"sign-in","request_id":"req_yW8LpJU1pDWV",
+  "data":{"@json":{"login":"u9310016","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9310016","op":"auth.session.create","object":"ses_BW9QCuLE78GmHfiY","new_state":"contributor","reason":"device",
+  "request_id":"req_yW8LpJU1pDWV"}
+ given + device_flows {"poll_hash":"193cfa1724c12969fa67fbb2b65b2bdc5e3ea23c40be580220a7b73ca881dd3b","device_code":"","done":1}
+ given + people {"id":9310016,"login":"u9310016"}
+ given + sessions {
+  "id":"ses_BW9QCuLE78GmHfiY","person":9310016,"access_hash":"1fed6fc78a785ab6ac4860469825dbc3e341b3c1aa75b4b58e401f97940c9649",
+  "refresh_hash":"41ae0603b23bcad32c58a68b5a13f4486c9d191c1057d551d19999c525fd17a4"}
+ given + signin_addresses {"addr_hash":"a5afd05f0b790ddbe7ff597afefba981","person":9310016}
+ given + tasks "@tasks-TASK-009901-a4ec"
+ given + tasks "@tasks-TASK-009801-5353"
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_v_VcXim10S6ielrwwC5Hm-5k39sIWl4jtpyLJDju0Qo"],["content-type","application/json"],
+  ["idempotency-key","223b55d0-0d16-4585-8349-f3f2ae61d3ea"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["general"],"tools":["regtest node built from PIN-R1-net-node","Python 3"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["general"],"tools":["regtest node built from PIN-R1-net-node","Python 3"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "@like":"@audit-0590","actor":"u9310016","object":"u9310016","new_state.@json.tools":["regtest node built from PIN-R1-net-node","Python 3"],
+  "request_id":"{request}","data.@json.capability.tools":["regtest node built from PIN-R1-net-node","Python 3"]}
+ row + idempotency {
+  "identity":"u9310016","key":"223b55d0-0d16-4585-8349-f3f2ae61d3ea","input_hash":"7e1c46d6976eb71172739ddcfc1abd616fb6aea2456df35abdbbe9b168845dc1",
+  "body":{"@json":{"capability":{"tracks":["general"],"tools":["regtest node built from PIN-R1-net-node","Python 3"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [9310016] {
+  "capability":{"@json":{"tracks":["general"],"tools":["regtest node built from PIN-R1-net-node","Python 3"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-009901-a522 {"@like":"@body-TASK-009901-c2b7","lease.holder":9310016,"lease.holder_login":"u9310016"}
+step 4 2026-12-10T12:00:11.000Z
+ set governance {
+  "@like":"@governance-71a3",
+  "exceptions":[
+   {"id":9310016,"login":"u9310016","tier":"T2","reason":"test","issue":1,"granted_by":"u1","granted_at":"2000-01-01","expires":"2999-01-01"}]}
+ given + audit {"@like":"@audit-b7f2","object":"u9310016","data.@json.exception.id":9310016,"data.@json.exception.login":"u9310016"}
+ given ~ people [9310016] "@people-e12f"
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_v_VcXim10S6ielrwwC5Hm-5k39sIWl4jtpyLJDju0Qo"],["content-type","application/json"],
+  ["idempotency-key","1830e7cc-851c-40de-9abd-94003d0591fd"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-009901-a522"
+ row + audit {
+  "@like":"@audit-TASK-009801-4e89","at":"{now}","actor":"u9310016","object":"LSE-000001","request_id":"{request}","data.@json.task":"TASK-009901",
+  "data.@json.holder":9310016,"data.@json.issued_at":"{now}"}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u9310016","key":"1830e7cc-851c-40de-9abd-94003d0591fd","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-009901-a522"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":9310016,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-009901","holder":9310016,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:00:11.000Z","hard_deadline":"2026-12-11T12:00:11.000Z","last_checkpoint_at":"{now}","exclusive":1}

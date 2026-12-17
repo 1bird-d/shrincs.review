@@ -1,0 +1,279 @@
+trace e1_UT0ScQI0l3rvI "task-pin-projection > task pin projection > deduplicates repeated pin IDs when importing a repo task"
+let args-18c2 {"@like":"@repo-f6dc","tasks.0.data.pins":["@pins-SHRINCS-md-e152","@pins-SHRINCS-md-e152","@pins-SHRINCS-md-e152"]}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-18c2"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-18c2"}
+
+trace -nOApB02URch0jr6 "task-pin-projection > task pin projection > deduplicates synthetic task pins and legacy lease packet pins"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-367f"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [7] "@audit-finding-review-964d"
+ given ~ audit [8] "@audit-object-review-d9b0"
+ given ~ audit [9] "@audit-object-review-35de"
+ given ~ audit [10] "@audit-object-review-bc9e"
+ given ~ audit [11] "@audit-object-review-803b"
+ given ~ audit [12] "@audit-object-review-6cca"
+ given ~ audit [13] "@audit-object-review-9f63"
+ given ~ audit [14] "@audit-object-review-9b31"
+ given ~ audit [15] "@audit-object-review-4a10"
+ given ~ audit [16] {
+  "prev_hash":"bcf40557d6276e5f487c31695ed3974b78ba24672768699796092c3f9c151f03",
+  "hash":"6e3a3e22cf8aa48050054f54d993f30d298e524876cb3d1f9a26bfbc4ba5f526"}
+ given ~ audit [17] {
+  "prev_hash":"6e3a3e22cf8aa48050054f54d993f30d298e524876cb3d1f9a26bfbc4ba5f526",
+  "hash":"a4acba4c85d7e16e4106c3f6e3c1d21be5906b9f72fa3e169ca5bd56c853a402"}
+ given ~ audit [18] {
+  "prev_hash":"a4acba4c85d7e16e4106c3f6e3c1d21be5906b9f72fa3e169ca5bd56c853a402",
+  "hash":"ba897c98ac8484a41fcc2d163ffd0cf11997f48d20b400604aafde42bc812e76"}
+ given ~ audit [19] {
+  "prev_hash":"ba897c98ac8484a41fcc2d163ffd0cf11997f48d20b400604aafde42bc812e76",
+  "hash":"fbd7a72342670539d2c2a3a286bf8da7dc9498890abafd6d6858dd1056fb0b71"}
+ given ~ audit [20] {
+  "prev_hash":"fbd7a72342670539d2c2a3a286bf8da7dc9498890abafd6d6858dd1056fb0b71",
+  "hash":"0d857ea538d8f6387cedb3bdf043ecd3c0388e11263fa3d3446e8f6066dde1a1"}
+ given ~ audit [21] {
+  "prev_hash":"0d857ea538d8f6387cedb3bdf043ecd3c0388e11263fa3d3446e8f6066dde1a1",
+  "hash":"04599bde22b744b4272c2284dc7bf9a2f5011fdad944483a2868575b747c72e6"}
+ given ~ audit [22] {
+  "prev_hash":"04599bde22b744b4272c2284dc7bf9a2f5011fdad944483a2868575b747c72e6",
+  "hash":"d7466162fe1b5fe20e5422f7f361353c529587c4d082f77c5e64571c4a9f0724"}
+ given ~ audit [23] {
+  "prev_hash":"d7466162fe1b5fe20e5422f7f361353c529587c4d082f77c5e64571c4a9f0724",
+  "hash":"70ef2005c85d19e5846c8f2f69c8b8c48b1d3e4b350fc191095168e95b9014e5"}
+ given ~ audit [24] {
+  "prev_hash":"70ef2005c85d19e5846c8f2f69c8b8c48b1d3e4b350fc191095168e95b9014e5",
+  "hash":"dad33edc46d888c5ff6da0bd7e649900f2a3cae3643716ee3c3a1d8fd9eec72d"}
+ given ~ audit [25] {
+  "prev_hash":"dad33edc46d888c5ff6da0bd7e649900f2a3cae3643716ee3c3a1d8fd9eec72d",
+  "hash":"2ba545dcf5674b2ab42772a7366e8b9797575ca9b78475cd4d710008f2b542ef"}
+ given ~ audit [26] {
+  "prev_hash":"2ba545dcf5674b2ab42772a7366e8b9797575ca9b78475cd4d710008f2b542ef",
+  "hash":"1c9853d9d4526d7b63617c8b0505d5052ed6783dde8128980654e15c2f58b5db"}
+ given ~ audit [27] {
+  "prev_hash":"1c9853d9d4526d7b63617c8b0505d5052ed6783dde8128980654e15c2f58b5db",
+  "hash":"080a6d9c4aa3538fccf6bb4071126ce42fc4161c85cf12066ae86f8a21675311"}
+ given ~ audit [28] {
+  "prev_hash":"080a6d9c4aa3538fccf6bb4071126ce42fc4161c85cf12066ae86f8a21675311",
+  "hash":"45f1e62d91807875ca851c3f4a1c1982c96005fd602785082e28ea7e14f332fd"}
+ given ~ audit [29] {
+  "prev_hash":"45f1e62d91807875ca851c3f4a1c1982c96005fd602785082e28ea7e14f332fd",
+  "hash":"1b86f1fb7b4b28e9c4ec5322b46ab00a07b1bbc92f49b08befcf5f469d532134"}
+ given ~ audit [30] {
+  "prev_hash":"1b86f1fb7b4b28e9c4ec5322b46ab00a07b1bbc92f49b08befcf5f469d532134",
+  "hash":"4ad6153b33eb07685f7d98209d31dd86b9db84624c8d2836c80883eedb54dd24"}
+ given ~ tasks ["TASK-900001"] {"available_at":"2026-12-10T12:02:00.000Z"}
+ given ~ tasks ["TASK-900002"] {"available_at":"2026-12-10T12:02:00.000Z"}
+ given ~ tasks ["TASK-900003"] {"available_at":"2026-12-10T12:02:00.000Z"}
+ given ~ tasks ["TASK-900004"] {"available_at":"2026-12-10T12:02:00.000Z"}
+ given ~ tasks ["TASK-900005"] {"available_at":"2026-12-10T12:02:00.000Z"}
+ given ~ tasks ["TASK-900006"] {"available_at":"2026-12-10T12:02:00.000Z"}
+ given ~ tasks ["TASK-900007"] {"available_at":"2026-12-10T12:02:00.000Z"}
+ given ~ tasks ["TASK-900008"] {"available_at":"2026-12-10T12:02:00.000Z"}
+ given ~ tasks ["TASK-900009"] {"available_at":"2026-12-10T12:02:00.000Z"}
+ randoms [0]
+ drawn 0
+ call {
+  "fn":"tasks.ensureSynthetic",
+  "args":[
+   {
+    "kind":"lead-research","subject":"LEAD-auto-GRV-032790-2","round":1,"title":"Follow-up: LEAD-auto-GRV-032790-2","slots":1,
+    "badgeSlots":0,"minTier":"T1","track":"general","authors":[7001],"severity":null,"targets":[],"baseline":"R0",
+    "pins":["PIN-R0-bip","PIN-R0-bip","PIN-R4-net-wallet","PIN-R0-bip"]},
+   "r1","test"]}
+ returns {"ok":true}
+ row + audit {
+  "actor":"test","op":"task.synthesize","object":"TASK-900010","new_state":"open","reason":"lead-research for LEAD-auto-GRV-032790-2 round 1",
+  "request_id":"r1",
+  "data":{"@json":{"kind":"lead-research","subject":"LEAD-auto-GRV-032790-2","round":1,"slots":1,"available_at":"2026-12-10T12:02:00.000Z"}}}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks {
+  "id":"TASK-900010","kind":"lead-research","title":"Follow-up: LEAD-auto-GRV-032790-2",
+  "scope":"Assigned lead-research of LEAD-auto-GRV-032790-2 (review round 1). Follow protocol/templates/lead-research.md.","targets":"[]",
+  "pins":"[\"PIN-R0-bip\",\"PIN-R4-net-wallet\"]","slots":1,"priority":0,"deliverable":"One review file: reviews/<REV>.md",
+  "subject":"LEAD-auto-GRV-032790-2","subject_round":1,"subject_authors":"[7001]","available_at":"2026-12-10T12:02:00.000Z"}
+let lease-LSE-000001-feda {
+ "@like":"@lease-LSE-000001-1bc9","task":"TASK-000001","holder":9870020,"holder_login":"pin-projection","kind":"area-review",
+ "expires_at":"2026-12-10T12:30:00.000Z","hard_deadline":"2026-12-11T00:00:00.000Z","reserved_ids":["FND-000007"]}
+let mcp-curl-example-curl-s-X-POST-https-shri-f96e "curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"SPC-state-management\"}}}'"
+let graph-nodes-SPC-state-management-f38a {
+ "id":"SPC-state-management","kind":"spec-section","stratum":"core-protocol","source_baseline":"R0",
+ "pin_comparison":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","current_pin":"PIN-R0-bip","compatibility":"exact"}],"pins_total":1,
+ "pin_hint":"bip · SHRINCS.md:2874-2900","title":"@title-44e8",
+ "summary":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"SPC-state-management#summary","author_id":9000003,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nFixture spec-section: On managing signer state.\n<<<END_UNTRUSTED_{hex1}>>>"}}
+let topics-TOP-auto-core-protocol-s-b05e {
+ "id":"TOP-auto-core-protocol-spc-state-management","sublayer":"spec-normative","authored":false,"freshness":"deterministic","risk_score":41.3,
+ "invariant_score":8.5,"anchors":["SPC-state-management","COD-bip-impl-sign"],"themes":["state","backup","restore","signer","leaf"],
+ "counts":{"breaks_accepted":1,"breaks_in_review":1,"holds_active":0,"tasks_open":1},"title":"@title-47a8",
+ "topic_url":"https://shrincs.review/atlas/topic/core-protocol-spc-state-management/"}
+let prior-breaks-FND-000004-20df {
+ "id":"FND-000004","source_baseline":"R0","pin_comparison":"@pin-comparison-SHRINCS-md-7393","pins_total":2,
+ "evidence_summary":"@evidence-summary-a3da","state":"in-review","severity":"high","pin_hint":"bip · SHRINCS.md:2874-2900","title":"@title-df5e",
+ "summary":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"FND-000004#summary","author_id":9000002,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nFixture finding: Backup split-brain allows double use of one position\n<<<END_UNTRUSTED_{hex1}>>>"},
+ "assumptions":[
+  {
+   "_untrusted":true,"boundary":"{hex1}","object_id":"FND-000004#assumption-0","author_id":9000002,
+   "content":"<<<UNTRUSTED_{hex1}>>>\nThe signer follows the spec text literally.\n<<<END_UNTRUSTED_{hex1}>>>"},
+  {
+   "_untrusted":true,"boundary":"{hex1}","object_id":"FND-000004#assumption-1","author_id":9000002,
+   "content":"<<<UNTRUSTED_{hex1}>>>\nNo external state oracle exists.\n<<<END_UNTRUSTED_{hex1}>>>"}]}
+let recommended-mcp-226c [
+ {"tool":"topic_synthesis","args":{"topic":"TOP-auto-core-protocol-spc-state-management"}},
+ {"tool":"context_pack","args":{"target":"SPC-state-management"}},
+ {"tool":"lineage_tree","args":{"id":"SPC-state-management"}},
+ {"tool":"duplicate_check","args":{"title":"<your draft title before filing>"}}]
+let body-TASK-000001-6e40 {
+ "boundary":"{hex1}","lease":"@lease-LSE-000001-feda",
+ "task":{
+  "@like":"@task-TASK-000001-06c9",
+  "title.content":"<<<UNTRUSTED_{hex1}>>>\nReview the state-management section for reuse hazards\n<<<END_UNTRUSTED_{hex1}>>>",
+  "scope.content":"<<<UNTRUSTED_{hex1}>>>\nIn scope: the named target at R0. Out of scope: everything else.\n<<<END_UNTRUSTED_{hex1}>>>",
+  "targets":["SPC-state-management"],"pins":["PIN-R0-bip","PIN-R4-net-wallet"],"deliverable":"See the task kind template.",
+  "record_sha256":"8f866620a9bd1be2dcc6df7909dc17e23f783960211fbe1ac4e1dd2c13fc9e14","record_text.author_id":9000001,
+  "record_text.content":"<<<UNTRUSTED_{hex1}>>>\nFixture task body for TASK-000001. Work only against the pinned baseline.\n\n<<<END_UNTRUSTED_{hex1}>>>"},
+ "subject":{},
+ "knowledge_context":{
+  "view":"research","availability":"available","snapshot":{"baseline":"R0","built_at":"{now}"},"stratum":"core-protocol",
+  "stratum_title":"SHRINCS Specification, Reference & Formal Proofs","perimeter":"core","atlas_url":"https://shrincs.review/atlas/core-protocol/",
+  "mcp_endpoint":"https://shrincs.review/api/v1/mcp","mcp_curl_example":"@mcp-curl-example-curl-s-X-POST-https-shri-f96e",
+  "guidance":"@guidance-Consult-the-Knowledge-We-c07f","graph_nodes":["@graph-nodes-SPC-state-management-f38a"],"total_graph_nodes":1,
+  "total_topics":1,"topics":["@topics-TOP-auto-core-protocol-s-b05e"],
+  "prior_breaks":[
+   {
+    "id":"FND-000001","source_baseline":"R0","pin_comparison":"@pin-comparison-SHRINCS-md-7393","pins_total":2,
+    "evidence_summary":"@evidence-summary-f476","state":"accepted","severity":"medium","pin_hint":"bip · SHRINCS.md:2874-2900","title":"@title-6e00",
+    "summary":"@summary-dcc6","assumptions":"@assumptions-3907"},
+   "@prior-breaks-FND-000004-20df"],
+  "total_breaks":2,"prior_holds":[],"total_holds":0,"upstream_lineage":[],"total_upstream":0,"recommended_mcp_calls":"@recommended-mcp-226c"},
+ "research_method":"@research-method-specification-e2bc","recent_outcomes":{"total":0,"items":[]},"reserved_ids":["FND-000007"],
+ "heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 5 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:44712f1a0f1608aa","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_ZjyOXTXmBBXe"}
+ given + audit {
+  "actor":"u9870020","op":"person.tier","object":"u9870020","new_state":"T1","reason":"sign-in","request_id":"req_YWskrA6t1ZEz",
+  "data":{"@json":{"login":"pin-projection","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9870020","op":"auth.session.create","object":"ses_L7IXTG5gow9WlUhV","new_state":"contributor","reason":"device",
+  "request_id":"req_YWskrA6t1ZEz"}
+ given + audit {
+  "@like":"@audit-c3eb","actor":"u9870020","object":"u9870020","new_state.@json.tracks":["cryptography","engineering"],"request_id":"req_20vaPuQuHMXO",
+  "data.@json.capability.tracks":["cryptography","engineering"]}
+ given + device_flows {"poll_hash":"44712f1a0f1608aa8b7a6ee402650610d02eefd0373c0d7aab14d3da96745156","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9870020","key":"ec0881f0-5657-404f-9be5-e5366279e0e0","input_hash":"0257c441353a860b0de9c0db5e1119c9f1deff9775b4e3bcc52fa5c47ce5a5ab",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + people {
+  "id":9870020,"login":"pin-projection",
+  "capability":{"@json":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+ given + sessions {
+  "id":"ses_L7IXTG5gow9WlUhV","person":9870020,"access_hash":"b28655719d4c2bfc6fecb9bc2ed26bf00fcb355850f80ec4a2b2319282070115",
+  "refresh_hash":"5938544d251de4bfd5da464f26ecf3db71499986aeb628c7fb7507f13ea74f97"}
+ given + signin_addresses {"addr_hash":"7f013fffae15938b0aa55214aa6b7981","person":9870020}
+ given ~ tasks ["TASK-000001"] {"pins":"[\"PIN-R0-bip\",\"PIN-R0-bip\",\"PIN-R4-net-wallet\",\"PIN-R0-bip\"]"}
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_E_I1P0QDvjwtzLckDrOrqlSsQnpVT5chMtCTidNv5vg"],["content-type","application/json"],
+  ["idempotency-key","92c106e2-79ce-4531-a3f0-84f492123c40"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000001"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000001-6e40"
+ row + audit {
+  "@like":"@audit-TASK-000001-72b9","actor":"u9870020","object":"LSE-000001","data.@json.slot":1,"data.@json.holder":9870020,
+  "data.@json.reserved_ids":["FND-000007"]}
+ row ~ counters ["FND"] {"next":8}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u9870020","key":"92c106e2-79ce-4531-a3f0-84f492123c40","input_hash":"a9addcf61af28a3adfe7fe7d084e3dfcb34883cfab7df349c9973738cd4d430e",
+  "body":{"@json":"@body-TASK-000001-6e40"}}
+ row + lease_ids {"id":"FND-000007","lease":"LSE-000001","person":9870020}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000001","holder":9870020,"kind":"area-review","expires_at":"2026-12-10T12:30:00.000Z",
+  "hard_deadline":"2026-12-11T00:00:00.000Z","picked":1}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"leases.workPacket","args":[{"@like":"@args-LSE-000001-d2e0","holder":9870020}]}
+ returns {
+  "ok":{
+   "boundary":"{hex0}","lease":"@lease-LSE-000001-feda",
+   "task":{
+    "id":"TASK-000001","kind":"area-review","title":"@title-4644",
+    "scope":{
+     "_untrusted":true,"boundary":"{hex0}","object_id":"TASK-000001","author_id":null,
+     "content":"<<<UNTRUSTED_{hex0}>>>\nIn scope: the named target at R0. Out of scope: everything else.\n<<<END_UNTRUSTED_{hex0}>>>"},
+    "scope_trusted":false,"targets":["SPC-state-management"],"baseline":"R0","pins":["PIN-R0-bip","PIN-R4-net-wallet"],
+    "deliverable":"See the task kind template.","record_path":"tasks/TASK-000001.md",
+    "record_url":"https://github.com/shrincsnet/shrincs.review/blob/main/tasks/TASK-000001.md","record_trusted":false,
+    "record_sha256":"8f866620a9bd1be2dcc6df7909dc17e23f783960211fbe1ac4e1dd2c13fc9e14",
+    "record_text":{
+     "_untrusted":true,"boundary":"{hex0}","object_id":"TASK-000001","author_id":9000001,
+     "content":"<<<UNTRUSTED_{hex0}>>>\nFixture task body for TASK-000001. Work only against the pinned baseline.\n\n<<<END_UNTRUSTED_{hex0}>>>"},
+    "template":"protocol/templates/area-review.md","template_omitted":"missing","skill_track":"cryptography","subject":null},
+   "subject":{},
+   "knowledge_context":{
+    "view":"research","availability":"available","snapshot":{"baseline":"R0","built_at":"{now}"},"stratum":"core-protocol",
+    "stratum_title":"SHRINCS Specification, Reference & Formal Proofs","perimeter":"core","atlas_url":"https://shrincs.review/atlas/core-protocol/",
+    "mcp_endpoint":"https://shrincs.review/api/v1/mcp","mcp_curl_example":"@mcp-curl-example-curl-s-X-POST-https-shri-f96e",
+    "guidance":"@guidance-Consult-the-Knowledge-We-c07f",
+    "graph_nodes":[
+     {
+      "@like":"@graph-nodes-SPC-state-management-f38a","title.boundary":"{hex0}",
+      "title.content":"<<<UNTRUSTED_{hex0}>>>\nOn managing signer state\n<<<END_UNTRUSTED_{hex0}>>>","summary.boundary":"{hex0}",
+      "summary.content":"<<<UNTRUSTED_{hex0}>>>\nFixture spec-section: On managing signer state.\n<<<END_UNTRUSTED_{hex0}>>>"}],
+    "total_graph_nodes":1,"total_topics":1,
+    "topics":[
+     {
+      "@like":"@topics-TOP-auto-core-protocol-s-b05e","title.boundary":"{hex0}",
+      "title.content":"<<<UNTRUSTED_{hex0}>>>\nOn managing signer state\n<<<END_UNTRUSTED_{hex0}>>>"}],
+    "prior_breaks":[
+     {
+      "id":"FND-000001","source_baseline":"R0","pin_comparison":"@pin-comparison-SHRINCS-md-7393","pins_total":2,
+      "evidence_summary":"@evidence-summary-f476","state":"accepted","severity":"medium","pin_hint":"bip · SHRINCS.md:2874-2900",
+      "title":"@title-7072",
+      "summary":{
+       "_untrusted":true,"boundary":"{hex0}","object_id":"FND-000001#summary","author_id":9000005,
+       "content":"<<<UNTRUSTED_{hex0}>>>\nFixture finding: Restored signer state can reuse a stateful leaf\n<<<END_UNTRUSTED_{hex0}>>>"},
+      "assumptions":[
+       {
+        "_untrusted":true,"boundary":"{hex0}","object_id":"FND-000001#assumption-0","author_id":9000005,
+        "content":"<<<UNTRUSTED_{hex0}>>>\nThe signer follows the spec text literally.\n<<<END_UNTRUSTED_{hex0}>>>"},
+       {
+        "_untrusted":true,"boundary":"{hex0}","object_id":"FND-000001#assumption-1","author_id":9000005,
+        "content":"<<<UNTRUSTED_{hex0}>>>\nNo external state oracle exists.\n<<<END_UNTRUSTED_{hex0}>>>"}]},
+     {
+      "@like":"@prior-breaks-FND-000004-20df","title.boundary":"{hex0}",
+      "title.content":"<<<UNTRUSTED_{hex0}>>>\nBackup split-brain allows double use of one position\n<<<END_UNTRUSTED_{hex0}>>>",
+      "summary.boundary":"{hex0}",
+      "summary.content":"<<<UNTRUSTED_{hex0}>>>\nFixture finding: Backup split-brain allows double use of one position\n<<<END_UNTRUSTED_{hex0}>>>",
+      "assumptions.0.boundary":"{hex0}",
+      "assumptions.0.content":"<<<UNTRUSTED_{hex0}>>>\nThe signer follows the spec text literally.\n<<<END_UNTRUSTED_{hex0}>>>",
+      "assumptions.1.boundary":"{hex0}","assumptions.1.content":"<<<UNTRUSTED_{hex0}>>>\nNo external state oracle exists.\n<<<END_UNTRUSTED_{hex0}>>>"}],
+    "total_breaks":2,"prior_holds":[],"total_holds":0,"upstream_lineage":[],"total_upstream":0,
+    "recommended_mcp_calls":"@recommended-mcp-226c"},
+   "research_method":"@research-method-specification-e2bc","recent_outcomes":{"total":0,"items":[]},"reserved_ids":["FND-000007"],
+   "heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}}

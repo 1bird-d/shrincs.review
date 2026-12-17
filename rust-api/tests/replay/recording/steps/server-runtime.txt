@@ -1,0 +1,53 @@
+trace O7gIu_NfhLN6_ryz "server-runtime > applies the outage grace before listening so a restart's first request sweep keeps leases (#28884)"
+step 0 2026-12-10T13:30:00.000Z
+ set config "@config-3c1e"
+ set secrets {"internalHmacKey":"test-hmac","addressHashKey":"test-address","botRequestKey":"test-bot"}
+ set policy "@policy-c7d4"
+ set governance "@governance-71a3"
+ set repo {"@like":"@repo-8ab0","root":"/tmp/api-runtime-xADGtV"}
+ set repoRoot "/tmp/api-runtime-xADGtV"
+ set flags {"issueFilerAbsence":"unconfigured","contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:f6c322714bd12d20","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_BQwRzqh1b80o"}
+ given + audit {
+  "actor":"u961","op":"person.tier","object":"u961","new_state":"T1","reason":"sign-in","request_id":"req__NwhJlRtp5tL","data":"@data-3287"}
+ given + audit {
+  "actor":"u961","op":"auth.session.create","object":"ses_ez3HJYXM3_RbMKAA","new_state":"contributor","reason":"device",
+  "request_id":"req__NwhJlRtp5tL"}
+ given + audit {"@like":"@audit-TASK-000002-65d5","actor":"u961","request_id":"req_vnSEderqT-Rl","data.@json.holder":961}
+ given + counters {"prefix":"LSE","next":2}
+ given + device_flows {"poll_hash":"f6c322714bd12d20aa035101c8be13fa99fe69637c175fc82d806310ebbc1bdf","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-1b19","identity":"u961","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","body.@json.boundary":"c6c7f9b28ea792771a0353e528bd7cd4",
+  "body.@json.lease.holder":961,"body.@json.lease.holder_login":"graceuser","body.@json.lease.issued_at":"2026-12-10T12:00:00.000Z",
+  "body.@json.lease.last_heartbeat_at":"2026-12-10T12:00:00.000Z","body.@json.knowledge_context.snapshot.built_at":"2026-12-10T12:00:00.000Z",
+  "body.@json.knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "body.@json.knowledge_context.topics":[
+   {
+    "@like":"@topics-TOP-auto-core-protocol-c-dc52","title.boundary":"c6c7f9b28ea792771a0353e528bd7cd4",
+    "title.content":"<<<UNTRUSTED_c6c7f9b28ea792771a0353e528bd7cd4>>>\nSpec & Formal Proofs: General & Unanchored Records\n<<<END_UNTRUSTED_c6c7f9b28ea792771a0353e528bd7cd4>>>"}]}
+ given + leases {
+  "id":"LSE-000001","task":"TASK-000002","holder":961,"kind":"graph-curation","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T18:00:00.000Z","points_locked":300,"exclusive":1,"picked":1}
+ given + meta {"key":"worker_sweep_at"}
+ given + people {"id":961,"login":"graceuser"}
+ given + sessions {
+  "id":"ses_ez3HJYXM3_RbMKAA","person":961,"access_hash":"126b1f75ed8341615429ebb61fda51a01c572b56d5605ebd4cc490b9fe63e1d9",
+  "refresh_hash":"8dcc42a5ccaace66edbff622aab82ae9392bafae65df0f9e1aa1985e2fe91d27"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":961}
+ drawn 0
+ call {"fn":"leases.applyWorkerOutageGrace","args":[]}
+ returns {"ok":1}
+ row + audit {
+  "@like":"@audit-efa7","data.@json.gap_seconds":5400,"data.@json.expires_at":"2026-12-10T14:30:00.000Z",
+  "data.@json.hard_deadline":"2026-12-10T19:30:00.000Z"}
+ row ~ leases ["LSE-000001"] {"expires_at":"2026-12-10T14:30:00.000Z","hard_deadline":"2026-12-10T19:30:00.000Z"}
+ row ~ meta ["worker_sweep_at"] {"value":"{now}"}
+ row + meta {"key":"outage_grace:LSE-000001","value":"{now}"}
+step 1 2026-12-10T13:30:00.000Z
+ drawn 0
+ call {"fn":"leases.sweepIfStale","args":[]}
+ returns {"ok":{"$":"undefined"}}
+ row - device_flows ["f6c322714bd12d20aa035101c8be13fa99fe69637c175fc82d806310ebbc1bdf"]

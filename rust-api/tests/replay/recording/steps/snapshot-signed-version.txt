@@ -1,0 +1,27 @@
+trace GNoRGL3FoqUV4tmv "snapshot-signed-version > does not reuse a result verified under another keyring"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/tmp/signed-version-HRDjSE"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"snapshot.lastSignedProtocolVersion","args":[]}
+ returns {"ok":null}
+
+trace F3vTo4deAglTOPRa "snapshot-signed-version > keeps each context's result separate"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/tmp/signed-version-bLCRgZ"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"snapshot.lastSignedProtocolVersion","args":[]}
+ returns {"ok":null}

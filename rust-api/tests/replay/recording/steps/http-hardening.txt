@@ -1,0 +1,231 @@
+trace kymaAVq6v2wMweO3 "http-hardening > error logging and typed-failure middleware coverage (C08, #4905225709) > logs only the declared field path when Schema.asserts fails on a response"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-9454"
+ set policy {"@like":"@policy-16c7","rates.version":123,"dispatch":"@dispatch-62b6"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 503
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"unavailable","reason":"internal-error"}
+
+trace 334jct4q_mAQ5HFD "http-hardening > requestPath percent-escape synthesis hardening (C02) > does not merge escaped bare % into adjacent invalid UTF-8 runs in cache or idempotency keys"
+step 2 2026-12-10T12:00:22.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c9a0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ drawn 2
+ request GET "/api/v1/implementer/subjects/Q%c0%%331"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"@like":"@body-e7e6","subject":"Q%c0%31"}
+step 5 2026-12-10T12:00:46.000Z
+ drawn 2
+ request GET "/api/v1/implementer/subjects/Q%c0%25%32%331"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"@like":"@body-e7e6","subject":"Q%c0%25%32%331"}
+step 7 2026-12-10T12:01:08.000Z
+ drawn 2
+ request GET "/api/v1/implementer/subjects/Q%ff%25%32%661"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"@like":"@body-e7e6","subject":"Q%ff%25%32%661"}
+step 8 2026-12-10T12:01:28.000Z
+ drawn 2
+ request GET "/api/v1/implementer/subjects/Q%c0%Z%%32%33"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"@like":"@body-e7e6","subject":"Q%c0%Z%23"}
+step 9 2026-12-10T12:01:30.000Z
+ drawn 2
+ request GET "/api/v1/implementer/subjects/Q%c0%25Z%2523"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"@like":"@body-e7e6","subject":"Q%c0%25Z%23"}
+step 12 2026-12-10T12:01:50.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:c65d5669bdffefba","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_vWp5wohqLLlM"}
+ given + audit {"@like":"@audit-91c4","actor":"u9402","object":"u9402","request_id":"req_tbpsVXwDaqt-","data.@json.login":"c02utf8"}
+ given + audit {
+  "at":"{now}","actor":"u9402","op":"auth.session.create","object":"ses_XDfqjNX1JfzfT9FB","new_state":"contributor","reason":"device",
+  "request_id":"req_tbpsVXwDaqt-"}
+ given + device_flows {
+  "poll_hash":"c65d5669bdffefba35b740ed2e52f546de46244e09180553351239543fdec968","device_code":"","expires_at":"2026-12-10T12:16:50.000Z",
+  "created_at":"{now}","done":1}
+ given + people {"id":9402,"login":"c02utf8","tier_checked_at":"{now}","updated_at":"{now}"}
+ given + sessions {
+  "id":"ses_XDfqjNX1JfzfT9FB","person":9402,"access_hash":"b8976b4c37b9c48f81f7fe7b8d1478d06a16917584e830da5718149b99b03ef9",
+  "access_expires":"2026-12-11T12:01:50.000Z","refresh_hash":"c7e11cb05d191df05a7ee3efb1174e75be4ea058c746fd1805e084dedd3a9071",
+  "refresh_expires":"2027-01-09T12:01:50.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"5c944c7e94625055bb3580da1cae5840","person":9402,"at":"{now}"}
+ drawn 1
+ request POST "/api/v1/leases/Q%c0%%331/notes"
+ field headers [
+  ["authorization","Bearer shr_at_dVjh0TsEUK_9thJx-gGXSf3nzKcjtsVDX8XOP9u67Co"],["content-type","application/json"],
+  ["idempotency-key","idem-c02-utf8-01"],["x-forwarded-for","203.0.113.7"]]
+ body {"type":"progress","content":"Checking notes."}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: Q%c0%31"}
+ row + idempotency {
+  "identity":"u9402","key":"idem-c02-utf8-01","input_hash":"33b4538602887dcd49db5246993198b2a9e695909e83477d3848ea5223bcf8bf","status":404,
+  "body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: Q%c0%31\"}","at":"{now}"}
+
+trace RwZ1rCFnpu1lS_9e "http-hardening > requestPath percent-escape synthesis hardening (C02) > prevents idempotency-key collisions between Q%%32%331 and Q%231"
+let headers-authorization-d587 [
+ ["authorization","Bearer shr_at_9eUMbUO3cP2wbRW_rAzwfaeoYbfZRqNi9YLqXcW_t4w"],["content-type","application/json"],["idempotency-key","idem-c02-0001"],
+ ["x-forwarded-for","203.0.113.7"]]
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1fb11a47f6c17f7f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_EVSg_6vU_t_R"}
+ given + audit {
+  "actor":"u9401","op":"person.tier","object":"u9401","new_state":"T1","reason":"sign-in","request_id":"req_y8sYGegKHQn-",
+  "data":{"@json":{"login":"c02idem","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9401","op":"auth.session.create","object":"ses_E6tpKa8q2WCX2Ukl","new_state":"contributor","reason":"device",
+  "request_id":"req_y8sYGegKHQn-"}
+ given + device_flows {"poll_hash":"1fb11a47f6c17f7f711ba93dcb2a97d381397676d4a09a295c6bd4636321c514","device_code":"","done":1}
+ given + people {"id":9401,"login":"c02idem"}
+ given + sessions {
+  "id":"ses_E6tpKa8q2WCX2Ukl","person":9401,"access_hash":"46f2de630f5fa3f61989342f5f3a8dd165df0cbc821c2996b0c9c61ef3869809",
+  "refresh_hash":"64b86e96db8e9ad6fb3a740158b4faa646d392655a9caabab554513d72aa7430"}
+ given + signin_addresses {"addr_hash":"7f013fffae15938b0aa55214aa6b7981","person":9401}
+ drawn 1
+ request POST "/api/v1/leases/Q%%32%331/notes"
+ field headers "@headers-authorization-d587"
+ body {"type":"progress","content":"Checking notes."}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: Q%231"}
+ row + idempotency {
+  "identity":"u9401","key":"idem-c02-0001","input_hash":"a5c956500f607c46823cc2229c17aa0b58ba51cdbf9ef85923416cdb4240a3af","status":404,
+  "body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: Q%231\"}"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/Q%231/notes"
+ field headers "@headers-authorization-d587"
+ body {"type":"progress","content":"Checking notes."}
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-9e99"
+
+trace -rrSvTHnnRmveOUs "http-hardening > snapshotCache scoping, delimiter safety, byte cap, and expiry pruning (C03, C01) > scopes cache keys per route so ignored query parameters share one entry"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-5a36"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks?after=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-8652"
+ body "@body-c4d9"
+step 1 2026-12-10T12:00:05.000Z
+ drawn 1
+ request GET "/api/v1/tasks?after=2&junk=999"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=10"],["content-type","application/json"],
+  ["etag","W/\"11e18e86aa175bce5333cd1c59e6a5f7dd1769120f66a48b6179ba0a9ae0755d\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-438d"
+step 2 2026-12-10T12:00:05.000Z
+ drawn 1
+ request GET "/api/v1/board?kind=a&after=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-39b7"
+step 3 2026-12-10T12:00:09.000Z
+ drawn 1
+ request GET "/api/v1/board?kind=b&after=2"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=11"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"@like":"@body-39b7","generated_at":"2026-12-10T12:00:05.000Z"}
+step 4 2026-12-10T12:00:09.000Z
+ drawn 1
+ request GET "/api/v1/audit?after=0&kind=ignored1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-836e"
+step 5 2026-12-10T12:00:12.000Z
+ drawn 1
+ request GET "/api/v1/audit?after=0&kind=ignored2"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=12"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-836e"
+
+trace 3PH1qvAwOFhw2Zcz "http-hardening > snapshotCache scoping, delimiter safety, byte cap, and expiry pruning (C03, C01) > separates path and query with ? and prevents &param path/query collisions (C01)"
+step 1 2026-12-10T12:00:02.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f745"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks/TASK-000001?kind=foo"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@tasks-TASK-000001-8b30"

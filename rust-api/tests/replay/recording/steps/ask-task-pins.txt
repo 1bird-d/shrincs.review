@@ -1,0 +1,272 @@
+trace BWQMGmVpYvyzA1D6 "ask-task-pins > ASK task pins from actual targets (issue 47944) > copies finding pins, treats a baseline pin target as its own pin, and ignores unknown targets"
+let audit-77bd {
+ "actor":"u9500001","op":"person.tier","object":"u9500001","new_state":"T1","reason":"sign-in","request_id":"req_acXp9fOd2bgv","data":"@data-0e50"}
+let title-cdb8 {
+ "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":9500001,
+ "content":"<<<UNTRUSTED_{hex1}>>>\nP-521 parameter parsing\n<<<END_UNTRUSTED_{hex1}>>>"}
+let question-6897 {
+ "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":9500001,
+ "content":"<<<UNTRUSTED_{hex1}>>>\nDoes the P-521 parameter parser reject a scalar at or above the group order?\n<<<END_UNTRUSTED_{hex1}>>>"}
+let body-TASK-900010-3989 {
+ "question":{
+  "id":"ASK-000001","label":"Question","asker":9500001,"asker_login":"asker","at":"{now}","targets":["FND-000001","PIN-R0-csm","SPC-not-in-repo"],
+  "task":"TASK-900010","task_state":"open","state":"open","priority":5,"title":"@title-cdb8","question":"@question-6897","why":null},
+ "state":"open","task":"TASK-900010","approval":"none needed: the task is open for the swarm to claim",
+ "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-671b"
+ set policy "@policy-a11d"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:766d1fd1adff9b06","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_1-wN000uyvHS"}
+ given + audit "@audit-77bd"
+ given + audit {
+  "actor":"u9500001","op":"auth.session.create","object":"ses_SMNF_ce6JUnQNpQy","new_state":"contributor","reason":"device",
+  "request_id":"req_acXp9fOd2bgv"}
+ given + device_flows {"poll_hash":"766d1fd1adff9b06824f91180d17d827ed48eef74bcc3a7a8760ecd8f2c42f51","device_code":"","done":1}
+ given + people {"id":9500001,"login":"asker"}
+ given + sessions {
+  "id":"ses_SMNF_ce6JUnQNpQy","person":9500001,"access_hash":"2dc3215abc5192aef668227adc9bea2752a1f56c7642bd70bcdd5dec725fb517",
+  "refresh_hash":"44eca4bb7439d6b9abfa10365103a08590a1b64077c8be35ff10cd88e487355a"}
+ given + signin_addresses {"addr_hash":"d9759051a4aab5f72fcf8254d65e853c","person":9500001}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at__WmrR2YSw0J03Y8YQLh04m1FcRL2Tuedn9HEDwjDYT4"],["content-type","application/json"],
+  ["idempotency-key","c3e31456-bd7c-48c7-9955-124aa3f1e4f6"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"P-521 parameter parsing","question":"Does the P-521 parameter parser reject a scalar at or above the group order?",
+  "targets":["FND-000001","PIN-R0-csm","SPC-not-in-repo"]}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900010-3989"
+ row + audit "@audit-question-2a87"
+ row + audit {
+  "@like":"@audit-lead-research-c536","actor":"u9500001","object":"TASK-900010","request_id":"{request}","data.@json.slots":1,
+  "data.@json.pins":["PIN-R0-bip","PIN-R0-bip-impl","PIN-R0-csm"]}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + counters {"prefix":"ASK","next":2}
+ row + idempotency {
+  "identity":"u9500001","key":"c3e31456-bd7c-48c7-9955-124aa3f1e4f6","input_hash":"b49547740ba17048d9348881150592a2bccb67bcd045f03f15cfb1258a111440",
+  "body":{"@json":"@body-TASK-900010-3989"}}
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":9500001,
+  "body":"P-521 parameter parsing\n\nDoes the P-521 parameter parser reject a scalar at or above the group order?",
+  "link":"FND-000001,PIN-R0-csm,SPC-not-in-repo","round_task":"TASK-900010"}
+ row + tasks {
+  "@like":"@tasks-TASK-900002-445b","id":"TASK-900010","targets":"[\"FND-000001\",\"PIN-R0-csm\",\"SPC-not-in-repo\"]",
+  "pins":"[\"PIN-R0-bip\",\"PIN-R0-bip-impl\",\"PIN-R0-csm\"]","slots":1,"priority":5,"subject_authors":"[9500001]"}
+
+trace Oyv89ygMrLaByQx5 "ask-task-pins > ASK task pins from actual targets (issue 47944) > copies the target graph nodes' pins, deduplicated in target order"
+let body-TASK-900010-2cea {"@like":"@body-TASK-900010-3989","question.targets":["COD-bip-impl-sign","SPC-state-management"]}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-a11d"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:5586b4547bf9d5e0","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_PormZgsVQZPG"}
+ given + audit {"@like":"@audit-77bd","request_id":"req_Ci4IfDXOvbX6"}
+ given + audit {
+  "actor":"u9500001","op":"auth.session.create","object":"ses_Amaj4PToXLQgicVd","new_state":"contributor","reason":"device",
+  "request_id":"req_Ci4IfDXOvbX6"}
+ given + device_flows {"poll_hash":"5586b4547bf9d5e0c2fcf106b3d5e87127c89768597a438c0732306175c36855","device_code":"","done":1}
+ given + people {"id":9500001,"login":"asker"}
+ given + sessions {
+  "id":"ses_Amaj4PToXLQgicVd","person":9500001,"access_hash":"d77e30b4d6d5d353aa156bb38149e4ee9d1856b9365ef359b0cbb1798b4f8314",
+  "refresh_hash":"b5cbc2f7db3a7420d5017bc25cb03e50f29a33947b2e3c4384a9cd4684e55665"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":9500001}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_OP7b_1Nqry6XekDwgoimnak5hfVnNJbR6VdUjfBbzf8"],["content-type","application/json"],
+  ["idempotency-key","85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"P-521 parameter parsing","question":"Does the P-521 parameter parser reject a scalar at or above the group order?",
+  "targets":["COD-bip-impl-sign","SPC-state-management","COD-bip-impl-sign"]}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900010-2cea"
+ row + audit {"@like":"@audit-question-2a87","data.@json.link":"COD-bip-impl-sign,SPC-state-management"}
+ row + audit {
+  "@like":"@audit-lead-research-c536","actor":"u9500001","object":"TASK-900010","request_id":"{request}","data.@json.slots":1,
+  "data.@json.pins":["PIN-R0-bip-impl","PIN-R0-bip"]}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + counters {"prefix":"ASK","next":2}
+ row + idempotency {
+  "identity":"u9500001","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"a12f53f45c52db1b5631937048b67b75f4dd2e05f9802a9d38370f1d8a6f511c",
+  "body":{"@json":"@body-TASK-900010-2cea"}}
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":9500001,
+  "body":"P-521 parameter parsing\n\nDoes the P-521 parameter parser reject a scalar at or above the group order?",
+  "link":"COD-bip-impl-sign,SPC-state-management","round_task":"TASK-900010"}
+ row + tasks {
+  "@like":"@tasks-TASK-900002-445b","id":"TASK-900010","targets":"[\"COD-bip-impl-sign\",\"SPC-state-management\"]",
+  "pins":"[\"PIN-R0-bip-impl\",\"PIN-R0-bip\"]","slots":1,"priority":5,"subject_authors":"[9500001]"}
+
+trace opqx8Jb7nKL2FrTz "ask-task-pins > ASK task pins from actual targets (issue 47944) > old audit entries without recorded pins or baseline fall back to the replay checkout"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d577"
+ set policy "@policy-a11d"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + audit {"@like":"@audit-question-2a87","request_id":"req-old-entry","data.@json.link":"COD-bip-impl-sign"}
+ given + counters {"prefix":"ASK","next":2}
+ given + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":9500001,
+  "body":"P-521 parameter parsing\n\nDoes the P-521 parameter parser reject a scalar at or above the group order?","link":"COD-bip-impl-sign"}
+ randoms [0]
+ drawn 0
+ call {"fn":"implementers.restoreAskTask","args":["TASK-990001",{"subject":"ASK-000001#question"}]}
+ returns {"ok":{"$":"undefined"}}
+ row + audit {
+  "@like":"@audit-lead-research-c536","actor":"system:rebuild","object":"TASK-990001","request_id":"rebuild","data.@json.slots":1,
+  "data.@json.pins":["PIN-R0-bip-impl"]}
+ row ~ counters ["TASKGEN"] {"next":990002}
+ row ~ implementer_entries ["ASK-000001"] {"round_task":"TASK-990001"}
+ row + tasks {
+  "@like":"@tasks-TASK-900002-445b","id":"TASK-990001","targets":"[\"COD-bip-impl-sign\"]","pins":"[\"PIN-R0-bip-impl\"]","slots":1,"priority":5,
+  "subject_authors":"[9500001]"}
+
+trace Gvk4klB6iB6fWyZ7 "ask-task-pins > ASK task pins from actual targets (issue 47944) > puts the target node's pins and stratum into the lease packet"
+let body-TASK-900010-d32f {
+ "@like":"@body-TASK-900002-85b9","lease.id":"LSE-000001","lease.task":"TASK-900010","lease.holder":9500002,"lease.holder_login":"worker",
+ "lease.expires_at":"2026-12-10T14:00:00.000Z","lease.hard_deadline":"2026-12-11T13:00:00.000Z","lease.reserved_ids":["FND-000007"],
+ "task.id":"TASK-900010","task.targets":["COD-net-node-p521-params"],"task.pins":["PIN-R0-net-node"],"subject.question.author":9500001,
+ "subject.question.targets":["COD-net-node-p521-params"],"subject.question.body.author_id":9500001,
+ "subject.question.body.content":"<<<UNTRUSTED_{hex1}>>>\nP-521 parameter parsing\n\nDoes the P-521 parameter parser reject a scalar at or above the group order?\n<<<END_UNTRUSTED_{hex1}>>>",
+ "knowledge_context.snapshot.built_at":"{now}","knowledge_context.stratum":"core-consensus",
+ "knowledge_context.stratum_title":"Core Consensus-Touching Code","knowledge_context.atlas_url":"https://shrincs.review/atlas/core-consensus/",
+ "knowledge_context.mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"COD-net-node-p521-params\"}}}'",
+ "knowledge_context.graph_nodes":[
+  {
+   "id":"COD-net-node-p521-params","kind":"code-location","stratum":"core-consensus","source_baseline":"R0",
+   "pin_comparison":[
+    {"pin":"PIN-R0-net-node","path":"src/crypto/p521.cpp","current_pin":null,"compatibility":"unknown"},
+    {"pin":"PIN-R0-net-node","path":"src/script/p2mr.cpp","current_pin":null,"compatibility":"unknown"}],
+   "pins_total":2,"pin_hint":"net-node · src/crypto/p521.cpp",
+   "title":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"COD-net-node-p521-params","author_id":9000003,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nP-521 parameters\n<<<END_UNTRUSTED_{hex1}>>>"},
+   "summary":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"COD-net-node-p521-params#summary","author_id":9000003,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nCurve constants.\n<<<END_UNTRUSTED_{hex1}>>>"}}],
+ "knowledge_context.total_graph_nodes":1,"knowledge_context.recommended_mcp_calls.0.args.stratum":"core-consensus",
+ "knowledge_context.recommended_mcp_calls.1.args.target":"COD-net-node-p521-params",
+ "knowledge_context.recommended_mcp_calls.2.args.id":"COD-net-node-p521-params","reserved_ids":["FND-000007"]}
+step 7 2026-12-10T13:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-b1af"
+ set policy "@policy-a11d"
+ set governance "@governance-a009"
+ set repo {
+  "@like":"@repo-f6dc",
+  "nodes":[
+   "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+   "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+   "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc",
+   {
+    "path":"graph/code/COD-net-node-p521-params.md","body":"",
+    "data":{
+     "id":"COD-net-node-p521-params","type":"code-location","title":"P-521 parameters","summary":"Curve constants.","authors":[9000003],
+     "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+     "created":"2026-12-01","updated":"2026-12-02","license":"MIT","links":[],"baseline":"R0",
+     "pins":[{"pin":"PIN-R0-net-node","path":"src/crypto/p521.cpp"},{"pin":"PIN-R0-net-node","path":"src/script/p2mr.cpp"}]}}]}
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 2
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:b457089b89d022a6","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_qzIV0TP3jQiH"}
+ given + audit {"@like":"@audit-77bd","request_id":"req_jkZywIVYmhNW"}
+ given + audit {
+  "actor":"u9500001","op":"auth.session.create","object":"ses_gMJ1hTFcPpgVkDMq","new_state":"contributor","reason":"device",
+  "request_id":"req_jkZywIVYmhNW"}
+ given + audit {"@like":"@audit-question-2a87","request_id":"req_yJX5ON6jiMG6","data.@json.link":"COD-net-node-p521-params"}
+ given + audit {
+  "@like":"@audit-lead-research-c536","actor":"u9500001","object":"TASK-900010","request_id":"req_yJX5ON6jiMG6","data.@json.slots":1,
+  "data.@json.available_at":"2026-12-10T12:00:00.000Z","data.@json.pins":["PIN-R0-net-node"]}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:9a60af157bf42f9e","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_e8mKwDuC3__q"}
+ given + audit {
+  "actor":"u9500002","op":"person.tier","object":"u9500002","new_state":"T1","reason":"sign-in","request_id":"req_sO6cY3gd9TEq",
+  "data":{"@json":{"login":"worker","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9500002","op":"auth.session.create","object":"ses_oCjcUu9U5U0dDQOF","new_state":"contributor","reason":"device",
+  "request_id":"req_sO6cY3gd9TEq"}
+ given + audit "@audit-6dd6"
+ given ~ counters ["TASKGEN"] {"next":900011}
+ given + counters {"prefix":"ASK","next":2}
+ given + device_flows {"poll_hash":"b457089b89d022a66f7079549819481652a8e735c9ebbe1201f6a80399347962","device_code":"","done":1}
+ given + device_flows {"poll_hash":"9a60af157bf42f9e00d4b7887ca2535b7f4926bd905e5f5b02d503f09db6cbc1","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9500001","key":"f3008fdb-15df-4057-a2a6-1b2885cf074f","input_hash":"5f72b93befa268293fb27cd9eed8f6b6fa41e8ef88ba91f02ec5e4b06b1982c2",
+  "body":{"@json":{
+   "@like":"@body-TASK-900010-3989","question.at":"2026-12-10T12:00:00.000Z","question.targets":["COD-net-node-p521-params"],
+   "question.title.boundary":"0a8b0293648612911ab490c6dc16867d",
+   "question.title.content":"<<<UNTRUSTED_0a8b0293648612911ab490c6dc16867d>>>\nP-521 parameter parsing\n<<<END_UNTRUSTED_0a8b0293648612911ab490c6dc16867d>>>",
+   "question.question.boundary":"0a8b0293648612911ab490c6dc16867d",
+   "question.question.content":"<<<UNTRUSTED_0a8b0293648612911ab490c6dc16867d>>>\nDoes the P-521 parameter parser reject a scalar at or above the group order?\n<<<END_UNTRUSTED_0a8b0293648612911ab490c6dc16867d>>>"}}}
+ given + idempotency {
+  "identity":"u9500002","key":"dd70cb0a-2903-4e35-b718-07f38c9f002a","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":9500001,
+  "body":"P-521 parameter parsing\n\nDoes the P-521 parameter parser reject a scalar at or above the group order?","link":"COD-net-node-p521-params",
+  "round_task":"TASK-900010"}
+ given + people {"id":9500001,"login":"asker"}
+ given + people {
+  "id":9500002,"login":"worker",
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+ given + sessions {
+  "id":"ses_gMJ1hTFcPpgVkDMq","person":9500001,"access_hash":"170005b9eff0db621c65ba580539752cc82a87e797e23b95637404524bdc9168",
+  "refresh_hash":"d45c696a6944019268ccb98ba4b1fa2386f23b084a89c484d0a610af49671bb1"}
+ given + sessions {
+  "id":"ses_oCjcUu9U5U0dDQOF","person":9500002,"access_hash":"cfc20a73a0f3ca64c6e9798f5285efb31974c313f22d71b385f62e553322bcbd",
+  "refresh_hash":"430694051c81dade1d0d7348f119cec2f22652a1692a03506fce79366b429133"}
+ given + signin_addresses {"addr_hash":"d455aa8d170554c36889b2b9d87b93c8","person":9500001}
+ given + signin_addresses {"addr_hash":"d455aa8d170554c36889b2b9d87b93c8","person":9500002}
+ given + tasks {
+  "@like":"@tasks-TASK-900002-445b","id":"TASK-900010","targets":"[\"COD-net-node-p521-params\"]","pins":"[\"PIN-R0-net-node\"]","slots":1,
+  "priority":5,"subject_authors":"[9500001]"}
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_DqRyaYF2t0Ky1BU2UsAtomMZNaaiEfdz2ETYZj_Uioo"],["content-type","application/json"],
+  ["idempotency-key","dd2d0eb2-da18-4e03-bcd3-7cd76257e165"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-900010"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900010-d32f"
+ row + audit {
+  "@like":"@audit-TASK-009898-f5aa","actor":"u9500002","object":"LSE-000001","data.@json.task":"TASK-900010","data.@json.holder":9500002,
+  "data.@json.expires_at":"2026-12-10T14:00:00.000Z","data.@json.hard_deadline":"2026-12-11T13:00:00.000Z","data.@json.reserved_ids":["FND-000007"]}
+ row ~ counters ["FND"] {"next":8}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u9500002","key":"dd2d0eb2-da18-4e03-bcd3-7cd76257e165","input_hash":"c8967e212878fcd5286a7500a991c828b231e89bc47f07cf6a168bd92e821aba",
+  "body":{"@json":"@body-TASK-900010-d32f"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000007","lease":"LSE-000001","person":9500002,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-900010","holder":9500002,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T14:00:00.000Z","hard_deadline":"2026-12-11T13:00:00.000Z","last_checkpoint_at":"{now}","exclusive":1,"picked":1}

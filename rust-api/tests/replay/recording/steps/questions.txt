@@ -1,0 +1,1152 @@
+trace D0Di_RXMkuPa3viL "questions > POST /api/v1/questions (ADR 0039) > a T1 person's question opens an open lead-research task at once, enveloped and audited"
+let audit-2677 {
+ "actor":"u7100001","op":"person.tier","object":"u7100001","new_state":"T1","reason":"sign-in","request_id":"req_Ry-vglGJdpey","data":"@data-0e50"}
+let title-3753 {
+ "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":7100001,
+ "content":"<<<UNTRUSTED_{hex1}>>>\nCounter rollback after a hot restore\n<<<END_UNTRUSTED_{hex1}>>>"}
+let question-e3fa {
+ "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":7100001,
+ "content":"<<<UNTRUSTED_{hex1}>>>\nWhich signer paths re-read the counter from durable storage before the next signature?\n<<<END_UNTRUSTED_{hex1}>>>"}
+let question-ASK-000001-5a7b {
+ "id":"ASK-000001","label":"Question","asker":7100001,"asker_login":"asker","at":"{now}","targets":["FND-000001","SPC-wots-c"],"task":"TASK-900002",
+ "task_state":"open","state":"open","priority":5,"title":"@title-3753","question":"@question-e3fa",
+ "why":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":7100001,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nDecides whether reuse is reachable.\n<<<END_UNTRUSTED_{hex1}>>>"}}
+let body-TASK-900002-879a {
+ "question":"@question-ASK-000001-5a7b","state":"open","task":"TASK-900002","approval":"none needed: the task is open for the swarm to claim",
+ "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}
+let audit-lead-research-7d92 {
+ "@like":"@audit-lead-research-426f","actor":"u7100001","reason":"lead-research for ASK-000001#question round 1",
+ "data.@json.subject":"ASK-000001#question","data.@json.slots":1}
+let idempotency-dd0e {
+ "identity":"u7100001","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"52d7c31a30ba132122bc61b4c85215f25a35c20d154510e40ed6804a4a3fa9fa",
+ "body":{"@json":"@body-TASK-900002-879a"}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-a11d"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:132e2c68f59fdf17","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_sZ3p9KD2wTBU"}
+ given + audit "@audit-2677"
+ given + audit {
+  "actor":"u7100001","op":"auth.session.create","object":"ses_aiBCPnzt_tJxe8pc","new_state":"contributor","reason":"device",
+  "request_id":"req_Ry-vglGJdpey"}
+ given + device_flows {"poll_hash":"132e2c68f59fdf17a99a1afef0aaa2901208ae3c5faaeed6c19c35dab82455b2","device_code":"","done":1}
+ given + people {"id":7100001,"login":"asker"}
+ given + sessions {
+  "id":"ses_aiBCPnzt_tJxe8pc","person":7100001,"access_hash":"b2fb4ac492bccab8446b29978c02a98efe68cf907574ae13e81120682e202969",
+  "refresh_hash":"44666e8beec621a6dd773d7cfde52e5bbc10b887a5238b7fa938b8299a8ee2b6"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":7100001}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_gve4bqdWXI7-JncRnO4wSYEjwUUqpTq7KPWHu01elT8"],["content-type","application/json"],
+  ["idempotency-key","85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?",
+  "why":"Decides whether reuse is reachable.","targets":["FND-000001","SPC-wots-c"]}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900002-879a"
+ row + audit {"@like":"@audit-question-d5b7","actor":"u7100001","data.@json.author":7100001,"data.@json.link":"FND-000001,SPC-wots-c"}
+ row + audit "@audit-lead-research-7d92"
+ row ~ counters ["TASKGEN"] {"next":900003}
+ row + counters {"prefix":"ASK","next":2}
+ row + idempotency "@idempotency-dd0e"
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":7100001,
+  "body":"Counter rollback after a hot restore\n\nWhich signer paths re-read the counter from durable storage before the next signature?",
+  "link":"FND-000001,SPC-wots-c","round_task":"TASK-900002","why":"Decides whether reuse is reachable."}
+ row + tasks {"@like":"@tasks-TASK-900002-445b","targets":"[\"FND-000001\",\"SPC-wots-c\"]","slots":1,"priority":5,"subject_authors":"[7100001]"}
+let body-c39f {"generated_at":"{now}","questions":["@question-ASK-000001-5a7b"],"ask":"@ok-8b19"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-c39f"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions?target=SPC-wots-c"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-c39f"
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?target=..%2F"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"target: a record or graph node ID"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions?target=SPCAB-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-84e6"
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?target=SPCAB-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"target: a record or graph node ID"}
+
+trace znv5cSDUld52DGEs "questions > POST /api/v1/questions (ADR 0039) > an eligibility exception and a maintainer open a task at once, the maintainer at implementer priority; no sign-in is refused"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-b1af"
+ set policy "@policy-a11d"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [["content-type","application/json"],["idempotency-key","54149794-62fa-42d7-93d8-70838861ef79"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?"}
+ answer 401
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"unauthenticated"}
+let inputs-3aca {
+ "@like":"@inputs-2b51","account_age_days":10,"entry_bar_met":false,"computed_tier":"T0",
+ "exception":{"tier":"T1","issue":1,"expires":"2999-01-01","granted_by":"maint"}}
+let body-TASK-900002-c040 {
+ "@like":"@body-TASK-900002-879a","question.asker":7100004,"question.asker_login":"excepted","question.targets":[],"question.title.author_id":7100004,
+ "question.question.author_id":7100004,"question.why":null}
+step 3 2026-12-10T12:00:00.000Z
+ set governance {
+  "@like":"@governance-71a3",
+  "exceptions":[
+   {"id":7100004,"login":"excepted","tier":"T1","reason":"synthetic","issue":1,"granted_by":"maint","granted_at":"2026-12-01","expires":"2999-01-01"}]}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:6047ab7f1e1cbd4a","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_Km7OvKXCXFTc"}
+ given + audit {
+  "actor":"system:tiers","op":"person.tier-exception.applied","object":"u7100004","new_state":"T1","reason":"exception issue #1, expires 2999-01-01",
+  "request_id":"req_LyFbqctO7M1G",
+  "data":{"@json":{
+   "exception":{
+    "id":7100004,"login":"excepted","tier":"T1","reason":"synthetic","issue":1,"granted_by":"maint","granted_at":"2026-12-01",
+    "expires":"2999-01-01"},
+   "prior_exception":null,"computed_tier":"T0"}}}
+ given + audit {
+  "actor":"u7100004","op":"person.tier","object":"u7100004","new_state":"T1","reason":"sign-in","request_id":"req_LyFbqctO7M1G",
+  "data":{"@json":{"login":"excepted","inputs":"@inputs-3aca"}}}
+ given + audit {
+  "actor":"u7100004","op":"auth.session.create","object":"ses_-5ChhInqRIdR0LzT","new_state":"contributor","reason":"device",
+  "request_id":"req_LyFbqctO7M1G"}
+ given + device_flows {"poll_hash":"6047ab7f1e1cbd4a49ca017866d43d55f5b536f7666a4e0261d0432e0f3cb381","device_code":"","done":1}
+ given + people {"id":7100004,"login":"excepted","created_at":"2026-11-30T00:00:00.000Z","tier_inputs":{"@json":"@inputs-3aca"}}
+ given + sessions {
+  "id":"ses_-5ChhInqRIdR0LzT","person":7100004,"access_hash":"3e92ef770859c127cd24bb445f9e06920ee31baf3fabea431b65b74a8671dc48",
+  "refresh_hash":"23c369f5c8f25f222f682b42c7d278c25a6e4a577a1d22eaf71bcc8965002168"}
+ given + signin_addresses {"addr_hash":"d455aa8d170554c36889b2b9d87b93c8","person":7100004}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_v2nZ11U-IsqRPvvZ2Fp9nrSLm54F76TzhDI0avgqZME"],["content-type","application/json"],
+  ["idempotency-key","7b9b6aec-4f3f-40a9-9c03-70963202e46a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900002-c040"
+ row + audit {"@like":"@audit-question-40a0","actor":"u7100004","request_id":"{request}","data.@json.author":7100004}
+ row + audit {
+  "@like":"@audit-lead-research-426f","actor":"u7100004","reason":"lead-research for ASK-000001#question round 1",
+  "data.@json.subject":"ASK-000001#question","data.@json.slots":1}
+ row ~ counters ["TASKGEN"] {"next":900003}
+ row + counters {"prefix":"ASK","next":2}
+ row + idempotency {
+  "identity":"u7100004","key":"7b9b6aec-4f3f-40a9-9c03-70963202e46a","input_hash":"953caf694e1078cf51d089197827f7bf7219d83c4e0124533bddcbb5c375af87",
+  "body":{"@json":"@body-TASK-900002-c040"}}
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":7100004,
+  "body":"Counter rollback after a hot restore\n\nWhich signer paths re-read the counter from durable storage before the next signature?",
+  "round_task":"TASK-900002"}
+ row + tasks {"@like":"@tasks-TASK-900002-445b","slots":1,"priority":5,"subject_authors":"[7100004]"}
+
+trace VEsnMBwSQwofz9W_ "questions > POST /api/v1/questions (ADR 0039) > caps tasks per person per UTC day; past the cap the request is refused until the next day"
+let tasks-TASK-900002-8947 {"@like":"@tasks-TASK-900002-445b","slots":1,"priority":5,"subject_authors":"[7100001]"}
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1220"
+ set policy {
+  "@like":"@policy-16c7","rates.questions":{"auto_task":true,"auto_tasks_per_person_per_day":2,"auto_task_slots":1,"priority":5},
+  "dispatch":"@dispatch-62b6"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:dfb4643550b705c4","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_5dhfTPJ9ayuY"}
+ given + audit {"@like":"@audit-2677","request_id":"req_ZHx2qiYP-UmC"}
+ given + audit {
+  "actor":"u7100001","op":"auth.session.create","object":"ses_uhxZI4txGaei_ofz","new_state":"contributor","reason":"device",
+  "request_id":"req_ZHx2qiYP-UmC"}
+ given + audit {
+  "@like":"@audit-question-d188","actor":"u7100001","object":"ASK-000001","request_id":"req_v4qX4dZTh9dy","data.@json.author":7100001,
+  "data.@json.link":null}
+ given + audit "@audit-lead-research-b413"
+ given + audit {
+  "@like":"@audit-question-12a9","actor":"u7100001","request_id":"req_4G7D91M66tEH","data.@json.author":7100001,
+  "data.@json.body":"Distinct topic bravo\n\nUnrelated question number bravo about subject bravo?"}
+ given + audit {"@like":"@audit-lead-research-426f","actor":"u7100001","object":"TASK-900003","request_id":"req_4G7D91M66tEH","data.@json.slots":1}
+ given ~ counters ["TASKGEN"] {"next":900004}
+ given + counters {"prefix":"ASK","next":3}
+ given + device_flows {"poll_hash":"dfb4643550b705c4b31df93c06a77ba7488b899ad306c2773629e712a7ac65b1","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-dd0e","key":"223b55d0-0d16-4585-8349-f3f2ae61d3ea",
+  "input_hash":"917e9304a19a04810dc7117f84bbc00155c576b5f881991ed0ebbf3facf35817","body.@json.question.targets":[],
+  "body.@json.question.title.boundary":"bcf83c1f86f2eb43c28329d64b7dc94c",
+  "body.@json.question.title.content":"<<<UNTRUSTED_bcf83c1f86f2eb43c28329d64b7dc94c>>>\nDistinct topic alpha\n<<<END_UNTRUSTED_bcf83c1f86f2eb43c28329d64b7dc94c>>>",
+  "body.@json.question.question.boundary":"bcf83c1f86f2eb43c28329d64b7dc94c",
+  "body.@json.question.question.content":"<<<UNTRUSTED_bcf83c1f86f2eb43c28329d64b7dc94c>>>\nUnrelated question number alpha about subject alpha?\n<<<END_UNTRUSTED_bcf83c1f86f2eb43c28329d64b7dc94c>>>",
+  "body.@json.question.why":null}
+ given + idempotency {
+  "identity":"u7100001","key":"1830e7cc-851c-40de-9abd-94003d0591fd","input_hash":"0f8d014019bf5be62fd41ca0ecee1fb27121c7c776bf5ec55f45e8d4aad1f994",
+  "body":{"@json":"@body-TASK-900003-c0b4"}}
+ given + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":7100001,"body":"Distinct topic alpha\n\nUnrelated question number alpha about subject alpha?",
+  "round_task":"TASK-900002"}
+ given + implementer_entries {
+  "id":"ASK-000002","subject":"general","author":7100001,"body":"Distinct topic bravo\n\nUnrelated question number bravo about subject bravo?",
+  "round_task":"TASK-900003"}
+ given + people {"id":7100001,"login":"asker"}
+ given + sessions {
+  "id":"ses_uhxZI4txGaei_ofz","person":7100001,"access_hash":"1efddfa96ba3e20b1806d843ba583ab1d0c97420b0b68255adf77298c464acb5",
+  "refresh_hash":"f2c826e38e3eb0ca6f122b04300306bdac3ecc9721f763b640d4dd86fb0b4767"}
+ given + signin_addresses {"addr_hash":"a5afd05f0b790ddbe7ff597afefba981","person":7100001}
+ given + tasks "@tasks-TASK-900002-8947"
+ given + tasks {
+  "@like":"@tasks-TASK-900003-4211","title":"Question: ASK-000002","scope":"@scope-Research-the-question-AS-5e35","targets":"[]","priority":5,
+  "subject":"ASK-000002#question","subject_authors":"[7100001]"}
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_hyWd0BvKzl5bflwFTeT9Qm4mmkMJ-VUsL2YB-fbmosw"],["content-type","application/json"],
+  ["idempotency-key","2d24340a-7a57-44ef-a8f4-d978f7449809"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":"Distinct topic charlie","question":"Unrelated question number charlie about subject charlie?"}
+ answer 403
+ field headers [
+  ["content-type","application/json"],["retry-after","43200"],["x-content-type-options","nosniff"],["x-request-id","{request}"],
+  ["x-robots-tag","noindex, nofollow"]]
+ body {
+  "error":"limit-reached","reason":"questions-per-day: at most 2 questions per person per UTC day (policy/rates.yaml questions)","retry_after":43200}
+ row + idempotency {
+  "identity":"u7100001","key":"2d24340a-7a57-44ef-a8f4-d978f7449809","input_hash":"dffed5e8da3a8847f98a86d502214bb6430e236fd5b13d5de9acc3754ac9fdbb",
+  "status":403,
+  "body":{"@json":{
+   "error":"limit-reached","reason":"questions-per-day: at most 2 questions per person per UTC day (policy/rates.yaml questions)","retry_after":43200}}}
+let data-6f47 {"@json":{"login":"other","inputs":"@inputs-2b51"}}
+let audit-13f6 {
+ "actor":"u7100002","op":"person.tier","object":"u7100002","new_state":"T1","reason":"sign-in","request_id":"req_x2_naP8FYNvb","data":"@data-6f47"}
+step 9 2026-12-11T00:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:2594e26d7a89c83d","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_JfwTczNOiCqx"}
+ given + audit "@audit-13f6"
+ given + audit {
+  "actor":"u7100002","op":"auth.session.create","object":"ses_q_nLon-0RN687GeU","new_state":"contributor","reason":"device",
+  "request_id":"req_x2_naP8FYNvb"}
+ given + audit {"@like":"@audit-question-12a9","actor":"u7100002","object":"ASK-000003","request_id":"req_qkJUo9tJ98BW","data.@json.author":7100002}
+ given + audit {
+  "@like":"@audit-lead-research-a389","actor":"u7100002","request_id":"req_qkJUo9tJ98BW","data.@json.slots":1,
+  "data.@json.available_at":"2026-12-10T12:00:00.000Z"}
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:0bff94b84f66f4ef","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_P-tJLbdC74Se"}
+ given ~ counters ["TASKGEN"] {"next":900005}
+ given ~ counters ["ASK"] {"next":4}
+ given + device_flows {"poll_hash":"2594e26d7a89c83d817d081a164660595d7af7ced428b2bcd44be58147ff3067","device_code":"","done":1}
+ given + device_flows {
+  "poll_hash":"0bff94b84f66f4efb51ee4df68f6c87e304c6243f4503c4ed79a1efa3ac03360","device_code":"dc_a621b340e76d",
+  "expires_at":"2026-12-11T00:15:00.000Z","created_at":"{now}"}
+ given + idempotency {
+  "identity":"u7100002","key":"0fcd9cf4-d424-4630-9553-822660df0b6a","input_hash":"ff57d67605aa11e537d748b0567c3f79b79ad2b1998c577f546038f5f3f8a85a",
+  "body":{"@json":{
+   "question":{
+    "id":"ASK-000003","label":"Question","asker":7100002,"asker_login":"other","at":"2026-12-10T12:00:00.000Z","targets":[],"task":"TASK-900004",
+    "task_state":"open","state":"open","priority":5,
+    "title":{
+     "_untrusted":true,"boundary":"de891ffdd5c01ccc04fd1e27063fb4ca","object_id":"ASK-000003","author_id":7100002,
+     "content":"<<<UNTRUSTED_de891ffdd5c01ccc04fd1e27063fb4ca>>>\nDistinct topic delta\n<<<END_UNTRUSTED_de891ffdd5c01ccc04fd1e27063fb4ca>>>"},
+    "question":{
+     "_untrusted":true,"boundary":"de891ffdd5c01ccc04fd1e27063fb4ca","object_id":"ASK-000003","author_id":7100002,
+     "content":"<<<UNTRUSTED_de891ffdd5c01ccc04fd1e27063fb4ca>>>\nUnrelated question number delta about subject delta?\n<<<END_UNTRUSTED_de891ffdd5c01ccc04fd1e27063fb4ca>>>"},
+    "why":null},
+   "state":"open","task":"TASK-900004","approval":"none needed: the task is open for the swarm to claim",
+   "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}}}
+ given + implementer_entries {
+  "id":"ASK-000003","subject":"general","author":7100002,"body":"Distinct topic delta\n\nUnrelated question number delta about subject delta?",
+  "round_task":"TASK-900004"}
+ given + people {"id":7100002,"login":"other"}
+ given + sessions {
+  "id":"ses_q_nLon-0RN687GeU","person":7100002,"access_hash":"4103de161aa2db6b20ac18a6358d258884e4cb489005be06c210401335052492",
+  "refresh_hash":"3517b0f82aa005ff2ad565c544c2af11219d8c9b26e98bd852355258028f628f"}
+ given + signin_addresses {"addr_hash":"a5afd05f0b790ddbe7ff597afefba981","person":7100002}
+ given + tasks {
+  "@like":"@tasks-TASK-900002-445b","id":"TASK-900004","title":"Question: ASK-000003","scope":"@scope-Research-the-question-AS-0ded","slots":1,
+  "priority":5,"subject":"ASK-000003#question","subject_authors":"[7100002]"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_a621b340e76d"],"ok":{"status":"ok","token":"gh_asker_881e4b46"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_asker_881e4b46","2025-12-11T00:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":7100001,"login":"asker","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_g-q2amflQdJvr7lRynacyRqWHI92dfxue39Atl9MojY"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_nGH8fSmRcHNvVyv2YeGgdkxCJe75pXJh7dZi4MO6IH0",
+  "refresh_token":"shr_rt_w0h6bTzJuncgyUX1H1v2hCLpgmpBgBEGwoTU2GWSCnI","access_expires_at":"2026-12-12T00:00:00.000Z",
+  "refresh_expires_at":"2027-01-10T00:00:00.000Z","session_id":"ses_vDHwEk5n67Oks-Vq","person.id":7100001,"person.login":"asker"}
+ row + audit {
+  "at":"{now}","actor":"u7100001","op":"auth.session.create","object":"ses_vDHwEk5n67Oks-Vq","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row ~ device_flows ["0bff94b84f66f4efb51ee4df68f6c87e304c6243f4503c4ed79a1efa3ac03360"] {"device_code":"","done":1}
+ row ~ people [7100001] "@people-78e3"
+ row + sessions {
+  "id":"ses_vDHwEk5n67Oks-Vq","person":7100001,"access_hash":"8c11f1e35b6a27b05a0394fa2183815156fc5976452ac8243e831d95650a7f04",
+  "access_expires":"2026-12-12T00:00:00.000Z","refresh_hash":"b5be61cee90dca170969cedcfb3edb28becfd04ccee2708598a03fee71385688",
+  "refresh_expires":"2027-01-10T00:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"a5afd05f0b790ddbe7ff597afefba981","person":7100001,"at":"{now}"}
+
+trace wUzRqH1HnAsG78X- "questions > POST /api/v1/questions (ADR 0039) > caps tasks per person per UTC day; past the cap the request is refused until the next day"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-4015"
+ set policy {
+  "@like":"@policy-16c7","rates.questions":{"auto_task":false,"auto_tasks_per_person_per_day":25,"auto_task_slots":1,"priority":5},
+  "dispatch":"@dispatch-62b6"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:92cea493fb44e139","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_7asDXiBM1xmA"}
+ given + audit {"@like":"@audit-2677","request_id":"req_T-0Rd82MLhgm"}
+ given + audit {
+  "actor":"u7100001","op":"auth.session.create","object":"ses_r1VL4cxpbHbGtRpg","new_state":"contributor","reason":"device",
+  "request_id":"req_T-0Rd82MLhgm"}
+ given + device_flows {"poll_hash":"92cea493fb44e139128c881edef94e0747da1fca60446e485665864da84a8d84","device_code":"","done":1}
+ given + people {"id":7100001,"login":"asker"}
+ given + sessions {
+  "id":"ses_r1VL4cxpbHbGtRpg","person":7100001,"access_hash":"28c029ce9eb9bc7ea6143fc9655e00f9d0fa378e23af0ba07ac0c1f8cf62385d",
+  "refresh_hash":"3c8ecf4682271ff1d724429db2bb773141017a629dae4d87bf1c24f2498f8e22"}
+ given + signin_addresses {"addr_hash":"a0a78b8986e34a1b0ed311843cf2d077","person":7100001}
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_lCwRB6YXSMtZtpW6YeI0C6OUjaEvyWAqblBT3a8oNs8"],["content-type","application/json"],
+  ["idempotency-key","1463985f-7c0a-4c92-b6d0-edf03f73abc5"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"not-eligible","reason":"questions-closed: policy/rates.yaml questions.auto_task is off"}
+ row + idempotency {
+  "identity":"u7100001","key":"1463985f-7c0a-4c92-b6d0-edf03f73abc5","input_hash":"953caf694e1078cf51d089197827f7bf7219d83c4e0124533bddcbb5c375af87",
+  "status":403,"body":{"@json":{"error":"not-eligible","reason":"questions-closed: policy/rates.yaml questions.auto_task is off"}}}
+
+trace X9i339YhA6Qzhk_a "questions > POST /api/v1/questions (ADR 0039) > credits the asker (follow_up_credit) when someone else's accepted finding came from the question's task"
+let data-question-3f10 {"@json":{
+ "kind":"question","subject":"general","author":7100001,"version":1,"supersedes":null,"category":null,
+ "body":"Counter rollback after a hot restore\n\nWhich signer paths re-read the counter from durable storage before the next signature?","link":null,
+ "round_task":null}}
+let audit-question-3ac7 {
+ "actor":"u7100001","op":"question.ask","object":"ASK-000001","new_state":"general","request_id":"req_vGHSGQm-Y0h9","data":"@data-question-3f10"}
+let idempotency-ae43 {
+ "identity":"u7100001","key":"35d51da7-9d41-4f25-8ffb-5b589dc3dc7a","input_hash":"953caf694e1078cf51d089197827f7bf7219d83c4e0124533bddcbb5c375af87",
+ "body":{"@json":{
+  "@like":"@body-TASK-900002-879a","question.targets":[],"question.task":"TASK-900010","question.title.boundary":"deae4a2c4981c6ac07e1f944242c185e",
+  "question.title.content":"<<<UNTRUSTED_deae4a2c4981c6ac07e1f944242c185e>>>\nCounter rollback after a hot restore\n<<<END_UNTRUSTED_deae4a2c4981c6ac07e1f944242c185e>>>",
+  "question.question.boundary":"deae4a2c4981c6ac07e1f944242c185e",
+  "question.question.content":"<<<UNTRUSTED_deae4a2c4981c6ac07e1f944242c185e>>>\nWhich signer paths re-read the counter from durable storage before the next signature?\n<<<END_UNTRUSTED_deae4a2c4981c6ac07e1f944242c185e>>>",
+  "question.why":null,"task":"TASK-900010"}}}
+let implementer-entr-ASK-000001-dae9 {
+ "id":"ASK-000001","subject":"general","author":7100001,
+ "body":"Counter rollback after a hot restore\n\nWhich signer paths re-read the counter from durable storage before the next signature?",
+ "round_task":"TASK-900010"}
+let tasks-TASK-900010-bb6a {"@like":"@tasks-TASK-900002-445b","id":"TASK-900010","slots":1,"priority":5,"subject_authors":"[7100001]"}
+let args-cc9a {"@like":"@repo-f6dc","findings.0.finding.data.task":"TASK-900010","findings.0.finding.data.lease":"LSE-900001"}
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-dc4f"
+ set policy "@policy-a11d"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:193474e18f6b3c21","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_LC_F-Ho2cpag"}
+ given + audit {"@like":"@audit-2677","request_id":"req_yjh-HaT8afWg"}
+ given + audit {
+  "actor":"u7100001","op":"auth.session.create","object":"ses_X4Wbxt-xaw7_y40Z","new_state":"contributor","reason":"device",
+  "request_id":"req_yjh-HaT8afWg"}
+ given + audit "@audit-question-3ac7"
+ given + audit {"@like":"@audit-lead-research-b413","object":"TASK-900010","request_id":"req_vGHSGQm-Y0h9"}
+ given ~ counters ["TASKGEN"] {"next":900011}
+ given + counters {"prefix":"ASK","next":2}
+ given + device_flows {"poll_hash":"193474e18f6b3c21856b4c67a7be58e4971f9d56bcc197f424fc9f745cae0609","device_code":"","done":1}
+ given + idempotency "@idempotency-ae43"
+ given + implementer_entries "@implementer-entr-ASK-000001-dae9"
+ given + leases {
+  "id":"LSE-900001","task":"TASK-900010","holder":9000005,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled"}
+ given + people {"id":7100001,"login":"asker"}
+ given + sessions {
+  "id":"ses_X4Wbxt-xaw7_y40Z","person":7100001,"access_hash":"9606517b2e5792463dc88febd9ccee6bf2d5029e267319f707f4fca3e4079a1f",
+  "refresh_hash":"3a7777be27abc0661baecbb446fa96daeb0e1b1ce74d10a05036601ee60ee54e"}
+ given + signin_addresses {"addr_hash":"9de5c7ec96cf8e255298052902dcce4d","person":7100001}
+ given + tasks "@tasks-TASK-900010-bb6a"
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-cc9a"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ loaded {"repo":"@args-cc9a"}
+ row + audit {
+  "actor":"system:import","op":"task.answered","object":"TASK-900010","new_state":"answered","request_id":"r2",
+  "data":"{\"answers\":[\"FND-000001\"],\"leases\":[\"LSE-900001\"]}"}
+ row + audit {"@like":"@audit-eaba","object":"TASK-900010","request_id":"r2","data.@json.answers":["FND-000001"],"data.@json.leases":["LSE-900001"]}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"100","reason":"follow-up-credit","request_id":"r2",
+  "data":{"@json":{
+   "seq":16,"person":7100001,"centipoints":100,"event":"follow-up-credit","subject":"FND-000001","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":null}}}
+ row + ledger {"seq":16,"person":7100001,"centipoints":100,"event":"follow-up-credit","subject":"FND-000001","agent":null}
+ row ~ people [7100001] {"tier_inputs":"@tier-inputs-78d2"}
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace Z2rgYiuvOijL-N3b "questions > POST /api/v1/questions (ADR 0039) > is in the snapshot and the bulk export, not in the implementer views, and survives a rebuild from the audit log"
+let body-TASK-900002-ca54 {
+ "@like":"@body-TASK-900002-879a","question.targets":[],"question.why.content":"<<<UNTRUSTED_{hex1}>>>\nBecause.\n<<<END_UNTRUSTED_{hex1}>>>"}
+let data-question-4c77 {
+ "kind":"question","subject":"general","author":7100001,"version":1,"supersedes":null,"category":null,
+ "body":"Counter rollback after a hot restore\n\nWhich signer paths re-read the counter from durable storage before the next signature?","link":null,
+ "round_task":null,"why":"Because."}
+let audit-question-5422 {
+ "actor":"u7100001","op":"question.ask","object":"ASK-000001","new_state":"general","request_id":"{request}","data":{"@json":"@data-question-4c77"}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-140d"
+ set policy "@policy-a11d"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:ee8242152518e634","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_w5rWqKa8w_ia"}
+ given + audit {"@like":"@audit-2677","request_id":"req_06qOf0C0UPar"}
+ given + audit {
+  "actor":"u7100001","op":"auth.session.create","object":"ses_U9xmfmEXEUwzVXwj","new_state":"contributor","reason":"device",
+  "request_id":"req_06qOf0C0UPar"}
+ given + device_flows {"poll_hash":"ee8242152518e6347afb05950e08a78cabc24dfcc947ca0be467694ffd139874","device_code":"","done":1}
+ given + people {"id":7100001,"login":"asker"}
+ given + sessions {
+  "id":"ses_U9xmfmEXEUwzVXwj","person":7100001,"access_hash":"be04e4da43f5dd391688b3f82100a189a20534822c44392845391aba0905509b",
+  "refresh_hash":"17c0b11dd461bd18f9d39330717a2f2d4a172d5c851558860a08c5e31ad7dd93"}
+ given + signin_addresses {"addr_hash":"3b4000903f42ce084f50c26e4c34d368","person":7100001}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_1zPtUaBOhC4pIDaAv9Atff0yE0V6gGiG69vHkZYHLTA"],["content-type","application/json"],
+  ["idempotency-key","914cc69e-4928-45e1-b341-0f013743fddb"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?",
+  "why":"Because."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900002-ca54"
+ row + audit "@audit-question-5422"
+ row + audit "@audit-lead-research-7d92"
+ row ~ counters ["TASKGEN"] {"next":900003}
+ row + counters {"prefix":"ASK","next":2}
+ row + idempotency {
+  "identity":"u7100001","key":"914cc69e-4928-45e1-b341-0f013743fddb","input_hash":"1c5e09c53743e89debb24410fd1abc515af09ee7fa44d39412dfde2360196ced",
+  "body":{"@json":"@body-TASK-900002-ca54"}}
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":7100001,
+  "body":"Counter rollback after a hot restore\n\nWhich signer paths re-read the counter from durable storage before the next signature?",
+  "round_task":"TASK-900002","why":"Because."}
+ row + tasks "@tasks-TASK-900002-8947"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 6
+ request GET "/api/v1/snapshot"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "schema":"shrincs-api-snapshot/1","generated_at":"{now}","ledger_entry_count":0,"ledger_max_seq":null,
+  "status":{
+   "@like":"@status-7d17","task_window.size":5000,"task_window.refill_below":500,"task_window.on_offer":1,"task_window.active":1,
+   "task_window.backlog":0,
+   "limits.rates.questions":{"auto_task":true,"auto_tasks_per_person_per_day":25,"auto_task_slots":1,"priority":5}},
+  "tasks":[
+   {"id":"TASK-000001","state":"open","slots":2,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+   {"id":"TASK-000002","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+   {"id":"TASK-000003","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false},"@tasks-TASK-900001-fa7a",
+   {
+    "id":"TASK-900002","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false,"title":"Question: ASK-000001",
+    "kind":"lead-research","min_tier":"T1","priority":5},
+   "@tasks-unsolicited-finding-5909"],
+  "leases":[],
+  "audit":[
+   "@audit-tasks-TASK-000001-md-dffa","@audit-tasks-TASK-000002-md-fcf9","@audit-tasks-TASK-000003-md-c593","@audit-80ed",
+   "@audit-finding-review-498e",
+   {
+    "@like":"@audit-c3ee","object":"device:ee8242152518e634","request_id":"req_w5rWqKa8w_ia",
+    "hash":"b317652ede70da6a65921c2cd5889a8324113ec08c4cadc6d1d67983ca505f45"},
+   {
+    "seq":7,"at":"{now}","actor":"u7100001","op":"person.tier","object":"u7100001","prior_state":null,"new_state":"T1","reason":"sign-in",
+    "request_id":"req_06qOf0C0UPar","data":"@data-d158","prev_hash":"b317652ede70da6a65921c2cd5889a8324113ec08c4cadc6d1d67983ca505f45",
+    "hash":"b3af81d5edf46842c1d9df9a86a5f2fdb324ecbd90af5dcb99e3870789210e44"},
+   {
+    "seq":8,"at":"{now}","actor":"u7100001","op":"auth.session.create","object":"ses_U9xmfmEXEUwzVXwj","prior_state":null,
+    "new_state":"contributor","reason":"device","request_id":"req_06qOf0C0UPar","data":null,
+    "prev_hash":"b3af81d5edf46842c1d9df9a86a5f2fdb324ecbd90af5dcb99e3870789210e44",
+    "hash":"177114091815fc89eb118c4357e98ce2969e62632a473edf08707dffda1fdb23"},
+   {
+    "seq":9,"at":"{now}","actor":"u7100001","op":"question.ask","object":"ASK-000001","prior_state":null,"new_state":"general","reason":null,
+    "request_id":"req_5Tm-Q8n4Dh4v","data":"@data-question-4c77","prev_hash":"177114091815fc89eb118c4357e98ce2969e62632a473edf08707dffda1fdb23",
+    "hash":"53e4d869ed1ce7135c06e0bc008a04b801632001ab4a27e9fc932fca6eaf8d65"},
+   "@audit-lead-research-33a1"],
+  "ledger":[],"people":[{"@like":"@people-67b2","id":7100001,"login":"asker"}],"intake":[],"orchestrator_runs":[],"follow_ups":[],"escalations_closed":[],
+  "require_final_auto_review":false,"implementer":{"roster":[],"entries":[]},"designations":[],"execution_attestations":[],
+  "questions":[
+   {
+    "@like":"@question-ASK-000001-5a7b","targets":[],"title.boundary":"{hex3}",
+    "title.content":"<<<UNTRUSTED_{hex3}>>>\nCounter rollback after a hot restore\n<<<END_UNTRUSTED_{hex3}>>>","question.boundary":"{hex3}",
+    "question.content":"<<<UNTRUSTED_{hex3}>>>\nWhich signer paths re-read the counter from durable storage before the next signature?\n<<<END_UNTRUSTED_{hex3}>>>",
+    "why.boundary":"{hex3}","why.content":"<<<UNTRUSTED_{hex3}>>>\nBecause.\n<<<END_UNTRUSTED_{hex3}>>>"}],
+  "research":{
+   "baseline":"R0","revision":"1a382236fe14b8d702333c7a464b07f33c793b88a6b0b289e8868a75299e72a3",
+   "questions":[
+    {
+     "task":"TASK-900002","source":"ASK-000001","targets":[],"priority":5,"available_at":"{now}",
+     "text":{
+      "_untrusted":true,"boundary":"b100a66ac2422fe927838a4bf5ff2284","object_id":"TASK-900002","author_id":null,
+      "content":{"@lines":[
+       "<<<UNTRUSTED_b100a66ac2422fe927838a4bf5ff2284>>>",
+       "Counter rollback after a hot restore",
+       "Which signer paths re-read the counter from durable storage before the next signature?",
+       "<<<END_UNTRUSTED_b100a66ac2422fe927838a4bf5ff2284>>>"]}}}],
+   "eligible":1,"flagged":0,"omitted":0,"blocked":0,"blockers":[]},
+  "guardrails":"@guardrails-9f07","mirrors":{"publications":[],"feedback":[]}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/implementer"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-44d9"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/implementer/focus"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"proposals":[]}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 2
+ call {"fn":"snapshot.exportData","args":["/tmp/questions-export-OTbPCH"]}
+ returns {
+  "ok":{
+   "manifest":"/tmp/questions-export-OTbPCH/api-manifest.json",
+   "files":[
+    {
+     "kind":"audit","path":"api/audit-5726d4e9175376fded4ab495bd369c9e5ec1b3c58cfa863428e8126a0dac2c29.json",
+     "sha256":"5726d4e9175376fded4ab495bd369c9e5ec1b3c58cfa863428e8126a0dac2c29","bytes":4757,"first_seq":1,"last_seq":10},
+    "@files-api-ledger-37517e5f3dc66-468c","@files-api-leases-37517e5f3dc66-5282",
+    {
+     "kind":"tasks","path":"api/tasks-296fa26de7a11358380e0903dc9801f4eb13c3478103b1b1c0315b5a74340bb5.json",
+     "sha256":"296fa26de7a11358380e0903dc9801f4eb13c3478103b1b1c0315b5a74340bb5","bytes":885},
+    {
+     "kind":"people","path":"api/people-fa8f67865e3a201083000df33d703b5f380ec1828d591158abed9c527b8d0a30.json",
+     "sha256":"fa8f67865e3a201083000df33d703b5f380ec1828d591158abed9c527b8d0a30","bytes":553},
+    "@files-api-intake-37517e5f3dc66-3a75","@files-api-follow-ups-37517e5f3-4da6",
+    {
+     "kind":"questions","path":"api/questions-a61df3aab9ca8cd497ed8320097e447400c0117396ce3e529fbaef747bf8535e.json",
+     "sha256":"a61df3aab9ca8cd497ed8320097e447400c0117396ce3e529fbaef747bf8535e","bytes":1032},
+    {
+     "kind":"status","path":"api/status-3447257ea4af162365c343ef90ee57d0b6a2d59d10525dcd0775d7c8f60f4c12.json",
+     "sha256":"3447257ea4af162365c343ef90ee57d0b6a2d59d10525dcd0775d7c8f60f4c12","bytes":3081}]}}
+
+trace noIsGcAz6ox6o2vp "questions > POST /api/v1/questions (ADR 0039) > leaves implementer focus unchanged and keeps the Discussions answer route"
+let audit-e081 {
+ "actor":"u7100005","op":"person.tier","object":"u7100005","new_state":"T1","reason":"sign-in","request_id":"req_T1TqXXUs6In2","data":"@data-78e6"}
+let audit-lead-research-a105 {
+ "actor":"u7100005","op":"task.synthesize","object":"TASK-900002","new_state":"open","reason":"lead-research for IMN-000001#focus round 1",
+ "request_id":"req_VTXg1z7FvDYi",
+ "data":{"@json":{"kind":"lead-research","subject":"IMN-000001#focus","round":1,"slots":3,"available_at":"{now}","pins":[],"baseline":"R0"}}}
+let idempotency-ce85 {
+ "identity":"u7100005","key":"8a7292e8-2abd-4a69-b484-1aaac87cf829","input_hash":"c28dcd3fa751f60760d368aff728d8ab3bdf8764ee0c8318b6692f85ca95e04a",
+ "body":{"@json":{
+  "@like":"@body-TASK-900002-44de","entry.subject":"net-node","entry.author":7100005,"entry.author_login":"impl","entry.link":null,
+  "entry.body.boundary":"178d9a0cf575e380fd625942e0c1c5d6","entry.body.author_id":7100005,
+  "entry.body.content":"<<<UNTRUSTED_178d9a0cf575e380fd625942e0c1c5d6>>>\nRestore paths\n\nWhich wallets re-sync counters on restore?\n<<<END_UNTRUSTED_178d9a0cf575e380fd625942e0c1c5d6>>>"}}}
+let body-TASK-900003-6e4b {
+ "@like":"@body-TASK-900002-879a","question.asker":7100005,"question.asker_login":"impl","question.targets":[],"question.task":"TASK-900003",
+ "question.title.author_id":7100005,"question.question.author_id":7100005,"question.why":null,"task":"TASK-900003"}
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-62cd"
+ set policy "@policy-a11d"
+ set governance {
+  "@like":"@governance-71a3",
+  "implementers":[
+   {"id":7100005,"login":"impl","scope":["net-node"],"affiliation":"Synthetic","granted_by":"maint","granted_at":"2000-01-01","expires":"2999-01-01"}]}
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1745d845652eb5b4","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_05aSkL-q8oiU"}
+ given + audit "@audit-e081"
+ given + audit {
+  "actor":"u7100005","op":"auth.session.create","object":"ses_HLca_SYsFqQK7Pp4","new_state":"contributor","reason":"device",
+  "request_id":"req_T1TqXXUs6In2"}
+ given + audit {"@like":"@audit-focus-1265","actor":"u7100005","request_id":"req_VTXg1z7FvDYi","data.@json.author":7100005}
+ given + audit "@audit-lead-research-a105"
+ given ~ counters ["TASKGEN"] {"next":900003}
+ given + counters {"prefix":"IMN","next":2}
+ given + device_flows {"poll_hash":"1745d845652eb5b404cc3889fc0eb41fd03221a1ed22cf7412c6e63020163759","device_code":"","done":1}
+ given + idempotency "@idempotency-ce85"
+ given + implementer_entries {
+  "id":"IMN-000001","kind":"focus","subject":"net-node","author":7100005,"body":"Restore paths\n\nWhich wallets re-sync counters on restore?",
+  "round_task":"TASK-900002"}
+ given + people {"id":7100005,"login":"impl"}
+ given + sessions {
+  "id":"ses_HLca_SYsFqQK7Pp4","person":7100005,"access_hash":"de4752867c237e3e3e14e03c3a82130b68c6eaa257b7efe0339df948403f2227",
+  "refresh_hash":"9da42a7c2e8034933f94ac3769f114fea5667a14b23ec49644e3eb2c6788e3f3"}
+ given + signin_addresses {"addr_hash":"ec551b7406fd749401cad35a6b942e5f","person":7100005}
+ given + tasks {
+  "@like":"@tasks-TASK-900002-445b","title":"Implementer focus: IMN-000001","scope":"@scope-Research-the-implementer-b1f2","slots":3,
+  "priority":95,"subject":"IMN-000001#focus","subject_authors":"[7100005]"}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_WnKSYzY0LKXdhpku7kj5pXOi04LQqr4erLKJgE8JSqA"],["content-type","application/json"],
+  ["idempotency-key","b5be6d18-1797-4600-b153-45b3724e03f5"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900003-6e4b"
+ row + audit {"@like":"@audit-question-40a0","actor":"u7100005","request_id":"{request}","data.@json.author":7100005}
+ row + audit {"@like":"@audit-lead-research-b413","actor":"u7100005","object":"TASK-900003","request_id":"{request}"}
+ row ~ counters ["TASKGEN"] {"next":900004}
+ row + counters {"prefix":"ASK","next":2}
+ row + idempotency {
+  "identity":"u7100005","key":"b5be6d18-1797-4600-b153-45b3724e03f5","input_hash":"953caf694e1078cf51d089197827f7bf7219d83c4e0124533bddcbb5c375af87",
+  "body":{"@json":"@body-TASK-900003-6e4b"}}
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":7100005,
+  "body":"Counter rollback after a hot restore\n\nWhich signer paths re-read the counter from durable storage before the next signature?",
+  "round_task":"TASK-900003"}
+ row + tasks {"@like":"@tasks-TASK-900002-445b","id":"TASK-900003","slots":1,"priority":5,"subject_authors":"[7100005]"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/implementer/focus"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "proposals":[
+   {
+    "@like":"@entry-IMN-000001-909b","subject":"net-node","author":7100005,"author_login":"impl","link":null,"body.author_id":7100005,
+    "body.content":"<<<UNTRUSTED_{hex1}>>>\nRestore paths\n\nWhich wallets re-sync counters on restore?\n<<<END_UNTRUSTED_{hex1}>>>"}]}
+let audit-b2c5 {"@like":"@audit-2677","request_id":"{request}"}
+step 10 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:8a79e02bdfc11c3a","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_tn7QBdgCWc5R"}
+ given + device_flows {"poll_hash":"8a79e02bdfc11c3a1a0ffb62a37d5748325bb5e478696325522cfbc9ae58c5bb","device_code":"dc_ab395d131bf4"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_ab395d131bf4"],"ok":{"status":"ok","token":"gh_asker_95390866"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_asker_95390866","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":7100001,"login":"asker","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_UriMEZUxIPuSAulNDfDiyGT65W3cIsZVZ3182V_D9ok"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_Y3HAjppa4wtzbHLM0mv3psMc8ME4Y8onkAADlP7rXt8",
+  "refresh_token":"shr_rt_H0VpX-NGt6dJn_ho7heoKPawJKujq_x-RHoFeBJ0gQ8","session_id":"ses_geFuf920i0pjIvAW","person.id":7100001,"person.login":"asker"}
+ row + audit "@audit-b2c5"
+ row + audit {
+  "actor":"u7100001","op":"auth.session.create","object":"ses_geFuf920i0pjIvAW","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["8a79e02bdfc11c3a1a0ffb62a37d5748325bb5e478696325522cfbc9ae58c5bb"] {"device_code":"","done":1}
+ row + people 0 {"id":7100001,"login":"asker"}
+ row + sessions {
+  "id":"ses_geFuf920i0pjIvAW","person":7100001,"access_hash":"7a0cf044b79ec35b08b746ef1c3a298d7bb74500814ca9adfd36cea4a2f6a4c6",
+  "refresh_hash":"6f7afa594292142e6570e8cc34a03ca93ecc530612a70f800a223537a85025da"}
+ row + signin_addresses {"addr_hash":"ec551b7406fd749401cad35a6b942e5f","person":7100001}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions/5/accept-answer"
+ field headers [
+  ["authorization","Bearer shr_at_Y3HAjppa4wtzbHLM0mv3psMc8ME4Y8onkAADlP7rXt8"],["content-type","application/json"],
+  ["idempotency-key","e7380418-0992-46cf-a9cc-734719a3ef29"],["x-forwarded-for","203.0.113.7"]]
+ body {"comment_id":"DC_x"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"not-eligible","reason":"badge-required"}
+ row + idempotency {
+  "identity":"u7100001","key":"e7380418-0992-46cf-a9cc-734719a3ef29","input_hash":"ac6337f96084827d061f91c5bb78fd32de2c846787febb67437b620fe726f99b",
+  "status":403,"body":"{\"error\":\"not-eligible\",\"reason\":\"badge-required\"}"}
+
+trace xdLbjPU_gz6F_5JW "questions > POST /api/v1/questions (ADR 0039) > lints and validates every field"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-6e98"
+ set policy "@policy-a11d"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:76353540075ec9b8","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_F197Fe2ntlYb"}
+ given + audit {"@like":"@audit-2677","request_id":"req_spPmBJBKaTQm"}
+ given + audit {
+  "actor":"u7100001","op":"auth.session.create","object":"ses_aPl8bYwuVHIi3Bx3","new_state":"contributor","reason":"device",
+  "request_id":"req_spPmBJBKaTQm"}
+ given + device_flows {"poll_hash":"76353540075ec9b86d85ba041ab93029e880de8ce50d526b7e6173ee92b14d97","device_code":"","done":1}
+ given + people {"id":7100001,"login":"asker"}
+ given + sessions {
+  "id":"ses_aPl8bYwuVHIi3Bx3","person":7100001,"access_hash":"f5007af83b0e69508e038c568e967b82f19b0454fe307d44e14268ae26177165",
+  "refresh_hash":"1abb13fa99bc5b5722f44c21f7ca97094c0f458e27a2c0bf2160c8442ee04b29"}
+ given + signin_addresses {"addr_hash":"10c707b7b5f3450ba520179566b96736","person":7100001}
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","5618ace5-be44-4c1a-a24f-ff5154c3ee97"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":"Counter rollback after a hot restore","question":"Does the bidi override \u202e hide anything?"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"question: control-or-bidi-characters"}
+ row + idempotency {
+  "identity":"u7100001","key":"5618ace5-be44-4c1a-a24f-ff5154c3ee97","input_hash":"2e1ed1ab181ccc381c2ab16a35ed3057e62015c611cf342b962d777b82be8080",
+  "status":400,"body":{"@json":{"error":"invalid-input","reason":"question: control-or-bidi-characters"}}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","4fc19af4-16e1-49e0-9bcf-5b84daa4c326"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":"Zero\u200bwidth\u2066isolate","question":"Which signer paths re-read the counter from durable storage before the next signature?"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"title: control-or-bidi-characters"}
+ row + idempotency {
+  "identity":"u7100001","key":"4fc19af4-16e1-49e0-9bcf-5b84daa4c326","input_hash":"284362b24a550362ff90ae0278822e7bcda163b157e1e181244016c07927a454",
+  "status":400,"body":{"@json":{"error":"invalid-input","reason":"title: control-or-bidi-characters"}}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","0df681cf-0444-4606-ad2e-caf53d38cea1"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?",
+  "why":"tab\u0007bell"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"why: control-or-bidi-characters"}
+ row + idempotency {
+  "identity":"u7100001","key":"0df681cf-0444-4606-ad2e-caf53d38cea1","input_hash":"46198fd8e81130de6bd02e0d731bc3e3a06fc6ed369fcc440eb0f6843c44e5d0",
+  "status":400,"body":{"@json":{"error":"invalid-input","reason":"why: control-or-bidi-characters"}}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","bdebb9ff-6b3e-4ea3-9c6b-f44f8793d72b"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":{"@text":[["x",201]]},"question":"Which signer paths re-read the counter from durable storage before the next signature?"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"title: at most 200 characters"}
+ row + idempotency {
+  "identity":"u7100001","key":"bdebb9ff-6b3e-4ea3-9c6b-f44f8793d72b","input_hash":"cba027f49304e68fec704abede5fc236d2fe33706cd9171f1da51427d1b3a09b",
+  "status":400,"body":{"@json":{"error":"invalid-input","reason":"title: at most 200 characters"}}}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","98318ace-5c4c-4175-8ae1-9db39d584aee"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore",
+  "question":"y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y y "}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"question: at most 1000 characters"}
+ row + idempotency {
+  "identity":"u7100001","key":"98318ace-5c4c-4175-8ae1-9db39d584aee","input_hash":"267245384af9003220a6e2bc84e8209041eb435ff3426b28d9cfaa5f392ed580",
+  "status":400,"body":{"@json":{"error":"invalid-input","reason":"question: at most 1000 characters"}}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","e14bd1b5-4820-406a-90e4-fcdc1eaff31a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?",
+  "why":{"@text":[["z",1001]]}}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"why: at most 1000 characters"}
+ row + idempotency {
+  "identity":"u7100001","key":"e14bd1b5-4820-406a-90e4-fcdc1eaff31a","input_hash":"c5679f407612def9376eb65713c612935079fbe9c788905d5c6bfd6c9aa39ecf",
+  "status":400,"body":{"@json":{"error":"invalid-input","reason":"why: at most 1000 characters"}}}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","ab3759e4-a8cc-4da4-aec0-86b818a66cf6"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":"Two\nlines","question":"Which signer paths re-read the counter from durable storage before the next signature?"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"title: one line"}
+ row + idempotency {
+  "identity":"u7100001","key":"ab3759e4-a8cc-4da4-aec0-86b818a66cf6","input_hash":"b4544c5ecd9ffb13e900e2b78085e68f6f489a19c380d4f70875fff102076ad9",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"title: one line\"}"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","0b194144-f6fa-4fcf-ae99-d4759879f594"],["x-forwarded-for","203.0.113.7"]]
+ body {"question":"Which signer paths re-read the counter from durable storage before the next signature?"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"title: text required"}
+ row + idempotency {
+  "identity":"u7100001","key":"0b194144-f6fa-4fcf-ae99-d4759879f594","input_hash":"ab1c655bc26f0810ac2c996cdd6b0e3e2eb52a27a14fe17eddc8ef60827aad08",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"title: text required\"}"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","75afceb3-d067-495e-a51a-03c1a1e2383e"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":"Counter rollback after a hot restore"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"question: text required"}
+ row + idempotency {
+  "identity":"u7100001","key":"75afceb3-d067-495e-a51a-03c1a1e2383e","input_hash":"51cc2def4b03953e4705c98c6f6c827cdc6c67a7fd14250aabfb6d515e49d132",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"question: text required\"}"}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","75838489-f49a-45fe-8d8b-dd6b28db4bda"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?",
+  "targets":["not an id"]}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"targets: up to 20 record IDs (e.g. [\"FND-000012\", \"SPC-wots-c\"])"}
+ row + idempotency {
+  "identity":"u7100001","key":"75838489-f49a-45fe-8d8b-dd6b28db4bda","input_hash":"68828c8bd60a6a40712923b621e714ca84f93cbbb7462db4b906a4a1644acef1",
+  "status":400,"body":{"@json":{"error":"invalid-input","reason":"targets: up to 20 record IDs (e.g. [\"FND-000012\", \"SPC-wots-c\"])"}}}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","b599b68f-fb0a-452a-8844-3a2806c7bedd"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?",
+  "targets":"FND-000001"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"targets: up to 20 record IDs (e.g. [\"FND-000012\", \"SPC-wots-c\"])"}
+ row + idempotency {
+  "identity":"u7100001","key":"b599b68f-fb0a-452a-8844-3a2806c7bedd","input_hash":"c13dd3b068a90b0d2eb15421b4b846020724c4906d746eb90de0349159abbff5",
+  "status":400,"body":{"@json":{"error":"invalid-input","reason":"targets: up to 20 record IDs (e.g. [\"FND-000012\", \"SPC-wots-c\"])"}}}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","4590ae23-a840-45e1-a869-db2aae19e3e4"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?",
+  "scope":"net-node"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "error":"invalid-input",
+  "reason":"unknown field scope: send title, question, why (optional), targets (optional), lease (only under a question-sourcing lease)"}
+ row + idempotency {
+  "identity":"u7100001","key":"4590ae23-a840-45e1-a869-db2aae19e3e4","input_hash":"f72af95c0453bf60f9b939f8199dc133c92d9297f80b1abb5180472313f3b54d",
+  "status":400,
+  "body":{"@json":{
+   "error":"invalid-input",
+   "reason":"unknown field scope: send title, question, why (optional), targets (optional), lease (only under a question-sourcing lease)"}}}
+let body-TASK-900002-a750 {
+ "@like":"@body-TASK-900002-879a","question.targets":[],
+ "question.title.content":{"@text":["<<<UNTRUSTED_{hex1}>>>\n",["t",200],"\n<<<END_UNTRUSTED_{hex1}>>>"]},
+ "question.question.content":{"@text":["<<<UNTRUSTED_{hex1}>>>\n",["q",1000],"\n<<<END_UNTRUSTED_{hex1}>>>"]},
+ "question.why.content":{"@text":["<<<UNTRUSTED_{hex1}>>>\n",["w",1000],"\n<<<END_UNTRUSTED_{hex1}>>>"]}}
+step 14 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_wG4_-_3iqQsBrpJePg0bjkXV0A4SEZH-X49gJHgetH8"],["content-type","application/json"],
+  ["idempotency-key","9ccbaf5f-e191-49d2-afe8-e5681407e206"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":{"@text":[["t",200]]},"question":{"@text":[["q",1000]]},"why":{"@text":[["w",1000]]}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900002-a750"
+ row + audit {"@like":"@audit-question-5422","data.@json.body":{"@text":[["t",200],"\n\n",["q",1000]]},"data.@json.why":{"@text":[["w",1000]]}}
+ row + audit "@audit-lead-research-7d92"
+ row ~ counters ["TASKGEN"] {"next":900003}
+ row + counters {"prefix":"ASK","next":2}
+ row + idempotency {
+  "identity":"u7100001","key":"9ccbaf5f-e191-49d2-afe8-e5681407e206","input_hash":"a78c40d64e3377162c772cb6a983b3d9b90cc4f2bf7d11fb10383da371622e84",
+  "body":{"@json":"@body-TASK-900002-a750"}}
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":7100001,"body":{"@text":[["t",200],"\n\n",["q",1000]]},"round_task":"TASK-900002",
+  "why":{"@text":[["w",1000]]}}
+ row + tasks "@tasks-TASK-900002-8947"
+
+trace 8v31qLP3ce1kIp9n "questions > POST /api/v1/questions (ADR 0039) > refuses near-duplicates of open questions, implementer focus and open follow-ups, naming the existing ID"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c8e1"
+ set policy "@policy-a11d"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:4ec7e729c75d6b72","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_58IqJrI3i5Hs"}
+ given + device_flows {"poll_hash":"4ec7e729c75d6b72da616e115688b195760f90089e8337511c99a521ed28024b","device_code":"dc_501b5f1fd0b6"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_501b5f1fd0b6"],"ok":{"status":"ok","token":"gh_asker_3c616bf0"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_asker_3c616bf0","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":7100001,"login":"asker","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_2giRbb1-eZpgB27wYdLcQ_c6zRETfpQPP8BRIVB_4pE"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_tnLMwBRLdcbe8vxqkCovaQ5xrKZ3rnq_4RPV2iys1uo",
+  "refresh_token":"shr_rt_gX2quPaA-lspKno-uLSeW6-C4jW_QjdvDCE_K6SMOq4","session_id":"ses_7SJ50LQZoPHggzAa",
+  "next_action.url":"https://shrincs.review/node/TASK-000003/","next_action.task":"TASK-000003","person.id":7100001,"person.login":"asker"}
+ row + audit "@audit-b2c5"
+ row + audit {
+  "actor":"u7100001","op":"auth.session.create","object":"ses_7SJ50LQZoPHggzAa","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["4ec7e729c75d6b72da616e115688b195760f90089e8337511c99a521ed28024b"] {"device_code":"","done":1}
+ row + people {"id":7100001,"login":"asker"}
+ row + sessions {
+  "id":"ses_7SJ50LQZoPHggzAa","person":7100001,"access_hash":"4bef4005b3d78d31e32cb78f0f050701f460f0b48186d84526fc572fbf039fd6",
+  "refresh_hash":"2ae293126006de7155491f470310a576d7c667dee0560347f8cb498620e85626"}
+ row + signin_addresses {"addr_hash":"e74751715df6c985491a7078d8911b0c","person":7100001}
+step 5 2026-12-10T12:00:00.000Z
+ given + audit {"@like":"@audit-question-3ac7","request_id":"req_zk2GaxSwS0np"}
+ given + audit {"@like":"@audit-lead-research-b413","object":"TASK-900010","request_id":"req_zk2GaxSwS0np"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:e98f1941bcd54b38","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_GwzihTuLSp8e"}
+ given + audit {"@like":"@audit-13f6","request_id":"req_9kIFTWQYPUyz"}
+ given + audit {
+  "actor":"u7100002","op":"auth.session.create","object":"ses_Ujo9wnAOhmQqGSoj","new_state":"contributor","reason":"device",
+  "request_id":"req_9kIFTWQYPUyz"}
+ given ~ counters ["TASKGEN"] {"next":900011}
+ given + counters {"prefix":"ASK","next":2}
+ given + device_flows {"poll_hash":"e98f1941bcd54b38f5bf6f4095836b5ae7e0c745f48675cecf782752742e09fe","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-ae43","key":"6767dffc-72ab-45fa-997c-30a813a00c7d","body.@json.question.title.boundary":"45122146e115c5efeaf8e7f8d2a7fa12",
+  "body.@json.question.title.content":"<<<UNTRUSTED_45122146e115c5efeaf8e7f8d2a7fa12>>>\nCounter rollback after a hot restore\n<<<END_UNTRUSTED_45122146e115c5efeaf8e7f8d2a7fa12>>>",
+  "body.@json.question.question.boundary":"45122146e115c5efeaf8e7f8d2a7fa12",
+  "body.@json.question.question.content":"<<<UNTRUSTED_45122146e115c5efeaf8e7f8d2a7fa12>>>\nWhich signer paths re-read the counter from durable storage before the next signature?\n<<<END_UNTRUSTED_45122146e115c5efeaf8e7f8d2a7fa12>>>"}
+ given + implementer_entries "@implementer-entr-ASK-000001-dae9"
+ given + people {"id":7100002,"login":"other"}
+ given + sessions {
+  "id":"ses_Ujo9wnAOhmQqGSoj","person":7100002,"access_hash":"a1ea651f92432915b712c6e170b4def26bdc422b2d0ad5ceddcad02c244a5cc2",
+  "refresh_hash":"2eaef2eb980acc7c4d77c2ae5ef42367e9d8fbca1b717a7678d068148161337e"}
+ given + signin_addresses {"addr_hash":"e74751715df6c985491a7078d8911b0c","person":7100002}
+ given + tasks "@tasks-TASK-900010-bb6a"
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_qi2i3pjqXdDT91EntF5Ii8iovVT8S8o5GPCqQwurXP4"],["content-type","application/json"],
+  ["idempotency-key","5002b4d8-bae4-42c2-9dec-0618866f2496"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":"counter rollback, after a HOT restore!","question":"Something else entirely about signatures and grinding?"}
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "error":"invalid-input",
+  "reason":"duplicate-of ASK-000001: an open question or follow-up already asks this (follow_ups.similarity); add to that one instead"}
+ row + idempotency {
+  "identity":"u7100002","key":"5002b4d8-bae4-42c2-9dec-0618866f2496","input_hash":"c574c2227e8452ed09f92df6de091099f0e663b224f8fe239830cbc8e6f4dedf",
+  "status":409,"body":"@body-7dc8"}
+let body-fa5c {
+ "error":"invalid-input",
+ "reason":"duplicate-of LEAD-auto-FND-000001-1: an open question or follow-up already asks this (follow_ups.similarity); add to that one instead"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_qi2i3pjqXdDT91EntF5Ii8iovVT8S8o5GPCqQwurXP4"],["content-type","application/json"],
+  ["idempotency-key","165d95f3-89c3-4ddd-948f-02a306bf5e4a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Hot backup and the stateless fallback",
+  "question":"After restoring from a hot backup, is anything in the spec forcing the signer onto the stateless path before the next stateful signature?"}
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-fa5c"
+ row + idempotency {
+  "identity":"u7100002","key":"165d95f3-89c3-4ddd-948f-02a306bf5e4a","input_hash":"3e2684ffec701bee1b1186ccfc9421c60ae701d20871454c6335cb81bb68a972",
+  "status":409,"body":{"@json":"@body-fa5c"}}
+step 10 2026-12-10T12:00:00.000Z
+ set governance {
+  "@like":"@governance-a009",
+  "implementers":[
+   {"id":7100005,"login":"impl","scope":["net-node"],"affiliation":"Synthetic","granted_by":"maint","granted_at":"2000-01-01","expires":"2999-01-01"}]}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:b372ca065b4a0613","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_WvwWAGMoYsrS"}
+ given + audit {"@like":"@audit-e081","request_id":"req_IVyzbsVZFCiQ"}
+ given + audit {
+  "actor":"u7100005","op":"auth.session.create","object":"ses_Te2jWrk4M0Jrc6Fq","new_state":"contributor","reason":"device",
+  "request_id":"req_IVyzbsVZFCiQ"}
+ given + audit {
+  "@like":"@audit-focus-1265","actor":"u7100005","request_id":"req_w461tqcvayU3","data.@json.author":7100005,
+  "data.@json.body":"Mempool policy for hybrid keys\n\nWhich hybrid key types does the node relay by default?"}
+ given + audit {"@like":"@audit-lead-research-a105","object":"TASK-900011","request_id":"req_w461tqcvayU3"}
+ given ~ counters ["TASKGEN"] {"next":900012}
+ given + counters {"prefix":"IMN","next":2}
+ given + device_flows {"poll_hash":"b372ca065b4a06134d3265332e43f367df3522b0d2217cffa9318d671c59dca9","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-ce85","key":"815bb6da-5aac-4ef5-9843-25b132aa0668",
+  "input_hash":"eeee619ca5c3115479042a8c533c849b5e4892591805c46ccdf4ff33bd17a4ce","body.@json.entry.round_task":"TASK-900011",
+  "body.@json.entry.body.boundary":"1cdcdd8dc5577331df56bfb4d5c4bb22",
+  "body.@json.entry.body.content":"<<<UNTRUSTED_1cdcdd8dc5577331df56bfb4d5c4bb22>>>\nMempool policy for hybrid keys\n\nWhich hybrid key types does the node relay by default?\n<<<END_UNTRUSTED_1cdcdd8dc5577331df56bfb4d5c4bb22>>>",
+  "body.@json.task":"TASK-900011"}
+ given + implementer_entries {
+  "id":"IMN-000001","kind":"focus","subject":"net-node","author":7100005,
+  "body":"Mempool policy for hybrid keys\n\nWhich hybrid key types does the node relay by default?","round_task":"TASK-900011"}
+ given + people {"id":7100005,"login":"impl"}
+ given + sessions {
+  "id":"ses_Te2jWrk4M0Jrc6Fq","person":7100005,"access_hash":"a49c25b63512859e7c0d2ed6c9249dd236981e81f9bb68040e849a929029dc88",
+  "refresh_hash":"80203936bb3f464fa768059432b89325ebaa839ccd622f6684c0bcc58224e82a"}
+ given + signin_addresses {"addr_hash":"e74751715df6c985491a7078d8911b0c","person":7100005}
+ given + tasks {
+  "@like":"@tasks-TASK-900002-445b","id":"TASK-900011","title":"Implementer focus: IMN-000001","scope":"@scope-Research-the-implementer-b1f2",
+  "slots":3,"priority":95,"subject":"IMN-000001#focus","subject_authors":"[7100005]"}
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_qi2i3pjqXdDT91EntF5Ii8iovVT8S8o5GPCqQwurXP4"],["content-type","application/json"],
+  ["idempotency-key","d305e33b-5ea4-4756-8779-6e3b532c2f2e"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":"Mempool policy for hybrid keys","question":"A different question body with other words?"}
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "error":"invalid-input",
+  "reason":"duplicate-of IMN-000001: an open question or follow-up already asks this (follow_ups.similarity); add to that one instead"}
+ row + idempotency {
+  "identity":"u7100002","key":"d305e33b-5ea4-4756-8779-6e3b532c2f2e","input_hash":"2ac32d3ed147fefba7b1d2eab94c2ead915938d88d6fad1236b09ea0a0f25d31",
+  "status":409,
+  "body":{"@json":{
+   "error":"invalid-input",
+   "reason":"duplicate-of IMN-000001: an open question or follow-up already asks this (follow_ups.similarity); add to that one instead"}}}
+let body-TASK-900012-bf9f {
+ "@like":"@body-TASK-900002-879a","question.id":"ASK-000002","question.asker":7100002,"question.asker_login":"other","question.targets":[],
+ "question.task":"TASK-900012","question.title.object_id":"ASK-000002","question.title.author_id":7100002,"question.question.object_id":"ASK-000002",
+ "question.question.author_id":7100002,"question.why":null,"task":"TASK-900012"}
+step 11 2026-12-10T12:00:00.000Z
+ given ~ tasks ["TASK-900010"] {"base_state":"done"}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_qi2i3pjqXdDT91EntF5Ii8iovVT8S8o5GPCqQwurXP4"],["content-type","application/json"],
+  ["idempotency-key","040a2037-0526-49b1-93d0-3daa3893e44f"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after a hot restore","question":"Which signer paths re-read the counter from durable storage before the next signature?"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900012-bf9f"
+ row + audit {"@like":"@audit-question-40a0","actor":"u7100002","object":"ASK-000002","request_id":"{request}","data.@json.author":7100002}
+ row + audit {"@like":"@audit-lead-research-426f","actor":"u7100002","object":"TASK-900012","data.@json.slots":1}
+ row ~ counters ["TASKGEN"] {"next":900013}
+ row ~ counters ["ASK"] {"next":3}
+ row + idempotency {
+  "identity":"u7100002","key":"040a2037-0526-49b1-93d0-3daa3893e44f","input_hash":"953caf694e1078cf51d089197827f7bf7219d83c4e0124533bddcbb5c375af87",
+  "body":{"@json":"@body-TASK-900012-bf9f"}}
+ row + implementer_entries {
+  "id":"ASK-000002","subject":"general","author":7100002,
+  "body":"Counter rollback after a hot restore\n\nWhich signer paths re-read the counter from durable storage before the next signature?",
+  "round_task":"TASK-900012"}
+ row + tasks {
+  "@like":"@tasks-TASK-900002-445b","id":"TASK-900012","title":"Question: ASK-000002","scope":"@scope-Research-the-question-AS-5e35","slots":1,
+  "priority":5,"subject":"ASK-000002#question","subject_authors":"[7100002]"}

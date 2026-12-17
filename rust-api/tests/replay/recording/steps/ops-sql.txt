@@ -1,0 +1,820 @@
+trace UvqP5uWfw96p5r_H "ops-sql > ops.ts effect/sql migration regressions > handles webhook events (pr.opened/synchronized/checks/closed/merged, review.result, advisory, orchestrator.run)"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d05b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:839bd315c60214f9","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_ilybLU-NAiCV"}
+ given + audit {
+  "actor":"u601","op":"person.tier","object":"u601","new_state":"T1","reason":"sign-in","request_id":"req_RAPEotpx_mWz",
+  "data":{"@json":{"login":"frank","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u601","op":"auth.session.create","object":"ses_yxBzdn9t02HwtTOx","new_state":"contributor","reason":"device",
+  "request_id":"req_RAPEotpx_mWz"}
+ given + device_flows {"poll_hash":"839bd315c60214f9acc9e0389fa9cf127389932a40696f9d7cdee6684b7fee91","device_code":"","done":1}
+ given + people {"id":601,"login":"frank","tier":"T2"}
+ given + sessions {
+  "id":"ses_yxBzdn9t02HwtTOx","person":601,"access_hash":"10de61e21d8cb7e485ceb26fb30cd7fabc1fea0ec7ed9b8867e567c544e861a7",
+  "refresh_hash":"9b37ca7b74a270cbd0f286671425427841dcf8b6f7de6d50da5d0614dd90ec4d"}
+ given + signin_addresses {"addr_hash":"0387039b0a6f586a6de9a112d39fcee3","person":601}
+ drawn 0
+ call {
+  "fn":"ops.handleEvent",
+  "args":[
+   {
+    "type":"pr.opened","pr":91,"author":601,"author_login":"frank","checks":"failing","submission_gate":"passed",
+    "finding":{"id":"FND-000091","title":"Bug 91","claim":"Claim 91","body":"Body 91","finding_type":"spec-bug","claimed_severity":"medium"}},
+   "req-e1"]}
+ returns {"ok":{"pr":91,"recorded":true,"intake":"FND-000091"}}
+ row + audit {"actor":"internal:webhook","op":"intake.record","object":"FND-000091","new_state":"intake","request_id":"req-e1","data":"{\"pr\":91}"}
+ row + intake {
+  "id":"FND-000091","pr":91,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/91","title":"Bug 91","claim":"Claim 91","body":"Body 91",
+  "finding_type":"spec-bug","claimed_severity":"medium","author":601,"author_login":"frank"}
+ row + prs {"pr":91,"author":601,"failing_since":"{now}"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.handleEvent","args":[{"type":"pr.checks","pr":91,"conclusion":"success"},"req-e2"]}
+ returns {"ok":{"pr":91}}
+ row ~ prs [91] {"failing_since":null}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"ops.handleEvent",
+  "args":[
+   {
+    "type":"pr.synchronized","pr":91,"author":601,"submission_gate":"failed",
+    "finding":{"id":"FND-000091","title":"Bug 91","claim":"Claim 91","finding_type":"spec-bug","claimed_severity":"medium"}},
+   "req-e3"]}
+ returns {"ok":{"pr":91,"recorded":true}}
+ row + audit {
+  "actor":"internal:webhook","op":"intake.state","object":"FND-000091","prior_state":"intake","new_state":"intake-rejected","request_id":"req-e3"}
+ row ~ intake ["FND-000091"] {"state":"intake-rejected"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.handleEvent","args":[{"type":"pr.merged","pr":91,"subject":"FND-000091"},"req-e4"]}
+ returns {"ok":{"pr":91,"state":"merged"}}
+ row + audit {
+  "actor":"internal:webhook","op":"intake.state","object":"FND-000091","prior_state":"intake-rejected","new_state":"merged","request_id":"req-e4"}
+ row ~ intake ["FND-000091"] {"state":"merged"}
+ row + merges {"subject":"FND-000091","merged_at":"{now}"}
+ row ~ prs [91] {"state":"merged"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.handleEvent","args":[{"type":"pr.synchronized","pr":91,"author":601,"checks":"failing"},"req-e5"]}
+ returns {"ok":{"pr":91,"recorded":false,"state":"merged"}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.handleEvent","args":[{"type":"pr.checks","pr":91,"conclusion":"failure"},"req-e6"]}
+ returns {"ok":{"pr":91}}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"ops.handleEvent",
+  "args":[{"type":"review.result","reviewer":601,"authors":[101],"subject":"FND-000091","matched":true,"violation":false},"req-e7"]}
+ returns {"ok":{"reviewer":601}}
+ row + audit {
+  "actor":"internal:outcome","op":"review.result","object":"FND-000091","new_state":"matched","request_id":"req-e7",
+  "data":{"@json":{"reviewer":601,"authors":[101],"matched":true,"violation":false}}}
+ row ~ people [601] {
+  "@like":"@people-4edc","tier_inputs.@json.reversal_last_30d":false,"tier_inputs.@json.matched_reviews":1,
+  "tier_inputs.@json.matched_distinct_days":1,"tier_inputs.@json.match_rate":1}
+ row + review_history {"reviewer":601,"author":101,"subject":"FND-000091","at":"{now}","source":"outcome"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.handleEvent","args":[{"type":"question.needs-expert","object":"QST-000001"},"req-e8"]}
+ returns {"ok":{"recorded":true}}
+ row + advisory {"kind":"needs-expert","object":"QST-000001"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.handleEvent","args":[{"type":"question.needs-expert","object":"QST-000001"},"req-e9"]}
+ returns {"ok":{"recorded":true}}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.handleEvent","args":[{"type":"orchestrator.run","run":{"id":"run-1","ok":true}},"req-e10"]}
+ returns {"ok":{"recorded":true}}
+ row + audit {"actor":"orchestrator","op":"orchestrator.run","object":"run-1","new_state":"recorded","request_id":"req-e10"}
+ row + orchestrator_runs {"id":"run-1","data":"{\"id\":\"run-1\",\"ok\":true}"}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.handleEvent","args":[{"type":"orchestrator.run","run":{"id":"run-1","ok":false}},"req-e11"]}
+ returns {"ok":{"recorded":true}}
+ row + audit {"actor":"orchestrator","op":"orchestrator.run","object":"run-1","new_state":"recorded","request_id":"req-e11"}
+ row ~ orchestrator_runs ["run-1"] {"data":"{\"id\":\"run-1\",\"ok\":false}"}
+
+trace jIVjMJJF3QezEO1h "ops-sql > ops.ts effect/sql migration regressions > preserves approveRunner and recordDelivery .raw change-count idempotency gates"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8f97"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:44ef0a65c066ed23","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_ThBpx1Yxdibe"}
+ given + audit "@audit-2a52"
+ given + audit {
+  "actor":"u401","op":"auth.session.create","object":"ses_ysXB-bTDBc0EQawh","new_state":"contributor","reason":"device",
+  "request_id":"req_n2UotZ0vL8wR"}
+ given + device_flows {"poll_hash":"44ef0a65c066ed23efc64c0adcd6dff7cffaf3162e5316bf6c4d9798b237fcfc","device_code":"","done":1}
+ given + people {"id":401,"login":"maint"}
+ given + sessions {
+  "id":"ses_ysXB-bTDBc0EQawh","person":401,"access_hash":"f151dcd4ff92f903024373400b04b85646f8500066f084f295debe2119fcee7e",
+  "refresh_hash":"e62a91c76055f30a0f4115cab0ea6732c41f6c20e928fcf343297456cbd1eaee"}
+ given + signin_addresses {"addr_hash":"023277f0780ce228dc5314efa5e7c1ac","person":401}
+ drawn 0
+ call {"fn":"ops.approveRunner","args":[401,77,{"head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","reason":"reviewed diff"},"req-ap1"]}
+ returns {"ok":{"pr":77,"head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","approved":true}}
+ row + audit {
+  "actor":"u401","op":"runner.approve","object":"PR#77","new_state":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","reason":"reviewed diff",
+  "request_id":"req-ap1"}
+ row + runner_approvals {"pr":77,"by":401,"reason":"reviewed diff"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.approveRunner","args":[401,77,{"head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","reason":"reviewed diff again"},"req-ap2"]}
+ returns {"ok":{"pr":77,"head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","approved":true}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.recordDelivery","args":["deliv-1"]}
+ returns {"ok":{"$":"undefined"}}
+ row + deliveries {"id":"deliv-1"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.recordDelivery","args":["deliv-1"]}
+ returns {
+  "err":{
+   "name":"Error","message":"idempotency-conflict: duplicate-delivery","category":"idempotency-conflict","reason":"duplicate-delivery",
+   "httpStatus":409}}
+
+trace VVzgQdEGtSh_VUgh "ops-sql > ops.ts effect/sql migration regressions > preserves consumeQuota accounting/replays/approvals and verifyLease reservation checks"
+let audit-c839 {
+ "actor":"u701","op":"person.profile","object":"u701","prior_state":"{}",
+ "new_state":{"@json":{"languages":["ts","rust"],"time_budget_minutes":45,"tools":["python","rust"],"tracks":["general","cryptography"]}},
+ "request_id":"req-p",
+ "data":{"@json":{"capability":{"tracks":["general","cryptography"],"tools":["python","rust"],"time_budget_minutes":45,"languages":["ts","rust"]}}}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8f2b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:5f1878ee3e4df364","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_bhwtg1bkojKP"}
+ given + audit {
+  "actor":"u701","op":"person.tier","object":"u701","new_state":"T1","reason":"sign-in","request_id":"req_FHegMpWiJQEE","data":"@data-10be"}
+ given + audit {
+  "actor":"u701","op":"auth.session.create","object":"ses_rrUH1YzhV9BKwe8C","new_state":"contributor","reason":"device",
+  "request_id":"req_FHegMpWiJQEE"}
+ given + device_flows {"poll_hash":"5f1878ee3e4df3641c5808cf58cd2ad4e28935668165d40a564aa5c6a66cefe9","device_code":"","done":1}
+ given + people {"id":701,"login":"grace"}
+ given + sessions {
+  "id":"ses_rrUH1YzhV9BKwe8C","person":701,"access_hash":"8fa2d7a843f636e44c60337244751ffcae46312f850b13a849802e27aa3a6342",
+  "refresh_hash":"05d8b3a2cb4d121b5aee741372033e5b59ff2f498fb20a1852f7e8a4afaa6f36"}
+ given + signin_addresses {"addr_hash":"061674bd0d1e53cdee84378b9ec33dde","person":701}
+ drawn 0
+ call {
+  "fn":"ops.updateProfile",
+  "args":[701,{"tracks":["general","cryptography"],"tools":["python","rust"],"time_budget_minutes":45,"languages":["ts","rust"]},"req-p"]}
+ returns {"ok":{"capability":{"tracks":["general","cryptography"],"tools":["python","rust"],"time_budget_minutes":45,"languages":["ts","rust"]}}}
+ row + audit "@audit-c839"
+ row ~ people [701] {
+  "capability":{"@json":{"tracks":["general","cryptography"],"tools":["python","rust"],"time_budget_minutes":45,"languages":["ts","rust"]}}}
+step 3 2026-12-10T12:00:00.000Z
+ set config {"@like":"@config-24a6","jobQuotaPerDay":1}
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"job-1","person":701},"req-q1"]}
+ returns {"ok":{"job_id":"job-1","allowed":true,"reason":"ok","remaining":0}}
+ row + audit {
+  "actor":"internal:dispatcher","op":"quota.consume","object":"job:job-1","new_state":"allowed","reason":"ok","request_id":"req-q1",
+  "data":"{\"person\":701,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"job-1","person":701}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"job-1","person":701},"req-q1r"]}
+ returns {"ok":{"job_id":"job-1","allowed":true,"reason":"ok","remaining":0,"replayed":true}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"ops.consumeQuota",
+  "args":[{"job_id":"job-2","person":701,"pr":{"$":"number","value":"NaN"},"head_sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},"req-q2"]}
+ returns {"ok":{"job_id":"job-2","allowed":false,"reason":"quota-exhausted","remaining":0}}
+ row + audit {
+  "actor":"internal:dispatcher","op":"quota.consume","object":"job:job-2","new_state":"denied","reason":"quota-exhausted","request_id":"req-q2",
+  "data":"{\"person\":701,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"job-2","person":701,"allowed":0,"reason":"quota-exhausted"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.approveRunner","args":[1,55,{"head_sha":"cccccccccccccccccccccccccccccccccccccccc","reason":"approved for test"},"req-app"]}
+ returns {"ok":{"pr":55,"head_sha":"cccccccccccccccccccccccccccccccccccccccc","approved":true}}
+ row + audit {
+  "actor":"u1","op":"runner.approve","object":"PR#55","new_state":"cccccccccccccccccccccccccccccccccccccccc","reason":"approved for test",
+  "request_id":"req-app"}
+ row + runner_approvals {"pr":55,"head_sha":"cccccccccccccccccccccccccccccccccccccccc","reason":"approved for test"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"job-3","person":701,"pr":55,"head_sha":"cccccccccccccccccccccccccccccccccccccccc"},"req-q3"]}
+ returns {"ok":{"job_id":"job-3","allowed":true,"reason":"maintainer-approved-sha","remaining":0}}
+ row + audit {
+  "actor":"internal:dispatcher","op":"quota.consume","object":"job:job-3","new_state":"allowed","reason":"maintainer-approved-sha",
+  "request_id":"req-q3","data":"{\"person\":701,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"job-3","person":701,"reason":"maintainer-approved-sha"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {
+  "fn":"leases.claimTask",
+  "args":[
+   701,
+   {
+    "task_id":"TASK-000001",
+    "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+   "req-cl"]}
+ returns {
+  "@like":"@returns-f4c6","ok.lease.holder":701,"ok.lease.holder_login":"grace","ok.lease.expires_at":"2026-12-10T13:00:00.000Z",
+  "ok.lease.hard_deadline":"2026-12-11T12:00:00.000Z"}
+ row + audit {
+  "@like":"@audit-TASK-900002-d96e","actor":"u701","object":"LSE-000001","request_id":"req-cl","data.@json.task":"TASK-000001",
+  "data.@json.holder":701,"data.@json.kind":"area-review"}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":701}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000001","holder":701,"kind":"area-review","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","picked":1}
+let returns-4f89 {
+ "ok":{
+  "lease":"LSE-000001","valid":true,"reason":"ok","state":"active","in_grace":false,"holder":701,"holder_tier":"T1","kind":"area-review",
+  "task":"TASK-000001","reserved_ids":["FND-000002","FND-000701"],"holder_reserved_ids":["FND-000002","FND-000700","FND-000701"],"subject":null,
+  "subject_round":null}}
+step 9 2026-12-10T12:00:00.000Z
+ given + lease_ids {"id":"FND-000701","lease":"LSE-000001","person":701,"at":"2026-12-13T00:00:00.000Z","preallocated":0}
+ given + lease_ids {"id":"FND-000700","lease":"LSE-OTHER","person":701,"at":"2026-12-13T00:00:00.000Z","preallocated":0}
+ drawn 0
+ call {"fn":"ops.verifyLease","args":[{"lease":"LSE-000001","holder":"701","finding":"FND-000701"}]}
+ returns "@returns-4f89"
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.verifyLease","args":[{"lease":"LSE-000001","holder":"701","finding":"FND-999999"}]}
+ returns {"@like":"@returns-4f89","ok.valid":false,"ok.reason":"finding-id-not-reserved"}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.verifyLease","args":[{"lease":"LSE-000001","holder":"999"}]}
+ returns {"@like":"@returns-4f89","ok.valid":false,"ok.reason":"holder-mismatch"}
+
+trace r4EHPai0NnGV2Kqv "ops-sql > ops.ts effect/sql migration regressions > preserves postLedger sequencing, reversal error identity, and balance calculation"
+let audit-5103 {
+ "actor":"internal:outcome","op":"ledger.post","object":"REV-000001","new_state":"150","reason":"review-matched","request_id":"req-l1",
+ "data":{"@json":{
+  "seq":1,"person":201,"centipoints":150,"event":"review-matched","subject":"REV-000001","policy_version":"points-11","at":"{now}",
+  "agent":null,"reverses":null}}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:ffeda73069c7c604","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_zxh0f4JyOX_M"}
+ given + audit {
+  "actor":"u201","op":"person.tier","object":"u201","new_state":"T1","reason":"sign-in","request_id":"req_3UC5N3RESvLI","data":"@data-244d"}
+ given + audit {
+  "actor":"u201","op":"auth.session.create","object":"ses_KrvVQMeoqfaWX79Q","new_state":"contributor","reason":"device",
+  "request_id":"req_3UC5N3RESvLI"}
+ given + device_flows {"poll_hash":"ffeda73069c7c604b47befeeba6968d081b6c652c4668cb162e47b44c8038972","device_code":"","done":1}
+ given + people {"id":201,"login":"bob"}
+ given + sessions {
+  "id":"ses_KrvVQMeoqfaWX79Q","person":201,"access_hash":"2ee88e854958429d1b6e7ea302fa24ca7f9a11373fd87a6f1cef2b0807cb07cb",
+  "refresh_hash":"f580abc2c90f2c838b4864c225729744b866ecfcf1d6992f6e67bbf655b546f2"}
+ given + signin_addresses {"addr_hash":"1c02e63ba1c23600844e471679e8bfb1","person":201}
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":201,"centipoints":150,"event":"review-matched","subject":"REV-000001"},"internal:outcome","req-l1"]}
+ returns {"ok":1}
+ row + audit "@audit-5103"
+ row + audit "@audit-4749"
+ row + ledger {"seq":1,"person":201,"centipoints":150,"event":"review-matched","subject":"REV-000001","agent":null}
+ row ~ people [201] "@people-02f4"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":201,"centipoints":50,"event":"review-matched","subject":"REV-000002"},"internal:outcome","req-l2"]}
+ returns {"ok":2}
+ row + audit {
+  "@like":"@audit-5103","object":"REV-000002","new_state":"50","request_id":"req-l2","data.@json.seq":2,"data.@json.centipoints":50,
+  "data.@json.subject":"REV-000002"}
+ row + ledger {"seq":2,"person":201,"centipoints":50,"event":"review-matched","subject":"REV-000002","agent":null}
+ row ~ people [201] "@people-4814"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.reverseLedger","args":[1,"internal:outcome","req-rev1"]}
+ returns {"ok":3}
+ row + audit {
+  "actor":"internal:outcome","op":"ledger.post","object":"REV-000001","new_state":"-150","reason":"reversal","request_id":"req-rev1",
+  "data":{"@json":{
+   "seq":3,"person":201,"centipoints":-150,"event":"reversal","subject":"REV-000001","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":1}}}
+ row + audit "@audit-d30f"
+ row + ledger {"seq":3,"person":201,"centipoints":-150,"event":"reversal","subject":"REV-000001","agent":null,"reverses":1}
+ row ~ people [201] {"tier":"T1","tier_inputs":{"@json":"@inputs-6868"}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.myLedger","args":[201]}
+ returns {
+  "ok":{
+   "generated_at":"{now}","ledger_entry_count":3,"ledger_max_seq":3,
+   "entries":[
+    {
+     "seq":1,"person":201,"centipoints":150,"event":"review-matched","subject":"REV-000001","policy_version":"points-11","at":"{now}",
+     "agent":null,"reverses":null},
+    {
+     "seq":2,"person":201,"centipoints":50,"event":"review-matched","subject":"REV-000002","policy_version":"points-11","at":"{now}",
+     "agent":null,"reverses":null},
+    {
+     "seq":3,"person":201,"centipoints":-150,"event":"reversal","subject":"REV-000001","policy_version":"points-11","at":"{now}","agent":null,
+     "reverses":1,"reason_code":"other",
+     "note":"Reason unknown: the ledger does not record why the outcome stopped standing; reverses seq 1 (review-matched)."}],
+   "total_centipoints":50,"holds":[],"policy_version":"points-11"}}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.reverseLedger","args":[1,"internal:outcome","req-rev2"]}
+ returns {"err":{"name":"Error","message":"invalid-input: already-reversed","category":"invalid-input","reason":"already-reversed","httpStatus":400}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.reverseLedger","args":[9999,"internal:outcome","req-rev-missing"]}
+ returns {
+  "err":{
+   "name":"Error","message":"invalid-input: not-found: ledger entry","category":"invalid-input","reason":"not-found: ledger entry","httpStatus":404}}
+
+trace gXpeP_aHc6L_Tu7t "ops-sql > ops.ts effect/sql migration regressions > preserves reassign, revoke, control (pause/resume/suspend/unsuspend/redact), and listControls"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8c89"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:3309bb523f5e0fea","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_jXRGmTDXRKF7"}
+ given + audit {
+  "actor":"u501","op":"person.tier","object":"u501","new_state":"T1","reason":"sign-in","request_id":"req_mpEdCcpbHMOo",
+  "data":{"@json":{"login":"eve","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_vvkTB_nh17QR05vP","new_state":"contributor","reason":"device",
+  "request_id":"req_mpEdCcpbHMOo"}
+ given + device_flows {"poll_hash":"3309bb523f5e0fea3615537969ed38123aa3bceff980719d39d7ffdee6370722","device_code":"","done":1}
+ given + people {"id":501,"login":"eve","tier":"T2"}
+ given + sessions {
+  "id":"ses_vvkTB_nh17QR05vP","person":501,"access_hash":"27e9aea70563ed389c1f2d9a5feddc4721b27504df6da9d40dacf4feecb05fbd",
+  "refresh_hash":"84c40eb4028b859c549bac5497663da602bbc8e54e8ca529da455030fc3a66ff"}
+ given + signin_addresses {"addr_hash":"8588a9afbb8491e16b96b9ee32921c98","person":501}
+ drawn 0
+ call {
+  "fn":"ops.updateProfile",
+  "args":[501,{"tracks":["general","cryptography"],"tools":["python","rust"],"time_budget_minutes":45,"languages":["ts","rust"]},"req-p"]}
+ returns {"ok":{"capability":{"tracks":["general","cryptography"],"tools":["python","rust"],"time_budget_minutes":45,"languages":["ts","rust"]}}}
+ row + audit {"@like":"@audit-c839","actor":"u501","object":"u501"}
+ row ~ people [501] {
+  "capability":{"@json":{"tracks":["general","cryptography"],"tools":["python","rust"],"time_budget_minutes":45,"languages":["ts","rust"]}}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {
+  "fn":"leases.claimTask",
+  "args":[
+   501,
+   {
+    "task_id":"TASK-000001",
+    "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+   "req-claim"]}
+ returns {
+  "@like":"@returns-f4c6","ok.lease.holder":501,"ok.lease.holder_login":"eve","ok.lease.expires_at":"2026-12-10T13:00:00.000Z",
+  "ok.lease.hard_deadline":"2026-12-11T12:00:00.000Z"}
+ row + audit {
+  "@like":"@audit-TASK-900002-d96e","actor":"u501","object":"LSE-000001","request_id":"req-claim","data.@json.task":"TASK-000001",
+  "data.@json.holder":501,"data.@json.kind":"area-review"}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":501}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000001","holder":501,"kind":"area-review","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","picked":1}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.revoke","args":["u1","LSE-000001",{"reason":"policy violation"},"req-rev1"]}
+ returns {"ok":"@ok-030d"}
+ row + audit {
+  "actor":"u1","op":"lease.revoke","object":"LSE-000001","prior_state":"active","new_state":"revoked","reason":"policy violation",
+  "request_id":"req-rev1","data":"{\"ended_at\":\"{now}\"}"}
+ row ~ leases ["LSE-000001"] {"state":"revoked","ended_at":"{now}","public_reason":"policy violation"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.revoke","args":["u1","LSE-000001",{"reason":"policy violation"},"req-rev2"]}
+ returns {"ok":{"lease":"@lease-LSE-000001-48a3","replayed":true}}
+step 6 2026-12-10T12:00:00.000Z
+ given ~ leases ["LSE-000001"] {"state":"expired"}
+ given ~ tasks ["TASK-000001"] {"base_state":"done"}
+ drawn 0
+ call {"fn":"ops.reassign","args":["u1","LSE-000001",{"reason":"slot freed"},"req-re1"]}
+ returns {"ok":{"lease":"LSE-000001","task":"TASK-000001","slot":1,"state":"requeued"}}
+ row + audit {
+  "actor":"u1","op":"lease.reassign","object":"LSE-000001","prior_state":"expired","new_state":"expired","reason":"slot freed","request_id":"req-re1",
+  "data":"{\"task\":\"TASK-000001\",\"slot\":1}"}
+ row ~ leases ["LSE-000001"] {"reassigned_at":"{now}"}
+ row ~ tasks ["TASK-000001"] {"base_state":"open"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.reassign","args":["u1","LSE-000001",{"reason":"slot freed"},"req-re2"]}
+ returns {"ok":{"lease":"LSE-000001","task":"TASK-000001","slot":1,"state":"requeued","replayed":true}}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.control","args":[1,{"action":"pause","scope":"task:TASK-000001","reason":"investigating"},"req-pause"]}
+ returns {"ok":{"action":"pause","scope":"task:TASK-000001"}}
+ row + audit {
+  "actor":"u1","op":"control.pause","object":"task:TASK-000001","prior_state":"running","new_state":"paused","reason":"investigating",
+  "request_id":"req-pause"}
+ row + controls {"scope":"pause:task:TASK-000001","value":"{\"paused\":true}","reason":"investigating"}
+ row ~ tasks ["TASK-000001"] {"base_state":"paused"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.control","args":[1,{"action":"resume","scope":"task:TASK-000001","reason":"all clear"},"req-resume"]}
+ returns {"ok":{"action":"resume","scope":"task:TASK-000001"}}
+ row + audit {
+  "actor":"u1","op":"control.resume","object":"task:TASK-000001","prior_state":"paused","new_state":"running","reason":"all clear",
+  "request_id":"req-resume"}
+ row - controls ["pause:task:TASK-000001"]
+ row ~ tasks ["TASK-000001"] {"base_state":"open"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.control","args":[1,{"action":"suspend","person":501,"reason":"abuse"},"req-susp"]}
+ returns {"ok":{"action":"suspend","person":501,"revoked_leases":[]}}
+ row + audit {
+  "actor":"u1","op":"control.suspend","object":"u501","prior_state":"active","new_state":"suspended","reason":"abuse","request_id":"req-susp",
+  "data":"{\"revoked_leases\":[]}"}
+ row ~ people [501] {"suspended_reason":"abuse"}
+ row ~ sessions ["ses_vvkTB_nh17QR05vP"] {"revoked_at":"{now}"}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.control","args":[1,{"action":"unsuspend","person":501,"reason":"reinstated"},"req-unsusp"]}
+ returns {"ok":{"action":"unsuspend","person":501}}
+ row + audit {
+  "actor":"u1","op":"control.unsuspend","object":"u501","prior_state":"suspended","new_state":"active","reason":"reinstated",
+  "request_id":"req-unsusp"}
+ row ~ people [501] {"suspended_reason":null}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"ops.handleEvent",
+  "args":[
+   {
+    "type":"pr.opened","pr":88,"author":501,"author_login":"eve","submission_gate":"passed",
+    "finding":{
+     "id":"FND-000088","title":"Sensitive title","claim":"Sensitive claim","body":"Sensitive body","finding_type":"spec-bug",
+     "claimed_severity":"high"}},
+   "req-ev-open"]}
+ returns {"ok":{"pr":88,"recorded":true,"intake":"FND-000088"}}
+ row + audit {"actor":"internal:webhook","op":"intake.record","object":"FND-000088","new_state":"intake","request_id":"req-ev-open","data":"{\"pr\":88}"}
+ row + intake {
+  "id":"FND-000088","pr":88,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/88","title":"Sensitive title","claim":"Sensitive claim",
+  "body":"Sensitive body","finding_type":"spec-bug","claimed_severity":"high","author":501,"author_login":"eve"}
+ row + prs {"pr":88,"author":501}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.control","args":[1,{"action":"redact","object":"FND-000088","category":"pii","reason":"contains pii"},"req-redact"]}
+ returns {
+  "ok":{"action":"redact","object":"FND-000088","category":"pii","content_sha256":"55f08859d96e4e4c83b09eb899218a490bb9c9a77aa5bab6b8b9d02fe3276764"}}
+ row + audit {
+  "actor":"u1","op":"control.redact","object":"FND-000088","prior_state":"intake","new_state":"redacted","reason":"contains pii",
+  "request_id":"req-redact","data":{"@json":{"category":"pii","content_sha256":"55f08859d96e4e4c83b09eb899218a490bb9c9a77aa5bab6b8b9d02fe3276764"}}}
+ row ~ intake ["FND-000088"] {
+  "title":"[redacted]","claim":"","body":"","state":"redacted",
+  "redaction":{"@json":{"category":"pii","content_sha256":"55f08859d96e4e4c83b09eb899218a490bb9c9a77aa5bab6b8b9d02fe3276764","reason":"contains pii","at":"{now}"}}}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.control","args":[1,{"action":"redact","object":"FND-MISSING","category":"pii","reason":"missing"},"req-redact-404"]}
+ returns {
+  "err":{
+   "name":"Error","message":"invalid-input: not-found: FND-MISSING","category":"invalid-input","reason":"not-found: FND-MISSING","httpStatus":404}}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.control","args":[1,{"action":"mode","mode":"degraded-no-leases","reason":"maintenance"},"req-mode"]}
+ returns {"ok":{"action":"mode","mode":"degraded-no-leases"}}
+ row + audit {"actor":"u1","op":"control.mode","object":"mode","new_state":"degraded-no-leases","reason":"maintenance","request_id":"req-mode"}
+ row + controls {"scope":"mode","value":"{\"mode\":\"degraded-no-leases\"}","reason":"maintenance"}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.control","args":[1,{"action":"cap","scope":"tier:T1","leases":1,"reason":"throttle"},"req-cap"]}
+ returns {"ok":{"action":"cap","scope":"tier:T1","leases":1}}
+ row + audit {"actor":"u1","op":"control.cap","object":"tier:T1","new_state":"1","reason":"throttle","request_id":"req-cap","data":"{\"leases\":1}"}
+ row + controls {"scope":"cap:tier:T1","value":"{\"leases\":1}","reason":"throttle"}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.listControls","args":[]}
+ returns {
+  "ok":{
+   "controls":[
+    {"scope":"cap:tier:T1","value":"{\"leases\":1}","reason":"throttle","by":"u1","at":"{now}"},
+    {"scope":"mode","value":"{\"mode\":\"degraded-no-leases\"}","reason":"maintenance","by":"u1","at":"{now}"}],
+   "implementer_reservations":[],"implementer_roster_pending":[],"operator_audit":[]}}
+
+trace vhUtAPqxR1ZiHsvH "ops-sql > ops.ts effect/sql migration regressions > rolls back synchronously inside db.tx without nested sql.withTransaction and redacts SQL diagnostics"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-4015"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:3de3c0804dc68443","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_NNMTSbZ0JN96"}
+ given + audit {
+  "actor":"u801","op":"person.tier","object":"u801","new_state":"T1","reason":"sign-in","request_id":"req_EhLlZ1KIBFLC",
+  "data":{"@json":{"login":"heidi","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u801","op":"auth.session.create","object":"ses_UIXmt1NqWL86Y_Tu","new_state":"contributor","reason":"device",
+  "request_id":"req_EhLlZ1KIBFLC"}
+ given + device_flows {"poll_hash":"3de3c0804dc68443716294fa40917154125161c506290db5b31aba3199eb48fa","device_code":"","done":1}
+ given + people {"id":801,"login":"heidi"}
+ given + sessions {
+  "id":"ses_UIXmt1NqWL86Y_Tu","person":801,"access_hash":"238e9bda8e43a0552d740c65f08f1a29a66aab6c6734098d430e1722788de2e4",
+  "refresh_hash":"dfd0d5b5a02da3975ede4711650aa256cb0d7a9fa9aa181941cf048beac174f0"}
+ given + signin_addresses {"addr_hash":"a0a78b8986e34a1b0ed311843cf2d077","person":801}
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":801,"centipoints":100,"event":"review-matched","subject":"REV-ROLLBACK"},"test","req-rb"]}
+ returns {"ok":1}
+ row + audit {
+  "actor":"test","op":"ledger.post","object":"REV-ROLLBACK","new_state":"100","reason":"review-matched","request_id":"req-rb",
+  "data":{"@json":{
+   "seq":1,"person":801,"centipoints":100,"event":"review-matched","subject":"REV-ROLLBACK","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":null}}}
+ row + audit {"@like":"@audit-7e88","object":"u801","request_id":"req-rb"}
+ row + ledger {"seq":1,"person":801,"centipoints":100,"event":"review-matched","subject":"REV-ROLLBACK","agent":null}
+ row ~ people [801] "@people-9e51"
+step 3 2026-12-10T12:00:00.000Z
+ set schema [
+  "@schema-advisory-09c9",
+  {"type":"index","name":"advisory_kind_at","table":"advisory","sql":"CREATE INDEX advisory_kind_at ON advisory(kind, at)","temp":0},
+  "@schema-audit-afcd","@schema-audit-no-delete-2695","@schema-audit-no-update-f1de",
+  {"type":"index","name":"audit_object","table":"audit","sql":"CREATE INDEX audit_object ON audit(object)","temp":0},
+  {"type":"index","name":"audit_object_op_seq","table":"audit","sql":"CREATE INDEX audit_object_op_seq ON audit(object, op, seq)","temp":0},
+  {"type":"index","name":"audit_op_seq","table":"audit","sql":"CREATE INDEX audit_op_seq ON audit(op, seq)","temp":0},
+  {"type":"index","name":"audit_request_id","table":"audit","sql":"CREATE INDEX audit_request_id ON audit(request_id)","temp":0},
+  "@schema-auto-review-jobs-a121","@schema-auto-review-jobs-day-c875","@schema-auto-review-jobs-month-3f21",
+  {
+   "type":"index","name":"auto_review_jobs_state","table":"auto_review_jobs","sql":"CREATE INDEX auto_review_jobs_state ON auto_review_jobs(state)",
+   "temp":0},
+  "@schema-bot-requests-47c3","@schema-bug-reports-a2a7",
+  {"type":"index","name":"bug_reports_day","table":"bug_reports","sql":"CREATE INDEX bug_reports_day ON bug_reports(day)","temp":0},
+  "@schema-controls-6207",
+  {"type":"table","name":"counters","table":"counters","sql":"CREATE TABLE counters (prefix TEXT PRIMARY KEY, next INTEGER NOT NULL)","temp":0},
+  "@schema-designations-d9bd","@schema-device-flows-4459",
+  {
+   "type":"index","name":"device_flows_expires_at","table":"device_flows","sql":"CREATE INDEX device_flows_expires_at ON device_flows(expires_at)",
+   "temp":0},
+  "@schema-execution-attestations-9f6f","@schema-execution-attestations-o-7539","@schema-graveyard-mission-items-afc8",
+  "@schema-graveyard-mission-leases-a7f7","@schema-graveyard-mission-leases-33bb","@schema-graveyard-mission-leases-996b",
+  "@schema-graveyard-mission-state-413d","@schema-human-confirmations-1292","@schema-idempotency-959d",
+  {"type":"index","name":"idempotency_at","table":"idempotency","sql":"CREATE INDEX idempotency_at ON idempotency(at)","temp":0},
+  "@schema-implementer-accepted-e0ec","@schema-implementer-entries-22fc","@schema-implementer-entries-kind-cb1d",
+  "@schema-implementer-entries-subj-d35c","@schema-implementer-reservations-9544","@schema-intake-3e75",
+  {"type":"index","name":"intake_pr","table":"intake","sql":"CREATE INDEX intake_pr ON intake(pr)","temp":0},"@schema-lease-ids-c788",
+  {"type":"index","name":"lease_ids_lease","table":"lease_ids","sql":"CREATE INDEX lease_ids_lease ON lease_ids(lease)","temp":0},
+  {"type":"index","name":"lease_ids_person_id","table":"lease_ids","sql":"CREATE INDEX lease_ids_person_id ON lease_ids(person, id)","temp":0},
+  "@schema-lease-reservations-bea8","@schema-lease-reservations-holde-863b","@schema-lease-reservations-one-p-ee09",
+  "@schema-lease-reservations-one-p-d883","@schema-lease-reservations-pendi-d6e0","@schema-leases-77cf","@schema-leases-active-2cb0",
+  {
+   "type":"index","name":"leases_ended_at","table":"leases","sql":"CREATE INDEX leases_ended_at ON leases(ended_at) WHERE ended_at IS NOT NULL",
+   "temp":0},
+  {
+   "type":"index","name":"leases_fulfilled_task","table":"leases",
+   "sql":"CREATE INDEX leases_fulfilled_task ON leases(task) WHERE state = 'fulfilled'","temp":0},
+  {"type":"index","name":"leases_holder","table":"leases","sql":"CREATE INDEX leases_holder ON leases(holder, state)","temp":0},
+  "@schema-leases-holder-picked-5f2a",
+  {
+   "type":"index","name":"leases_holder_state_ended","table":"leases",
+   "sql":"CREATE INDEX leases_holder_state_ended ON leases(holder, state, ended_at)","temp":0},
+  "@schema-leases-one-active-exclus-5c60","@schema-leases-one-active-per-sl-9442",
+  {"type":"index","name":"leases_task","table":"leases","sql":"CREATE INDEX leases_task ON leases(task, state)","temp":0},"@schema-ledger-98ff",
+  {"type":"index","name":"ledger_event_subject","table":"ledger","sql":"CREATE INDEX ledger_event_subject ON ledger(event, subject)","temp":0},
+  "@schema-ledger-no-delete-f398","@schema-ledger-no-update-3c2f",
+  {"type":"index","name":"ledger_person_seq","table":"ledger","sql":"CREATE INDEX ledger_person_seq ON ledger(person, seq)","temp":0},
+  {
+   "type":"index","name":"ledger_reverses","table":"ledger","sql":"CREATE INDEX ledger_reverses ON ledger(reverses) WHERE reverses IS NOT NULL",
+   "temp":0},
+  {"type":"table","name":"merges","table":"merges","sql":"CREATE TABLE merges (subject TEXT PRIMARY KEY, merged_at TEXT NOT NULL)","temp":0},
+  {"type":"table","name":"meta","table":"meta","sql":"CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)","temp":0},
+  "@schema-mirror-feedback-421f","@schema-mirror-feedback-finding-d685","@schema-mirror-feedback-repo-num-8c8f","@schema-mirror-publications-bd03",
+  "@schema-mirror-publications-repo-2592","@schema-misalignment-checks-bc3e","@schema-misalignment-checks-mis-7822","@schema-misalignments-16d1",
+  "@schema-misalignments-state-crea-ec43",
+  {"type":"index","name":"misalignments_task","table":"misalignments","sql":"CREATE INDEX misalignments_task ON misalignments(task_id)","temp":0},
+  "@schema-notes-ac6a",
+  {"type":"index","name":"notes_lease","table":"notes","sql":"CREATE INDEX notes_lease ON notes(lease, seq)","temp":0},
+  {"type":"index","name":"notes_task","table":"notes","sql":"CREATE INDEX notes_task ON notes(task, seq)","temp":0},"@schema-operator-audit-2ff7",
+  "@schema-orchestrator-credentials-b68d","@schema-orchestrator-runs-52cd","@schema-people-57bb","@schema-prs-6515",
+  "@schema-prs-author-state-updated-f6a7",
+  {"type":"index","name":"prs_lease","table":"prs","sql":"CREATE INDEX prs_lease ON prs(lease) WHERE lease IS NOT NULL","temp":0},
+  "@schema-prs-open-author-1687",
+  {
+   "type":"index","name":"prs_state_lease","table":"prs","sql":"CREATE INDEX prs_state_lease ON prs(state, lease) WHERE state IN ('open', 'merged')",
+   "temp":0},
+  "@schema-question-reviews-8890","@schema-question-reviews-decisio-f421","@schema-quota-jobs-802c",
+  {
+   "type":"index","name":"quota_jobs_person_day","table":"quota_jobs","sql":"CREATE INDEX quota_jobs_person_day ON quota_jobs(person, day, allowed)",
+   "temp":0},
+  "@schema-refresh-retired-895c",
+  {"type":"index","name":"refresh_retired_at","table":"refresh_retired","sql":"CREATE INDEX refresh_retired_at ON refresh_retired(at)","temp":0},
+  "@schema-reports-20bf",
+  {"type":"index","name":"reports_at","table":"reports","sql":"CREATE INDEX reports_at ON reports(at)","temp":0},"@schema-review-history-4067",
+  "@schema-review-history-pair-at-1028","@schema-review-history-violation-eb0d","@schema-runner-approvals-32a2",
+  {"type":"table","name":"schema_version","table":"schema_version","sql":"CREATE TABLE schema_version (version INTEGER NOT NULL)","temp":0},
+  "@schema-sessions-51a2","@schema-sessions-person-active-281e","@schema-sessions-prev-refresh-abb3","@schema-signin-addresses-56eb",
+  {
+   "type":"index","name":"signin_addresses_at","table":"signin_addresses","sql":"CREATE INDEX signin_addresses_at ON signin_addresses(at)",
+   "temp":0},
+  {"type":"table","name":"sqlite_sequence","table":"sqlite_sequence","sql":"CREATE TABLE sqlite_sequence(name,seq)","temp":0},
+  "@schema-submissions-2e77","@schema-submissions-closing-find-af54",
+  {"type":"index","name":"submissions_pr_at","table":"submissions","sql":"CREATE INDEX submissions_pr_at ON submissions(pr, at)","temp":0},
+  "@schema-tasks-4604","@schema-tasks-active-available-86b2","@schema-tasks-backlog-kind-2c6d","@schema-tasks-backlog-order-d08d",
+  "@schema-tasks-base-state-id-e019",
+  {
+   "type":"index","name":"tasks_campaign","table":"tasks","sql":"CREATE INDEX tasks_campaign ON tasks(campaign) WHERE campaign IS NOT NULL",
+   "temp":0},
+  "@schema-tasks-open-available-3f05","@schema-tasks-open-kind-prio-4e7c","@schema-tasks-subject-d41f","@schema-tasks-subject-only-83d1",
+  "@schema-triage-proposals-787d"]
+ given - audit [9]
+ given - audit [10]
+ given - ledger [1]
+ given ~ people [801] {"tier":"T1","tier_inputs":"@tier-inputs-3d8d"}
+ drawn 0
+ call {"fn":"ops.recordDelivery","args":["SECRET_BIND_VALUE_SHOULD_NEVER_LOG"]}
+ returns {"err":{"name":"Error","message":"no such table: deliveries","code":"ERR_SQLITE_ERROR","errcode":1,"errstr":"SQL logic error"}}
+
+trace R7aWn8PZ6mXYqYbR "ops-sql > ops.ts effect/sql migration regressions > updates profile via runSqlSync and reads lease counters in me() via runSqlRead"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:76aeadbf282db3d0","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_zZjUqNF-Za9U"}
+ given + audit {
+  "actor":"u101","op":"person.tier","object":"u101","new_state":"T1","reason":"sign-in","request_id":"req_sC-u7OvEfwdc","data":"@data-fbef"}
+ given + audit {
+  "actor":"u101","op":"auth.session.create","object":"ses_Ri-rR_zmlsp_viIj","new_state":"contributor","reason":"device",
+  "request_id":"req_sC-u7OvEfwdc"}
+ given + device_flows {"poll_hash":"76aeadbf282db3d0238864218c7b63a060188b193c0431b7a659cdcd85cf4631","device_code":"","done":1}
+ given + people {"id":101,"login":"alice"}
+ given + sessions {
+  "id":"ses_Ri-rR_zmlsp_viIj","person":101,"access_hash":"53afede2888293596edcdc554f63f4f1233a8bc25f20a3c4d480f32864edcb35",
+  "refresh_hash":"33e0c7f509d7821aabd6a71e6e26571c633b1f559858924741845fb3c4efe54d"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":101}
+ drawn 0
+ call {
+  "fn":"ops.updateProfile",
+  "args":[101,{"tracks":["general","cryptography"],"tools":["python","rust"],"time_budget_minutes":45,"languages":["ts","rust"]},"req-prof"]}
+ returns {"ok":{"capability":{"tracks":["general","cryptography"],"tools":["python","rust"],"time_budget_minutes":45,"languages":["ts","rust"]}}}
+ row + audit {"@like":"@audit-c839","actor":"u101","object":"u101","request_id":"req-prof"}
+ row ~ people [101] {
+  "capability":{"@json":{"tracks":["general","cryptography"],"tools":["python","rust"],"time_budget_minutes":45,"languages":["ts","rust"]}}}
+let leases-LSE-2-d289 {
+ "id":"LSE-2","task":"TASK-000001","holder":101,"kind":"area-review","issued_at":"2026-12-08T12:00:00.000Z",
+ "last_heartbeat_at":"2026-12-08T12:00:00.000Z","expires_at":"2026-12-10T10:00:00.000Z","hard_deadline":"2026-12-10T10:00:00.000Z","state":"released",
+ "release_reason":"abandoned","ended_at":"2026-12-10T10:00:00.000Z","last_checkpoint_at":"2026-12-08T12:00:00.000Z"}
+let leases-LSE-5-8345 {
+ "id":"LSE-5","task":"TASK-000001","holder":101,"kind":"area-review","issued_at":"2026-12-08T12:00:00.000Z",
+ "last_heartbeat_at":"2026-12-08T12:00:00.000Z","expires_at":"2026-12-10T10:00:00.000Z","hard_deadline":"2026-12-10T10:00:00.000Z",
+ "state":"fulfilled","ended_at":"2026-12-10T10:00:00.000Z","last_checkpoint_at":"2026-12-08T12:00:00.000Z"}
+step 3 2026-12-10T12:00:00.000Z
+ given + leases {
+  "id":"LSE-1","task":"TASK-000001","holder":101,"kind":"area-review","issued_at":"2026-12-08T12:00:00.000Z",
+  "last_heartbeat_at":"2026-12-08T12:00:00.000Z","expires_at":"2026-12-10T10:00:00.000Z","hard_deadline":"2026-12-10T10:00:00.000Z",
+  "last_checkpoint_at":"2026-12-08T12:00:00.000Z"}
+ given + leases "@leases-LSE-2-d289"
+ given + leases {"@like":"@leases-LSE-2-d289","id":"LSE-3","ended_at":"2026-12-08T12:00:00.000Z"}
+ given + leases {"@like":"@leases-LSE-2-d289","id":"LSE-4","release_reason":"submitted"}
+ given + leases "@leases-LSE-5-8345"
+ given + leases {"@like":"@leases-LSE-5-8345","id":"LSE-6","ended_at":"2026-12-08T12:00:00.000Z"}
+ drawn 0
+ call {"fn":"ops.me","args":[101,"req-me"]}
+ returns {
+  "ok":{
+   "@like":"@body-882e","login":"alice","counters.active_leases":1,"counters.non_submitted_releases_24h":1,"counters.fulfilled_leases":2,
+   "capability":{"tracks":["general","cryptography"],"tools":["python","rust"],"time_budget_minutes":45,"languages":["ts","rust"]},
+   "eligible_tracks":["general","cryptography"]}}
+
+trace OLFw-bYLiy2G5P8P "ops-sql > ops.ts effect/sql migration regressions > writes report + triage proposal atomically and preserves badge actions (confirmHuman, acceptAnswer)"
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1ae0"
+ set policy "@policy-00ee"
+ set governance {
+  "@like":"@governance-71a3",
+  "badges":[
+   {"id":2,"login":"expert","path":4,"reason":"fixture","granted_by":"maint","date":"2026-12-01"},
+   {"id":301,"login":"carol","path":1,"reason":"test","granted_by":"maint","date":"2026-12-01"},
+   {"id":302,"login":"dave","path":1,"reason":"test","granted_by":"maint","date":"2026-12-01"}]}
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:ce09e8378c435833","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_kv6SD0Djfma0"}
+ given + audit {
+  "actor":"u301","op":"person.tier","object":"u301","new_state":"T1","reason":"sign-in","request_id":"req_vzpOp8q0r6ns","data":"@data-7115"}
+ given + audit {
+  "actor":"u301","op":"auth.session.create","object":"ses_a7ZeZjhFJn9Ae-pU","new_state":"contributor","reason":"device",
+  "request_id":"req_vzpOp8q0r6ns"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:009b630c3abb802f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_AGQyUtTUXGBn"}
+ given + audit {
+  "actor":"u302","op":"person.tier","object":"u302","new_state":"T1","reason":"sign-in","request_id":"req_ASOnzSVqQeAk","data":"@data-5784"}
+ given + audit {
+  "actor":"u302","op":"auth.session.create","object":"ses_Jwnr_TAlD8D59MME","new_state":"contributor","reason":"device",
+  "request_id":"req_ASOnzSVqQeAk"}
+ given + device_flows {"poll_hash":"ce09e8378c4358338c3894000c75a1b54f669eefe67ec63023a2906a18a72476","device_code":"","done":1}
+ given + device_flows {"poll_hash":"009b630c3abb802fe621f1dc91e39a107d36efa5d30e4f275062276bb4a27027","device_code":"","done":1}
+ given + people {"id":301,"login":"carol"}
+ given + people {"id":302,"login":"dave"}
+ given + sessions {
+  "id":"ses_a7ZeZjhFJn9Ae-pU","person":301,"access_hash":"1b6d7982fcd927dec7a70f64e1acbebf64fbd29f78e9aa6807c4219ea04a46a8",
+  "refresh_hash":"73077def4d754471f4b2273d0a32996a22154d8590432e6dbc03369aa42366f1"}
+ given + sessions {
+  "id":"ses_Jwnr_TAlD8D59MME","person":302,"access_hash":"a4ffe62c6dbfdf1ad8bb3ab54a6cba056e27dbd83c154b63e122c0102ed124a2",
+  "refresh_hash":"6ca654a6484dec08ca0c8213d14557026373cd330cd9015fb5be00544887d172"}
+ given + signin_addresses {"addr_hash":"c0003e6d7d7a90600d655136a408554d","person":301}
+ given + signin_addresses {"addr_hash":"c0003e6d7d7a90600d655136a408554d","person":302}
+ drawn 2
+ call {"fn":"ops.report","args":[301,"prior-work",{"object_id":"FND-000001","url":"https://example.com/prior","reason":"already published"},"req-rpt"]}
+ returns {"ok":{"report":"RPT-DG5EjzyzzuQ","triage_proposal":"TRI-bZaehF6ZVcM","state":"open"}}
+ row + audit {
+  "actor":"u301","op":"report.prior-work","object":"FND-000001","new_state":"open","request_id":"req-rpt",
+  "data":{"@json":{"report":"RPT-DG5EjzyzzuQ","url":"https://example.com/prior"}}}
+ row + audit {
+  "actor":"system:dispatcher","op":"triage.propose","object":"TRI-bZaehF6ZVcM","new_state":"proposed","reason":"prior-work report RPT-DG5EjzyzzuQ",
+  "request_id":"req-rpt"}
+ row + reports {"id":"RPT-DG5EjzyzzuQ","kind":"prior-work","reporter":301,"url":"https://example.com/prior","note":"already published"}
+ row + triage_proposals {"id":"TRI-bZaehF6ZVcM","source_report":"RPT-DG5EjzyzzuQ","at":"{now}"}
+step 5 2026-12-10T12:00:00.000Z
+ given + lease_ids {"id":"REV-000123","lease":"LSE-X","prefix":"REV","person":301,"at":"2026-12-13T00:00:00.000Z","preallocated":0}
+ drawn 0
+ call {"fn":"ops.confirmHuman","args":[301,"REV-000123","req-c1"]}
+ returns {"ok":{"review":"REV-000123","confirmed_at":"{now}"}}
+ row + audit {"actor":"u301","op":"review.confirm-human","object":"REV-000123","new_state":"confirmed","request_id":"req-c1"}
+ row + human_confirmations {"review":"REV-000123"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.confirmHuman","args":[301,"REV-000123","req-c2"]}
+ returns {"ok":{"review":"REV-000123","confirmed_at":"{now}"}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.confirmHuman","args":[302,"REV-000123","req-c3"]}
+ returns {
+  "err":{
+   "name":"Error","message":"not-eligible: confirmed-by-another-person","category":"not-eligible","reason":"confirmed-by-another-person",
+   "httpStatus":403}}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.confirmHuman","args":[301,"REV-000999","req-c4"]}
+ returns {
+  "err":{
+   "name":"Error","message":"not-eligible: review-not-assigned-to-caller","category":"not-eligible","reason":"review-not-assigned-to-caller",
+   "httpStatus":403}}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.acceptAnswer","args":[301,42,{"comment_id":"DC_kwDO123"},"req-a1"]}
+ returns {"ok":{"request":"BOT-80fdd3cea3c476fa","state":"queued","at":"{now}"}}
+ row + audit {
+  "actor":"u301","op":"question.accept-answer","object":"discussion:42","new_state":"queued","request_id":"req-a1",
+  "data":"{\"request\":\"BOT-80fdd3cea3c476fa\",\"comment_id\":\"DC_kwDO123\"}"}
+ row + bot_requests {
+  "id":"BOT-80fdd3cea3c476fa",
+  "payload":{"@json":{"at":"{now}","comment_id":"DC_kwDO123","discussion":42,"on_behalf_of":301,"op":"markDiscussionCommentAsAnswer"}},
+  "signature":"sha256=d209449cc31e024ebee1ff2181419fdf2cce2710d106f8413cffff85dc968101"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.acceptAnswer","args":[301,42,{"comment_id":"DC_kwDO123"},"req-a2"]}
+ returns {"ok":{"request":"BOT-80fdd3cea3c476fa","state":"queued","at":"{now}"}}

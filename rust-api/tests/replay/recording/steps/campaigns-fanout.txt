@@ -1,0 +1,461 @@
+trace s7af_VS2onrlFx3O "campaigns-fanout > external-repo campaigns and depth-bounded follow-up fan-out > deduplicates parent task pins when synthesizing depth-1 follow-up tasks"
+let policy-72be {
+ "@like":"@policy-887f","rates.follow_ups.auto_task":true,"rates.follow_ups.auto_tasks_per_person_per_day":1,
+ "dispatch.active_window":"@active-window-301e"}
+let audit-4ead {
+ "object":"FND-000002","new_state":"200","reason":"refutation-correct","data":"@data-2372",
+ "prev_hash":"d425c692ec7edd462f563268db5c2c3e24d0d2e48a4cd2bedc5c998381f7fad1",
+ "hash":"3b425874b0579782298aa1878e4378f848504723c91bb636ab544ffb3386771b"}
+let audit-4365 {
+ "object":"FND-000001","new_state":"450","data":"@data-1f2c","prev_hash":"3b425874b0579782298aa1878e4378f848504723c91bb636ab544ffb3386771b",
+ "hash":"078cb77b3c8b54444ebbae656f16d6fb79481d04281c41be4bde2e4fcd9fb738"}
+let audit-750e {
+ "object":"FND-000005","new_state":"112","data":"@data-18db","prev_hash":"078cb77b3c8b54444ebbae656f16d6fb79481d04281c41be4bde2e4fcd9fb738",
+ "hash":"3081ade150c56e7cbf14803242f19f66be7e56c34bf29815980379edbf45bbf5"}
+let audit-91c2 {
+ "object":"FND-000006","new_state":"100","reason":"review-matched","data":"@data-5c6f",
+ "prev_hash":"3081ade150c56e7cbf14803242f19f66be7e56c34bf29815980379edbf45bbf5",
+ "hash":"a930f76332bf0e6a0b76421cea79f370151398c05a6d3807e8fd97af05819a11"}
+let audit-4847 {
+ "object":"GRV-000001","new_state":"60","reason":"null-result-accepted","data":"@data-4826",
+ "prev_hash":"a930f76332bf0e6a0b76421cea79f370151398c05a6d3807e8fd97af05819a11",
+ "hash":"d7b4dd7a349eb7803e4b00a21049ffc1760458eeadbe6a70c6bc33783fd25605"}
+let audit-2fdc {
+ "object":"FND-000002","new_state":"200","reason":"refutation-correct","data":"@data-77bc",
+ "prev_hash":"d7b4dd7a349eb7803e4b00a21049ffc1760458eeadbe6a70c6bc33783fd25605",
+ "hash":"9abc9c4aea8cbffa4170bc74e610b009b5e8ef8b5c87f92b30d8eff887e75b6d"}
+let audit-f485 {
+ "object":"FND-000001","new_state":"450","reason":"review-matched","data":"@data-6bbb",
+ "prev_hash":"9abc9c4aea8cbffa4170bc74e610b009b5e8ef8b5c87f92b30d8eff887e75b6d",
+ "hash":"7327acfbade377373c363da4fbf6c3281c9b8b6ebfd55abc767214e07a157765"}
+let audit-d473 {
+ "object":"FND-000005","new_state":"-40","reason":"review-mismatched","data":"@data-8d39",
+ "prev_hash":"7327acfbade377373c363da4fbf6c3281c9b8b6ebfd55abc767214e07a157765",
+ "hash":"ab15c56996cf20d1c1f272bcf2dadaf503e1aa967670a9a5cae5523bf58506de"}
+let audit-4aaa {
+ "object":"FND-000002","new_state":"200","reason":"refutation-correct","data":"@data-2140",
+ "prev_hash":"ab15c56996cf20d1c1f272bcf2dadaf503e1aa967670a9a5cae5523bf58506de",
+ "hash":"5dad9ec67a21e1a0a20a3297c431eb83333b01b47fca85520620ba5fb4fda37d"}
+let audit-bc97 {
+ "object":"FND-000001","new_state":"450","data":"@data-aab9","prev_hash":"5dad9ec67a21e1a0a20a3297c431eb83333b01b47fca85520620ba5fb4fda37d",
+ "hash":"e591ab323ea641c3477f849f1cec1cb145e9e1db00c92ea8ec5b02814f31dc20"}
+let audit-e23c {
+ "object":"FND-000006","new_state":"100","reason":"review-matched","data":"@data-faef",
+ "prev_hash":"e591ab323ea641c3477f849f1cec1cb145e9e1db00c92ea8ec5b02814f31dc20",
+ "hash":"f93658f7afd102eb1bbc14db3486d2666544456679efaa3541a9f06c6aa20b73"}
+let audit-52ff {
+ "object":"FND-000001","new_state":"1440","reason":"finding-accepted","data":"@data-6f98",
+ "prev_hash":"f93658f7afd102eb1bbc14db3486d2666544456679efaa3541a9f06c6aa20b73",
+ "hash":"2a305a055dcbe9c71cd7a86ada56c71fd56f7473104ad92dbddadc8cfbfaffc9"}
+let audit-4dda {
+ "object":"FND-000002","new_state":"-600","reason":"finding-refuted","data":"@data-68ec",
+ "prev_hash":"2a305a055dcbe9c71cd7a86ada56c71fd56f7473104ad92dbddadc8cfbfaffc9",
+ "hash":"a492fb6bbf670ba12f19ebe2d2e2fea156992df3fa6995b34c0c96450aa42e09"}
+let audit-0fe1 {
+ "object":"FND-000001","new_state":"960","data":"@data-bd23","prev_hash":"a492fb6bbf670ba12f19ebe2d2e2fea156992df3fa6995b34c0c96450aa42e09",
+ "hash":"63421a0219251a2a9b2ee19538286ce628111c998d09c4968338608682741374"}
+let audit-lead-research-0fa5 {
+ "actor":"system:import","op":"task.synthesize","object":"TASK-900011","new_state":"open","reason":"lead-research for LEAD-auto-FND-000004-1 round 1",
+ "request_id":"r1","data":{"@json":{"kind":"lead-research","subject":"LEAD-auto-FND-000004-1","round":1,"slots":1,"available_at":"{now}"}}}
+let tasks-TASK-045903-e7d5 {
+ "id":"TASK-045903","kind":"lead-research","title":"Question: Does demo handle crash recovery safely?",
+ "scope":"Evaluate crash recovery in demo-repo.","targets":"[\"SPC-shrincs-md\"]","pins":"[\"PIN-EXT-ext-demo\"]","skill_track":"engineering",
+ "slots":1,"priority":75,"deliverable":"Finding or graveyard with exactly 2 follow_ups.","base_state":"done","synthetic":0,
+ "path":"tasks/TASK-045903.md","campaign":"demo","max_follow_up_depth":1,"follow_up_min":2,"follow_up_max":2}
+let tasks-TASK-900011-82cd {
+ "id":"TASK-900011","kind":"lead-research","title":"Follow-up: LEAD-auto-FND-000004-1",
+ "scope":"Follow-up question LEAD-auto-FND-000004-1 for campaign \"demo\" (depth 1/1, parent TASK-045903; question inlined in workPacket.subject.follow_up as untrusted contributor data). Follow protocol/templates/lead-research.md. Terminal follow-up ticket: do NOT open further follow_ups. The asker cannot claim this task.",
+ "targets":"[\"SPC-shrincs-md\"]","pins":"[\"PIN-EXT-ext-demo\"]","slots":1,"priority":72,
+ "deliverable":"A finding (findings/<FND>/finding.md) or a null result (graveyard/GRV-<id>.md) answering the follow-up question. Do NOT include further follow_ups.",
+ "subject":"LEAD-auto-FND-000004-1","subject_round":1,"subject_authors":"[9000002]","campaign":"demo","parent_task":"TASK-045903",
+ "follow_up_depth":1,"max_follow_up_depth":1,"follow_up_min":0,"follow_up_max":0}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-21fe"
+ set policy "@policy-72be"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [16] "@audit-lead-research-b400"
+ given ~ audit [17] "@audit-4ead"
+ given ~ audit [18] "@audit-4365"
+ given ~ audit [19] "@audit-750e"
+ given ~ audit [20] "@audit-91c2"
+ given ~ audit [21] "@audit-4847"
+ given ~ audit [22] "@audit-2fdc"
+ given ~ audit [23] "@audit-f485"
+ given ~ audit [24] "@audit-d473"
+ given ~ audit [25] "@audit-4aaa"
+ given ~ audit [26] "@audit-bc97"
+ given ~ audit [27] "@audit-e23c"
+ given ~ audit [28] "@audit-52ff"
+ given ~ audit [29] "@audit-4dda"
+ given ~ audit [30] "@audit-0fe1"
+ given + audit "@audit-49bb"
+ given ~ counters ["TASKGEN"] {"next":900011}
+ given + tasks "@tasks-TASK-900010-75fe"
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-d425"]}
+ returns {"ok":{"imported":1,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded {"repo":"@args-d425"}
+ row + audit {
+  "actor":"system:import","op":"task.import","object":"TASK-045903","new_state":"open","request_id":"r1",
+  "data":{"@json":{"kind":"lead-research","slots":1,"path":"tasks/TASK-045903.md","campaign":"demo"}}}
+ row + audit "@audit-lead-research-0fa5"
+ row + audit {
+  "actor":"system:import","op":"task.answered","object":"TASK-045903","new_state":"answered","request_id":"r1",
+  "data":"{\"answers\":[\"FND-000004\"],\"leases\":[\"LSE-000004\"]}"}
+ row + audit {"@like":"@audit-eaba","object":"TASK-045903","request_id":"r1","data.@json.answers":["FND-000004"],"data.@json.leases":["LSE-000004"]}
+ row ~ counters ["TASK"] {"next":45904}
+ row ~ counters ["TASKGEN"] {"next":900012}
+ row + tasks "@tasks-TASK-045903-e7d5"
+ row + tasks "@tasks-TASK-900011-82cd"
+let returns-0d02 {
+ "ok":{
+  "id":"TASK-045903","kind":"lead-research","title":"Question: Does demo handle crash recovery safely?",
+  "scope":"Evaluate crash recovery in demo-repo.","scope_by_maintainer":1,"targets":"[\"SPC-shrincs-md\"]","baseline":"R0",
+  "pins":"[\"PIN-EXT-ext-demo\"]","skill_track":"engineering","min_tier":"T1","tools":"[]","slots":1,"badge_slots":0,"priority":75,
+  "points_basis":"by-outcome","deliverable":"Finding or graveyard with exactly 2 follow_ups.","base_state":"done","synthetic":0,"subject":null,
+  "subject_round":null,"subject_authors":"[]","subject_severity":null,"available_at":"{now}","flagged":0,"path":"tasks/TASK-045903.md",
+  "imported_at":"{now}","backlog":0,"campaign":"demo","parent_task":null,"follow_up_depth":0,"max_follow_up_depth":1,
+  "follow_up_min":2,"follow_up_max":2}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-045903"]}
+ returns "@returns-0d02"
+
+trace yrrwn_OoMwHaoxpM "campaigns-fanout > external-repo campaigns and depth-bounded follow-up fan-out > fans out depth-0 -> depth-1 at campaign priority, inlines follow-up in workPacket, and stops strictly at max_depth"
+let tasks-tasks-TASK-000001-md-524c [
+ "@tasks-tasks-TASK-000001-md-7f9c","@tasks-tasks-TASK-000002-md-b357","@tasks-tasks-TASK-000003-md-6f00","@tasks-tasks-TASK-000004-md-b73d",
+ "@tasks-tasks-TASK-000005-md-a4bf",
+ {
+  "@like":"@tasks-tasks-TASK-045903-md-61bf","path":"tasks/TASK-045901.md","data.id":"TASK-045901",
+  "data.pins":[{"pin":"PIN-EXT-ext-demo","path":"src/lib.rs"}]}]
+let findings-findings-FND-000001-d8fa [
+ "@findings-findings-FND-000001-231e","@findings-findings-FND-000002-341e","@findings-findings-FND-000003-5b2b",
+ {
+  "@like":"@findings-findings-FND-000004-9d44","finding.data.task":"TASK-045901",
+  "finding.data.follow_ups":[
+   {"title":"Follow-up A","question":"Does lock leakage occur on partial write?","why":"Crash safety.","targets":["SPC-shrincs-md"]},
+   {"title":"Follow-up B","question":"Does concurrent exhaustion race with reserve?","why":"One-time key safety.","targets":["SPC-shrincs-md"]}]},
+ "@findings-findings-FND-000005-88a3","@findings-findings-FND-000006-28d4"]
+let args-429f {
+ "@like":"@repo-daa8","pins":"@pins-baseline-R0-PIN-R0-bip-i-7b41","tasks":"@tasks-tasks-TASK-000001-md-524c",
+ "findings":"@findings-findings-FND-000001-d8fa","reviews":"@reviews-reviews-REV-000100-md-4314","nodes":"@nodes-graph-code-COD-bip-impl-b25f",
+ "campaigns":"@campaigns-campaigns-demo-campaign-720e"}
+let scope-Follow-up-question-LEAD-a185 "Follow-up question LEAD-auto-FND-000004-1 for campaign \"demo\" (depth 1/1, parent TASK-045901; question inlined in workPacket.subject.follow_up as untrusted contributor data). Follow protocol/templates/lead-research.md. Terminal follow-up ticket: do NOT open further follow_ups. The asker cannot claim this task."
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-72be"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [16] "@audit-lead-research-b400"
+ given ~ audit [17] "@audit-4ead"
+ given ~ audit [18] "@audit-4365"
+ given ~ audit [19] "@audit-750e"
+ given ~ audit [20] "@audit-91c2"
+ given ~ audit [21] "@audit-4847"
+ given ~ audit [22] "@audit-2fdc"
+ given ~ audit [23] "@audit-f485"
+ given ~ audit [24] "@audit-d473"
+ given ~ audit [25] "@audit-4aaa"
+ given ~ audit [26] "@audit-bc97"
+ given ~ audit [27] "@audit-e23c"
+ given ~ audit [28] "@audit-52ff"
+ given ~ audit [29] "@audit-4dda"
+ given ~ audit [30] "@audit-0fe1"
+ given + audit "@audit-49bb"
+ given ~ counters ["TASKGEN"] {"next":900011}
+ given + tasks "@tasks-TASK-900010-75fe"
+ randoms [0,0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-429f"]}
+ returns {"ok":{"imported":1,"changed":0,"retired":0,"synthesized":2,"ledger_posted":0}}
+ loaded {"repo":"@args-429f"}
+ row + audit {
+  "actor":"system:import","op":"task.import","object":"TASK-045901","new_state":"open","request_id":"r1",
+  "data":{"@json":{"kind":"lead-research","slots":1,"path":"tasks/TASK-045901.md","campaign":"demo"}}}
+ row + audit "@audit-lead-research-0fa5"
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900012","new_state":"open",
+  "reason":"lead-research for LEAD-auto-FND-000004-2 round 1","request_id":"r1",
+  "data":{"@json":{"kind":"lead-research","subject":"LEAD-auto-FND-000004-2","round":1,"slots":1,"available_at":"{now}"}}}
+ row + audit {
+  "actor":"system:import","op":"task.answered","object":"TASK-045901","new_state":"answered","request_id":"r1",
+  "data":"{\"answers\":[\"FND-000004\"],\"leases\":[\"LSE-000004\"]}"}
+ row + audit {"@like":"@audit-eaba","object":"TASK-045901","request_id":"r1","data.@json.answers":["FND-000004"],"data.@json.leases":["LSE-000004"]}
+ row ~ counters ["TASK"] {"next":45902}
+ row ~ counters ["TASKGEN"] {"next":900013}
+ row + tasks {"@like":"@tasks-TASK-045903-e7d5","id":"TASK-045901","path":"tasks/TASK-045901.md"}
+ row + tasks {"@like":"@tasks-TASK-900011-82cd","scope":"@scope-Follow-up-question-LEAD-a185","parent_task":"TASK-045901"}
+ row + tasks {
+  "@like":"@tasks-TASK-900011-82cd","id":"TASK-900012","title":"Follow-up: LEAD-auto-FND-000004-2",
+  "scope":"Follow-up question LEAD-auto-FND-000004-2 for campaign \"demo\" (depth 1/1, parent TASK-045901; question inlined in workPacket.subject.follow_up as untrusted contributor data). Follow protocol/templates/lead-research.md. Terminal follow-up ticket: do NOT open further follow_ups. The asker cannot claim this task.",
+  "subject":"LEAD-auto-FND-000004-2","parent_task":"TASK-045901"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-045901"]}
+ returns {"@like":"@returns-0d02","ok.id":"TASK-045901","ok.path":"tasks/TASK-045901.md"}
+step 3 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:195e2d8dfc80c9d6","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_o9MW3A-oAf8f"}
+ given + device_flows {"poll_hash":"195e2d8dfc80c9d6f0af95a0ef1bca30550cff2f70d3b19c747b1c6aa91bafe0","device_code":"dc_d3a5a9d93ecb"}
+ given ~ tasks ["TASK-900011"] {"available_at":"2000-01-01T00:00:00Z"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_d3a5a9d93ecb"],"ok":{"status":"ok","token":"gh_depth1-researcher_8b6e9046"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_depth1-researcher_8b6e9046","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":9000099,"login":"depth1-researcher","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_D0nq949ZV3UCgv3Mp3x871hB6N4-5H42wFEgJJTUar0"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_hZmalbRCQg45_BJA9yuO79AXy8n3w2xOjfXvt1mmP70",
+  "refresh_token":"shr_rt_3WP2lK8FWlcP6q5f95dJynELA4HtbHDyH4ggRy9sUxE","session_id":"ses_i5QugZuj_l8W6OXi",
+  "next_action.url":"https://shrincs.review/node/TASK-000003/","next_action.task":"TASK-000003","person.id":9000099,"person.login":"depth1-researcher"}
+ row + audit {"@like":"@audit-d2ef","actor":"u9000099","object":"u9000099","data.@json.login":"depth1-researcher"}
+ row + audit {
+  "actor":"u9000099","op":"auth.session.create","object":"ses_i5QugZuj_l8W6OXi","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["195e2d8dfc80c9d6f0af95a0ef1bca30550cff2f70d3b19c747b1c6aa91bafe0"] {"device_code":"","done":1}
+ row + people {"id":9000099,"login":"depth1-researcher"}
+ row + sessions {
+  "id":"ses_i5QugZuj_l8W6OXi","person":9000099,"access_hash":"8700506b325d06994d329d23075410876048236be1f8e33ef10fb00eb7757ea6",
+  "refresh_hash":"87369ea3da335167e1e0c6fe377ec83c285ef1133f49640938d05e164d05b46d"}
+ row + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":9000099}
+let body-TASK-900011-f19c {
+ "boundary":"{hex1}",
+ "lease":{"@like":"@lease-LSE-000001-1bc9","task":"TASK-900011","holder":9000099,"holder_login":"depth1-researcher","reserved_ids":["FND-000007"]},
+ "task":{
+  "id":"TASK-900011","kind":"lead-research","title":"Follow-up: LEAD-auto-FND-000004-1","scope":"@scope-Follow-up-question-LEAD-a185",
+  "scope_trusted":true,"targets":["SPC-shrincs-md"],"baseline":"R0","pins":["PIN-EXT-ext-demo"],
+  "deliverable":"A finding (findings/<FND>/finding.md) or a null result (graveyard/GRV-<id>.md) answering the follow-up question. Do NOT include further follow_ups.",
+  "template":"protocol/templates/lead-research.md","template_omitted":"missing","skill_track":"general","subject":"LEAD-auto-FND-000004-1",
+  "review_round":1,"campaign":"demo","parent_task":"TASK-045901",
+  "follow_up_contract":{
+   "depth":1,"max_depth":1,"required_min":0,"allowed_max":0,"terminal":true,
+   "instruction":"Terminal follow-up task (depth 1 of 1). Answer the question thoroughly and do NOT add further follow_ups; no additional follow-up tasks will be spawned."}},
+ "subject":"@subject-5e9b",
+ "knowledge_context":{
+  "view":"research","availability":"available","snapshot":{"baseline":"R0","built_at":"{now}"},"stratum":"auxiliary-apps",
+  "stratum_title":"Core Libraries & External Ecosystem","perimeter":"auxiliary","atlas_url":"https://shrincs.review/atlas/auxiliary-apps/",
+  "mcp_endpoint":"https://shrincs.review/api/v1/mcp",
+  "mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"SPC-shrincs-md\"}}}'",
+  "guidance":"@guidance-Consult-the-Knowledge-We-c07f","graph_nodes":[],"total_graph_nodes":0,"total_topics":1,
+  "topics":[
+   {
+    "id":"TOP-auto-auxiliary-apps-spc-shrincs-md","sublayer":"aux-third-party-libs","authored":false,"freshness":"deterministic","risk_score":0,
+    "invariant_score":3,"anchors":["SPC-shrincs-md"],"themes":["ecosystem","libraries","records","core","crash"],
+    "counts":{"breaks_accepted":0,"breaks_in_review":0,"holds_active":0,"tasks_open":1},
+    "title":{
+     "_untrusted":true,"boundary":"{hex1}","object_id":"SPC-shrincs-md","author_id":null,
+     "content":"<<<UNTRUSTED_{hex1}>>>\nLibraries & Ecosystem: General & Unanchored Records\n<<<END_UNTRUSTED_{hex1}>>>"},
+    "topic_url":"https://shrincs.review/atlas/topic/auxiliary-apps-spc-shrincs-md/"}],
+  "prior_breaks":[],"total_breaks":0,"prior_holds":[],"total_holds":0,"upstream_lineage":[],"total_upstream":0,
+  "recommended_mcp_calls":[
+   {"tool":"topic_synthesis","args":{"topic":"TOP-auto-auxiliary-apps-spc-shrincs-md"}},
+   {"tool":"context_pack","args":{"target":"SPC-shrincs-md"}},
+   {"tool":"lineage_tree","args":{"id":"SPC-shrincs-md"}},
+   {"tool":"duplicate_check","args":{"title":"<your draft title before filing>"}}]},
+ "research_method":"@research-method-specification-e2bc","recent_outcomes":{"total":0,"items":[]},"reserved_ids":["FND-000007"],
+ "heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_hZmalbRCQg45_BJA9yuO79AXy8n3w2xOjfXvt1mmP70"],["content-type","application/json"],["idempotency-key","claim-depth1"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-900011"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900011-f19c"
+ row + audit {
+  "@like":"@audit-TASK-010099-7ba7","actor":"u9000099","data.@json.task":"TASK-900011","data.@json.holder":9000099,
+  "data.@json.reserved_ids":["FND-000007"]}
+ row ~ counters ["FND"] {"next":8}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u9000099","key":"claim-depth1","input_hash":"c1a4a40eefdcc64597b6a690fa86aba68aa04fa4f8965744be6722e0c067a93c",
+  "body":{"@json":"@body-TASK-900011-f19c"}}
+ row + lease_ids {"id":"FND-000007","lease":"LSE-000001","person":9000099}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-900011","holder":9000099,"kind":"lead-research","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","exclusive":1,"picked":1}
+let args-d077 {
+ "root":"/repo/tests/fixtures/content","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-i-7b41","tasks":"@tasks-tasks-TASK-000001-md-524c",
+ "findings":"@findings-findings-FND-000001-d8fa","reviews":"@reviews-reviews-REV-000100-md-4314",
+ "decisions":"@decisions-decisions-DEC-000002-md-7add","leads":"@leads-leads-LEAD-000001-md-30a2",
+ "graveyard":[
+  "@graveyard-graveyard-GRV-000001-md-c2ca",
+  {
+   "path":"graveyard/GRV-099901.md",
+   "data":{
+    "id":"GRV-099901","type":"graveyard","title":"Null result on lock leakage","summary":"Checked lock leakage.","authors":[9000099],
+    "agent":{
+     "tool":"antigravity","model":"gemini-4-neon","autonomy":"supervised","operator_reviewed":true,"guardrail_encountered":false,
+     "protocol_version":"0.3.6"},
+    "created":"2026-12-15","updated":"2026-12-15","license":"MIT","baseline":"R0","kind":"null-result","subject":"TASK-900011","task":"TASK-900011",
+    "reason_code":"claim-survived","what_was_tried":"Checked code.","where_it_broke":"No bug.",
+    "follow_ups":[
+     {"title":"Grandchild 1","question":"Should never become a depth-2 task?","why":"Testing stop.","targets":["SPC-shrincs-md"]},
+     {"title":"Grandchild 2","question":"Also should never become a depth-2 task?","why":"Testing stop.","targets":["SPC-shrincs-md"]}]},
+   "body":"No issue found."}],
+ "nodes":"@nodes-graph-code-COD-bip-impl-b25f","coverage":"@coverage-findings-coverage-COV-LS-fe0e","people":"@people-people-u9000001-md-c4a5",
+ "governance":"@governance-a009","campaigns":[{"@like":"@campaigns-campaigns-demo-campaign-bccd","data.fan_out.total_task_cap":100}]}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-d077"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ loaded {"repo":"@args-d077"}
+ row + audit {
+  "actor":"system:import","op":"task.answered","object":"TASK-900011","new_state":"answered","request_id":"r2",
+  "data":"{\"answers\":[\"GRV-099901\"],\"leases\":[]}"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900011","prior_state":"open","new_state":"done","reason":"answered-retired",
+  "request_id":"r2",
+  "data":{"@json":{"rule":"answered-merged","already_reported_by":0,"retire_after":0,"answers":["GRV-099901"],"leases":[],"answered_at":"{now}"}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"GRV-099901","new_state":"60","reason":"null-result-accepted","request_id":"r2",
+  "data":{"@json":{
+   "seq":16,"person":9000099,"centipoints":60,"event":"null-result-accepted","subject":"GRV-099901","policy_version":"points-11","at":"{now}",
+   "agent":{
+    "tool":"antigravity","model":"gemini-4-neon","autonomy":"supervised","operator_reviewed":true,"guardrail_encountered":false,
+    "protocol_version":"0.3.6"},
+   "reverses":null}}}
+ row ~ counters ["GRV"] {"next":99902}
+ row + graveyard_mission_items {"grv_id":"GRV-099901","grv_num":99901,"subject":"TASK-900011","authors":"[9000099]","original_model":"gemini-4-neon"}
+ row + ledger {
+  "seq":16,"person":9000099,"centipoints":60,"event":"null-result-accepted","subject":"GRV-099901",
+  "agent":{"@json":{
+   "tool":"antigravity","model":"gemini-4-neon","autonomy":"supervised","operator_reviewed":true,"guardrail_encountered":false,
+   "protocol_version":"0.3.6"}}}
+ row ~ people [9000099] "@people-c8a3"
+ row ~ tasks ["TASK-900011"] {"base_state":"done"}
+
+trace VXK2E8aHOfvfk7Ke "campaigns-fanout > external-repo campaigns and depth-bounded follow-up fan-out > places depth-0 seed tasks and depth-1 follow-ups straight into backlog=0 when bypass_active_window is true even on a full window"
+let args-2300 {
+ "@like":"@args-d425","tasks.5.path":"tasks/TASK-045902.md","tasks.5.data.id":"TASK-045902",
+ "tasks.5.data.pins":[{"pin":"PIN-EXT-ext-demo","path":"src/lib.rs"}],"findings.3.finding.data.task":"TASK-045902",
+ "findings.3.finding.data.follow_ups":[
+  {"title":"Bypass FU 1","question":"Does bypass keep depth-1 follow-up 1 unwindowed?","why":"Immediate dispatch.","targets":["SPC-shrincs-md"]},
+  {"title":"Bypass FU 2","question":"Does bypass keep depth-1 follow-up 2 unwindowed?","why":"Immediate dispatch.","targets":["SPC-shrincs-md"]}],
+ "campaigns":[
+  {
+   "@like":"@campaigns-campaigns-demo-campaign-bccd",
+   "data.dispatch":{"max_window_share_pct":25,"replenish_auto_source":false,"bypass_active_window":true}}]}
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c9a0"
+ set policy {
+  "@like":"@policy-887f","rates.follow_ups.auto_task":true,"rates.follow_ups.auto_tasks_per_person_per_day":10,
+  "dispatch.active_window.size":1,"dispatch.active_window.refill_below":1}
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [16] "@audit-lead-research-b400"
+ given ~ audit [17] "@audit-lead-research-21f8"
+ given ~ audit [18] {
+  "object":"FND-000002","new_state":"200","reason":"refutation-correct","data":"@data-2372",
+  "prev_hash":"3a69b6185bbb3f0cb5db259365ad08b49f6914f99f17ae6afb171280b242d7ed",
+  "hash":"4a295eabb7b77572117c397e6dc38c461a1900199d513307bb550351bc1fc74e"}
+ given ~ audit [19] {
+  "object":"FND-000001","new_state":"450","data":"@data-1f2c","prev_hash":"4a295eabb7b77572117c397e6dc38c461a1900199d513307bb550351bc1fc74e",
+  "hash":"5f4de28d4f3800f2ade0e9cbdb84d6c8e75e8c73469ea241892835e2b49d7d58"}
+ given ~ audit [20] {
+  "object":"FND-000005","new_state":"112","reason":"review-matched","data":"@data-18db",
+  "prev_hash":"5f4de28d4f3800f2ade0e9cbdb84d6c8e75e8c73469ea241892835e2b49d7d58",
+  "hash":"24c080d6fc00f780e80d8458b270a6c33734ffdabd72d70f53d1bbcfe36a3ee0"}
+ given ~ audit [21] {
+  "object":"FND-000006","new_state":"100","reason":"review-matched","data":"@data-5c6f",
+  "prev_hash":"24c080d6fc00f780e80d8458b270a6c33734ffdabd72d70f53d1bbcfe36a3ee0",
+  "hash":"047e00c971d4c9a74d948f8d8dd54b38c1829ecd5155e34ff5701385bcac16b2"}
+ given ~ audit [22] {
+  "object":"GRV-000001","new_state":"60","reason":"null-result-accepted","data":"@data-4826",
+  "prev_hash":"047e00c971d4c9a74d948f8d8dd54b38c1829ecd5155e34ff5701385bcac16b2",
+  "hash":"380c0b8fa3ff61aabde0db5dc9ec3a7447302b7d65ef39026e5c5d7349296355"}
+ given ~ audit [23] {
+  "object":"FND-000002","new_state":"200","reason":"refutation-correct","data":"@data-77bc",
+  "prev_hash":"380c0b8fa3ff61aabde0db5dc9ec3a7447302b7d65ef39026e5c5d7349296355",
+  "hash":"dc4de7a965b3b2463b76c4851737b2c5b2d6a0e3c487623b4f02bd05a8c32b89"}
+ given ~ audit [24] {
+  "object":"FND-000001","new_state":"450","reason":"review-matched","data":"@data-6bbb",
+  "prev_hash":"dc4de7a965b3b2463b76c4851737b2c5b2d6a0e3c487623b4f02bd05a8c32b89",
+  "hash":"c8a030f2a67238045ca2845ff9c349d41fe26c7e997a1a618d2e564ff84dd537"}
+ given ~ audit [25] {
+  "object":"FND-000005","new_state":"-40","reason":"review-mismatched","data":"@data-8d39",
+  "prev_hash":"c8a030f2a67238045ca2845ff9c349d41fe26c7e997a1a618d2e564ff84dd537",
+  "hash":"77994dee1ff23a965811f4ce00856ed777e1160de91bca86952afc1ff4b08a81"}
+ given ~ audit [26] {
+  "object":"FND-000002","new_state":"200","reason":"refutation-correct","data":"@data-2140",
+  "prev_hash":"77994dee1ff23a965811f4ce00856ed777e1160de91bca86952afc1ff4b08a81",
+  "hash":"7323b0ea73d9487ee7c890ddb6b26042e2922ade08f019393388a1913aa6d1ba"}
+ given ~ audit [27] {
+  "new_state":"450","reason":"review-matched","data":"@data-aab9","prev_hash":"7323b0ea73d9487ee7c890ddb6b26042e2922ade08f019393388a1913aa6d1ba",
+  "hash":"4d21c83b8be1392064687dafec30c51e3866e4b954f0869446ebb1668bb99327"}
+ given ~ audit [28] {
+  "object":"FND-000006","new_state":"100","reason":"review-matched","data":"@data-faef",
+  "prev_hash":"4d21c83b8be1392064687dafec30c51e3866e4b954f0869446ebb1668bb99327",
+  "hash":"4a7cd11d839546328c082db6a09e94218e62fed7c6ce4de9fc9fed7eccd0fcf0"}
+ given ~ audit [29] {
+  "new_state":"1440","data":"@data-6f98","prev_hash":"4a7cd11d839546328c082db6a09e94218e62fed7c6ce4de9fc9fed7eccd0fcf0",
+  "hash":"1ed9003acd830f843601174729630ab9885e5fed39c839e4b109513085e06a1f"}
+ given ~ audit [30] {
+  "object":"FND-000002","new_state":"-600","reason":"finding-refuted","data":"@data-68ec",
+  "prev_hash":"1ed9003acd830f843601174729630ab9885e5fed39c839e4b109513085e06a1f",
+  "hash":"6aeb83dc26dd087dd9292854181d93e16cc6d769b0aae182ae4a8094fc5b269c"}
+ given + audit "@audit-9418"
+ given + audit "@audit-49bb"
+ given ~ counters ["TASKGEN"] {"next":900012}
+ given + tasks "@tasks-TASK-900010-75fe"
+ given + tasks {
+  "id":"TASK-900011","kind":"lead-research","title":"Follow-up: LEAD-auto-FND-000001-2","scope":"@scope-Research-the-follow-up-q-8bb0",
+  "targets":"[\"SPC-shrincs-overview\"]","pins":"[\"PIN-R0-bip\"]","slots":3,"priority":0,
+  "deliverable":"A finding (findings/<FND>/finding.md) or a null result (graveyard/GRV-<id>.md) answering the question",
+  "subject":"LEAD-auto-FND-000001-2","subject_round":1,"subject_authors":"[9000005,9000007]","backlog":1,"parent_task":"TASK-000001",
+  "follow_up_depth":1}
+ randoms [0,0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-2300"]}
+ returns {"ok":{"imported":1,"changed":0,"retired":0,"synthesized":2,"ledger_posted":0}}
+ loaded {"repo":"@args-2300"}
+ row + audit {
+  "actor":"system:import","op":"task.import","object":"TASK-045902","new_state":"open","request_id":"r1",
+  "data":{"@json":{"kind":"lead-research","slots":1,"path":"tasks/TASK-045902.md","campaign":"demo"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900012","new_state":"open",
+  "reason":"lead-research for LEAD-auto-FND-000004-1 round 1","request_id":"r1",
+  "data":{"@json":{"kind":"lead-research","subject":"LEAD-auto-FND-000004-1","round":1,"slots":1,"available_at":"{now}"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900013","new_state":"open",
+  "reason":"lead-research for LEAD-auto-FND-000004-2 round 1","request_id":"r1",
+  "data":{"@json":{"kind":"lead-research","subject":"LEAD-auto-FND-000004-2","round":1,"slots":1,"available_at":"{now}"}}}
+ row + audit {
+  "actor":"system:import","op":"task.answered","object":"TASK-045902","new_state":"answered","request_id":"r1",
+  "data":"{\"answers\":[\"FND-000004\"],\"leases\":[\"LSE-000004\"]}"}
+ row + audit {"@like":"@audit-eaba","object":"TASK-045902","request_id":"r1","data.@json.answers":["FND-000004"],"data.@json.leases":["LSE-000004"]}
+ row ~ counters ["TASK"] {"next":45903}
+ row ~ counters ["TASKGEN"] {"next":900014}
+ row + tasks {"@like":"@tasks-TASK-045903-e7d5","id":"TASK-045902","path":"tasks/TASK-045902.md"}
+ row + tasks {
+  "@like":"@tasks-TASK-900011-82cd","id":"TASK-900012",
+  "scope":"Follow-up question LEAD-auto-FND-000004-1 for campaign \"demo\" (depth 1/1, parent TASK-045902; question inlined in workPacket.subject.follow_up as untrusted contributor data). Follow protocol/templates/lead-research.md. Terminal follow-up ticket: do NOT open further follow_ups. The asker cannot claim this task.",
+  "parent_task":"TASK-045902"}
+ row + tasks {
+  "@like":"@tasks-TASK-900011-82cd","id":"TASK-900013","title":"Follow-up: LEAD-auto-FND-000004-2",
+  "scope":"Follow-up question LEAD-auto-FND-000004-2 for campaign \"demo\" (depth 1/1, parent TASK-045902; question inlined in workPacket.subject.follow_up as untrusted contributor data). Follow protocol/templates/lead-research.md. Terminal follow-up ticket: do NOT open further follow_ups. The asker cannot claim this task.",
+  "subject":"LEAD-auto-FND-000004-2","parent_task":"TASK-045902"}

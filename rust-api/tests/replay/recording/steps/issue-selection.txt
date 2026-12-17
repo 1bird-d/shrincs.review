@@ -1,0 +1,2959 @@
+trace SzMmMTNlZhwqhdA2 "issue-selection > 2. Zero-babysit reputation climb & dynamic high-clip velocity auto-scaling > climbs 12 -> 24 -> 48 -> 96 -> 192 leases (and 6 -> 12 -> 24 -> 48 -> 96 picked cap) automatically, expands under high clip, and drops on failing PRs or penalties"
+let policy-38d2 {
+ "@like":"@policy-887f","leases.pick_cooldown_hours_same_task":24,"dispatch.active_window":"@active-window-301e",
+ "dispatch.question_pick_delay_minutes":120}
+let inputs-7a14 {
+ "@like":"@inputs-2b51","accepted_outputs":3,"accepted_distinct_days":2,"matched_reviews":2,"matched_distinct_days":1,
+ "match_rate":1,"centipoints":3000,"findings_accepted":3,"computed_tier":"T2"}
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-38d2"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:80b35b4e426a9523","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_7dQbetbwVLVs"}
+ given + audit {
+  "actor":"u9100001","op":"person.tier","object":"u9100001","new_state":"T1","reason":"sign-in","request_id":"req__g1jh5GLbA2U",
+  "data":{"@json":{"login":"fleetclimber","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9100001","op":"auth.session.create","object":"ses_z0RB8Dw00bA1bzx6","new_state":"contributor","reason":"device",
+  "request_id":"req__g1jh5GLbA2U"}
+ given + device_flows {"poll_hash":"80b35b4e426a9523fde3bdc76e0b36cefd0f66ad69ad8a58278f08bfad2020c4","device_code":"","done":1}
+ given + ledger {
+  "seq":1,"person":9100001,"centipoints":1000,"event":"finding-accepted","subject":"FND-910001","policy_version":"points-1",
+  "at":"2026-12-08T10:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":2,"person":9100001,"centipoints":1000,"event":"finding-accepted","subject":"FND-910002","policy_version":"points-1",
+  "at":"2026-12-08T10:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":3,"person":9100001,"centipoints":1000,"event":"finding-accepted","subject":"FND-910003","policy_version":"points-1",
+  "at":"2026-12-09T10:00:00.000Z","agent":null}
+ given + people {"id":9100001,"login":"fleetclimber"}
+ given + review_history {"reviewer":9100001,"author":999,"subject":"FND-880001","at":"2026-12-08T12:00:00.000Z","source":"test"}
+ given + review_history {"reviewer":9100001,"author":999,"subject":"FND-880002","at":"2026-12-08T12:00:00.000Z","source":"test"}
+ given + sessions {
+  "id":"ses_z0RB8Dw00bA1bzx6","person":9100001,"access_hash":"cbde494fa6231ea31330e6184275b402bc7d6ec802824538a81316fc39dc90c3",
+  "refresh_hash":"7a05ec529725ed1d8478f6024ed90240a9c1e91c34ec397a2b94311833c7c125"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":9100001}
+ drawn 0
+ call {"fn":"people.refreshAllTiers","args":["t2-proven"]}
+ returns {"ok":1}
+ row + audit {
+  "actor":"system:tier","op":"person.tier","object":"u9100001","prior_state":"T1","new_state":"T2","reason":"import","request_id":"t2-proven",
+  "data":{"@json":{"inputs":"@inputs-7a14"}}}
+ row ~ people [9100001] {"tier":"T2","tier_inputs":{"@json":"@inputs-7a14"}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_GTzpeJqDt4r6giIKGmmevZoBUZtyt95LlNMVifhRrnM"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {
+  "id":9100001,"login":"fleetclimber","tier":"T2","eligible":true,"tier_source":"computed","missing_requirements":[],"recheck_after":null,
+  "next_action":{"code":"first-task","url":"https://shrincs.review/node/TASK-000002/","task":"TASK-000002","kind":"graph-curation"},
+  "effective_tier":"T2","tier_inputs":"@inputs-7a14","probation":false,
+  "limits":{
+   "leases":24,"max_picked_leases":12,"open_prs":400,"submissions_per_day":400,"lease_penalty":false,"throughput":"@throughput-9e01"},
+  "counters":{"active_leases":0,"non_submitted_releases_24h":0,"fulfilled_leases":0},
+  "quota_state":{
+   "sourcing_tasks":{"used":0,"cap":10,"concurrent_active":0,"concurrent_cap":1,"resets_at":"2026-12-11T00:00:00.000Z"},
+   "picked_leases":{"active":0,"pending":0,"max":12,"remaining":12}},
+  "cooldown_until":null,"badge":false,"maintainer":false,"exception":null,"capability":{},"eligible_tracks":["general"],"implementer":null,
+  "implementer_offer":null}
+step 5 2026-12-10T12:00:00.000Z
+ given + ledger {
+  "seq":4,"person":9100001,"centipoints":1000,"event":"finding-accepted","subject":"FND-910004","policy_version":"points-1",
+  "at":"2026-12-10T08:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":5,"person":9100001,"centipoints":1000,"event":"finding-accepted","subject":"FND-910005","policy_version":"points-1",
+  "at":"2026-12-10T08:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":6,"person":9100001,"centipoints":1000,"event":"finding-accepted","subject":"FND-910006","policy_version":"points-1",
+  "at":"2026-12-10T08:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":7,"person":9100001,"centipoints":1000,"event":"finding-accepted","subject":"FND-910007","policy_version":"points-1",
+  "at":"2026-12-10T08:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":8,"person":9100001,"centipoints":1000,"event":"finding-accepted","subject":"FND-910008","policy_version":"points-1",
+  "at":"2026-12-10T08:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":9,"person":9100001,"centipoints":1000,"event":"finding-accepted","subject":"FND-910009","policy_version":"points-1",
+  "at":"2026-12-10T08:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":10,"person":9100001,"centipoints":1000,"event":"finding-accepted","subject":"FND-910010","policy_version":"points-1",
+  "at":"2026-12-10T08:00:00.000Z","agent":null}
+ given + review_history {"reviewer":9100001,"author":999,"subject":"FND-880003","at":"2026-12-09T12:00:00.000Z","source":"test"}
+ given + review_history {"reviewer":9100001,"author":999,"subject":"FND-880004","at":"2026-12-09T12:00:00.000Z","source":"test"}
+ given + review_history {"reviewer":9100001,"author":999,"subject":"FND-880005","at":"2026-12-09T12:00:00.000Z","source":"test"}
+ given + review_history {"reviewer":9100001,"author":999,"subject":"FND-880006","at":"2026-12-09T12:00:00.000Z","source":"test"}
+ given + review_history {"reviewer":9100001,"author":999,"subject":"FND-880007","at":"2026-12-09T12:00:00.000Z","source":"test"}
+ given + review_history {"reviewer":9100001,"author":999,"subject":"FND-880008","at":"2026-12-09T12:00:00.000Z","source":"test"}
+ given + review_history {"reviewer":9100001,"author":999,"subject":"FND-880009","at":"2026-12-09T12:00:00.000Z","source":"test"}
+ given + review_history {"reviewer":9100001,"author":999,"subject":"FND-880010","at":"2026-12-09T12:00:00.000Z","source":"test"}
+ drawn 0
+ call {"fn":"people.refreshAllTiers","args":["t3-trusted"]}
+ returns {"ok":1}
+ row + audit "@audit-ac48"
+ row ~ people [9100001] {"tier":"T3","tier_inputs":{"@json":"@inputs-a5e1"}}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_GTzpeJqDt4r6giIKGmmevZoBUZtyt95LlNMVifhRrnM"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {
+  "id":9100001,"login":"fleetclimber","tier":"T3","eligible":true,"tier_source":"computed","missing_requirements":[],"recheck_after":null,
+  "next_action":{"code":"first-task","url":"https://shrincs.review/node/TASK-000002/","task":"TASK-000002","kind":"graph-curation"},
+  "effective_tier":"T3","tier_inputs":"@inputs-a5e1","probation":false,"limits":"@ok-e2fd",
+  "counters":{"active_leases":0,"non_submitted_releases_24h":0,"fulfilled_leases":0},
+  "quota_state":{
+   "sourcing_tasks":{"used":0,"cap":10,"concurrent_active":0,"concurrent_cap":1,"resets_at":"2026-12-11T00:00:00.000Z"},
+   "picked_leases":{"active":0,"pending":0,"max":24,"remaining":24}},
+  "cooldown_until":null,"badge":false,"maintainer":false,"exception":null,"capability":{},"eligible_tracks":["general"],"implementer":null,
+  "implementer_offer":null}
+let quota-state-39c8 {
+ "sourcing_tasks":{"used":0,"cap":10,"concurrent_active":0,"concurrent_cap":1,"resets_at":"2026-12-11T00:00:00.000Z"},
+ "picked_leases":{"active":0,"pending":0,"max":48,"remaining":48}}
+let body-9a62 {
+ "id":9100001,"login":"fleetclimber","tier":"T3","eligible":true,"tier_source":"computed","missing_requirements":[],"recheck_after":null,
+ "next_action":{"code":"next-task","url":"https://shrincs.review/board/"},"effective_tier":"T3","tier_inputs":"@inputs-a5e1","probation":false,
+ "limits":"@ok-9290","counters":{"active_leases":0,"non_submitted_releases_24h":0,"fulfilled_leases":50},"quota_state":"@quota-state-39c8",
+ "cooldown_until":null,"badge":false,"maintainer":false,"exception":null,"capability":{},"eligible_tracks":["general"],"implementer":null,
+ "implementer_offer":null}
+step 7 2026-12-10T12:00:00.000Z
+ given + leases {
+  "id":"LSE-910001","task":"TASK-000002","slot":101,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910002","task":"TASK-000002","slot":102,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910003","task":"TASK-000002","slot":103,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910004","task":"TASK-000002","slot":104,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910005","task":"TASK-000002","slot":105,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910006","task":"TASK-000002","slot":106,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910007","task":"TASK-000002","slot":107,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910008","task":"TASK-000002","slot":108,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910009","task":"TASK-000002","slot":109,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910010","task":"TASK-000002","slot":110,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910011","task":"TASK-000002","slot":111,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910012","task":"TASK-000002","slot":112,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910013","task":"TASK-000002","slot":113,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910014","task":"TASK-000002","slot":114,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910015","task":"TASK-000002","slot":115,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910016","task":"TASK-000002","slot":116,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910017","task":"TASK-000002","slot":117,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910018","task":"TASK-000002","slot":118,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910019","task":"TASK-000002","slot":119,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910020","task":"TASK-000002","slot":120,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910021","task":"TASK-000002","slot":121,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910022","task":"TASK-000002","slot":122,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910023","task":"TASK-000002","slot":123,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910024","task":"TASK-000002","slot":124,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910025","task":"TASK-000002","slot":125,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910026","task":"TASK-000002","slot":126,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910027","task":"TASK-000002","slot":127,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910028","task":"TASK-000002","slot":128,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910029","task":"TASK-000002","slot":129,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910030","task":"TASK-000002","slot":130,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910031","task":"TASK-000002","slot":131,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910032","task":"TASK-000002","slot":132,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910033","task":"TASK-000002","slot":133,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910034","task":"TASK-000002","slot":134,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910035","task":"TASK-000002","slot":135,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910036","task":"TASK-000002","slot":136,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910037","task":"TASK-000002","slot":137,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910038","task":"TASK-000002","slot":138,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910039","task":"TASK-000002","slot":139,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910040","task":"TASK-000002","slot":140,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910041","task":"TASK-000002","slot":141,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910042","task":"TASK-000002","slot":142,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910043","task":"TASK-000002","slot":143,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910044","task":"TASK-000002","slot":144,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910045","task":"TASK-000002","slot":145,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910046","task":"TASK-000002","slot":146,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910047","task":"TASK-000002","slot":147,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910048","task":"TASK-000002","slot":148,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910049","task":"TASK-000002","slot":149,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-910050","task":"TASK-000002","slot":150,"holder":9100001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + prs {"pr":70001,"lease":"LSE-910001"}
+ given + prs {"pr":70002,"lease":"LSE-910002"}
+ given + prs {"pr":70003,"lease":"LSE-910003"}
+ given + prs {"pr":70004,"lease":"LSE-910004"}
+ given + prs {"pr":70005,"lease":"LSE-910005"}
+ given + prs {"pr":70006,"lease":"LSE-910006"}
+ given + prs {"pr":70007,"lease":"LSE-910007"}
+ given + prs {"pr":70008,"lease":"LSE-910008"}
+ given + prs {"pr":70009,"lease":"LSE-910009"}
+ given + prs {"pr":70010,"lease":"LSE-910010"}
+ given + prs {"pr":70011,"lease":"LSE-910011"}
+ given + prs {"pr":70012,"lease":"LSE-910012"}
+ given + prs {"pr":70013,"lease":"LSE-910013"}
+ given + prs {"pr":70014,"lease":"LSE-910014"}
+ given + prs {"pr":70015,"lease":"LSE-910015"}
+ given + prs {"pr":70016,"lease":"LSE-910016"}
+ given + prs {"pr":70017,"lease":"LSE-910017"}
+ given + prs {"pr":70018,"lease":"LSE-910018"}
+ given + prs {"pr":70019,"lease":"LSE-910019"}
+ given + prs {"pr":70020,"lease":"LSE-910020"}
+ given + prs {"pr":70021,"lease":"LSE-910021"}
+ given + prs {"pr":70022,"lease":"LSE-910022"}
+ given + prs {"pr":70023,"lease":"LSE-910023"}
+ given + prs {"pr":70024,"lease":"LSE-910024"}
+ given + prs {"pr":70025,"lease":"LSE-910025"}
+ given + prs {"pr":70026,"lease":"LSE-910026"}
+ given + prs {"pr":70027,"lease":"LSE-910027"}
+ given + prs {"pr":70028,"lease":"LSE-910028"}
+ given + prs {"pr":70029,"lease":"LSE-910029"}
+ given + prs {"pr":70030,"lease":"LSE-910030"}
+ given + prs {"pr":70031,"lease":"LSE-910031"}
+ given + prs {"pr":70032,"lease":"LSE-910032"}
+ given + prs {"pr":70033,"lease":"LSE-910033"}
+ given + prs {"pr":70034,"lease":"LSE-910034"}
+ given + prs {"pr":70035,"lease":"LSE-910035"}
+ given + prs {"pr":70036,"lease":"LSE-910036"}
+ given + prs {"pr":70037,"lease":"LSE-910037"}
+ given + prs {"pr":70038,"lease":"LSE-910038"}
+ given + prs {"pr":70039,"lease":"LSE-910039"}
+ given + prs {"pr":70040,"lease":"LSE-910040"}
+ given + prs {"pr":70041,"lease":"LSE-910041"}
+ given + prs {"pr":70042,"lease":"LSE-910042"}
+ given + prs {"pr":70043,"lease":"LSE-910043"}
+ given + prs {"pr":70044,"lease":"LSE-910044"}
+ given + prs {"pr":70045,"lease":"LSE-910045"}
+ given + prs {"pr":70046,"lease":"LSE-910046"}
+ given + prs {"pr":70047,"lease":"LSE-910047"}
+ given + prs {"pr":70048,"lease":"LSE-910048"}
+ given + prs {"pr":70049,"lease":"LSE-910049"}
+ given + prs {"pr":70050,"lease":"LSE-910050"}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_GTzpeJqDt4r6giIKGmmevZoBUZtyt95LlNMVifhRrnM"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@body-9a62"
+step 8 2026-12-10T12:00:00.000Z
+ given + prs {"pr":70051}
+ given + prs {"pr":70052}
+ given + prs {"pr":70053}
+ given + prs {"pr":70054}
+ given + prs {"pr":70055}
+ given + prs {"pr":70056}
+ given + prs {"pr":70057}
+ given + prs {"pr":70058}
+ given + prs {"pr":70059}
+ given + prs {"pr":70060}
+ given + prs {"pr":70061}
+ given + prs {"pr":70062}
+ given + prs {"pr":70063}
+ given + prs {"pr":70064}
+ given + prs {"pr":70065}
+ given + prs {"pr":70066}
+ given + prs {"pr":70067}
+ given + prs {"pr":70068}
+ given + prs {"pr":70069}
+ given + prs {"pr":70070}
+ given + prs {"pr":70071}
+ given + prs {"pr":70072}
+ given + prs {"pr":70073}
+ given + prs {"pr":70074}
+ given + prs {"pr":70075}
+ given + prs {"pr":70076}
+ given + prs {"pr":70077}
+ given + prs {"pr":70078}
+ given + prs {"pr":70079}
+ given + prs {"pr":70080}
+ given + prs {"pr":70081}
+ given + prs {"pr":70082}
+ given + prs {"pr":70083}
+ given + prs {"pr":70084}
+ given + prs {"pr":70085}
+ given + prs {"pr":70086}
+ given + prs {"pr":70087}
+ given + prs {"pr":70088}
+ given + prs {"pr":70089}
+ given + prs {"pr":70090}
+ given + prs {"pr":70091}
+ given + prs {"pr":70092}
+ given + prs {"pr":70093}
+ given + prs {"pr":70094}
+ given + prs {"pr":70095}
+ given + prs {"pr":70096}
+ given + prs {"pr":70097}
+ given + prs {"pr":70098}
+ given + prs {"pr":70099}
+ given + prs {"pr":70100}
+ given + prs {"pr":70101}
+ given + prs {"pr":70102}
+ given + prs {"pr":70103}
+ given + prs {"pr":70104}
+ given + prs {"pr":70105}
+ given + prs {"pr":70106}
+ given + prs {"pr":70107}
+ given + prs {"pr":70108}
+ given + prs {"pr":70109}
+ given + prs {"pr":70110}
+ given + prs {"pr":70111}
+ given + prs {"pr":70112}
+ given + prs {"pr":70113}
+ given + prs {"pr":70114}
+ given + prs {"pr":70115}
+ given + prs {"pr":70116}
+ given + prs {"pr":70117}
+ given + prs {"pr":70118}
+ given + prs {"pr":70119}
+ given + prs {"pr":70120}
+ given + prs {"pr":70121}
+ given + prs {"pr":70122}
+ given + prs {"pr":70123}
+ given + prs {"pr":70124}
+ given + prs {"pr":70125}
+ given + prs {"pr":70126}
+ given + prs {"pr":70127}
+ given + prs {"pr":70128}
+ given + prs {"pr":70129}
+ given + prs {"pr":70130}
+ given + prs {"pr":70131}
+ given + prs {"pr":70132}
+ given + prs {"pr":70133}
+ given + prs {"pr":70134}
+ given + prs {"pr":70135}
+ given + prs {"pr":70136}
+ given + prs {"pr":70137}
+ given + prs {"pr":70138}
+ given + prs {"pr":70139}
+ given + prs {"pr":70140}
+ given + prs {"pr":70141}
+ given + prs {"pr":70142}
+ given + prs {"pr":70143}
+ given + prs {"pr":70144}
+ given + prs {"pr":70145}
+ given + prs {"pr":70146}
+ given + prs {"pr":70147}
+ given + prs {"pr":70148}
+ given + prs {"pr":70149}
+ given + prs {"pr":70150}
+ given + prs {"pr":70151}
+ given + prs {"pr":70152}
+ given + prs {"pr":70153}
+ given + prs {"pr":70154}
+ given + prs {"pr":70155}
+ given + prs {"pr":70156}
+ given + prs {"pr":70157}
+ given + prs {"pr":70158}
+ given + prs {"pr":70159}
+ given + prs {"pr":70160}
+ given + prs {"pr":70161}
+ given + prs {"pr":70162}
+ given + prs {"pr":70163}
+ given + prs {"pr":70164}
+ given + prs {"pr":70165}
+ given + prs {"pr":70166}
+ given + prs {"pr":70167}
+ given + prs {"pr":70168}
+ given + prs {"pr":70169}
+ given + prs {"pr":70170}
+ given + prs {"pr":70171}
+ given + prs {"pr":70172}
+ given + prs {"pr":70173}
+ given + prs {"pr":70174}
+ given + prs {"pr":70175}
+ given + prs {"pr":70176}
+ given + prs {"pr":70177}
+ given + prs {"pr":70178}
+ given + prs {"pr":70179}
+ given + prs {"pr":70180}
+ given + prs {"pr":70181}
+ given + prs {"pr":70182}
+ given + prs {"pr":70183}
+ given + prs {"pr":70184}
+ given + prs {"pr":70185}
+ given + prs {"pr":70186}
+ given + prs {"pr":70187}
+ given + prs {"pr":70188}
+ given + prs {"pr":70189}
+ given + prs {"pr":70190}
+ given + prs {"pr":70191}
+ given + prs {"pr":70192}
+ given + prs {"pr":70193}
+ given + prs {"pr":70194}
+ given + prs {"pr":70195}
+ given + prs {"pr":70196}
+ given + prs {"pr":70197}
+ given + prs {"pr":70198}
+ given + prs {"pr":70199}
+ given + prs {"pr":70200}
+ given + prs {"pr":70201}
+ given + prs {"pr":70202}
+ given + prs {"pr":70203}
+ given + prs {"pr":70204}
+ given + prs {"pr":70205}
+ given + prs {"pr":70206}
+ given + prs {"pr":70207}
+ given + prs {"pr":70208}
+ given + prs {"pr":70209}
+ given + prs {"pr":70210}
+ given + prs {"pr":70211}
+ given + prs {"pr":70212}
+ given + prs {"pr":70213}
+ given + prs {"pr":70214}
+ given + prs {"pr":70215}
+ given + prs {"pr":70216}
+ given + prs {"pr":70217}
+ given + prs {"pr":70218}
+ given + prs {"pr":70219}
+ given + prs {"pr":70220}
+ given + prs {"pr":70221}
+ given + prs {"pr":70222}
+ given + prs {"pr":70223}
+ given + prs {"pr":70224}
+ given + prs {"pr":70225}
+ given + prs {"pr":70226}
+ given + prs {"pr":70227}
+ given + prs {"pr":70228}
+ given + prs {"pr":70229}
+ given + prs {"pr":70230}
+ given + prs {"pr":70231}
+ given + prs {"pr":70232}
+ given + prs {"pr":70233}
+ given + prs {"pr":70234}
+ given + prs {"pr":70235}
+ given + prs {"pr":70236}
+ given + prs {"pr":70237}
+ given + prs {"pr":70238}
+ given + prs {"pr":70239}
+ given + prs {"pr":70240}
+ given + prs {"pr":70241}
+ given + prs {"pr":70242}
+ given + prs {"pr":70243}
+ given + prs {"pr":70244}
+ given + prs {"pr":70245}
+ given + prs {"pr":70246}
+ given + prs {"pr":70247}
+ given + prs {"pr":70248}
+ given + prs {"pr":70249}
+ given + prs {"pr":70250}
+ given + prs {"pr":70251}
+ given + prs {"pr":70252}
+ given + prs {"pr":70253}
+ given + prs {"pr":70254}
+ given + prs {"pr":70255}
+ given + prs {"pr":70256}
+ given + prs {"pr":70257}
+ given + prs {"pr":70258}
+ given + prs {"pr":70259}
+ given + prs {"pr":70260}
+ given + prs {"pr":70261}
+ given + prs {"pr":70262}
+ given + prs {"pr":70263}
+ given + prs {"pr":70264}
+ given + prs {"pr":70265}
+ given + prs {"pr":70266}
+ given + prs {"pr":70267}
+ given + prs {"pr":70268}
+ given + prs {"pr":70269}
+ given + prs {"pr":70270}
+ given + prs {"pr":70271}
+ given + prs {"pr":70272}
+ given + prs {"pr":70273}
+ given + prs {"pr":70274}
+ given + prs {"pr":70275}
+ given + prs {"pr":70276}
+ given + prs {"pr":70277}
+ given + prs {"pr":70278}
+ given + prs {"pr":70279}
+ given + prs {"pr":70280}
+ given + prs {"pr":70281}
+ given + prs {"pr":70282}
+ given + prs {"pr":70283}
+ given + prs {"pr":70284}
+ given + prs {"pr":70285}
+ given + prs {"pr":70286}
+ given + prs {"pr":70287}
+ given + prs {"pr":70288}
+ given + prs {"pr":70289}
+ given + prs {"pr":70290}
+ given + prs {"pr":70291}
+ given + prs {"pr":70292}
+ given + prs {"pr":70293}
+ given + prs {"pr":70294}
+ given + prs {"pr":70295}
+ given + prs {"pr":70296}
+ given + prs {"pr":70297}
+ given + prs {"pr":70298}
+ given + prs {"pr":70299}
+ given + prs {"pr":70300}
+ given + prs {"pr":70301}
+ given + prs {"pr":70302}
+ given + prs {"pr":70303}
+ given + prs {"pr":70304}
+ given + prs {"pr":70305}
+ given + prs {"pr":70306}
+ given + prs {"pr":70307}
+ given + prs {"pr":70308}
+ given + prs {"pr":70309}
+ given + prs {"pr":70310}
+ given + prs {"pr":70311}
+ given + prs {"pr":70312}
+ given + prs {"pr":70313}
+ given + prs {"pr":70314}
+ given + prs {"pr":70315}
+ given + prs {"pr":70316}
+ given + prs {"pr":70317}
+ given + prs {"pr":70318}
+ given + prs {"pr":70319}
+ given + prs {"pr":70320}
+ given + prs {"pr":70321}
+ given + prs {"pr":70322}
+ given + prs {"pr":70323}
+ given + prs {"pr":70324}
+ given + prs {"pr":70325}
+ given + prs {"pr":70326}
+ given + prs {"pr":70327}
+ given + prs {"pr":70328}
+ given + prs {"pr":70329}
+ given + prs {"pr":70330}
+ given + prs {"pr":70331}
+ given + prs {"pr":70332}
+ given + prs {"pr":70333}
+ given + prs {"pr":70334}
+ given + prs {"pr":70335}
+ given + prs {"pr":70336}
+ given + prs {"pr":70337}
+ given + prs {"pr":70338}
+ given + prs {"pr":70339}
+ given + prs {"pr":70340}
+ given + prs {"pr":70341}
+ given + prs {"pr":70342}
+ given + prs {"pr":70343}
+ given + prs {"pr":70344}
+ given + prs {"pr":70345}
+ given + prs {"pr":70346}
+ given + prs {"pr":70347}
+ given + prs {"pr":70348}
+ given + prs {"pr":70349}
+ given + prs {"pr":70350}
+ given + prs {"pr":70351}
+ given + prs {"pr":70352}
+ given + prs {"pr":70353}
+ given + prs {"pr":70354}
+ given + prs {"pr":70355}
+ given + prs {"pr":70356}
+ given + prs {"pr":70357}
+ given + prs {"pr":70358}
+ given + prs {"pr":70359}
+ given + prs {"pr":70360}
+ given + prs {"pr":70361}
+ given + prs {"pr":70362}
+ given + prs {"pr":70363}
+ given + prs {"pr":70364}
+ given + prs {"pr":70365}
+ given + prs {"pr":70366}
+ given + prs {"pr":70367}
+ given + prs {"pr":70368}
+ given + prs {"pr":70369}
+ given + prs {"pr":70370}
+ given + prs {"pr":70371}
+ given + prs {"pr":70372}
+ given + prs {"pr":70373}
+ given + prs {"pr":70374}
+ given + prs {"pr":70375}
+ given + prs {"pr":70376}
+ given + prs {"pr":70377}
+ given + prs {"pr":70378}
+ given + prs {"pr":70379}
+ given + prs {"pr":70380}
+ given + prs {"pr":70381}
+ given + prs {"pr":70382}
+ given + prs {"pr":70383}
+ given + prs {"pr":70384}
+ given + prs {"pr":70385}
+ given + prs {"pr":70386}
+ given + prs {"pr":70387}
+ given + prs {"pr":70388}
+ given + prs {"pr":70389}
+ given + prs {"pr":70390}
+ given + prs {"pr":70391}
+ given + prs {"pr":70392}
+ given + prs {"pr":70393}
+ given + prs {"pr":70394}
+ given + prs {"pr":70395}
+ given + prs {"pr":70396}
+ given + prs {"pr":70397}
+ given + prs {"pr":70398}
+ given + prs {"pr":70399}
+ given + prs {"pr":70400}
+ given + prs {"pr":70401}
+ given + prs {"pr":70402}
+ given + prs {"pr":70403}
+ given + prs {"pr":70404}
+ given + prs {"pr":70405}
+ given + prs {"pr":70406}
+ given + prs {"pr":70407}
+ given + prs {"pr":70408}
+ given + prs {"pr":70409}
+ given + prs {"pr":70410}
+ given + prs {"pr":70411}
+ given + prs {"pr":70412}
+ given + prs {"pr":70413}
+ given + prs {"pr":70414}
+ given + prs {"pr":70415}
+ given + prs {"pr":70416}
+ given + prs {"pr":70417}
+ given + prs {"pr":70418}
+ given + prs {"pr":70419}
+ given + prs {"pr":70420}
+ given + prs {"pr":70421}
+ given + prs {"pr":70422}
+ given + prs {"pr":70423}
+ given + prs {"pr":70424}
+ given + prs {"pr":70425}
+ given + prs {"pr":70426}
+ given + prs {"pr":70427}
+ given + prs {"pr":70428}
+ given + prs {"pr":70429}
+ given + prs {"pr":70430}
+ given + prs {"pr":70431}
+ given + prs {"pr":70432}
+ given + prs {"pr":70433}
+ given + prs {"pr":70434}
+ given + prs {"pr":70435}
+ given + prs {"pr":70436}
+ given + prs {"pr":70437}
+ given + prs {"pr":70438}
+ given + prs {"pr":70439}
+ given + prs {"pr":70440}
+ given + prs {"pr":70441}
+ given + prs {"pr":70442}
+ given + prs {"pr":70443}
+ given + prs {"pr":70444}
+ given + prs {"pr":70445}
+ given + prs {"pr":70446}
+ given + prs {"pr":70447}
+ given + prs {"pr":70448}
+ given + prs {"pr":70449}
+ given + prs {"pr":70450}
+ given + prs {"pr":70451}
+ given + prs {"pr":70452}
+ given + prs {"pr":70453}
+ given + prs {"pr":70454}
+ given + prs {"pr":70455}
+ given + prs {"pr":70456}
+ given + prs {"pr":70457}
+ given + prs {"pr":70458}
+ given + prs {"pr":70459}
+ given + prs {"pr":70460}
+ given + prs {"pr":70461}
+ given + prs {"pr":70462}
+ given + prs {"pr":70463}
+ given + prs {"pr":70464}
+ given + prs {"pr":70465}
+ given + prs {"pr":70466}
+ given + prs {"pr":70467}
+ given + prs {"pr":70468}
+ given + prs {"pr":70469}
+ given + prs {"pr":70470}
+ given + prs {"pr":70471}
+ given + prs {"pr":70472}
+ given + prs {"pr":70473}
+ given + prs {"pr":70474}
+ given + prs {"pr":70475}
+ given + prs {"pr":70476}
+ given + prs {"pr":70477}
+ given + prs {"pr":70478}
+ given + prs {"pr":70479}
+ given + prs {"pr":70480}
+ given + prs {"pr":70481}
+ given + prs {"pr":70482}
+ given + prs {"pr":70483}
+ given + prs {"pr":70484}
+ given + prs {"pr":70485}
+ given + prs {"pr":70486}
+ given + prs {"pr":70487}
+ given + prs {"pr":70488}
+ given + prs {"pr":70489}
+ given + prs {"pr":70490}
+ given + prs {"pr":70491}
+ given + prs {"pr":70492}
+ given + prs {"pr":70493}
+ given + prs {"pr":70494}
+ given + prs {"pr":70495}
+ given + prs {"pr":70496}
+ given + prs {"pr":70497}
+ given + prs {"pr":70498}
+ given + prs {"pr":70499}
+ given + prs {"pr":70500}
+ given + prs {"pr":70501}
+ given + prs {"pr":70502}
+ given + prs {"pr":70503}
+ given + prs {"pr":70504}
+ given + prs {"pr":70505}
+ given + prs {"pr":70506}
+ given + prs {"pr":70507}
+ given + prs {"pr":70508}
+ given + prs {"pr":70509}
+ given + prs {"pr":70510}
+ given + prs {"pr":70511}
+ given + prs {"pr":70512}
+ given + prs {"pr":70513}
+ given + prs {"pr":70514}
+ given + prs {"pr":70515}
+ given + prs {"pr":70516}
+ given + prs {"pr":70517}
+ given + prs {"pr":70518}
+ given + prs {"pr":70519}
+ given + prs {"pr":70520}
+ given + prs {"pr":70521}
+ given + prs {"pr":70522}
+ given + prs {"pr":70523}
+ given + prs {"pr":70524}
+ given + prs {"pr":70525}
+ given + prs {"pr":70526}
+ given + prs {"pr":70527}
+ given + prs {"pr":70528}
+ given + prs {"pr":70529}
+ given + prs {"pr":70530}
+ given + prs {"pr":70531}
+ given + prs {"pr":70532}
+ given + prs {"pr":70533}
+ given + prs {"pr":70534}
+ given + prs {"pr":70535}
+ given + prs {"pr":70536}
+ given + prs {"pr":70537}
+ given + prs {"pr":70538}
+ given + prs {"pr":70539}
+ given + prs {"pr":70540}
+ given + prs {"pr":70541}
+ given + prs {"pr":70542}
+ given + prs {"pr":70543}
+ given + prs {"pr":70544}
+ given + prs {"pr":70545}
+ given + prs {"pr":70546}
+ given + prs {"pr":70547}
+ given + prs {"pr":70548}
+ given + prs {"pr":70549}
+ given + prs {"pr":70550}
+ given + prs {"pr":70551}
+ given + prs {"pr":70552}
+ given + prs {"pr":70553}
+ given + prs {"pr":70554}
+ given + prs {"pr":70555}
+ given + prs {"pr":70556}
+ given + prs {"pr":70557}
+ given + prs {"pr":70558}
+ given + prs {"pr":70559}
+ given + prs {"pr":70560}
+ given + prs {"pr":70561}
+ given + prs {"pr":70562}
+ given + prs {"pr":70563}
+ given + prs {"pr":70564}
+ given + prs {"pr":70565}
+ given + prs {"pr":70566}
+ given + prs {"pr":70567}
+ given + prs {"pr":70568}
+ given + prs {"pr":70569}
+ given + prs {"pr":70570}
+ given + prs {"pr":70571}
+ given + prs {"pr":70572}
+ given + prs {"pr":70573}
+ given + prs {"pr":70574}
+ given + prs {"pr":70575}
+ given + prs {"pr":70576}
+ given + prs {"pr":70577}
+ given + prs {"pr":70578}
+ given + prs {"pr":70579}
+ given + prs {"pr":70580}
+ given + prs {"pr":70581}
+ given + prs {"pr":70582}
+ given + prs {"pr":70583}
+ given + prs {"pr":70584}
+ given + prs {"pr":70585}
+ given + prs {"pr":70586}
+ given + prs {"pr":70587}
+ given + prs {"pr":70588}
+ given + prs {"pr":70589}
+ given + prs {"pr":70590}
+ given + prs {"pr":70591}
+ given + prs {"pr":70592}
+ given + prs {"pr":70593}
+ given + prs {"pr":70594}
+ given + prs {"pr":70595}
+ given + prs {"pr":70596}
+ given + prs {"pr":70597}
+ given + prs {"pr":70598}
+ given + prs {"pr":70599}
+ given + prs {"pr":70600}
+ given + prs {"pr":70601}
+ given + prs {"pr":70602}
+ given + prs {"pr":70603}
+ given + prs {"pr":70604}
+ given + prs {"pr":70605}
+ given + prs {"pr":70606}
+ given + prs {"pr":70607}
+ given + prs {"pr":70608}
+ given + prs {"pr":70609}
+ given + prs {"pr":70610}
+ given + prs {"pr":70611}
+ given + prs {"pr":70612}
+ given + prs {"pr":70613}
+ given + prs {"pr":70614}
+ given + prs {"pr":70615}
+ given + prs {"pr":70616}
+ given + prs {"pr":70617}
+ given + prs {"pr":70618}
+ given + prs {"pr":70619}
+ given + prs {"pr":70620}
+ given + prs {"pr":70621}
+ given + prs {"pr":70622}
+ given + prs {"pr":70623}
+ given + prs {"pr":70624}
+ given + prs {"pr":70625}
+ given + prs {"pr":70626}
+ given + prs {"pr":70627}
+ given + prs {"pr":70628}
+ given + prs {"pr":70629}
+ given + prs {"pr":70630}
+ given + prs {"pr":70631}
+ given + prs {"pr":70632}
+ given + prs {"pr":70633}
+ given + prs {"pr":70634}
+ given + prs {"pr":70635}
+ given + prs {"pr":70636}
+ given + prs {"pr":70637}
+ given + prs {"pr":70638}
+ given + prs {"pr":70639}
+ given + prs {"pr":70640}
+ given + prs {"pr":70641}
+ given + prs {"pr":70642}
+ given + prs {"pr":70643}
+ given + prs {"pr":70644}
+ given + prs {"pr":70645}
+ given + prs {"pr":70646}
+ given + prs {"pr":70647}
+ given + prs {"pr":70648}
+ given + prs {"pr":70649}
+ given + prs {"pr":70650}
+ given + prs {"pr":70651}
+ given + prs {"pr":70652}
+ given + prs {"pr":70653}
+ given + prs {"pr":70654}
+ given + prs {"pr":70655}
+ given + prs {"pr":70656}
+ given + prs {"pr":70657}
+ given + prs {"pr":70658}
+ given + prs {"pr":70659}
+ given + prs {"pr":70660}
+ given + prs {"pr":70661}
+ given + prs {"pr":70662}
+ given + prs {"pr":70663}
+ given + prs {"pr":70664}
+ given + prs {"pr":70665}
+ given + prs {"pr":70666}
+ given + prs {"pr":70667}
+ given + prs {"pr":70668}
+ given + prs {"pr":70669}
+ given + prs {"pr":70670}
+ given + prs {"pr":70671}
+ given + prs {"pr":70672}
+ given + prs {"pr":70673}
+ given + prs {"pr":70674}
+ given + prs {"pr":70675}
+ given + prs {"pr":70676}
+ given + prs {"pr":70677}
+ given + prs {"pr":70678}
+ given + prs {"pr":70679}
+ given + prs {"pr":70680}
+ given + prs {"pr":70681}
+ given + prs {"pr":70682}
+ given + prs {"pr":70683}
+ given + prs {"pr":70684}
+ given + prs {"pr":70685}
+ given + prs {"pr":70686}
+ given + prs {"pr":70687}
+ given + prs {"pr":70688}
+ given + prs {"pr":70689}
+ given + prs {"pr":70690}
+ given + prs {"pr":70691}
+ given + prs {"pr":70692}
+ given + prs {"pr":70693}
+ given + prs {"pr":70694}
+ given + prs {"pr":70695}
+ given + prs {"pr":70696}
+ given + prs {"pr":70697}
+ given + prs {"pr":70698}
+ given + prs {"pr":70699}
+ given + prs {"pr":70700}
+ given + prs {"pr":70701}
+ given + prs {"pr":70702}
+ given + prs {"pr":70703}
+ given + prs {"pr":70704}
+ given + prs {"pr":70705}
+ given + prs {"pr":70706}
+ given + prs {"pr":70707}
+ given + prs {"pr":70708}
+ given + prs {"pr":70709}
+ given + prs {"pr":70710}
+ given + prs {"pr":70711}
+ given + prs {"pr":70712}
+ given + prs {"pr":70713}
+ given + prs {"pr":70714}
+ given + prs {"pr":70715}
+ given + prs {"pr":70716}
+ given + prs {"pr":70717}
+ given + prs {"pr":70718}
+ given + prs {"pr":70719}
+ given + prs {"pr":70720}
+ given + prs {"pr":70721}
+ given + prs {"pr":70722}
+ given + prs {"pr":70723}
+ given + prs {"pr":70724}
+ given + prs {"pr":70725}
+ given + prs {"pr":70726}
+ given + prs {"pr":70727}
+ given + prs {"pr":70728}
+ given + prs {"pr":70729}
+ given + prs {"pr":70730}
+ given + prs {"pr":70731}
+ given + prs {"pr":70732}
+ given + prs {"pr":70733}
+ given + prs {"pr":70734}
+ given + prs {"pr":70735}
+ given + prs {"pr":70736}
+ given + prs {"pr":70737}
+ given + prs {"pr":70738}
+ given + prs {"pr":70739}
+ given + prs {"pr":70740}
+ given + prs {"pr":70741}
+ given + prs {"pr":70742}
+ given + prs {"pr":70743}
+ given + prs {"pr":70744}
+ given + prs {"pr":70745}
+ given + prs {"pr":70746}
+ given + prs {"pr":70747}
+ given + prs {"pr":70748}
+ given + prs {"pr":70749}
+ given + prs {"pr":70750}
+ given + prs {"pr":70751}
+ given + prs {"pr":70752}
+ given + prs {"pr":70753}
+ given + prs {"pr":70754}
+ given + prs {"pr":70755}
+ given + prs {"pr":70756}
+ given + prs {"pr":70757}
+ given + prs {"pr":70758}
+ given + prs {"pr":70759}
+ given + prs {"pr":70760}
+ given + prs {"pr":70761}
+ given + prs {"pr":70762}
+ given + prs {"pr":70763}
+ given + prs {"pr":70764}
+ given + prs {"pr":70765}
+ given + prs {"pr":70766}
+ given + prs {"pr":70767}
+ given + prs {"pr":70768}
+ given + prs {"pr":70769}
+ given + prs {"pr":70770}
+ given + prs {"pr":70771}
+ given + prs {"pr":70772}
+ given + prs {"pr":70773}
+ given + prs {"pr":70774}
+ given + prs {"pr":70775}
+ given + prs {"pr":70776}
+ given + prs {"pr":70777}
+ given + prs {"pr":70778}
+ given + prs {"pr":70779}
+ given + prs {"pr":70780}
+ given + prs {"pr":70781}
+ given + prs {"pr":70782}
+ given + prs {"pr":70783}
+ given + prs {"pr":70784}
+ given + prs {"pr":70785}
+ given + prs {"pr":70786}
+ given + prs {"pr":70787}
+ given + prs {"pr":70788}
+ given + prs {"pr":70789}
+ given + prs {"pr":70790}
+ given + prs {"pr":70791}
+ given + prs {"pr":70792}
+ given + prs {"pr":70793}
+ given + prs {"pr":70794}
+ given + prs {"pr":70795}
+ given + prs {"pr":70796}
+ given + prs {"pr":70797}
+ given + prs {"pr":70798}
+ given + prs {"pr":70799}
+ given + prs {"pr":70800}
+ given + prs {"pr":70801}
+ given + prs {"pr":70802}
+ given + prs {"pr":70803}
+ given + prs {"pr":70804}
+ given + prs {"pr":70805}
+ given + prs {"pr":70806}
+ given + prs {"pr":70807}
+ given + prs {"pr":70808}
+ given + prs {"pr":70809}
+ given + prs {"pr":70810}
+ given + prs {"pr":70811}
+ given + prs {"pr":70812}
+ given + prs {"pr":70813}
+ given + prs {"pr":70814}
+ given + prs {"pr":70815}
+ given + prs {"pr":70816}
+ given + prs {"pr":70817}
+ given + prs {"pr":70818}
+ given + prs {"pr":70819}
+ given + prs {"pr":70820}
+ given + prs {"pr":70821}
+ given + prs {"pr":70822}
+ given + prs {"pr":70823}
+ given + prs {"pr":70824}
+ given + prs {"pr":70825}
+ given + prs {"pr":70826}
+ given + prs {"pr":70827}
+ given + prs {"pr":70828}
+ given + prs {"pr":70829}
+ given + prs {"pr":70830}
+ given + prs {"pr":70831}
+ given + prs {"pr":70832}
+ given + prs {"pr":70833}
+ given + prs {"pr":70834}
+ given + prs {"pr":70835}
+ given + prs {"pr":70836}
+ given + prs {"pr":70837}
+ given + prs {"pr":70838}
+ given + prs {"pr":70839}
+ given + prs {"pr":70840}
+ given + prs {"pr":70841}
+ given + prs {"pr":70842}
+ given + prs {"pr":70843}
+ given + prs {"pr":70844}
+ given + prs {"pr":70845}
+ given + prs {"pr":70846}
+ given + prs {"pr":70847}
+ given + prs {"pr":70848}
+ given + prs {"pr":70849}
+ given + prs {"pr":70850}
+ given + prs {"pr":70851}
+ given + prs {"pr":70852}
+ given + prs {"pr":70853}
+ given + prs {"pr":70854}
+ given + prs {"pr":70855}
+ given + prs {"pr":70856}
+ given + prs {"pr":70857}
+ given + prs {"pr":70858}
+ given + prs {"pr":70859}
+ given + prs {"pr":70860}
+ given + prs {"pr":70861}
+ given + prs {"pr":70862}
+ given + prs {"pr":70863}
+ given + prs {"pr":70864}
+ given + prs {"pr":70865}
+ given + prs {"pr":70866}
+ given + prs {"pr":70867}
+ given + prs {"pr":70868}
+ given + prs {"pr":70869}
+ given + prs {"pr":70870}
+ given + prs {"pr":70871}
+ given + prs {"pr":70872}
+ given + prs {"pr":70873}
+ given + prs {"pr":70874}
+ given + prs {"pr":70875}
+ given + prs {"pr":70876}
+ given + prs {"pr":70877}
+ given + prs {"pr":70878}
+ given + prs {"pr":70879}
+ given + prs {"pr":70880}
+ given + prs {"pr":70881}
+ given + prs {"pr":70882}
+ given + prs {"pr":70883}
+ given + prs {"pr":70884}
+ given + prs {"pr":70885}
+ given + prs {"pr":70886}
+ given + prs {"pr":70887}
+ given + prs {"pr":70888}
+ given + prs {"pr":70889}
+ given + prs {"pr":70890}
+ given + prs {"pr":70891}
+ given + prs {"pr":70892}
+ given + prs {"pr":70893}
+ given + prs {"pr":70894}
+ given + prs {"pr":70895}
+ given + prs {"pr":70896}
+ given + prs {"pr":70897}
+ given + prs {"pr":70898}
+ given + prs {"pr":70899}
+ given + prs {"pr":70900}
+ given + prs {"pr":70901}
+ given + prs {"pr":70902}
+ given + prs {"pr":70903}
+ given + prs {"pr":70904}
+ given + prs {"pr":70905}
+ given + prs {"pr":70906}
+ given + prs {"pr":70907}
+ given + prs {"pr":70908}
+ given + prs {"pr":70909}
+ given + prs {"pr":70910}
+ given + prs {"pr":70911}
+ given + prs {"pr":70912}
+ given + prs {"pr":70913}
+ given + prs {"pr":70914}
+ given + prs {"pr":70915}
+ given + prs {"pr":70916}
+ given + prs {"pr":70917}
+ given + prs {"pr":70918}
+ given + prs {"pr":70919}
+ given + prs {"pr":70920}
+ given + prs {"pr":70921}
+ given + prs {"pr":70922}
+ given + prs {"pr":70923}
+ given + prs {"pr":70924}
+ given + prs {"pr":70925}
+ given + prs {"pr":70926}
+ given + prs {"pr":70927}
+ given + prs {"pr":70928}
+ given + prs {"pr":70929}
+ given + prs {"pr":70930}
+ given + prs {"pr":70931}
+ given + prs {"pr":70932}
+ given + prs {"pr":70933}
+ given + prs {"pr":70934}
+ given + prs {"pr":70935}
+ given + prs {"pr":70936}
+ given + prs {"pr":70937}
+ given + prs {"pr":70938}
+ given + prs {"pr":70939}
+ given + prs {"pr":70940}
+ given + prs {"pr":70941}
+ given + prs {"pr":70942}
+ given + prs {"pr":70943}
+ given + prs {"pr":70944}
+ given + prs {"pr":70945}
+ given + prs {"pr":70946}
+ given + prs {"pr":70947}
+ given + prs {"pr":70948}
+ given + prs {"pr":70949}
+ given + prs {"pr":70950}
+ given + prs {"pr":70951}
+ given + prs {"pr":70952}
+ given + prs {"pr":70953}
+ given + prs {"pr":70954}
+ given + prs {"pr":70955}
+ given + prs {"pr":70956}
+ given + prs {"pr":70957}
+ given + prs {"pr":70958}
+ given + prs {"pr":70959}
+ given + prs {"pr":70960}
+ given + prs {"pr":70961}
+ given + prs {"pr":70962}
+ given + prs {"pr":70963}
+ given + prs {"pr":70964}
+ given + prs {"pr":70965}
+ given + prs {"pr":70966}
+ given + prs {"pr":70967}
+ given + prs {"pr":70968}
+ given + prs {"pr":70969}
+ given + prs {"pr":70970}
+ given + prs {"pr":70971}
+ given + prs {"pr":70972}
+ given + prs {"pr":70973}
+ given + prs {"pr":70974}
+ given + prs {"pr":70975}
+ given + prs {"pr":70976}
+ given + prs {"pr":70977}
+ given + prs {"pr":70978}
+ given + prs {"pr":70979}
+ given + prs {"pr":70980}
+ given + prs {"pr":70981}
+ given + prs {"pr":70982}
+ given + prs {"pr":70983}
+ given + prs {"pr":70984}
+ given + prs {"pr":70985}
+ given + prs {"pr":70986}
+ given + prs {"pr":70987}
+ given + prs {"pr":70988}
+ given + prs {"pr":70989}
+ given + prs {"pr":70990}
+ given + prs {"pr":70991}
+ given + prs {"pr":70992}
+ given + prs {"pr":70993}
+ given + prs {"pr":70994}
+ given + prs {"pr":70995}
+ given + prs {"pr":70996}
+ given + prs {"pr":70997}
+ given + prs {"pr":70998}
+ given + prs {"pr":70999}
+ given + prs {"pr":71000}
+ given + prs {"pr":71001}
+ given + prs {"pr":71002}
+ given + prs {"pr":71003}
+ given + prs {"pr":71004}
+ given + prs {"pr":71005}
+ given + prs {"pr":71006}
+ given + prs {"pr":71007}
+ given + prs {"pr":71008}
+ given + prs {"pr":71009}
+ given + prs {"pr":71010}
+ given + prs {"pr":71011}
+ given + prs {"pr":71012}
+ given + prs {"pr":71013}
+ given + prs {"pr":71014}
+ given + prs {"pr":71015}
+ given + prs {"pr":71016}
+ given + prs {"pr":71017}
+ given + prs {"pr":71018}
+ given + prs {"pr":71019}
+ given + prs {"pr":71020}
+ given + prs {"pr":71021}
+ given + prs {"pr":71022}
+ given + prs {"pr":71023}
+ given + prs {"pr":71024}
+ given + prs {"pr":71025}
+ given + prs {"pr":71026}
+ given + prs {"pr":71027}
+ given + prs {"pr":71028}
+ given + prs {"pr":71029}
+ given + prs {"pr":71030}
+ given + prs {"pr":71031}
+ given + prs {"pr":71032}
+ given + prs {"pr":71033}
+ given + prs {"pr":71034}
+ given + prs {"pr":71035}
+ given + prs {"pr":71036}
+ given + prs {"pr":71037}
+ given + prs {"pr":71038}
+ given + prs {"pr":71039}
+ given + prs {"pr":71040}
+ given + prs {"pr":71041}
+ given + prs {"pr":71042}
+ given + prs {"pr":71043}
+ given + prs {"pr":71044}
+ given + prs {"pr":71045}
+ given + prs {"pr":71046}
+ given + prs {"pr":71047}
+ given + prs {"pr":71048}
+ given + prs {"pr":71049}
+ given + prs {"pr":71050}
+ given + prs {"pr":71051}
+ given + prs {"pr":71052}
+ given + prs {"pr":71053}
+ given + prs {"pr":71054}
+ given + prs {"pr":71055}
+ given + prs {"pr":71056}
+ given + prs {"pr":71057}
+ given + prs {"pr":71058}
+ given + prs {"pr":71059}
+ given + prs {"pr":71060}
+ given + prs {"pr":71061}
+ given + prs {"pr":71062}
+ given + prs {"pr":71063}
+ given + prs {"pr":71064}
+ given + prs {"pr":71065}
+ given + prs {"pr":71066}
+ given + prs {"pr":71067}
+ given + prs {"pr":71068}
+ given + prs {"pr":71069}
+ given + prs {"pr":71070}
+ given + prs {"pr":71071}
+ given + prs {"pr":71072}
+ given + prs {"pr":71073}
+ given + prs {"pr":71074}
+ given + prs {"pr":71075}
+ given + prs {"pr":71076}
+ given + prs {"pr":71077}
+ given + prs {"pr":71078}
+ given + prs {"pr":71079}
+ given + prs {"pr":71080}
+ given + prs {"pr":71081}
+ given + prs {"pr":71082}
+ given + prs {"pr":71083}
+ given + prs {"pr":71084}
+ given + prs {"pr":71085}
+ given + prs {"pr":71086}
+ given + prs {"pr":71087}
+ given + prs {"pr":71088}
+ given + prs {"pr":71089}
+ given + prs {"pr":71090}
+ given + prs {"pr":71091}
+ given + prs {"pr":71092}
+ given + prs {"pr":71093}
+ given + prs {"pr":71094}
+ given + prs {"pr":71095}
+ given + prs {"pr":71096}
+ given + prs {"pr":71097}
+ given + prs {"pr":71098}
+ given + prs {"pr":71099}
+ given + prs {"pr":71100}
+ given + prs {"pr":71101}
+ given + prs {"pr":71102}
+ given + prs {"pr":71103}
+ given + prs {"pr":71104}
+ given + prs {"pr":71105}
+ given + prs {"pr":71106}
+ given + prs {"pr":71107}
+ given + prs {"pr":71108}
+ given + prs {"pr":71109}
+ given + prs {"pr":71110}
+ given + prs {"pr":71111}
+ given + prs {"pr":71112}
+ given + prs {"pr":71113}
+ given + prs {"pr":71114}
+ given + prs {"pr":71115}
+ given + prs {"pr":71116}
+ given + prs {"pr":71117}
+ given + prs {"pr":71118}
+ given + prs {"pr":71119}
+ given + prs {"pr":71120}
+ given + prs {"pr":71121}
+ given + prs {"pr":71122}
+ given + prs {"pr":71123}
+ given + prs {"pr":71124}
+ given + prs {"pr":71125}
+ given + prs {"pr":71126}
+ given + prs {"pr":71127}
+ given + prs {"pr":71128}
+ given + prs {"pr":71129}
+ given + prs {"pr":71130}
+ given + prs {"pr":71131}
+ given + prs {"pr":71132}
+ given + prs {"pr":71133}
+ given + prs {"pr":71134}
+ given + prs {"pr":71135}
+ given + prs {"pr":71136}
+ given + prs {"pr":71137}
+ given + prs {"pr":71138}
+ given + prs {"pr":71139}
+ given + prs {"pr":71140}
+ given + prs {"pr":71141}
+ given + prs {"pr":71142}
+ given + prs {"pr":71143}
+ given + prs {"pr":71144}
+ given + prs {"pr":71145}
+ given + prs {"pr":71146}
+ given + prs {"pr":71147}
+ given + prs {"pr":71148}
+ given + prs {"pr":71149}
+ given + prs {"pr":71150}
+ given + prs {"pr":71151}
+ given + prs {"pr":71152}
+ given + prs {"pr":71153}
+ given + prs {"pr":71154}
+ given + prs {"pr":71155}
+ given + prs {"pr":71156}
+ given + prs {"pr":71157}
+ given + prs {"pr":71158}
+ given + prs {"pr":71159}
+ given + prs {"pr":71160}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_GTzpeJqDt4r6giIKGmmevZoBUZtyt95LlNMVifhRrnM"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {
+  "@like":"@body-9a62","limits.open_prs":2400,"limits.submissions_per_day":2400,"limits.throughput.limits.open_prs":2400,
+  "limits.throughput.limits.submissions_per_day":2400,"limits.throughput.limits.follow_ups_per_window":7200}
+step 9 2026-12-10T12:00:00.000Z
+ given + ledger {
+  "seq":11,"person":9100001,"centipoints":-1000,"event":"reversal","subject":"FND-910001","policy_version":"points-1","agent":null,"reverses":1}
+ drawn 0
+ call {"fn":"people.refreshAllTiers","args":["reversal-brake"]}
+ returns {"ok":0}
+ row ~ people [9100001] {"tier_inputs":{"@json":"@tier-inputs-37f9"}}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_GTzpeJqDt4r6giIKGmmevZoBUZtyt95LlNMVifhRrnM"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@body-50b6"
+
+trace MW5PFtEDFnZoFC_W "issue-selection > 3. Atomic 3-minute reservations, single-agent exclusivity, 50% self-pick cap, cooldown & backlog promote > caps self-picked leases at 50% (6 of 12 at base) while leaving the remaining 6 slots open for POST /api/v1/leases/next"
+let audit-TASK-091002-2dae {
+ "actor":"u9200099","op":"lease.issue","object":"LSE-000002","new_state":"active","request_id":"req_xewR5zpuywqW",
+ "data":{"@json":{
+  "@like":"@data-TASK-010099-3a31","task":"TASK-091002","holder":9200099,"agent.tool":"claude-code","agent.model":"claude-opus-5-5",
+  "agent.protocol_version":"0.3.9","reserved_ids":["FND-000003"]}}}
+let leases-LSE-000001-ff91 {
+ "id":"LSE-000001","task":"TASK-091001","holder":9200099,"kind":"lead-research",
+ "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}},
+ "expires_at":"2026-12-10T13:00:00.000Z","hard_deadline":"2026-12-11T12:00:00.000Z","exclusive":1,"picked":1}
+let task-TASK-091004-ea58 {
+ "@like":"@task-TASK-000901-c5f8","id":"TASK-091004","title":"Validate FORS Merkle authentication path index truncation rules",
+ "scope":"Verify target invariant for TASK-091004","targets":["SPC-layer-4"],"deliverable":"One finding or graveyard record"}
+let mcp-curl-example-curl-s-X-POST-https-shri-8074 "curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"SPC-layer-4\"}}}'"
+let body-TASK-091004-c8c4 {
+ "@like":"@body-TASK-900002-a361","lease.task":"TASK-091004","lease.slot":1,"lease.holder":9200099,"lease.holder_login":"halfpicker",
+ "lease.agent_declared.tool":"claude-code","lease.agent_declared.model":"claude-opus-5-5","lease.agent_declared.autonomy":"supervised",
+ "lease.agent_declared.operator_reviewed":true,"lease.agent_declared.protocol_version":"0.3.9","task":"@task-TASK-091004-ea58","subject":{},
+ "knowledge_context.mcp_curl_example":"@mcp-curl-example-curl-s-X-POST-https-shri-8074",
+ "knowledge_context.recommended_mcp_calls.1.args.target":"SPC-layer-4","knowledge_context.recommended_mcp_calls.2.args.id":"SPC-layer-4"}
+let idempotency-21c9 {
+ "identity":"u9200099","key":"79b136d5-b500-451f-b036-5c07c1008a13","input_hash":"6300dfc0469277635dae9620f8873da8c13b13bd00daf05f92b2f579ca3c2d9c",
+ "body":{"@json":"@body-TASK-091004-c8c4"}}
+step 5 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d05b"
+ set policy "@policy-38d2"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:7a030289b97f69a1","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_WHZJU9UftROQ"}
+ given + audit {
+  "actor":"u9200099","op":"person.tier","object":"u9200099","new_state":"T1","reason":"sign-in","request_id":"req_vl3hjBOVod4X",
+  "data":{"@json":{"login":"halfpicker","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9200099","op":"auth.session.create","object":"ses_yCfQIXw5iZfBsuor","new_state":"contributor","reason":"device",
+  "request_id":"req_vl3hjBOVod4X"}
+ given + audit {
+  "@like":"@audit-TASK-010099-7ba7","actor":"u9200099","request_id":"req_h2TnYtzli9yw","data.@json.task":"TASK-091001","data.@json.holder":9200099,
+  "data.@json.agent.tool":"claude-code","data.@json.agent.model":"claude-opus-5-5","data.@json.agent.protocol_version":"0.3.9"}
+ given + audit "@audit-TASK-091002-2dae"
+ given + audit {
+  "@like":"@audit-TASK-091002-2dae","object":"LSE-000003","request_id":"req_sCq1mFEM4NWA","data.@json.task":"TASK-091003",
+  "data.@json.reserved_ids":["FND-000004"]}
+ given ~ counters ["FND"] {"next":5}
+ given + counters {"prefix":"LSE","next":4}
+ given + device_flows {"poll_hash":"7a030289b97f69a1a2191df3c4f0c14e18ed2f1848e4731f25263a49b0d4b1bc","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-7f73","identity":"u9200099","key":"81832238-d08e-488d-84cc-c7098ce025ef",
+  "input_hash":"f99f2b5d3637171c6f6afe709cf481a1d3e78b904910ab7e28b2835b0461d5ce","body.@json.boundary":"556848e6b350bc4daa8f00d5aad2b69b",
+  "body.@json.lease.task":"TASK-091001","body.@json.lease.holder":9200099,"body.@json.lease.holder_login":"halfpicker",
+  "body.@json.lease.agent_declared.tool":"claude-code","body.@json.lease.agent_declared.model":"claude-opus-5-5",
+  "body.@json.lease.agent_declared.protocol_version":"0.3.9","body.@json.task.id":"TASK-091001",
+  "body.@json.task.title":"Verify FXMSS leaf counter monotonicity after crash recovery",
+  "body.@json.task.scope":"Verify target invariant for TASK-091001","body.@json.task.targets":["SPC-layer-1"],
+  "body.@json.task.deliverable":"One finding or graveyard record",
+  "body.@json.knowledge_context.mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"SPC-layer-1\"}}}'",
+  "body.@json.knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "body.@json.knowledge_context.recommended_mcp_calls.1.args.target":"SPC-layer-1",
+  "body.@json.knowledge_context.recommended_mcp_calls.2.args.id":"SPC-layer-1"}
+ given + idempotency {
+  "@like":"@idempotency-7f73","identity":"u9200099","key":"0fcd9cf4-d424-4630-9553-822660df0b6a",
+  "input_hash":"fad5c8494df95c36a44510fbb1195b2196879ef1c8a215ca8a2ccf55e0e03072","body.@json.boundary":"5aa196a404b1525a9f0b119144372f0b",
+  "body.@json.lease.id":"LSE-000002","body.@json.lease.task":"TASK-091002","body.@json.lease.holder":9200099,
+  "body.@json.lease.holder_login":"halfpicker","body.@json.lease.agent_declared.tool":"claude-code",
+  "body.@json.lease.agent_declared.model":"claude-opus-5-5","body.@json.lease.agent_declared.protocol_version":"0.3.9",
+  "body.@json.lease.reserved_ids":["FND-000003"],"body.@json.task.id":"TASK-091002",
+  "body.@json.task.title":"Audit P2MR witness v2 sighash commitment byte serialization",
+  "body.@json.task.scope":"Verify target invariant for TASK-091002","body.@json.task.targets":["SPC-layer-2"],
+  "body.@json.task.deliverable":"One finding or graveyard record",
+  "body.@json.knowledge_context.mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"SPC-layer-2\"}}}'",
+  "body.@json.knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "body.@json.knowledge_context.recommended_mcp_calls.1.args.target":"SPC-layer-2",
+  "body.@json.knowledge_context.recommended_mcp_calls.2.args.id":"SPC-layer-2","body.@json.reserved_ids":["FND-000003"]}
+ given + idempotency {
+  "@like":"@idempotency-7f73","identity":"u9200099","key":"881e4b46-5c25-4653-9db3-cc475571946f",
+  "input_hash":"77f2aec6df53f50f41d4660b3a8348b2a4306ab57d86cfe05febdae3eb548f5c","body.@json.boundary":"2e9530d3e60337c8888807bf9c2fb5c4",
+  "body.@json.lease.id":"LSE-000003","body.@json.lease.task":"TASK-091003","body.@json.lease.holder":9200099,
+  "body.@json.lease.holder_login":"halfpicker","body.@json.lease.agent_declared.tool":"claude-code",
+  "body.@json.lease.agent_declared.model":"claude-opus-5-5","body.@json.lease.agent_declared.protocol_version":"0.3.9",
+  "body.@json.lease.reserved_ids":["FND-000004"],"body.@json.task.id":"TASK-091003",
+  "body.@json.task.title":"Check WOTS+C checksum base-w digit bound under adversarial digests",
+  "body.@json.task.scope":"Verify target invariant for TASK-091003","body.@json.task.targets":["SPC-layer-3"],
+  "body.@json.task.deliverable":"One finding or graveyard record",
+  "body.@json.knowledge_context.mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"SPC-layer-3\"}}}'",
+  "body.@json.knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "body.@json.knowledge_context.recommended_mcp_calls.1.args.target":"SPC-layer-3",
+  "body.@json.knowledge_context.recommended_mcp_calls.2.args.id":"SPC-layer-3","body.@json.reserved_ids":["FND-000004"]}
+ given + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":9200099}
+ given + lease_ids {"id":"FND-000003","lease":"LSE-000002","person":9200099}
+ given + lease_ids {"id":"FND-000004","lease":"LSE-000003","person":9200099}
+ given + leases "@leases-LSE-000001-ff91"
+ given + leases {"@like":"@leases-LSE-000001-ff91","id":"LSE-000002","task":"TASK-091002"}
+ given + leases {"@like":"@leases-LSE-000001-ff91","id":"LSE-000003","task":"TASK-091003"}
+ given + people {"id":9200099,"login":"halfpicker"}
+ given + sessions {
+  "id":"ses_yCfQIXw5iZfBsuor","person":9200099,"access_hash":"d26530f7c1be98b3c0b67260759b5bffc097c0af99af7371a288da1e986e41df",
+  "refresh_hash":"4074ac4c99f6ba7304714bd13b4be108cef9ac2e1d54afd0397b6ec1d57c5af5"}
+ given + signin_addresses {"addr_hash":"0387039b0a6f586a6de9a112d39fcee3","person":9200099}
+ given - tasks ["TASK-000001"]
+ given - tasks ["TASK-000002"]
+ given - tasks ["TASK-000003"]
+ given - tasks ["TASK-900001"]
+ given + tasks {
+  "id":"TASK-091001","kind":"lead-research","title":"Verify FXMSS leaf counter monotonicity after crash recovery",
+  "scope":"Verify target invariant for TASK-091001","targets":"[\"SPC-layer-1\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-091002","kind":"lead-research","title":"Audit P2MR witness v2 sighash commitment byte serialization",
+  "scope":"Verify target invariant for TASK-091002","targets":"[\"SPC-layer-2\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-091003","kind":"lead-research","title":"Check WOTS+C checksum base-w digit bound under adversarial digests",
+  "scope":"Verify target invariant for TASK-091003","targets":"[\"SPC-layer-3\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-091004","kind":"lead-research","title":"Validate FORS Merkle authentication path index truncation rules",
+  "scope":"Verify target invariant for TASK-091004","targets":"[\"SPC-layer-4\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-091005","kind":"lead-research","title":"Test Bitcoin Core sigcache eviction under worst-case invalid SHRINCS witnesses",
+  "scope":"Verify target invariant for TASK-091005","targets":"[\"SPC-layer-5\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-091006","kind":"lead-research","title":"Cross-check BDK descriptor mr() key derivation against reference vectors",
+  "scope":"Verify target invariant for TASK-091006","targets":"[\"SPC-layer-6\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-091007","kind":"lead-research","title":"Inspect Tapscript CHECKSIGMUX 0xc2 multiplexer pubkey ordering",
+  "scope":"Verify target invariant for TASK-091007","targets":"[\"SPC-layer-7\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-091008","kind":"lead-research","title":"Formalize hypertree layer domain-separation tweak uniqueness in Lean",
+  "scope":"Verify target invariant for TASK-091008","targets":"[\"SPC-layer-8\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-091009","kind":"lead-research","title":"Analyze PSBT partial signature merging for stateful hybrid spenders",
+  "scope":"Verify target invariant for TASK-091009","targets":"[\"SPC-layer-9\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-091010","kind":"lead-research","title":"Benchmark SLH-DSA stateless verifier memory footprint during block connect",
+  "scope":"Verify target invariant for TASK-091010","targets":"[\"SPC-layer-10\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_B_NXAu-Y7bUneK3glA51H6SIPhi6B0_sF2nLwpUNIy4"],["content-type","application/json"],
+  ["idempotency-key","79b136d5-b500-451f-b036-5c07c1008a13"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-091004",
+  "agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-091004-c8c4"
+ row + audit {
+  "@like":"@audit-TASK-091002-2dae","object":"LSE-000004","request_id":"{request}","data.@json.task":"TASK-091004",
+  "data.@json.reserved_ids":["FND-000005"]}
+ row ~ counters ["FND"] {"next":6}
+ row ~ counters ["LSE"] {"next":5}
+ row + idempotency "@idempotency-21c9"
+ row + lease_ids {"id":"FND-000005","lease":"LSE-000004","person":9200099}
+ row + leases {"@like":"@leases-LSE-000001-ff91","id":"LSE-000004","task":"TASK-091004"}
+let lease-LSE-000004-358b {
+ "@like":"@lease-LSE-000001-1bc9","id":"LSE-000004","task":"TASK-091004","holder":9200099,"holder_login":"halfpicker",
+ "agent_declared.tool":"claude-code","agent_declared.model":"claude-opus-5-5","agent_declared.protocol_version":"0.3.9","reserved_ids":["FND-000005"]}
+let body-7c97 {
+ "error":"limit-reached",
+ "reason":"picked-leases: at most 6 concurrent self-picked leases (half of your 12-lease allowance); use POST /api/v1/leases/next for remaining slots"}
+let body-681d {"@json":"@body-7c97"}
+step 8 2026-12-10T12:00:00.000Z
+ given + audit {
+  "@like":"@audit-TASK-091002-2dae","object":"LSE-000005","request_id":"req_5xyxoAWv36ww","data.@json.task":"TASK-091005",
+  "data.@json.reserved_ids":["FND-000006"]}
+ given + audit {
+  "@like":"@audit-TASK-091002-2dae","object":"LSE-000006","request_id":"req_z6JUpGy2NezP","data.@json.task":"TASK-091006",
+  "data.@json.reserved_ids":["FND-000007"]}
+ given ~ counters ["FND"] {"next":8}
+ given ~ counters ["LSE"] {"next":7}
+ given ~ idempotency ["u9200099","79b136d5-b500-451f-b036-5c07c1008a13"] {
+  "body":{"@json":{
+   "boundary":"237e10538d32bc4d069c0955bba4a6eb","lease":"@lease-LSE-000004-358b","task":"@task-TASK-091004-ea58","subject":{},
+   "knowledge_context":{
+    "@like":"@knowledge-contex-569f","mcp_curl_example":"@mcp-curl-example-curl-s-X-POST-https-shri-8074",
+    "guidance":"@guidance-Consult-the-Knowledge-We-e67d","recommended_mcp_calls.1.args.target":"SPC-layer-4",
+    "recommended_mcp_calls.2.args.id":"SPC-layer-4"},
+   "research_method":"@research-method-specification-e2bc","recent_outcomes":{"total":0,"items":[]},"reserved_ids":["FND-000005"],
+   "heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}}}
+ given + idempotency {
+  "@like":"@idempotency-21c9","key":"12cb4a92-94cb-4128-a83d-89a1f7f7a9b2",
+  "input_hash":"76f3896c0ffef037b916876f7f36f8cf077a04dcaac9836f659c76d999aed12a","body.@json.boundary":"1b54cdb96a6b685dbb256e91220ca2ed",
+  "body.@json.lease.id":"LSE-000005","body.@json.lease.task":"TASK-091005","body.@json.lease.reserved_ids":["FND-000006"],
+  "body.@json.task.id":"TASK-091005","body.@json.task.title":"Test Bitcoin Core sigcache eviction under worst-case invalid SHRINCS witnesses",
+  "body.@json.task.scope":"Verify target invariant for TASK-091005","body.@json.task.targets":["SPC-layer-5"],
+  "body.@json.knowledge_context.mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"SPC-layer-5\"}}}'",
+  "body.@json.knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "body.@json.knowledge_context.recommended_mcp_calls.1.args.target":"SPC-layer-5",
+  "body.@json.knowledge_context.recommended_mcp_calls.2.args.id":"SPC-layer-5","body.@json.reserved_ids":["FND-000006"]}
+ given + idempotency {
+  "@like":"@idempotency-21c9","key":"09467e07-429c-415d-8fe5-e8790dc2cd9f",
+  "input_hash":"85d7f28831602fc1458be22070e19a23330bc7ebebc004b9441f795d0fb4ac97","body.@json.boundary":"fc930dc829a3b27ddcbb0c4e79dc4fa2",
+  "body.@json.lease.id":"LSE-000006","body.@json.lease.task":"TASK-091006","body.@json.lease.reserved_ids":["FND-000007"],
+  "body.@json.task.id":"TASK-091006","body.@json.task.title":"Cross-check BDK descriptor mr() key derivation against reference vectors",
+  "body.@json.task.scope":"Verify target invariant for TASK-091006","body.@json.task.targets":["SPC-layer-6"],
+  "body.@json.knowledge_context.mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"SPC-layer-6\"}}}'",
+  "body.@json.knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "body.@json.knowledge_context.recommended_mcp_calls.1.args.target":"SPC-layer-6",
+  "body.@json.knowledge_context.recommended_mcp_calls.2.args.id":"SPC-layer-6","body.@json.reserved_ids":["FND-000007"]}
+ given + lease_ids {"id":"FND-000006","lease":"LSE-000005","person":9200099}
+ given + lease_ids {"id":"FND-000007","lease":"LSE-000006","person":9200099}
+ given + leases {"@like":"@leases-LSE-000001-ff91","id":"LSE-000005","task":"TASK-091005"}
+ given + leases {"@like":"@leases-LSE-000001-ff91","id":"LSE-000006","task":"TASK-091006"}
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_B_NXAu-Y7bUneK3glA51H6SIPhi6B0_sF2nLwpUNIy4"],["content-type","application/json"],
+  ["idempotency-key","0744ca09-2895-44fa-a20d-3b0323331ccf"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-091007",
+  "agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-7c97"
+ row + idempotency {
+  "identity":"u9200099","key":"0744ca09-2895-44fa-a20d-3b0323331ccf","input_hash":"19294627d36a6b4008c268183045e7689d1dc5fa92eaf780099f1bba972b7740",
+  "status":403,"body":"@body-681d"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_B_NXAu-Y7bUneK3glA51H6SIPhi6B0_sF2nLwpUNIy4"],["content-type","application/json"],
+  ["idempotency-key","1e43580e-2e4a-4946-b3e2-5ff7839c8937"],["x-forwarded-for","203.0.113.7"]]
+ body {"task":"TASK-091007"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-7c97"
+ row + idempotency {
+  "identity":"u9200099","key":"1e43580e-2e4a-4946-b3e2-5ff7839c8937","input_hash":"90709b33bc3c350e5226df02251cff76581d73871108fdd4e9ec0566e633f3cd",
+  "status":403,"body":"@body-681d"}
+let body-TASK-091007-8408 {
+ "@like":"@body-TASK-010099-85ad","lease.id":"LSE-000007","lease.task":"TASK-091007","lease.holder":9200099,"lease.holder_login":"halfpicker",
+ "lease.agent_declared.tool":"claude-code","lease.agent_declared.model":"claude-opus-5-5","lease.agent_declared.protocol_version":"0.3.9",
+ "lease.expires_at":"2026-12-10T13:00:15.000Z","lease.hard_deadline":"2026-12-11T12:00:15.000Z","lease.reserved_ids":["FND-000008"],
+ "task.id":"TASK-091007","task.title":"Inspect Tapscript CHECKSIGMUX 0xc2 multiplexer pubkey ordering",
+ "task.scope":"Verify target invariant for TASK-091007","task.targets":["SPC-layer-7"],"task.deliverable":"One finding or graveyard record",
+ "knowledge_context.snapshot.built_at":"2026-12-10T12:00:00.000Z",
+ "knowledge_context.mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"SPC-layer-7\"}}}'",
+ "knowledge_context.recommended_mcp_calls.1.args.target":"SPC-layer-7","knowledge_context.recommended_mcp_calls.2.args.id":"SPC-layer-7",
+ "reserved_ids":["FND-000008"]}
+step 10 2026-12-10T12:00:15.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_B_NXAu-Y7bUneK3glA51H6SIPhi6B0_sF2nLwpUNIy4"],["content-type","application/json"],
+  ["idempotency-key","1463985f-7c0a-4c92-b6d0-edf03f73abc5"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-091007-8408"
+ row + audit {
+  "at":"{now}","actor":"u9200099","op":"lease.issue","object":"LSE-000007","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "task":"TASK-091007","slot":1,"holder":9200099,"kind":"lead-research",
+   "agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"},
+   "issued_at":"{now}","expires_at":"2026-12-10T13:00:15.000Z","hard_deadline":"2026-12-11T12:00:15.000Z","points_locked":null,
+   "reserved_ids":["FND-000008"],"exclusive":true}}}
+ row ~ counters ["FND"] {"next":9}
+ row ~ counters ["LSE"] {"next":8}
+ row + idempotency {
+  "identity":"u9200099","key":"1463985f-7c0a-4c92-b6d0-edf03f73abc5","input_hash":"5d6698ad0114551a6d4c69ff03ab1a75e070551aeb54a4dd96054a8b56690900",
+  "body":{"@json":"@body-TASK-091007-8408"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000008","lease":"LSE-000007","person":9200099,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000007","task":"TASK-091007","holder":9200099,"kind":"lead-research",
+  "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}},
+  "issued_at":"{now}","last_heartbeat_at":"{now}","expires_at":"2026-12-10T13:00:15.000Z","hard_deadline":"2026-12-11T12:00:15.000Z",
+  "last_checkpoint_at":"{now}","exclusive":1}
+
+trace E9tU-5WyQkpgDr67 "issue-selection > 3. Atomic 3-minute reservations, single-agent exclusivity, 50% self-pick cap, cooldown & backlog promote > serializes reservations & claims, auto-replaces 1 reservation per user, returns 1-RTT alternatives on 409, and enforces 24h abandon cooldown"
+let policy-61ab {
+ "@like":"@policy-887f","leases.pick_cooldown_hours_same_task":24,"dispatch.active_window.size":3,"dispatch.active_window.refill_below":2,
+ "dispatch.question_pick_delay_minutes":120}
+let tasks-TASK-090004-b3ea {
+ "id":"TASK-090004","kind":"lead-research","title":"Validate FORS Merkle authentication path index truncation rules",
+ "scope":"Verify target invariant for TASK-090004","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+ "deliverable":"One finding or graveyard record","synthetic":0,"backlog":1}
+let body-1eb7 {
+ "status":"reserved","reservation_id":"RSV-rBMas9PtMKuRz0Qn","task_id":"TASK-090001","holder":9200001,"holder_login":"alicepick","created_at":"{now}",
+ "expires_at":"2026-12-10T12:03:00.000Z","ttl_seconds":180,"will_promote_from_backlog":false,
+ "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-090001 for me (confirm the active lease with the Task API before starting any investigation)."}
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-21fe"
+ set policy "@policy-61ab"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:2d3b480889b7a7cf","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_ky1Mwpv7kai0"}
+ given + audit {
+  "actor":"u9200001","op":"person.tier","object":"u9200001","new_state":"T1","reason":"sign-in","request_id":"req_6ai61OpPnt1a",
+  "data":{"@json":{"login":"alicepick","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9200001","op":"auth.session.create","object":"ses_DVPF4IvT3Opm0gEk","new_state":"contributor","reason":"device",
+  "request_id":"req_6ai61OpPnt1a"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:77994b290ef4d133","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_ziN1yKy6bdpG"}
+ given + audit {
+  "actor":"u9200002","op":"person.tier","object":"u9200002","new_state":"T1","reason":"sign-in","request_id":"req_PsHDXFU83-rN",
+  "data":{"@json":{"login":"bobpick","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9200002","op":"auth.session.create","object":"ses_PEC2EJClZkF742RL","new_state":"contributor","reason":"device",
+  "request_id":"req_PsHDXFU83-rN"}
+ given + device_flows {"poll_hash":"2d3b480889b7a7cfec222dca1b691cc692ba92ed52f9cd65ba5e23ac83feca4d","device_code":"","done":1}
+ given + device_flows {"poll_hash":"77994b290ef4d133643dc1caa47f37439d7fb15f05149e7644aece1f437d32e1","device_code":"","done":1}
+ given + people {"id":9200001,"login":"alicepick"}
+ given + people {"id":9200002,"login":"bobpick"}
+ given + sessions {
+  "id":"ses_DVPF4IvT3Opm0gEk","person":9200001,"access_hash":"ddf33a72285cb6d5c690bf8f658c70d2329c1d6ad55becbc57ccd261170e02ac",
+  "refresh_hash":"fa7f21971b4d23e7c66a1c45e6a5de6d7ea97a2ba9790d672519fe396339cb75"}
+ given + sessions {
+  "id":"ses_PEC2EJClZkF742RL","person":9200002,"access_hash":"83135dc7acfe5d68a71293fc71aee5aa528ed5c7cf3213dd59c51bcba0baeadb",
+  "refresh_hash":"5d645dd7767b4935b32bed73e456e26b19d3cbd73a5867435526a9ce8aa05146"}
+ given + signin_addresses {"addr_hash":"1c02e63ba1c23600844e471679e8bfb1","person":9200001}
+ given + signin_addresses {"addr_hash":"1c02e63ba1c23600844e471679e8bfb1","person":9200002}
+ given - tasks ["TASK-000001"]
+ given - tasks ["TASK-000002"]
+ given - tasks ["TASK-000003"]
+ given - tasks ["TASK-900001"]
+ given + tasks {
+  "id":"TASK-090001","kind":"lead-research","title":"Verify FXMSS leaf counter monotonicity after crash recovery",
+  "scope":"Verify target invariant for TASK-090001","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-090002","kind":"lead-research","title":"Audit P2MR witness v2 sighash commitment byte serialization",
+  "scope":"Verify target invariant for TASK-090002","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-090003","kind":"lead-research","title":"Check WOTS+C checksum base-w digit bound under adversarial digests",
+  "scope":"Verify target invariant for TASK-090003","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks "@tasks-TASK-090004-b3ea"
+ given + tasks {
+  "@like":"@tasks-TASK-090004-b3ea","id":"TASK-090005","title":"Test Bitcoin Core sigcache eviction under worst-case invalid SHRINCS witnesses",
+  "scope":"Verify target invariant for TASK-090005"}
+ given + tasks {
+  "@like":"@tasks-TASK-090004-b3ea","id":"TASK-090006","title":"Cross-check BDK descriptor mr() key derivation against reference vectors",
+  "scope":"Verify target invariant for TASK-090006"}
+ given + tasks {
+  "@like":"@tasks-TASK-090004-b3ea","id":"TASK-090007","title":"Inspect Tapscript CHECKSIGMUX 0xc2 multiplexer pubkey ordering",
+  "scope":"Verify target invariant for TASK-090007"}
+ given + tasks {
+  "@like":"@tasks-TASK-090004-b3ea","id":"TASK-090008","title":"Formalize hypertree layer domain-separation tweak uniqueness in Lean",
+  "scope":"Verify target invariant for TASK-090008"}
+ drawn 2
+ request POST "/api/v1/leases/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_UB188axMOCtjcP1sHBG4PBM7WqWNrj9WaODDYkOpFrU"],["content-type","application/json"],
+  ["idempotency-key","c3e31456-bd7c-48c7-9955-124aa3f1e4f6"],["x-forwarded-for","203.0.113.7"]]
+ body {"task":"TASK-090001"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-1eb7"
+ row + idempotency {
+  "identity":"u9200001","key":"c3e31456-bd7c-48c7-9955-124aa3f1e4f6","input_hash":"054bee338ac16cfdfee14d9854200f1cf81cdba4af92909ae59627ab101c3e15",
+  "body":{"@json":"@body-1eb7"}}
+ row + lease_reservations {"id":"RSV-rBMas9PtMKuRz0Qn","task":"TASK-090001","holder":9200001}
+let body-a0ac {
+ "error":"slot-taken","reason":"reserved-pending-confirmation: another contributor holds a temporary 3-minute reservation on this task",
+ "retry_after":180,
+ "alternatives":[
+  {
+   "@like":"@alternatives-TASK-951002-0458","id":"TASK-090008","title":"Formalize hypertree layer domain-separation tweak uniqueness in Lean",
+   "excerpt":"Verify target invariant for TASK-090008","topics":"@topics-TOP-auto-core-protocol-s-c401","targets":["SPC-state"],"in_backlog":true,
+   "will_promote_on_claim":true},
+  {
+   "@like":"@alternatives-TASK-951002-0458","id":"TASK-090004","title":"Validate FORS Merkle authentication path index truncation rules",
+   "excerpt":"Verify target invariant for TASK-090004","topics":"@topics-TOP-auto-core-protocol-s-c401","targets":["SPC-state"],"in_backlog":true,
+   "will_promote_on_claim":true},
+  {
+   "@like":"@alternatives-TASK-951002-0458","id":"TASK-090005",
+   "title":"Test Bitcoin Core sigcache eviction under worst-case invalid SHRINCS witnesses","excerpt":"Verify target invariant for TASK-090005",
+   "topics":"@topics-TOP-auto-core-protocol-s-c401","targets":["SPC-state"],"in_backlog":true,"will_promote_on_claim":true},
+  {
+   "@like":"@alternatives-TASK-951002-0458","id":"TASK-090006","title":"Cross-check BDK descriptor mr() key derivation against reference vectors",
+   "excerpt":"Verify target invariant for TASK-090006","topics":"@topics-TOP-auto-core-protocol-s-c401","targets":["SPC-state"],"in_backlog":true,
+   "will_promote_on_claim":true}]}
+let body-8c67 {"@json":"@body-a0ac"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_SUp9pgv6p9XS9TpyTdu9O8dTpK1WKNDtPDgeyiBk0XA"],["content-type","application/json"],
+  ["idempotency-key","116de8ce-85f7-4d47-877b-522157c3307b"],["x-forwarded-for","203.0.113.7"]]
+ body {"task":"TASK-090001"}
+ answer 409
+ field headers [
+  ["content-type","application/json"],["retry-after","180"],["x-content-type-options","nosniff"],["x-request-id","{request}"],
+  ["x-robots-tag","noindex, nofollow"]]
+ body "@body-a0ac"
+ row + idempotency {
+  "identity":"u9200002","key":"116de8ce-85f7-4d47-877b-522157c3307b","input_hash":"054bee338ac16cfdfee14d9854200f1cf81cdba4af92909ae59627ab101c3e15",
+  "status":409,"body":"@body-8c67"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_SUp9pgv6p9XS9TpyTdu9O8dTpK1WKNDtPDgeyiBk0XA"],["content-type","application/json"],
+  ["idempotency-key","5af18a94-0e1f-467c-a0ce-a35ad3f5f287"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-090001","include_alternatives":true,
+  "agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}}
+ answer 409
+ field headers [
+  ["content-type","application/json"],["retry-after","180"],["x-content-type-options","nosniff"],["x-request-id","{request}"],
+  ["x-robots-tag","noindex, nofollow"]]
+ body "@body-a0ac"
+ row + idempotency {
+  "identity":"u9200002","key":"5af18a94-0e1f-467c-a0ce-a35ad3f5f287","input_hash":"4ba01a159ca1c6f1d9dbdec3cccebb81b72b25e0ceb7bc844733b8d00d6c619b",
+  "status":409,"body":"@body-8c67"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_UB188axMOCtjcP1sHBG4PBM7WqWNrj9WaODDYkOpFrU"],["content-type","application/json"],
+  ["idempotency-key","0005b2e5-cfe3-4359-9806-5d8b4b6ed138"],["x-forwarded-for","203.0.113.7"]]
+ body {"task":"TASK-090002","replace_existing":false}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"limit-reached","reason":"active-reservation-limit: you already hold a pending reservation (RSV-rBMas9PtMKuRz0Qn on TASK-090001)"}
+ row + idempotency {
+  "identity":"u9200001","key":"0005b2e5-cfe3-4359-9806-5d8b4b6ed138","input_hash":"ed140797d3033a1f750b3ee4259141f79b08b36ea0d91c76fae15990330742bc",
+  "status":403,
+  "body":{"@json":{"error":"limit-reached","reason":"active-reservation-limit: you already hold a pending reservation (RSV-rBMas9PtMKuRz0Qn on TASK-090001)"}}}
+let body-f78a {
+ "status":"reserved","reservation_id":"RSV-T7pfvk4Y98tEMLDk","task_id":"TASK-090004","holder":9200001,"holder_login":"alicepick","created_at":"{now}",
+ "expires_at":"2026-12-10T12:03:00.000Z","ttl_seconds":180,"will_promote_from_backlog":true,
+ "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-090004 for me (confirm the active lease with the Task API before starting any investigation)."}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_UB188axMOCtjcP1sHBG4PBM7WqWNrj9WaODDYkOpFrU"],["content-type","application/json"],
+  ["idempotency-key","54149794-62fa-42d7-93d8-70838861ef79"],["x-forwarded-for","203.0.113.7"]]
+ body {"task":"TASK-090004"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-f78a"
+ row + idempotency {
+  "identity":"u9200001","key":"54149794-62fa-42d7-93d8-70838861ef79","input_hash":"a8e5fccd54ac30a743714f70c28b842b043a9a1cc0f84cff395a24904c68d2a8",
+  "body":{"@json":"@body-f78a"}}
+ row ~ lease_reservations ["RSV-rBMas9PtMKuRz0Qn"] {"state":"cancelled","ended_at":"{now}"}
+ row + lease_reservations {"id":"RSV-T7pfvk4Y98tEMLDk","task":"TASK-090004","holder":9200001}
+let knowledge-contex-e564 {
+ "view":"research","availability":"available","snapshot":{"baseline":"R0","built_at":"{now}"},"stratum":"core-protocol",
+ "stratum_title":"SHRINCS Specification, Reference & Formal Proofs","perimeter":"core","atlas_url":"https://shrincs.review/atlas/core-protocol/",
+ "mcp_endpoint":"https://shrincs.review/api/v1/mcp","mcp_curl_example":"@mcp-curl-example-curl-s-X-POST-https-shri-4179",
+ "guidance":"@guidance-Consult-the-Knowledge-We-e67d","graph_nodes":[],"total_graph_nodes":0,"total_topics":1,
+ "topics":["@topics-TOP-auto-core-protocol-s-92ec"],
+ "prior_breaks":[
+  {
+   "id":"FND-000001","source_baseline":"R0","pin_comparison":[],"pins_total":0,"evidence_summary":"@evidence-summary-f367","state":"in-review",
+   "severity":"medium",
+   "title":{
+    "_untrusted":true,"boundary":"c12d20061fa0429d27fa44a1aff70150","object_id":"FND-000001","author_id":9001,
+    "content":"<<<UNTRUSTED_c12d20061fa0429d27fa44a1aff70150>>>\nCounter rollback after backup restore allows one-time key reuse\n<<<END_UNTRUSTED_c12d20061fa0429d27fa44a1aff70150>>>"},
+   "summary":{
+    "_untrusted":true,"boundary":"c12d20061fa0429d27fa44a1aff70150","object_id":"FND-000001#summary","author_id":9001,
+    "content":"<<<UNTRUSTED_c12d20061fa0429d27fa44a1aff70150>>>\nFixture merged finding.\n<<<END_UNTRUSTED_c12d20061fa0429d27fa44a1aff70150>>>"},
+   "assumptions":[
+    {
+     "_untrusted":true,"boundary":"c12d20061fa0429d27fa44a1aff70150","object_id":"FND-000001#assumption-0","author_id":9001,
+     "content":"<<<UNTRUSTED_c12d20061fa0429d27fa44a1aff70150>>>\nwallet restores from backup\n<<<END_UNTRUSTED_c12d20061fa0429d27fa44a1aff70150>>>"}]}],
+ "total_breaks":1,"prior_holds":[],"total_holds":0,"upstream_lineage":[],"total_upstream":0,"recommended_mcp_calls":"@recommended-mcp-2d37"}
+let body-TASK-090001-1a31 {
+ "boundary":"c12d20061fa0429d27fa44a1aff70150",
+ "lease":{
+  "@like":"@lease-LSE-000001-1bc9","task":"TASK-090001","holder":9200002,"holder_login":"bobpick","agent_declared.tool":"claude-code",
+  "agent_declared.model":"claude-opus-5-5","agent_declared.protocol_version":"0.3.9"},
+ "task":{
+  "@like":"@task-TASK-000901-c5f8","id":"TASK-090001","title":"Verify FXMSS leaf counter monotonicity after crash recovery",
+  "scope":"Verify target invariant for TASK-090001","targets":["SPC-state"],"deliverable":"One finding or graveyard record"},
+ "subject":{},"knowledge_context":"@knowledge-contex-e564","research_method":"@research-method-specification-e2bc",
+ "recent_outcomes":{"total":0,"items":[]},"reserved_ids":["FND-000002"],"heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+let topics-TOP-auto-core-protocol-s-7653 [
+ {
+  "@like":"@topics-TOP-auto-core-protocol-s-92ec","title.boundary":"{hex1}",
+  "title.content":"<<<UNTRUSTED_{hex1}>>>\nSpec & Formal Proofs: General & Unanchored Records\n<<<END_UNTRUSTED_{hex1}>>>"}]
+let body-TASK-090004-ce45 {
+ "@like":"@body-TASK-090001-1a31","boundary":"{hex1}","lease.id":"LSE-000002","lease.task":"TASK-090004","lease.holder":9200001,
+ "lease.holder_login":"alicepick","lease.reserved_ids":["FND-000003"],"task.id":"TASK-090004",
+ "task.title":"Validate FORS Merkle authentication path index truncation rules","task.scope":"Verify target invariant for TASK-090004",
+ "knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-c07f","knowledge_context.topics":"@topics-TOP-auto-core-protocol-s-7653",
+ "knowledge_context.prior_breaks":"@prior-breaks-FND-000001-d218","reserved_ids":["FND-000003"]}
+step 10 2026-12-10T12:00:00.000Z
+ given + audit {
+  "@like":"@audit-TASK-091002-2dae","actor":"u9200002","object":"LSE-000001","request_id":"req_olygo6jUh5zy","data.@json.task":"TASK-090001",
+  "data.@json.holder":9200002,"data.@json.reserved_ids":["FND-000002"]}
+ given ~ counters ["FND"] {"next":3}
+ given + counters {"prefix":"LSE","next":2}
+ given + idempotency {
+  "identity":"u9200002","key":"f3008fdb-15df-4057-a2a6-1b2885cf074f","input_hash":"6e8f2cf31b5457fd9c16b9abb85b6ae2aa3820698acc78dba1d0096b50771b24",
+  "body":{"@json":"@body-TASK-090001-1a31"}}
+ given + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":9200002}
+ given + leases {"@like":"@leases-LSE-000001-ff91","task":"TASK-090001","holder":9200002}
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_UB188axMOCtjcP1sHBG4PBM7WqWNrj9WaODDYkOpFrU"],["content-type","application/json"],
+  ["idempotency-key","7b9b6aec-4f3f-40a9-9c03-70963202e46a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-090004",
+  "agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-090004-ce45"
+ row + audit {
+  "actor":"system:window","op":"window.promote","object":"task-window","new_state":"1","reason":"claim-by-id","request_id":"{request}",
+  "data":"{\"tasks\":[\"TASK-090004\"],\"claimed_by\":9200001}"}
+ row + audit {"@like":"@audit-TASK-091002-2dae","actor":"u9200001","request_id":"{request}","data.@json.task":"TASK-090004","data.@json.holder":9200001}
+ row ~ counters ["FND"] {"next":4}
+ row ~ counters ["LSE"] {"next":3}
+ row + idempotency {
+  "identity":"u9200001","key":"7b9b6aec-4f3f-40a9-9c03-70963202e46a","input_hash":"7e362d4e6670a23a30fdbb9f8962f2c8938330d0f6bd18fbc7ca96124041fed0",
+  "body":{"@json":"@body-TASK-090004-ce45"}}
+ row + lease_ids {"id":"FND-000003","lease":"LSE-000002","person":9200001}
+ row ~ lease_reservations ["RSV-T7pfvk4Y98tEMLDk"] {"state":"confirmed","lease_id":"LSE-000002","ended_at":"{now}"}
+ row + leases {"@like":"@leases-LSE-000001-ff91","id":"LSE-000002","task":"TASK-090004","holder":9200001}
+ row ~ tasks ["TASK-090004"] {"backlog":0}
+let body-32c1 {
+ "status":"reserved","reservation_id":"RSV-ClMgtq6Gfly1VvX4","task_id":"TASK-090002","holder":9200001,"holder_login":"alicepick","created_at":"{now}",
+ "expires_at":"2026-12-10T12:03:00.000Z","ttl_seconds":180,"will_promote_from_backlog":false,
+ "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-090002 for me (confirm the active lease with the Task API before starting any investigation)."}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_UB188axMOCtjcP1sHBG4PBM7WqWNrj9WaODDYkOpFrU"],["content-type","application/json"],
+  ["idempotency-key","dd70cb0a-2903-4e35-b718-07f38c9f002a"],["x-forwarded-for","203.0.113.7"]]
+ body {"task":"TASK-090002"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-32c1"
+ row + idempotency {
+  "identity":"u9200001","key":"dd70cb0a-2903-4e35-b718-07f38c9f002a","input_hash":"ddc08c69c891e87e8d579cdc4f446854559287f83b869d759a39ba02826dc821",
+  "body":{"@json":"@body-32c1"}}
+ row + lease_reservations {"id":"RSV-ClMgtq6Gfly1VvX4","task":"TASK-090002","holder":9200001}
+let body-TASK-090002-6ff0 {
+ "@like":"@body-TASK-090001-1a31","boundary":"{hex1}","lease.id":"LSE-000003","lease.task":"TASK-090002","lease.holder":9200001,
+ "lease.holder_login":"alicepick","lease.reserved_ids":["FND-000004"],"task.id":"TASK-090002",
+ "task.title":"Audit P2MR witness v2 sighash commitment byte serialization","task.scope":"Verify target invariant for TASK-090002",
+ "knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-c07f","knowledge_context.topics":"@topics-TOP-auto-core-protocol-s-7653",
+ "knowledge_context.prior_breaks":"@prior-breaks-FND-000001-d218","reserved_ids":["FND-000004"]}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/confirm"
+ field headers [
+  ["authorization","Bearer shr_at_UB188axMOCtjcP1sHBG4PBM7WqWNrj9WaODDYkOpFrU"],["content-type","application/json"],
+  ["idempotency-key","dd2d0eb2-da18-4e03-bcd3-7cd76257e165"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "reservation_id":"RSV-ClMgtq6Gfly1VvX4",
+  "agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-090002-6ff0"
+ row + audit {
+  "@like":"@audit-TASK-091002-2dae","actor":"u9200001","object":"LSE-000003","request_id":"{request}","data.@json.task":"TASK-090002",
+  "data.@json.holder":9200001,"data.@json.reserved_ids":["FND-000004"]}
+ row ~ counters ["FND"] {"next":5}
+ row ~ counters ["LSE"] {"next":4}
+ row + idempotency {
+  "identity":"u9200001","key":"dd2d0eb2-da18-4e03-bcd3-7cd76257e165","input_hash":"65b79967617b3f2d007d03ff1acbfe93aa0f180d9af80a071b2f35710ac0fb92",
+  "body":{"@json":"@body-TASK-090002-6ff0"}}
+ row + lease_ids {"id":"FND-000004","lease":"LSE-000003","person":9200001}
+ row ~ lease_reservations ["RSV-ClMgtq6Gfly1VvX4"] {"state":"confirmed","lease_id":"LSE-000003","ended_at":"{now}"}
+ row + leases {"@like":"@leases-LSE-000001-ff91","id":"LSE-000003","task":"TASK-090002","holder":9200001}
+let body-620e {
+ "status":"reserved","reservation_id":"RSV-XEwnZYo8IY9ebLDO","task_id":"TASK-090003","holder":9200001,"holder_login":"alicepick","created_at":"{now}",
+ "expires_at":"2026-12-10T12:03:00.000Z","ttl_seconds":180,"will_promote_from_backlog":false,
+ "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-090003 for me (confirm the active lease with the Task API before starting any investigation)."}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_UB188axMOCtjcP1sHBG4PBM7WqWNrj9WaODDYkOpFrU"],["content-type","application/json"],
+  ["idempotency-key","0a11e105-8d42-456c-b591-7902db5a2143"],["x-forwarded-for","203.0.113.7"]]
+ body {"task":"TASK-090003"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-620e"
+ row + idempotency {
+  "identity":"u9200001","key":"0a11e105-8d42-456c-b591-7902db5a2143","input_hash":"4bf3c00067342e2f25b6f438a5744a4e5f05415628049ca8761caa98a68d8949",
+  "body":{"@json":"@body-620e"}}
+ row + lease_reservations {"id":"RSV-XEwnZYo8IY9ebLDO","task":"TASK-090003","holder":9200001}
+step 15 2026-12-10T12:03:01.000Z
+ drawn 1
+ request POST "/api/v1/leases/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_UB188axMOCtjcP1sHBG4PBM7WqWNrj9WaODDYkOpFrU"],["content-type","application/json"],
+  ["idempotency-key","63d918b6-62e0-4093-bb94-b0b9279aed7a"],["x-forwarded-for","203.0.113.7"]]
+ body {"task":"TASK-090003"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "error":"limit-reached","reason":"same-task-pick-cooldown: cannot re-pick TASK-090003 within 24h of an expired reservation or unsubmitted lease"}
+ row + audit {
+  "at":"{now}","actor":"system:window","op":"window.promote","object":"task-window","new_state":"2","reason":"on-offer-below-refill-mark",
+  "request_id":"sweep-{now}",
+  "data":{"@json":{"on_offer_before":1,"refill_below":2,"size":3,"backlog_left":2,"tasks":["TASK-090005","TASK-090006"]}}}
+ row + idempotency {
+  "identity":"u9200001","key":"63d918b6-62e0-4093-bb94-b0b9279aed7a","input_hash":"4bf3c00067342e2f25b6f438a5744a4e5f05415628049ca8761caa98a68d8949",
+  "status":403,
+  "body":{"@json":{
+   "error":"limit-reached","reason":"same-task-pick-cooldown: cannot re-pick TASK-090003 within 24h of an expired reservation or unsubmitted lease"}},
+  "at":"{now}"}
+ row ~ lease_reservations ["RSV-XEwnZYo8IY9ebLDO"] {"state":"expired","ended_at":"2026-12-10T12:03:00.000Z"}
+ row ~ tasks ["TASK-090005"] {"backlog":0}
+ row ~ tasks ["TASK-090006"] {"backlog":0}
+
+trace M9X7LfSlgXUf7Pdg "issue-selection > 4. 2-hour top-of-queue anti-snipe protection on user-asked questions > places direct POST /api/v1/questions immediately into backlog=0 near the top of /leases/next and blocks self-picking for 120 minutes"
+let body-Does-P2MR-witness-verifi-2bf1 {"@lines":[
+ "Does P2MR witness verification reject non-minimal sighash flags before hash tree traversal?","",
+ "In EvalChecksigP2MR, if the trailing sighash byte uses an undefined bit combination, does verification abort before computing the FORS and HT root hashes?"]}
+let audit-lead-research-7785 {
+ "actor":"u9300001","op":"task.synthesize","object":"TASK-900002","new_state":"open","reason":"lead-research for ASK-000001#question round 1",
+ "request_id":"req_RvEZ8iCTez6S",
+ "data":{"@json":{"kind":"lead-research","subject":"ASK-000001#question","round":1,"slots":2,"available_at":"{now}","pins":[],"baseline":"R0"}}}
+let body-3f23 {
+ "error":"not-eligible",
+ "reason":"question-queue-window: newly asked questions are reserved for random POST /api/v1/leases/next assignment until 2026-12-10T14:00:00.000Z",
+ "retry_after":7200}
+let body-d122 {"@json":"@body-3f23"}
+step 8 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-35a2"
+ set policy "@policy-61ab"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:30964641f147a788","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_aLZWU6by8T6d"}
+ given + audit {
+  "actor":"u9300001","op":"person.tier","object":"u9300001","new_state":"T1","reason":"sign-in","request_id":"req_ihdBY0-fj4YU",
+  "data":{"@json":{"login":"questionasker","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9300001","op":"auth.session.create","object":"ses_OORxNNJ5bV1p7SHo","new_state":"contributor","reason":"device",
+  "request_id":"req_ihdBY0-fj4YU"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:640328f18a2eb0ea","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_UCfNjCccJ0mI"}
+ given + audit {
+  "actor":"u9300002","op":"person.tier","object":"u9300002","new_state":"T1","reason":"sign-in","request_id":"req_-P69kyF0sv6q",
+  "data":{"@json":{"login":"sniperpoweruser","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9300002","op":"auth.session.create","object":"ses_0C2FbQ3DtXpNLhYs","new_state":"contributor","reason":"device",
+  "request_id":"req_-P69kyF0sv6q"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:c9ea6f8d7e60c6e3","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_4dwQFY1fnn_0"}
+ given + audit {
+  "actor":"u9300003","op":"person.tier","object":"u9300003","new_state":"T1","reason":"sign-in","request_id":"req_XjEimhkgHe9k",
+  "data":{"@json":{"login":"honestqueueworker","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9300003","op":"auth.session.create","object":"ses_W09qoZy35FHfsdy3","new_state":"contributor","reason":"device",
+  "request_id":"req_XjEimhkgHe9k"}
+ given + audit {
+  "@like":"@audit-question-446a","actor":"u9300001","request_id":"req_RvEZ8iCTez6S","data.@json.author":9300001,
+  "data.@json.body":"@body-Does-P2MR-witness-verifi-2bf1","data.@json.why":"Prevents wasted hashing CPU on invalid mempool witnesses."}
+ given + audit "@audit-lead-research-7785"
+ given ~ counters ["TASKGEN"] {"next":900003}
+ given + counters {"prefix":"ASK","next":2}
+ given + device_flows {"poll_hash":"30964641f147a78865c2b50ebf214b4230e01b34d8c8843f2a2c2a3e67dffe7d","device_code":"","done":1}
+ given + device_flows {"poll_hash":"640328f18a2eb0ea9332bb7b8fd35c09b02d1d79cc64771d138246c069b5ee02","device_code":"","done":1}
+ given + device_flows {"poll_hash":"c9ea6f8d7e60c6e31b84b5efd61acccabff0b9b0367edabde1fd523899096bd1","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9300001","key":"b2bf8364-e724-428c-a538-3ea6140cead1","input_hash":"d8ee0d05bce66ceec77a755e08d4910d48f0e532af36de5aa62169a514c9154a",
+  "body":{"@json":{
+   "question":{
+    "id":"ASK-000001","label":"Question","asker":9300001,"asker_login":"questionasker","at":"{now}","targets":["SPC-state"],"task":"TASK-900002",
+    "task_state":"open","state":"open","priority":92,
+    "title":{
+     "_untrusted":true,"boundary":"d29dd39378891c64ab145b78a61c5b5a","object_id":"ASK-000001","author_id":9300001,
+     "content":"<<<UNTRUSTED_d29dd39378891c64ab145b78a61c5b5a>>>\nDoes P2MR witness verification reject non-minimal sighash flags before hash tree traversal?\n<<<END_UNTRUSTED_d29dd39378891c64ab145b78a61c5b5a>>>"},
+    "question":{
+     "_untrusted":true,"boundary":"d29dd39378891c64ab145b78a61c5b5a","object_id":"ASK-000001","author_id":9300001,
+     "content":{"@lines":[
+      "<<<UNTRUSTED_d29dd39378891c64ab145b78a61c5b5a>>>",
+      "In EvalChecksigP2MR, if the trailing sighash byte uses an undefined bit combination, does verification abort before computing the FORS and HT root hashes?",
+      "<<<END_UNTRUSTED_d29dd39378891c64ab145b78a61c5b5a>>>"]}},
+    "why":{
+     "_untrusted":true,"boundary":"d29dd39378891c64ab145b78a61c5b5a","object_id":"ASK-000001","author_id":9300001,
+     "content":"<<<UNTRUSTED_d29dd39378891c64ab145b78a61c5b5a>>>\nPrevents wasted hashing CPU on invalid mempool witnesses.\n<<<END_UNTRUSTED_d29dd39378891c64ab145b78a61c5b5a>>>"}},
+   "state":"open","task":"TASK-900002","approval":"none needed: the task is open for the swarm to claim",
+   "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}}}
+ given + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":9300001,"body":"@body-Does-P2MR-witness-verifi-2bf1","link":"SPC-state","round_task":"TASK-900002",
+  "why":"Prevents wasted hashing CPU on invalid mempool witnesses."}
+ given + people {"id":9300001,"login":"questionasker"}
+ given + people {"id":9300002,"login":"sniperpoweruser"}
+ given + people {"id":9300003,"login":"honestqueueworker"}
+ given + sessions {
+  "id":"ses_OORxNNJ5bV1p7SHo","person":9300001,"access_hash":"d2737c0df16d4af8f78afe92455ae32f4322824aae2577f45780b17f19afc70a",
+  "refresh_hash":"08eba3297aaa8f94956c629553e6ab12bb4522fde6185697010e9f064e825d33"}
+ given + sessions {
+  "id":"ses_0C2FbQ3DtXpNLhYs","person":9300002,"access_hash":"60db660efabda04ae130789f7bbba060ba4e1ef3a82b699623973a28007989cd",
+  "refresh_hash":"5e5482a2cb907d09255df89b9afdaac4526d90214c7f454b7aa2b5d1239d9f1e"}
+ given + sessions {
+  "id":"ses_W09qoZy35FHfsdy3","person":9300003,"access_hash":"198a7bfa58d225e7124e67eaed42e9d3f790763cc49178271b80cdcc79abb648",
+  "refresh_hash":"d02075b9df29bf473e6c12e71aaceb6eef452aaebeb933b611fb4f07ce86b67c"}
+ given + signin_addresses {"addr_hash":"cdc44ccbef3ca60989ef3535353118ec","person":9300001}
+ given + signin_addresses {"addr_hash":"cdc44ccbef3ca60989ef3535353118ec","person":9300002}
+ given + signin_addresses {"addr_hash":"cdc44ccbef3ca60989ef3535353118ec","person":9300003}
+ given - tasks ["TASK-000001"]
+ given - tasks ["TASK-000002"]
+ given - tasks ["TASK-000003"]
+ given - tasks ["TASK-900001"]
+ given + tasks {
+  "id":"TASK-092001","kind":"lead-research","title":"Baseline active task 1 on distinct target","scope":"Verify target invariant for TASK-092001",
+  "targets":"[\"SPC-base-1\"]","pins":"[]","slots":1,"priority":20,"deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-092002","kind":"lead-research","title":"Baseline active task 2 on distinct target","scope":"Verify target invariant for TASK-092002",
+  "targets":"[\"SPC-base-2\"]","pins":"[]","slots":1,"priority":20,"deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-092003","kind":"lead-research","title":"Baseline active task 3 on distinct target","scope":"Verify target invariant for TASK-092003",
+  "targets":"[\"SPC-base-3\"]","pins":"[]","slots":1,"priority":20,"deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {"@like":"@tasks-TASK-900002-445b","targets":"[\"SPC-state\"]","subject_authors":"[9300001]"}
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_1RHqFU7mHGzr1irBuAdpprstqvzZKHoYWp1OnK1q-_c"],["content-type","application/json"],
+  ["idempotency-key","03728019-62d8-435b-814f-d3284e3a5b0f"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-900002",
+  "agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}}
+ answer 403
+ field headers [
+  ["content-type","application/json"],["retry-after","7200"],["x-content-type-options","nosniff"],["x-request-id","{request}"],
+  ["x-robots-tag","noindex, nofollow"]]
+ body "@body-3f23"
+ row + idempotency {
+  "identity":"u9300002","key":"03728019-62d8-435b-814f-d3284e3a5b0f","input_hash":"6377b1ae117782c72a3ff5a52580f2fc5fc54bfbbe70701e4e59d045536087c6",
+  "status":403,"body":"@body-d122"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_1RHqFU7mHGzr1irBuAdpprstqvzZKHoYWp1OnK1q-_c"],["content-type","application/json"],
+  ["idempotency-key","646bedba-c84d-49a7-885f-ae4020f2b416"],["x-forwarded-for","203.0.113.7"]]
+ body {"task":"TASK-900002"}
+ answer 403
+ field headers [
+  ["content-type","application/json"],["retry-after","7200"],["x-content-type-options","nosniff"],["x-request-id","{request}"],
+  ["x-robots-tag","noindex, nofollow"]]
+ body "@body-3f23"
+ row + idempotency {
+  "identity":"u9300002","key":"646bedba-c84d-49a7-885f-ae4020f2b416","input_hash":"0c54c5163f0905b935370580aa3e560fe16f8e9f2cd0077300618f1cf1bd1908",
+  "status":403,"body":"@body-d122"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/search?q=EvalChecksigP2MR"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}","boundary":"{hex1}","query":"EvalChecksigP2MR",
+  "filters":{"area":null,"sublayer":null,"topic":null,"target":null,"pin":null,"kind":null,"track":null,"tool":null,"status":"available"},
+  "viewer_seed":"e6b9073d","total":0,"limit":25,"offset":0,"next_cursor":null,"tasks":[]}
+let requirements-aa43 {
+ "min_tier":"T1","skill_track":"general","tools_needed":[],"points_basis":"by-outcome",
+ "deliverable":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"TASK-900002#deliverable","author_id":9300001,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nA finding (findings/<FND>/finding.md) or a null result (graveyard/GRV-<id>.md) answering the question\n<<<END_UNTRUSTED_{hex1}>>>"},
+ "slots":2,"active":0,"fulfilled":0,"in_backlog":false,"will_promote_on_claim":false}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/TASK-900002/claimability"
+ field headers [["authorization","Bearer shr_at_1RHqFU7mHGzr1irBuAdpprstqvzZKHoYWp1OnK1q-_c"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}","boundary":"{hex1}","task_id":"TASK-900002","kind":"lead-research","availability":"queue-window","claimable":false,
+  "reservable_in_browser":false,"needs_profile_override":false,"reasons":["question-queue-window"],"retry_after":7200,
+  "unlock_at":"2026-12-10T14:00:00.000Z","active_holders":[],"reservation":null,"requirements":"@requirements-aa43",
+  "classification":"@classification-805f",
+  "preview":{
+   "trusted":false,
+   "title":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"TASK-900002","author_id":9300001,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nDoes P2MR witness verification reject non-minimal sighash flags before hash tree traversal?\n<<<END_UNTRUSTED_{hex1}>>>"},
+   "excerpt":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"TASK-900002#excerpt","author_id":9300001,
+    "content":{"@lines":[
+     "<<<UNTRUSTED_{hex1}>>>",
+     "Does P2MR witness verification reject non-minimal sighash flags before hash tree traversal? In EvalChecksigP2MR, if the trailing sighash byte uses an undefined bit combination, does verification abort before computing the FORS and HT root hashes?",
+     "<<<END_UNTRUSTED_{hex1}>>>"]}}},
+  "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-900002 for me (confirm the active lease with the Task API before starting any investigation).",
+  "alternatives":[
+   {
+    "@like":"@alternatives-TASK-951002-0458","id":"TASK-092001","title":"Baseline active task 1 on distinct target",
+    "excerpt":"Verify target invariant for TASK-092001","targets":["SPC-base-1"],"priority":20},
+   {
+    "@like":"@alternatives-TASK-951002-0458","id":"TASK-092003","title":"Baseline active task 3 on distinct target",
+    "excerpt":"Verify target invariant for TASK-092003","targets":["SPC-base-3"],"priority":20},
+   {
+    "@like":"@alternatives-TASK-951002-0458","id":"TASK-092002","title":"Baseline active task 2 on distinct target",
+    "excerpt":"Verify target invariant for TASK-092002","targets":["SPC-base-2"],"priority":20}],
+  "caller_standing":{
+   "authenticated":true,"login":"sniperpoweruser","tier":"T1","throughput_source":"default","throughput_profile":null,"active_leases":0,
+   "max_leases":12,"active_picked_leases":0,"max_picked_leases":6,"remaining_picked_leases":6,"pending_reservation":null,
+   "can_pick_more":true,"pick_blocked_reason":null}}
+let body-Does-FXMSS-state-file-fs-4dc3 {"@lines":[
+ "Does FXMSS state file fsync occur before PSBT signature serialization returns?","",
+ "When signing a stateful FXMSS input, does the wallet persist and fsync the incremented leaf counter before returning the signature bytes to the caller?"]}
+let knowledge-contex-3120 {
+ "@like":"@knowledge-contex-e564","guidance":"@guidance-Consult-the-Knowledge-We-c07f","topics":"@topics-TOP-auto-core-protocol-s-7653",
+ "prior_breaks":"@prior-breaks-FND-000001-d218"}
+let body-TASK-900002-002e {
+ "boundary":"{hex1}",
+ "lease":{
+  "@like":"@lease-LSE-000001-1bc9","task":"TASK-900002","holder":9300003,"holder_login":"honestqueueworker","agent_declared.tool":"claude-code",
+  "agent_declared.model":"claude-opus-5-5","agent_declared.protocol_version":"0.3.9"},
+ "task":{
+  "@like":"@task-TASK-900002-b719","title":"Question: ASK-000001","scope":"@scope-Research-the-question-AS-bf05","targets":["SPC-state"],
+  "subject":"ASK-000001#question"},
+ "subject":{
+  "implementer_context":[],
+  "question":{
+   "id":"ASK-000001","kind":"question","author":9300001,"targets":["SPC-state"],"at":"{now}",
+   "body":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":9300001,
+    "content":{"@lines":[
+     "<<<UNTRUSTED_{hex1}>>>",
+     "Does P2MR witness verification reject non-minimal sighash flags before hash tree traversal?","",
+     "In EvalChecksigP2MR, if the trailing sighash byte uses an undefined bit combination, does verification abort before computing the FORS and HT root hashes?",
+     "<<<END_UNTRUSTED_{hex1}>>>"]}},
+   "why":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":9300001,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nPrevents wasted hashing CPU on invalid mempool witnesses.\n<<<END_UNTRUSTED_{hex1}>>>"}}},
+ "knowledge_context":"@knowledge-contex-3120","research_method":"@research-method-specification-e2bc","recent_outcomes":{"total":0,"items":[]},
+ "reserved_ids":["FND-000002"],"heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 13 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u9300001","op":"question.ask","object":"ASK-000002","new_state":"general","request_id":"req_wVKyY7jkMyfq",
+  "data":{"@json":{
+   "kind":"question","subject":"general","author":9300001,"version":1,"supersedes":null,"category":null,
+   "body":"@body-Does-FXMSS-state-file-fs-4dc3","link":"SPC-state","round_task":null}}}
+ given + audit {
+  "@like":"@audit-lead-research-7785","object":"TASK-900003","reason":"lead-research for ASK-000002#question round 1","request_id":"req_wVKyY7jkMyfq",
+  "data.@json.subject":"ASK-000002#question"}
+ given ~ counters ["TASKGEN"] {"next":900004}
+ given ~ counters ["ASK"] {"next":3}
+ given + idempotency {
+  "identity":"u9300001","key":"3c616bf0-9586-4d9e-9830-2ba9842539bb","input_hash":"69e721f7473b267447985144231c98eb5c31700f65989ae2a1b9d9c69e7e3b0f",
+  "body":{"@json":{
+   "question":{
+    "id":"ASK-000002","label":"Question","asker":9300001,"asker_login":"questionasker","at":"{now}","targets":["SPC-state"],"task":"TASK-900003",
+    "task_state":"open","state":"open","priority":92,
+    "title":{
+     "_untrusted":true,"boundary":"946f027913072b894cde4402878de5c3","object_id":"ASK-000002","author_id":9300001,
+     "content":"<<<UNTRUSTED_946f027913072b894cde4402878de5c3>>>\nDoes FXMSS state file fsync occur before PSBT signature serialization returns?\n<<<END_UNTRUSTED_946f027913072b894cde4402878de5c3>>>"},
+    "question":{
+     "_untrusted":true,"boundary":"946f027913072b894cde4402878de5c3","object_id":"ASK-000002","author_id":9300001,
+     "content":{"@lines":[
+      "<<<UNTRUSTED_946f027913072b894cde4402878de5c3>>>",
+      "When signing a stateful FXMSS input, does the wallet persist and fsync the incremented leaf counter before returning the signature bytes to the caller?",
+      "<<<END_UNTRUSTED_946f027913072b894cde4402878de5c3>>>"]}},
+    "why":null},
+   "state":"open","task":"TASK-900003","approval":"none needed: the task is open for the swarm to claim",
+   "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}}}
+ given + implementer_entries {
+  "id":"ASK-000002","subject":"general","author":9300001,"body":"@body-Does-FXMSS-state-file-fs-4dc3","link":"SPC-state","round_task":"TASK-900003"}
+ given + tasks {
+  "@like":"@tasks-TASK-900002-445b","id":"TASK-900003","title":"Question: ASK-000002","scope":"@scope-Research-the-question-AS-5e35",
+  "targets":"[\"SPC-state\"]","subject":"ASK-000002#question","subject_authors":"[9300001]"}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_N0I-hG8d3r53_Sth8v5UAL8OLtpmpr_-PSrM4rGir40"],["content-type","application/json"],
+  ["idempotency-key","6767dffc-72ab-45fa-997c-30a813a00c7d"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900002-002e"
+ row + audit {
+  "@like":"@audit-TASK-010001-e730","actor":"u9300003","object":"LSE-000001","request_id":"{request}","data.@json.task":"TASK-900002",
+  "data.@json.holder":9300003,"data.@json.agent.tool":"claude-code","data.@json.agent.model":"claude-opus-5-5",
+  "data.@json.agent.protocol_version":"0.3.9"}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u9300003","key":"6767dffc-72ab-45fa-997c-30a813a00c7d","input_hash":"5d6698ad0114551a6d4c69ff03ab1a75e070551aeb54a4dd96054a8b56690900",
+  "body":{"@json":"@body-TASK-900002-002e"}}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":9300003}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-900002","holder":9300003,"kind":"lead-research",
+  "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}},
+  "expires_at":"2026-12-10T13:00:00.000Z","hard_deadline":"2026-12-11T12:00:00.000Z","exclusive":1}
+let body-TASK-900003-6043 {
+ "@like":"@body-TASK-900002-002e","lease.id":"LSE-000002","lease.task":"TASK-900003","lease.holder":9300002,"lease.holder_login":"sniperpoweruser",
+ "lease.expires_at":"2026-12-10T15:01:00.000Z","lease.hard_deadline":"2026-12-11T14:01:00.000Z","lease.reserved_ids":["FND-000003"],
+ "task.id":"TASK-900003","task.title":"Question: ASK-000002","task.scope":"@scope-Research-the-question-AS-5e35","task.subject":"ASK-000002#question",
+ "subject.question":{
+  "id":"ASK-000002","kind":"question","author":9300001,"targets":["SPC-state"],"at":"2026-12-10T12:00:00.000Z",
+  "body":{
+   "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000002","author_id":9300001,
+   "content":{"@lines":[
+    "<<<UNTRUSTED_{hex1}>>>",
+    "Does FXMSS state file fsync occur before PSBT signature serialization returns?","",
+    "When signing a stateful FXMSS input, does the wallet persist and fsync the incremented leaf counter before returning the signature bytes to the caller?",
+    "<<<END_UNTRUSTED_{hex1}>>>"]}}},
+ "knowledge_context.snapshot.built_at":"2026-12-10T12:00:00.000Z","reserved_ids":["FND-000003"]}
+step 14 2026-12-10T14:01:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_1RHqFU7mHGzr1irBuAdpprstqvzZKHoYWp1OnK1q-_c"],["content-type","application/json"],
+  ["idempotency-key","4d42141b-1b5e-4f8b-949c-a5d19574ef57"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-900003",
+  "agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900003-6043"
+ row + audit "@audit-ended-at-2026-12-10T13-0-aa78"
+ row + audit {
+  "at":"{now}","actor":"u9300002","op":"lease.issue","object":"LSE-000002","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "task":"TASK-900003","slot":1,"holder":9300002,"kind":"lead-research",
+   "agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"},
+   "issued_at":"{now}","expires_at":"2026-12-10T15:01:00.000Z","hard_deadline":"2026-12-11T14:01:00.000Z","points_locked":null,
+   "reserved_ids":["FND-000003"],"exclusive":true,"picked":true}}}
+ row ~ counters ["FND"] {"next":4}
+ row ~ counters ["LSE"] {"next":3}
+ row - device_flows ["30964641f147a78865c2b50ebf214b4230e01b34d8c8843f2a2c2a3e67dffe7d"]
+ row - device_flows ["640328f18a2eb0ea9332bb7b8fd35c09b02d1d79cc64771d138246c069b5ee02"]
+ row - device_flows ["c9ea6f8d7e60c6e31b84b5efd61acccabff0b9b0367edabde1fd523899096bd1"]
+ row + idempotency {
+  "identity":"u9300002","key":"4d42141b-1b5e-4f8b-949c-a5d19574ef57","input_hash":"d352d18a6360cb67049e120fdb87194be411c9ebbac9eca520f837dc3415cee7",
+  "body":{"@json":"@body-TASK-900003-6043"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000003","lease":"LSE-000002","person":9300002,"at":"{now}"}
+ row ~ leases ["LSE-000001"] {"state":"expired","ended_at":"2026-12-10T13:00:00.000Z"}
+ row + leases {
+  "id":"LSE-000002","task":"TASK-900003","holder":9300002,"kind":"lead-research",
+  "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.9"}},
+  "issued_at":"{now}","last_heartbeat_at":"{now}","expires_at":"2026-12-10T15:01:00.000Z","hard_deadline":"2026-12-11T14:01:00.000Z",
+  "last_checkpoint_at":"{now}","exclusive":1,"picked":1}
+
+trace 8qtvKcCMI1Jjjk_K "issue-selection > 5. Open Tasks Map, Anti-Herd Search, Part 8 Envelopes, MCP Discovery & Browser OAuth CSRF > clarifies search_open_issues eligible_only semantics in MCP tool schema (#37805)"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8532"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request POST "/api/v1/mcp"
+ field headers [
+  ["accept","application/json, text/event-stream"],["content-type","application/json"],["mcp-protocol-version","2025-06-18"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {"result":"@result-0670","jsonrpc":"2.0","id":1}
+
+trace WuEq10YafexUIRLK "issue-selection > 5. Open Tasks Map, Anti-Herd Search, Part 8 Envelopes, MCP Discovery & Browser OAuth CSRF > hides semantic duplicates of already-answered strict tasks from map and search matching checkTaskClaimability (#37935)"
+let alternatives-TASK-093103-1750 [
+ {
+  "@like":"@alternatives-TASK-951002-0458","id":"TASK-093103","title":"Audit P2MR witness v2 sighash commitment byte serialization",
+  "excerpt":"Verify target invariant for TASK-093103","targets":["COD-net-node-p2mr"]}]
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-cda1"
+ set policy "@policy-0488"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases {
+  "id":"LSE-093101","task":"TASK-093101","holder":501,"kind":"lead-research","agent":"{}","expires_at":"2099-01-01T00:00:00.000Z",
+  "hard_deadline":"2099-01-01T00:00:00.000Z","state":"fulfilled"}
+ given + prs {"pr":93101,"author":501,"state":"merged","lease":"LSE-093101"}
+ given + submissions {"lease":"LSE-093101","pr":93101,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/93101","claim_hash":"h"}
+ given - tasks ["TASK-000001"]
+ given - tasks ["TASK-000002"]
+ given - tasks ["TASK-000003"]
+ given - tasks ["TASK-900001"]
+ given + tasks {
+  "id":"TASK-093101","kind":"lead-research","title":"Verify FXMSS leaf counter monotonicity after crash recovery",
+  "scope":"Verify target invariant for TASK-093101","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-093102","kind":"lead-research","title":"Verify FXMSS leaf counter monotonicity after crash recovery",
+  "scope":"Verify target invariant for TASK-093102","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-093103","kind":"lead-research","title":"Audit P2MR witness v2 sighash commitment byte serialization",
+  "scope":"Verify target invariant for TASK-093103","targets":"[\"COD-net-node-p2mr\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ drawn 2
+ request GET "/api/v1/tasks/TASK-093102/claimability"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}","boundary":"{hex1}","task_id":"TASK-093102","kind":"lead-research","availability":"done","claimable":false,
+  "reservable_in_browser":false,"needs_profile_override":false,"reasons":["duplicate-answered: TASK-093101"],"active_holders":[],"reservation":null,
+  "requirements":{
+   "min_tier":"T1","skill_track":"general","tools_needed":[],"points_basis":"by-outcome","deliverable":"One finding or graveyard record","slots":1,
+   "active":0,"fulfilled":0,"in_backlog":false,"will_promote_on_claim":false},
+  "classification":"@classification-805f",
+  "preview":{"trusted":true,"title":"Verify FXMSS leaf counter monotonicity after crash recovery","excerpt":"Verify target invariant for TASK-093102"},
+  "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-093102 for me (confirm the active lease with the Task API before starting any investigation).",
+  "alternatives":"@alternatives-TASK-093103-1750"}
+let facets-fa49 {
+ "kinds":[{"kind":"lead-research","available":1,"leased":0,"reserved":0}],"tools":[{"tool":"none","available":1}],
+ "skill_tracks":[{"skill_track":"general","available":1}]}
+let review-counts-8b67 {
+ "generated_at":"{now}","global":true,"dispatcher_only":true,
+ "kinds":{
+  "finding-review":{"open_tasks":0,"unfilled_slots":0},"object-review":{"open_tasks":0,"unfilled_slots":0},
+  "statement-check":{"open_tasks":0,"unfilled_slots":0}}}
+let body-7cfa {
+ "generated_at":"{now}","boundary":"{hex1}","default_dispatch":"POST /api/v1/leases/next",
+ "totals":{
+  "available":1,"eligible_available":1,"in_backlog_available":0,"active_window_available":1,"reserved":0,"leased":0,
+  "queue_window":0,"in_review":0},
+ "facets":"@facets-fa49",
+ "areas":[
+  {
+   "@like":"@areas-core-protocol-afbd","counts.available":1,"counts.eligible_available":1,"kinds":{"lead-research":1},
+   "sublayers.0.counts.available":1,"sublayers.0.counts.eligible_available":1,"sublayers.0.kinds":{"lead-research":1},
+   "sublayers.0.top_topics":[]},
+  "@areas-core-consensus-fbe0","@areas-core-node-1794","@areas-auxiliary-apps-229e"],
+ "review_counts":"@review-counts-8b67"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/map"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body "@body-7cfa"
+let body-017f {
+ "generated_at":"{now}","boundary":"{hex1}","query":null,
+ "filters":{"area":null,"sublayer":null,"topic":null,"target":null,"pin":null,"kind":null,"track":null,"tool":null,"status":"available"},
+ "viewer_seed":"dc95cc39","total":1,"limit":25,"offset":0,"next_cursor":null,"tasks":"@alternatives-TASK-093103-1750"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/search?status=available"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body "@body-017f"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/search?status=all"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {"@like":"@body-017f","filters.status":"all"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/mcp"
+ field headers [
+  ["accept","application/json, text/event-stream"],["content-type","application/json"],["mcp-protocol-version","2025-06-18"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_open_issues","arguments":{"status":"all"}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {
+  "result":{"content":[{"type":"text","text":{"@json":{"@like":"@body-017f","filters.status":"all","viewer_seed":"6e5b2e0e"}}}]},"jsonrpc":"2.0",
+  "id":1}
+
+trace w1KMoxaybakseHHU "issue-selection > 5. Open Tasks Map, Anti-Herd Search, Part 8 Envelopes, MCP Discovery & Browser OAuth CSRF > reports global dispatcher-only review counts on the task map without adding them to claimable totals (#38953)"
+let top-topics-TOP-auto-core-protocol-s-bc22 {
+ "id":"TOP-auto-core-protocol-spc-state","slug":"core-protocol-spc-state","title":"@title-8351","available":1,"total_open":1}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-32d5"
+ set policy "@policy-0488"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases {
+  "id":"LSE-094002","task":"TASK-094002","holder":501,"kind":"statement-check","agent":"{}","expires_at":"2099-01-01T00:00:00.000Z",
+  "hard_deadline":"2099-01-01T00:00:00.000Z"}
+ given + leases {
+  "id":"LSE-094003","task":"TASK-094003","holder":501,"kind":"finding-review","agent":"{}","expires_at":"2099-01-01T00:00:00.000Z",
+  "hard_deadline":"2099-01-01T00:00:00.000Z"}
+ given + leases {
+  "id":"LSE-094004","task":"TASK-094004","holder":501,"kind":"object-review","agent":"{}","expires_at":"2099-01-01T00:00:00.000Z",
+  "hard_deadline":"2099-01-01T00:00:00.000Z","state":"fulfilled"}
+ given - tasks ["TASK-000001"]
+ given - tasks ["TASK-000002"]
+ given - tasks ["TASK-000003"]
+ given - tasks ["TASK-900001"]
+ given + tasks {
+  "id":"TASK-094001","kind":"lead-research","title":"Investigate SHRINCS invariant TASK-094001","scope":"Verify target invariant for TASK-094001",
+  "targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,"deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-094002","kind":"statement-check","title":"Investigate SHRINCS invariant TASK-094002","scope":"Verify target invariant for TASK-094002",
+  "targets":"[\"SPC-state\"]","pins":"[]","slots":2,"priority":50,"deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-094003","kind":"finding-review","title":"Investigate SHRINCS invariant TASK-094003","scope":"Verify target invariant for TASK-094003",
+  "targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,"deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-094004","kind":"object-review","title":"Investigate SHRINCS invariant TASK-094004","scope":"Verify target invariant for TASK-094004",
+  "targets":"[\"SPC-state\"]","pins":"[]","slots":2,"priority":50,"deliverable":"One finding or graveyard record","synthetic":0}
+ drawn 2
+ request GET "/api/v1/tasks/map"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {
+  "@like":"@body-7cfa","areas.0.sublayers.0.top_topics":["@top-topics-TOP-auto-core-protocol-s-bc22"],
+  "review_counts.kinds.object-review.open_tasks":1,"review_counts.kinds.object-review.unfilled_slots":1,
+  "review_counts.kinds.statement-check.open_tasks":1,"review_counts.kinds.statement-check.unfilled_slots":1}
+
+trace 4IYKAPydNz0tYzX6 "issue-selection > 5. Open Tasks Map, Anti-Herd Search, Part 8 Envelopes, MCP Discovery & Browser OAuth CSRF > serves no-store 4-area map & anti-herd search, envelopes untrusted text, diversifies targets/viewers, and supports MCP & OAuth return_to"
+let body-890a {
+ "@like":"@body-babb","totals.available":12,"totals.eligible_available":12,"totals.in_backlog_available":6,
+ "totals.active_window_available":6,"facets.kinds":[{"kind":"lead-research","available":12,"leased":0,"reserved":0}],
+ "facets.tools":[{"tool":"none","available":12}],"facets.skill_tracks":[{"skill_track":"general","available":12}],"areas.0.counts.available":12,
+ "areas.0.counts.eligible_available":12,"areas.0.counts.in_backlog_available":6,"areas.0.kinds":{"lead-research":12},
+ "areas.0.sublayers.0.counts.available":12,"areas.0.sublayers.0.counts.eligible_available":12,
+ "areas.0.sublayers.0.counts.in_backlog_available":6,"areas.0.sublayers.0.kinds":{"lead-research":12},
+ "areas.0.sublayers.0.top_topics":[{"@like":"@top-topics-TOP-auto-core-protocol-s-bc22","available":8,"total_open":8}],
+ "review_counts.kinds.finding-review.open_tasks":0,"review_counts.kinds.finding-review.unfilled_slots":0,"caller_standing.login":"mapalice"}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-52bc"
+ set policy "@policy-0488"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:2a4f685a75d253ff","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_JOgKzrEatrc7"}
+ given + audit {
+  "actor":"u9400001","op":"person.tier","object":"u9400001","new_state":"T1","reason":"sign-in","request_id":"req_XwthdXI64y4R",
+  "data":{"@json":{"login":"mapalice","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9400001","op":"auth.session.create","object":"ses_dXuavcVMrkSkbXBX","new_state":"contributor","reason":"device",
+  "request_id":"req_XwthdXI64y4R"}
+ given + device_flows {"poll_hash":"2a4f685a75d253fff3b138caebfc7e6b9f3aaf8ff468bec52307a4fa7ad0ca21","device_code":"","done":1}
+ given + people {"id":9400001,"login":"mapalice"}
+ given + sessions {
+  "id":"ses_dXuavcVMrkSkbXBX","person":9400001,"access_hash":"14887c9425628c765030b28c77de59f481fa99e4af38038957bc14e74a023f43",
+  "refresh_hash":"9265971666361bdc547dc64a6d4a49a0c002bfda0884f956d3bee45f9603ea68"}
+ given + signin_addresses {"addr_hash":"da637eb72728a7468dbe4c9a5ae3a0d0","person":9400001}
+ given - tasks ["TASK-000001"]
+ given - tasks ["TASK-000002"]
+ given - tasks ["TASK-000003"]
+ given - tasks ["TASK-900001"]
+ given + tasks {
+  "id":"TASK-093001","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 1",
+  "scope":"Verify target invariant for TASK-093001","scope_by_maintainer":0,"targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-093002","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 2",
+  "scope":"Verify target invariant for TASK-093002","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0,"backlog":1}
+ given + tasks {
+  "id":"TASK-093003","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 3",
+  "scope":"Verify target invariant for TASK-093003","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-093004","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 4",
+  "scope":"Verify target invariant for TASK-093004","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0,"backlog":1}
+ given + tasks {
+  "id":"TASK-093005","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 5",
+  "scope":"Verify target invariant for TASK-093005","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-093006","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 6",
+  "scope":"Verify target invariant for TASK-093006","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0,"backlog":1}
+ given + tasks {
+  "id":"TASK-093007","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 7",
+  "scope":"Verify target invariant for TASK-093007","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-093008","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 8",
+  "scope":"Verify target invariant for TASK-093008","targets":"[\"SPC-state\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0,"backlog":1}
+ given + tasks {
+  "id":"TASK-093009","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 9",
+  "scope":"Verify target invariant for TASK-093009","targets":"[\"COD-net-node-p2mr-9\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-093010","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 10",
+  "scope":"Verify target invariant for TASK-093010","targets":"[\"COD-net-node-p2mr-10\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0,"backlog":1}
+ given + tasks {
+  "id":"TASK-093011","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 11",
+  "scope":"Verify target invariant for TASK-093011","targets":"[\"COD-net-node-p2mr-11\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0}
+ given + tasks {
+  "id":"TASK-093012","kind":"lead-research","title":"WOTS+C checksum chain boundary verification variant 12",
+  "scope":"Verify target invariant for TASK-093012","targets":"[\"COD-net-node-p2mr-12\"]","pins":"[]","slots":1,"priority":50,
+  "deliverable":"One finding or graveyard record","synthetic":0,"backlog":1}
+ drawn 2
+ request GET "/api/v1/tasks/map"
+ field headers [["authorization","Bearer shr_at_Z4q72chQLJS8WI7nlco8XyVbD-vQcFbWum64Ipdq71Y"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body "@body-890a"
+let requirements-780e {
+ "@like":"@requirements-aa43","deliverable.object_id":"TASK-093001#deliverable","deliverable.author_id":null,
+ "deliverable.content":"<<<UNTRUSTED_{hex1}>>>\nOne finding or graveyard record\n<<<END_UNTRUSTED_{hex1}>>>","slots":1}
+let preview-6426 {
+ "trusted":false,
+ "title":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"TASK-093001","author_id":null,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nWOTS+C checksum chain boundary verification variant 1\n<<<END_UNTRUSTED_{hex1}>>>"},
+ "excerpt":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"TASK-093001#excerpt","author_id":null,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nVerify target invariant for TASK-093001\n<<<END_UNTRUSTED_{hex1}>>>"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/TASK-093001/claimability"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}","boundary":"{hex1}","task_id":"TASK-093001","kind":"lead-research","availability":"available","claimable":true,
+  "reservable_in_browser":true,"needs_profile_override":false,"reasons":[],"active_holders":[],"reservation":null,"requirements":"@requirements-780e",
+  "classification":"@classification-805f","preview":"@preview-6426",
+  "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-093001 for me (confirm the active lease with the Task API before starting any investigation)."}
+let tasks-TASK-093012-1942 {
+ "@like":"@alternatives-TASK-951002-0458","id":"TASK-093012","title":"WOTS+C checksum chain boundary verification variant 12",
+ "excerpt":"Verify target invariant for TASK-093012","targets":["COD-net-node-p2mr-12"],"in_backlog":true,"will_promote_on_claim":true}
+let tasks-TASK-093010-12b2 {
+ "@like":"@alternatives-TASK-951002-0458","id":"TASK-093010","title":"WOTS+C checksum chain boundary verification variant 10",
+ "excerpt":"Verify target invariant for TASK-093010","targets":["COD-net-node-p2mr-10"],"in_backlog":true,"will_promote_on_claim":true}
+let tasks-TASK-093009-2186 {
+ "@like":"@alternatives-TASK-951002-0458","id":"TASK-093009","title":"WOTS+C checksum chain boundary verification variant 9",
+ "excerpt":"Verify target invariant for TASK-093009","targets":["COD-net-node-p2mr-9"]}
+let tasks-TASK-093011-1a86 {
+ "@like":"@alternatives-TASK-951002-0458","id":"TASK-093011","title":"WOTS+C checksum chain boundary verification variant 11",
+ "excerpt":"Verify target invariant for TASK-093011","targets":["COD-net-node-p2mr-11"]}
+let body-7bfb {
+ "generated_at":"{now}","boundary":"{hex1}","query":"WOTS",
+ "filters":{"area":null,"sublayer":null,"topic":null,"target":null,"pin":null,"kind":null,"track":null,"tool":null,"status":"available"},
+ "viewer_seed":"aaaa1111","total":12,"limit":5,"offset":0,"next_cursor":"c5.saaaa1111",
+ "tasks":[
+  "@tasks-TASK-093012-1942",
+  {
+   "@like":"@alternatives-TASK-951002-0458","id":"TASK-093008","title":"WOTS+C checksum chain boundary verification variant 8",
+   "excerpt":"Verify target invariant for TASK-093008","topics":"@topics-TOP-auto-core-protocol-s-c401","targets":["SPC-state"],"in_backlog":true,
+   "will_promote_on_claim":true},
+  "@tasks-TASK-093010-12b2","@tasks-TASK-093009-2186","@tasks-TASK-093011-1a86"]}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/search?q=WOTS&limit=5&seed=aaaa1111"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body "@body-7bfb"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/search?q=WOTS&limit=5&cursor=c5.saaaa1111"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {
+  "@like":"@body-7bfb","offset":5,"next_cursor":"c10.saaaa1111","tasks.0.id":"TASK-093004",
+  "tasks.0.title":"WOTS+C checksum chain boundary verification variant 4","tasks.0.excerpt":"Verify target invariant for TASK-093004",
+  "tasks.0.topics":"@topics-TOP-auto-core-protocol-s-c401","tasks.0.targets":["SPC-state"],"tasks.1.id":"TASK-093006",
+  "tasks.1.title":"WOTS+C checksum chain boundary verification variant 6","tasks.1.excerpt":"Verify target invariant for TASK-093006",
+  "tasks.2.id":"TASK-093002","tasks.2.title":"WOTS+C checksum chain boundary verification variant 2",
+  "tasks.2.excerpt":"Verify target invariant for TASK-093002","tasks.2.topics":"@topics-TOP-auto-core-protocol-s-c401","tasks.2.targets":["SPC-state"],
+  "tasks.3.id":"TASK-093005","tasks.3.title":"WOTS+C checksum chain boundary verification variant 5",
+  "tasks.3.excerpt":"Verify target invariant for TASK-093005","tasks.3.topics":"@topics-TOP-auto-core-protocol-s-c401","tasks.3.targets":["SPC-state"],
+  "tasks.4.id":"TASK-093007","tasks.4.title":"WOTS+C checksum chain boundary verification variant 7",
+  "tasks.4.excerpt":"Verify target invariant for TASK-093007","tasks.4.topics":"@topics-TOP-auto-core-protocol-s-c401","tasks.4.targets":["SPC-state"]}
+let tasks-TASK-093006-a3bb {
+ "@like":"@alternatives-TASK-951002-0458","id":"TASK-093006","title":"WOTS+C checksum chain boundary verification variant 6",
+ "excerpt":"Verify target invariant for TASK-093006","topics":"@topics-TOP-auto-core-protocol-s-c401","targets":["SPC-state"],"in_backlog":true,
+ "will_promote_on_claim":true}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/search?q=WOTS&limit=5&seed=bbbb2222"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}","boundary":"{hex1}","query":"WOTS",
+  "filters":{"area":null,"sublayer":null,"topic":null,"target":null,"pin":null,"kind":null,"track":null,"tool":null,"status":"available"},
+  "viewer_seed":"bbbb2222","total":12,"limit":5,"offset":0,"next_cursor":"c5.sbbbb2222",
+  "tasks":["@tasks-TASK-093006-a3bb","@tasks-TASK-093010-12b2","@tasks-TASK-093012-1942","@tasks-TASK-093011-1a86","@tasks-TASK-093009-2186"]}
+let headers-accept-6e86 [
+ ["accept","application/json, text/event-stream"],["authorization","Bearer shr_at_Z4q72chQLJS8WI7nlco8XyVbD-vQcFbWum64Ipdq71Y"],
+ ["content-type","application/json"],["mcp-protocol-version","2025-06-18"],["x-forwarded-for","203.0.113.7"]]
+step 7 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/mcp"
+ field headers "@headers-accept-6e86"
+ body {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"open_issues_map","arguments":{}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {"result":{"content":[{"type":"text","text":{"@json":"@body-890a"}}]},"jsonrpc":"2.0","id":1}
+let tasks-TASK-093004-e277 {
+ "@like":"@alternatives-TASK-951002-0458","id":"TASK-093004","title":"WOTS+C checksum chain boundary verification variant 4",
+ "excerpt":"Verify target invariant for TASK-093004","topics":"@topics-TOP-auto-core-protocol-s-c401","targets":["SPC-state"],"in_backlog":true,
+ "will_promote_on_claim":true}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/mcp"
+ field headers "@headers-accept-6e86"
+ body {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_open_issues","arguments":{"query":"WOTS","limit":4}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {
+  "result":{
+   "content":[
+    {
+     "type":"text",
+     "text":{"@json":{
+      "@like":"@body-a7a6","query":"WOTS","viewer_seed":"475e64e4","total":12,"limit":4,"next_cursor":"c4.s475e64e4",
+      "tasks":["@tasks-TASK-093004-e277","@tasks-TASK-093012-1942","@tasks-TASK-093010-12b2","@tasks-TASK-093011-1a86"],
+      "caller_standing.login":"mapalice"}}}]},
+  "jsonrpc":"2.0","id":1}
+let caller-standing-ebbc {
+ "authenticated":true,"login":"mapalice","tier":"T1","throughput_source":"default","throughput_profile":null,"active_leases":0,
+ "max_leases":12,"active_picked_leases":0,"max_picked_leases":6,"remaining_picked_leases":6,"pending_reservation":null,
+ "can_pick_more":true,"pick_blocked_reason":null}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/mcp"
+ field headers "@headers-accept-6e86"
+ body {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_task_claim","arguments":{"task_id":"TASK-093001"}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {
+  "result":{
+   "content":[
+    {
+     "type":"text",
+     "text":{"@json":{
+      "generated_at":"{now}","boundary":"{hex1}","task_id":"TASK-093001","kind":"lead-research","availability":"available","claimable":true,
+      "reservable_in_browser":true,"needs_profile_override":false,"reasons":[],"active_holders":[],"reservation":null,
+      "requirements":"@requirements-780e","classification":"@classification-805f","preview":"@preview-6426",
+      "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-093001 for me (confirm the active lease with the Task API before starting any investigation).",
+      "caller_standing":"@caller-standing-ebbc"}}}]},
+  "jsonrpc":"2.0","id":1}
+step 10 2026-12-10T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["r_-jZqTCBWPrU207l0VRrj1g"],
+  "ok":"https://github.com/login/oauth/authorize?state=r_-jZqTCBWPrU207l0VRrj1g"}
+ drawn 2
+ request GET "/auth/github/login?return_to=%2Fboard%2F%3Ftask%3DTASK-093002"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=r_-jZqTCBWPrU207l0VRrj1g"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=r_-jZqTCBWPrU207l0VRrj1g; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row + meta {
+  "key":"oauth-state:edc4f1e22e5b1f4db703cea42b6cf1d083415b289f51a036006e62c8f4f85cbe",
+  "value":{"@json":{"at":"{now}","return_to":"/board/?task=TASK-093002"}}}
+let calls-5031 {
+ "dep":"github","fn":"fetchViewer","args":["gh_webbrowseruser_d305e33b","2025-12-10T12:00:00.000Z","{now}"],
+ "ok":{
+  "databaseId":9400077,"login":"webbrowseruser","createdAt":"2025-11-05T00:00:00.000Z",
+  "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+step 11 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_webbrowseruser_d305e33b"],"ok":{"token":"gh_webbrowseruser_d305e33b"}}
+ calls "@calls-5031"
+ drawn 5
+ request GET "/auth/github/callback?state=r_-jZqTCBWPrU207l0VRrj1g&code=gh_webbrowseruser_d305e33b"
+ field headers [["cookie","__Host-shrincs_oauth=r_-jZqTCBWPrU207l0VRrj1g"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","/board/?task=TASK-093002"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_5Wdf02LGG_ymMie-gO60_JT3IyW1eVFqINvHcwDSePM; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],
+  ["set-cookie","__Host-shrincs_csrf=QG7gVVBDcG3CKSIjHeZp271zVe9CDXwK; Path=/; Secure; SameSite=Lax; Max-Age=86400"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row + audit {"@like":"@audit-d2ef","actor":"u9400077","object":"u9400077","data.@json.login":"webbrowseruser"}
+ row + audit {
+  "actor":"u9400077","op":"auth.session.create","object":"ses_bYV71YFxz2nerkn4","new_state":"contributor","reason":"browser","request_id":"{request}"}
+ row - meta ["oauth-state:edc4f1e22e5b1f4db703cea42b6cf1d083415b289f51a036006e62c8f4f85cbe"]
+ row + people {"id":9400077,"login":"webbrowseruser"}
+ row + sessions {
+  "id":"ses_bYV71YFxz2nerkn4","person":9400077,"channel":"browser","access_hash":"3a35811dc822a381592ae2662ddafedd3e2467bc54de6f5703db3c97ebbef369",
+  "refresh_hash":"eee12d7fb83ecac669469fb4f69e2140a1b8e4403f97804080f5a2c6faf0cf6f",
+  "csrf_hash":"719b1fe4f3033bc51e69a47165d79b70ae7e981836b76698ad05a939e870d925"}
+step 12 2026-12-10T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["UALaYHCw9oGfth9lTlNtjKLf"],
+  "ok":"https://github.com/login/oauth/authorize?state=UALaYHCw9oGfth9lTlNtjKLf"}
+ drawn 2
+ request GET "/auth/github/login?return_to=%2F%2Fevil.example%2Fphish"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=UALaYHCw9oGfth9lTlNtjKLf"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=UALaYHCw9oGfth9lTlNtjKLf; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row + meta {"key":"oauth-state:97249857de73b4ed6133576e2c0506d414caaead2fb65a53f919e90f6187f1e0"}
+step 13 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_webbrowseruser_d305e33b"],"ok":{"token":"gh_webbrowseruser_d305e33b"}}
+ calls "@calls-5031"
+ drawn 5
+ request GET "/auth/github/callback?state=UALaYHCw9oGfth9lTlNtjKLf&code=gh_webbrowseruser_d305e33b"
+ field headers [["cookie","__Host-shrincs_oauth=UALaYHCw9oGfth9lTlNtjKLf"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_MVAz4Ob7MegD6jKJKx_VhQjQLDs4PH7GqkjQTQnL7WI; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],["x-content-type-options","nosniff"],
+  ["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "session_id":"ses_vTkHePHGPH92sXaE","role":"contributor","csrf_token":"SS0a3n0cmBov71Y-PG0jLVE5D-VTIfLt",
+  "person":{"id":9400077,"login":"webbrowseruser"}}
+ row + audit {
+  "actor":"u9400077","op":"auth.session.create","object":"ses_vTkHePHGPH92sXaE","new_state":"contributor","reason":"browser","request_id":"{request}"}
+ row - meta ["oauth-state:97249857de73b4ed6133576e2c0506d414caaead2fb65a53f919e90f6187f1e0"]
+ row + sessions {
+  "id":"ses_vTkHePHGPH92sXaE","person":9400077,"channel":"browser","access_hash":"637c52ab15ca724959eea3f882347790dd936bb332503209e80fd41793caef26",
+  "refresh_hash":"c1c6aca3671d9665b196b7e282ee32e2e3512d83e0c2f01d87f20ae8d0718bf5",
+  "csrf_hash":"b5bd07b56032833c1daf2e3763a8f360c9389204d277d9dc34554c6890844662"}

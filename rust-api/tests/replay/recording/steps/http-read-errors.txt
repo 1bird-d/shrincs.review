@@ -1,0 +1,89 @@
+trace y9cpjXu5rrbjxF8I "http-read-errors > decodes nullable policy fields and public middleware throttles with the generated catalog client"
+let tiers-8d93 {
+ "T0":{"leases":0,"open_prs":0},"T1":{"leases":12,"open_prs":200},
+ "T2":{"leases":12,"open_prs":200,"accepted_outputs":1,"distinct_days":1,"no_reversal_days":7},
+ "T3":{"leases":12,"open_prs":200,"matched_reviews":5,"distinct_days":1,"match_rate":0.8},"T4":{"leases":50,"open_prs":600},
+ "T5":{"leases":200,"open_prs":2000},"E":{"leases":12,"open_prs":200},"M":{"leases":250,"open_prs":2500}}
+let rates-8fe4 {"@like":"@rates-3645","public_burst":1}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c9a0"
+ set policy {
+  "@like":"@policy-16c7","tiers.tiers.T0":{"leases":0,"open_prs":0},"tiers.tiers.T1":{"leases":12,"open_prs":200},
+  "tiers.tiers.T2":{"leases":12,"open_prs":200,"accepted_outputs":1,"distinct_days":1,"no_reversal_days":7},
+  "tiers.tiers.T3":{"leases":12,"open_prs":200,"matched_reviews":5,"distinct_days":1,"match_rate":0.8},
+  "tiers.tiers.T4":{"leases":50,"open_prs":600},"tiers.tiers.T5":{"leases":200,"open_prs":2000},
+  "tiers.tiers.E":{"leases":12,"open_prs":200},"tiers.tiers.M":{"leases":250,"open_prs":2500},"leases.hoarding.cooldown_release_reasons":null,
+  "rates.public_burst":1,"dispatch":"@dispatch-62b6"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "task_window":{"enabled":true,"size":5000,"refill_below":500,"kinds":["lead-research"],"on_offer":0,"active":0,"backlog":0},
+  "generated_at":"{now}","components":[{"name":"task-api","state":"ok"},{"name":"leasing","state":"ok"}],"mode":"normal","pauses":[],
+  "protocol":"@protocol-a389",
+  "limits":{"tiers":"@tiers-8d93","rates":"@rates-8fe4","leases":{"@like":"@leases-412b","hoarding.cooldown_release_reasons":null}},
+  "budget":{"github_api":{},"llm_month_usd":0,"llm_cap_usd":1000,"job_hours_today":0,"job_hours_cap":40},
+  "repo":{"size_mb":null,"commits_per_day":null,"open_prs":0},"incidents":[]}
+
+trace ykb4uaEyUR2EZalV "http-read-errors > encodes lease authorization and throttle failures without the global defect handler"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"ops.verifyHmac","args":[{},"",{"dedupe":false,"req":{"method":"GET","pathWithQuery":"/api/v1/leases?include_grace=1&include_grace=0"}}]}
+ returns "@returns-f408"
+
+trace im_u62dcRUW630XB "http-read-errors > keeps grace responses private, including when authentication or throttling fails"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy {"@like":"@policy-16c7","rates.internal_per_minute_per_address":1,"dispatch":"@dispatch-62b6"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/leases?include_grace=1&include_grace=0"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","0eea1086-0536-4c67-ba23-6990870512e8"],
+  ["x-shrincs-signature-256","sha256=fe78da4a6cef69a35047f114b3aabe08cde7262923bf133d4016b68e2c9b94bb"],
+  ["x-shrincs-signature-v2-256","sha256=93f4021994d716071b5502c29216354d6fb97a45ff5b96e224b5a33614adb16a"],["x-shrincs-timestamp","1796904000"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"leases":[]}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/leases?include_grace=1&include_grace=0"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-71df"
+ body {"error":"unauthenticated","reason":"missing-signature-headers"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/leases?include_grace=1&include_grace=0"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 429
+ field headers [
+  ["cache-control","no-store"],["content-length","73"],["content-type","application/json"],["referrer-policy","no-referrer"],["retry-after","60"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"rate-limited","reason":"internal-per-address","retry_after":60}

@@ -1,0 +1,19 @@
+let reads-1563 {
+ "same_time_same_data":true,"note":"Implementers read what everyone reads, at the same time. Nothing here is early, embargoed or private.",
+ "reads":{
+  "bulk_export":"/data/api-manifest.json (content-addressed segments, REQ-612)","snapshot":"/api/v1/snapshot",
+  "review_rationale":"the merged review files on main and /findings/<id>/",
+  "ci_and_job_logs":"the GitHub Actions runs of the public repository (public for every reader)",
+  "unmerged_intake":"/api/v1/snapshot (intake) and /findings/<id>/ intake pages",
+  "leads_and_follow_ups":"/api/v1/follow-ups, /api/v1/implementer/focus and /api/v1/questions","audit_log":"/api/v1/audit",
+  "watch_feeds":"/api/v1/implementer/watch?scope=<keys>&format=json|rss&state=<states>&min_severity=<sev>&fix_status=<status>&pin=<pin>&kinds=<kinds>&limit=<1..200>&cursor=<token>"},
+ "watch_filters":{
+  "scope":"Required comma-separated baseline pin keys (e.g. bip,libshrincs,net-node)","format":"json (default, cursor-paginated) | rss",
+  "state":"Optional comma-separated finding states (e.g. accepted,provisional,in-review)",
+  "min_severity":"Optional minimum severity floor (informational | low | medium | high | critical)",
+  "fix_status":"Optional fix status filter (reported | implementer-context | addressed-upstream | verified-fixed)",
+  "pin":"Optional exact pin ID (PIN-R4-libshrincs) or pin key (libshrincs)",
+  "kinds":"Optional comma-separated item kinds (finding,review,implementer,intake,dossier)",
+  "limit":"Optional page size 1..200 (omitted returns all matching items for json; default 200 for rss; defaults to 50 when cursor is set without limit)",
+  "cursor":"Optional opaque base64url pagination cursor returned as next_cursor in json responses"},
+ "never":["secrets","the platform's private vulnerability reports","contributors' private fields (emails, address hashes)"]}

@@ -52,7 +52,7 @@ How long a content import holds the writer, on the records of this checkout (a m
 
 ## The recorded answers
 
-`tests/replay/recording.jsonl.zst` (6 MB) holds 1,033 short stories, called traces. Each begins with a database and some content, then come its steps: a request, or a call of one function, with the time, the random bytes, the answers of GitHub and the like, and then what the API answered and which rows it wrote. They were recorded from the tests of the earlier TypeScript API on 2026-12-16, so they hold what that API did.
+`tests/replay/recording/` holds 866 short stories, called traces, with 6,503 steps. Each begins with a database and some content, then come its steps: a request, or a call of one function, with the time, the random bytes, the answers of GitHub and the like, and then what the API answered and which rows it wrote. They were recorded from the tests of the earlier TypeScript API on 2026-12-16, so they hold what that API did.
 
 The files that the steps read are in the recording too: those of the checkout, which it calls `/repo`, and those of the tests' temporary directories. The replay reads content nowhere else, so it gives the same result on every machine. A failing step says so when the files of its directory are missing.
 
@@ -82,14 +82,9 @@ A failing step shows the first place where the answer differs:
    It prints every difference that it writes. `UPDATED` is a step you chose. `FOLLOWS` is a later step of the same trace, which now begins with other rows. The hashes of the audit log change with every row before them and are not shown.
 3. **Run all steps again.** Commit the recording with your change, and put the printed differences or a summary of them in the pull request.
 
-`git checkout rust-api/tests/replay/recording.jsonl.zst` takes it back.
+`git checkout rust-api/tests/replay/recording` takes it back.
 
-**As a reviewer,** you cannot read that file in a diff. Print what a branch changes:
-
-    git show origin/main:rust-api/tests/replay/recording.jsonl.zst > /tmp/old.zst
-    cargo test --release --test replay -- --diff /tmp/old.zst
-
-Check that each difference follows from the change that the pull request describes. Look above all at points (`ledger`), at `401` and `403`, and at rows that are gone.
+**As a reviewer,** read the changed files below `recording/`. Check that each difference follows from the change that the pull request describes. Look above all at `ledger`, at `answer 401` and `answer 403`, and at rows that are gone.
 
 **What it cannot do:**
 
@@ -103,15 +98,58 @@ A migration that adds a table, an index or a column needs nothing at first: the 
 
     cargo test --release --test replay -- --migrate
 
-Do this before `--update`. When two branches both change the recording, take the one on `main` and run the command of your branch again.
+Do this before `--update`. When two branches change the same part of the recording, take the one on `main` and run the command of your branch again.
 
 ### When a route goes
 
     cargo test --release --test replay -- 'name of the test' --remove
 
-### Steps that cannot be replayed
+### How to read the recording
 
-49 steps show something that the recording does not hold, such as two requests at the same time or a file in a directory that is gone. They are listed in `UNPLAYABLE` in `tests/replay/main.rs` with their reasons. They still run, and a wrong answer there fails nothing.
+| Files | |
+|---|---|
+| `steps/` | The traces, by the test file they come from |
+| `shared/` | Values that several files use, each under a name |
+| `databases/` | The databases that many traces begin with |
+| `files/` | The files that steps read |
+| `tables.txt` | The columns of each table, the value a column usually has, and the schema |
+
+A step of `steps/leases.txt`, shortened:
+
+    step 6 2026-12-10T13:01:00.000Z
+     given ~ people [830] {"tier_checked_at":"{now}"}
+     request POST "/api/v1/leases/LSE-000001/heartbeat"
+     body {}
+     answer 200
+     body "@body-7029"
+     row + audit {"actor":"u830","op":"lease.expire","object":"LSE-000001"}
+     row ~ leases ["LSE-000001"] {"state":"expired","ended_at":"2026-12-10T13:00:00.000Z"}
+
+| Line | |
+|---|---|
+| `set`, `start`, `given` | What is there before the step: the configuration and content, the database it starts from, and what else differs from the step before |
+| `request`, `call` | What it does, with `field headers` and `body` |
+| `calls` | A call to the outside, and what it answered |
+| `answer`, `returns` | What has to come back |
+| `row` | What has to change. `+` a new row, `~` the changed columns of the row with this key, `-` a row that goes, `=` a table that is written but stays the same, `all` the whole table |
+| `drawn` | How often the step asks for random bytes |
+
+| In a value | |
+|---|---|
+| `"@NAME"` | The value after `let NAME`, in this file or in `shared/`. The end of the name comes from the value, so it changes with it |
+| `{"@like":"@NAME","a.b":1}` | The same, but with 1 as the `b` of its `a` |
+| `{"@json":…}`, `{"@lines":[…]}` | A text that holds this JSON, or these lines. `@text` is one with long repeats, `@parts` a long list in pieces, `@raw` a text as it is |
+| `{now}`, `{request}`, `{hex1}` | The time of the step, its request ID, and 16 random bytes of draw 1 |
+
+A row does not name the columns that have their usual value. `seq`, `prev_hash` and `hash` of an audit row are missing when they follow from the rows before: the replay works them out itself.
+
+**The replay compares more than you read.** It builds the whole tables from these lines and compares every row after every step, in order. A row that changes without a line here fails the step.
+
+### What is not in it
+
+The tests recorded 12,477 steps. The test files about points, leases, sign-in, admin rights and reviews are complete, but for what is named below; only `work-queue-356` is thinned like the others. Of the other steps, two stay for each piece of code they run, and three for each kind of answer, changed row, audit entry and entry in the ledger. What went: the sign-in that most tests begin with, repeated heartbeats without a change, tests of speed with thousands of rows, and steps that hold something a recording cannot show, such as two requests at the same time. Numbers of steps have gaps there, and `given` has what the missing steps wrote.
+
+Five test files read the content of this repository. They were recorded again, with the same TypeScript, in a checkout with 23 findings and 34 tasks in place of thousands.
 
 ## The rules exist twice
 

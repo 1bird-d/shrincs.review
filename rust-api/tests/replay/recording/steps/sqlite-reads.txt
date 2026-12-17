@@ -1,0 +1,26 @@
+trace -kJrbxgRZj0B_jAN "sqlite-reads > keeps catalog, queue, snapshot and ledger reads inside the caller's rollback boundary"
+let ok-TASK-000001-46be {
+ "@like":"@tasks-TASK-000001-bfd9","state":"full","active":2,"holders":[{"id":1,"login":"","lease":"L-2"},{"id":2,"login":"","lease":"L-1"}]}
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases {
+  "id":"L-1","task":"TASK-000001","slot":2,"holder":2,"kind":"review","agent":"{}","issued_at":"","last_heartbeat_at":"",
+  "expires_at":"2999-01-01T00:00:00.000Z","hard_deadline":"2999-01-01T00:00:00.000Z","last_checkpoint_at":""}
+ given + leases {
+  "id":"L-2","task":"TASK-000001","holder":1,"kind":"review","agent":"{}","issued_at":"","last_heartbeat_at":"",
+  "expires_at":"2999-01-01T00:00:00.000Z","hard_deadline":"2999-01-01T00:00:00.000Z","last_checkpoint_at":""}
+ given + ledger {"seq":1,"person":1,"centipoints":25,"event":"credit","subject":"task","policy_version":"pv","at":"","agent":null}
+ drawn 0
+ call {"fn":"tasks.taskPublic","args":"@args-TASK-000001-f8f8"}
+ returns {"ok":"@ok-TASK-000001-46be"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.allTasksPublic","args":[]}
+ returns {"ok":["@ok-TASK-000001-46be","@tasks-TASK-000002-79fd","@tasks-TASK-000003-3a6b","@tasks-TASK-900001-0fbf","@tasks-unsolicited-finding-7948"]}

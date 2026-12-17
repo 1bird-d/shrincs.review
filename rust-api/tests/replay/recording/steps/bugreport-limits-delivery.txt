@@ -1,0 +1,1096 @@
+trace cnoPLw_sjRaUzT10 "bugreport-limits-delivery > bug-report daily cap retry_after resets at UTC midnight (#40985) > returns the time until UTC midnight for the global daily cap, not a fixed hour"
+let body-POST-api-v1-leases-claim-b746 {
+ "title":"POST /api/v1/leases/claim returns 500 for review tasks","component":"leases","severity":"major","steps":"1. claim","expected":"201",
+ "actual":"500","frequency":"always"}
+step 2 2026-12-15T23:59:59.200Z
+ set config "@config-24a6"
+ set secrets "@secrets-671b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:b53f33ca886a5be8","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_SoKJnY1HEoED"}
+ given + audit "@audit-316b"
+ given + audit {
+  "at":"{now}","actor":"u501","op":"auth.session.create","object":"ses_pLpppgwDQirQZrPG","new_state":"contributor","reason":"device",
+  "request_id":"req_LdWvG5udOxkH"}
+ given + bug_reports {"id":"BUG-seed-900-0","reporter":900,"day":"2026-12-15","title":"seed 0","issue_url":"https://example.test/0","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-1","reporter":900,"day":"2026-12-15","title":"seed 1","issue_url":"https://example.test/1","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-2","reporter":900,"day":"2026-12-15","title":"seed 2","issue_url":"https://example.test/2","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-3","reporter":900,"day":"2026-12-15","title":"seed 3","issue_url":"https://example.test/3","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-4","reporter":900,"day":"2026-12-15","title":"seed 4","issue_url":"https://example.test/4","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-5","reporter":900,"day":"2026-12-15","title":"seed 5","issue_url":"https://example.test/5","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-6","reporter":900,"day":"2026-12-15","title":"seed 6","issue_url":"https://example.test/6","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-7","reporter":900,"day":"2026-12-15","title":"seed 7","issue_url":"https://example.test/7","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-8","reporter":900,"day":"2026-12-15","title":"seed 8","issue_url":"https://example.test/8","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-9","reporter":900,"day":"2026-12-15","title":"seed 9","issue_url":"https://example.test/9","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-10","reporter":900,"day":"2026-12-15","title":"seed 10","issue_url":"https://example.test/10","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-11","reporter":900,"day":"2026-12-15","title":"seed 11","issue_url":"https://example.test/11","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-12","reporter":900,"day":"2026-12-15","title":"seed 12","issue_url":"https://example.test/12","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-13","reporter":900,"day":"2026-12-15","title":"seed 13","issue_url":"https://example.test/13","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-14","reporter":900,"day":"2026-12-15","title":"seed 14","issue_url":"https://example.test/14","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-15","reporter":900,"day":"2026-12-15","title":"seed 15","issue_url":"https://example.test/15","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-16","reporter":900,"day":"2026-12-15","title":"seed 16","issue_url":"https://example.test/16","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-17","reporter":900,"day":"2026-12-15","title":"seed 17","issue_url":"https://example.test/17","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-18","reporter":900,"day":"2026-12-15","title":"seed 18","issue_url":"https://example.test/18","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-19","reporter":900,"day":"2026-12-15","title":"seed 19","issue_url":"https://example.test/19","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-20","reporter":900,"day":"2026-12-15","title":"seed 20","issue_url":"https://example.test/20","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-21","reporter":900,"day":"2026-12-15","title":"seed 21","issue_url":"https://example.test/21","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-22","reporter":900,"day":"2026-12-15","title":"seed 22","issue_url":"https://example.test/22","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-23","reporter":900,"day":"2026-12-15","title":"seed 23","issue_url":"https://example.test/23","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-24","reporter":900,"day":"2026-12-15","title":"seed 24","issue_url":"https://example.test/24","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-25","reporter":900,"day":"2026-12-15","title":"seed 25","issue_url":"https://example.test/25","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-26","reporter":900,"day":"2026-12-15","title":"seed 26","issue_url":"https://example.test/26","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-27","reporter":900,"day":"2026-12-15","title":"seed 27","issue_url":"https://example.test/27","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-28","reporter":900,"day":"2026-12-15","title":"seed 28","issue_url":"https://example.test/28","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-29","reporter":900,"day":"2026-12-15","title":"seed 29","issue_url":"https://example.test/29","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-30","reporter":900,"day":"2026-12-15","title":"seed 30","issue_url":"https://example.test/30","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-31","reporter":900,"day":"2026-12-15","title":"seed 31","issue_url":"https://example.test/31","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-32","reporter":900,"day":"2026-12-15","title":"seed 32","issue_url":"https://example.test/32","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-33","reporter":900,"day":"2026-12-15","title":"seed 33","issue_url":"https://example.test/33","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-34","reporter":900,"day":"2026-12-15","title":"seed 34","issue_url":"https://example.test/34","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-35","reporter":900,"day":"2026-12-15","title":"seed 35","issue_url":"https://example.test/35","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-36","reporter":900,"day":"2026-12-15","title":"seed 36","issue_url":"https://example.test/36","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-37","reporter":900,"day":"2026-12-15","title":"seed 37","issue_url":"https://example.test/37","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-38","reporter":900,"day":"2026-12-15","title":"seed 38","issue_url":"https://example.test/38","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-39","reporter":900,"day":"2026-12-15","title":"seed 39","issue_url":"https://example.test/39","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-40","reporter":900,"day":"2026-12-15","title":"seed 40","issue_url":"https://example.test/40","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-41","reporter":900,"day":"2026-12-15","title":"seed 41","issue_url":"https://example.test/41","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-42","reporter":900,"day":"2026-12-15","title":"seed 42","issue_url":"https://example.test/42","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-43","reporter":900,"day":"2026-12-15","title":"seed 43","issue_url":"https://example.test/43","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-44","reporter":900,"day":"2026-12-15","title":"seed 44","issue_url":"https://example.test/44","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-45","reporter":900,"day":"2026-12-15","title":"seed 45","issue_url":"https://example.test/45","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-46","reporter":900,"day":"2026-12-15","title":"seed 46","issue_url":"https://example.test/46","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-47","reporter":900,"day":"2026-12-15","title":"seed 47","issue_url":"https://example.test/47","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-48","reporter":900,"day":"2026-12-15","title":"seed 48","issue_url":"https://example.test/48","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-49","reporter":900,"day":"2026-12-15","title":"seed 49","issue_url":"https://example.test/49","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-50","reporter":900,"day":"2026-12-15","title":"seed 50","issue_url":"https://example.test/50","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-51","reporter":900,"day":"2026-12-15","title":"seed 51","issue_url":"https://example.test/51","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-52","reporter":900,"day":"2026-12-15","title":"seed 52","issue_url":"https://example.test/52","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-53","reporter":900,"day":"2026-12-15","title":"seed 53","issue_url":"https://example.test/53","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-54","reporter":900,"day":"2026-12-15","title":"seed 54","issue_url":"https://example.test/54","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-55","reporter":900,"day":"2026-12-15","title":"seed 55","issue_url":"https://example.test/55","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-56","reporter":900,"day":"2026-12-15","title":"seed 56","issue_url":"https://example.test/56","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-57","reporter":900,"day":"2026-12-15","title":"seed 57","issue_url":"https://example.test/57","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-58","reporter":900,"day":"2026-12-15","title":"seed 58","issue_url":"https://example.test/58","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-59","reporter":900,"day":"2026-12-15","title":"seed 59","issue_url":"https://example.test/59","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-60","reporter":900,"day":"2026-12-15","title":"seed 60","issue_url":"https://example.test/60","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-61","reporter":900,"day":"2026-12-15","title":"seed 61","issue_url":"https://example.test/61","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-62","reporter":900,"day":"2026-12-15","title":"seed 62","issue_url":"https://example.test/62","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-63","reporter":900,"day":"2026-12-15","title":"seed 63","issue_url":"https://example.test/63","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-64","reporter":900,"day":"2026-12-15","title":"seed 64","issue_url":"https://example.test/64","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-65","reporter":900,"day":"2026-12-15","title":"seed 65","issue_url":"https://example.test/65","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-66","reporter":900,"day":"2026-12-15","title":"seed 66","issue_url":"https://example.test/66","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-67","reporter":900,"day":"2026-12-15","title":"seed 67","issue_url":"https://example.test/67","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-68","reporter":900,"day":"2026-12-15","title":"seed 68","issue_url":"https://example.test/68","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-69","reporter":900,"day":"2026-12-15","title":"seed 69","issue_url":"https://example.test/69","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-70","reporter":900,"day":"2026-12-15","title":"seed 70","issue_url":"https://example.test/70","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-71","reporter":900,"day":"2026-12-15","title":"seed 71","issue_url":"https://example.test/71","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-72","reporter":900,"day":"2026-12-15","title":"seed 72","issue_url":"https://example.test/72","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-73","reporter":900,"day":"2026-12-15","title":"seed 73","issue_url":"https://example.test/73","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-74","reporter":900,"day":"2026-12-15","title":"seed 74","issue_url":"https://example.test/74","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-75","reporter":900,"day":"2026-12-15","title":"seed 75","issue_url":"https://example.test/75","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-76","reporter":900,"day":"2026-12-15","title":"seed 76","issue_url":"https://example.test/76","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-77","reporter":900,"day":"2026-12-15","title":"seed 77","issue_url":"https://example.test/77","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-78","reporter":900,"day":"2026-12-15","title":"seed 78","issue_url":"https://example.test/78","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-79","reporter":900,"day":"2026-12-15","title":"seed 79","issue_url":"https://example.test/79","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-80","reporter":900,"day":"2026-12-15","title":"seed 80","issue_url":"https://example.test/80","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-81","reporter":900,"day":"2026-12-15","title":"seed 81","issue_url":"https://example.test/81","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-82","reporter":900,"day":"2026-12-15","title":"seed 82","issue_url":"https://example.test/82","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-83","reporter":900,"day":"2026-12-15","title":"seed 83","issue_url":"https://example.test/83","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-84","reporter":900,"day":"2026-12-15","title":"seed 84","issue_url":"https://example.test/84","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-85","reporter":900,"day":"2026-12-15","title":"seed 85","issue_url":"https://example.test/85","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-86","reporter":900,"day":"2026-12-15","title":"seed 86","issue_url":"https://example.test/86","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-87","reporter":900,"day":"2026-12-15","title":"seed 87","issue_url":"https://example.test/87","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-88","reporter":900,"day":"2026-12-15","title":"seed 88","issue_url":"https://example.test/88","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-89","reporter":900,"day":"2026-12-15","title":"seed 89","issue_url":"https://example.test/89","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-90","reporter":900,"day":"2026-12-15","title":"seed 90","issue_url":"https://example.test/90","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-91","reporter":900,"day":"2026-12-15","title":"seed 91","issue_url":"https://example.test/91","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-92","reporter":900,"day":"2026-12-15","title":"seed 92","issue_url":"https://example.test/92","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-93","reporter":900,"day":"2026-12-15","title":"seed 93","issue_url":"https://example.test/93","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-94","reporter":900,"day":"2026-12-15","title":"seed 94","issue_url":"https://example.test/94","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-95","reporter":900,"day":"2026-12-15","title":"seed 95","issue_url":"https://example.test/95","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-96","reporter":900,"day":"2026-12-15","title":"seed 96","issue_url":"https://example.test/96","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-97","reporter":900,"day":"2026-12-15","title":"seed 97","issue_url":"https://example.test/97","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-98","reporter":900,"day":"2026-12-15","title":"seed 98","issue_url":"https://example.test/98","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-900-99","reporter":900,"day":"2026-12-15","title":"seed 99","issue_url":"https://example.test/99","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-100","reporter":900,"day":"2026-12-15","title":"seed 100","issue_url":"https://example.test/100","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-101","reporter":900,"day":"2026-12-15","title":"seed 101","issue_url":"https://example.test/101","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-102","reporter":900,"day":"2026-12-15","title":"seed 102","issue_url":"https://example.test/102","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-103","reporter":900,"day":"2026-12-15","title":"seed 103","issue_url":"https://example.test/103","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-104","reporter":900,"day":"2026-12-15","title":"seed 104","issue_url":"https://example.test/104","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-105","reporter":900,"day":"2026-12-15","title":"seed 105","issue_url":"https://example.test/105","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-106","reporter":900,"day":"2026-12-15","title":"seed 106","issue_url":"https://example.test/106","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-107","reporter":900,"day":"2026-12-15","title":"seed 107","issue_url":"https://example.test/107","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-108","reporter":900,"day":"2026-12-15","title":"seed 108","issue_url":"https://example.test/108","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-109","reporter":900,"day":"2026-12-15","title":"seed 109","issue_url":"https://example.test/109","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-110","reporter":900,"day":"2026-12-15","title":"seed 110","issue_url":"https://example.test/110","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-111","reporter":900,"day":"2026-12-15","title":"seed 111","issue_url":"https://example.test/111","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-112","reporter":900,"day":"2026-12-15","title":"seed 112","issue_url":"https://example.test/112","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-113","reporter":900,"day":"2026-12-15","title":"seed 113","issue_url":"https://example.test/113","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-114","reporter":900,"day":"2026-12-15","title":"seed 114","issue_url":"https://example.test/114","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-115","reporter":900,"day":"2026-12-15","title":"seed 115","issue_url":"https://example.test/115","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-116","reporter":900,"day":"2026-12-15","title":"seed 116","issue_url":"https://example.test/116","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-117","reporter":900,"day":"2026-12-15","title":"seed 117","issue_url":"https://example.test/117","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-118","reporter":900,"day":"2026-12-15","title":"seed 118","issue_url":"https://example.test/118","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-119","reporter":900,"day":"2026-12-15","title":"seed 119","issue_url":"https://example.test/119","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-120","reporter":900,"day":"2026-12-15","title":"seed 120","issue_url":"https://example.test/120","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-121","reporter":900,"day":"2026-12-15","title":"seed 121","issue_url":"https://example.test/121","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-122","reporter":900,"day":"2026-12-15","title":"seed 122","issue_url":"https://example.test/122","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-123","reporter":900,"day":"2026-12-15","title":"seed 123","issue_url":"https://example.test/123","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-124","reporter":900,"day":"2026-12-15","title":"seed 124","issue_url":"https://example.test/124","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-125","reporter":900,"day":"2026-12-15","title":"seed 125","issue_url":"https://example.test/125","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-126","reporter":900,"day":"2026-12-15","title":"seed 126","issue_url":"https://example.test/126","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-127","reporter":900,"day":"2026-12-15","title":"seed 127","issue_url":"https://example.test/127","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-128","reporter":900,"day":"2026-12-15","title":"seed 128","issue_url":"https://example.test/128","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-129","reporter":900,"day":"2026-12-15","title":"seed 129","issue_url":"https://example.test/129","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-130","reporter":900,"day":"2026-12-15","title":"seed 130","issue_url":"https://example.test/130","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-131","reporter":900,"day":"2026-12-15","title":"seed 131","issue_url":"https://example.test/131","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-132","reporter":900,"day":"2026-12-15","title":"seed 132","issue_url":"https://example.test/132","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-133","reporter":900,"day":"2026-12-15","title":"seed 133","issue_url":"https://example.test/133","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-134","reporter":900,"day":"2026-12-15","title":"seed 134","issue_url":"https://example.test/134","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-135","reporter":900,"day":"2026-12-15","title":"seed 135","issue_url":"https://example.test/135","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-136","reporter":900,"day":"2026-12-15","title":"seed 136","issue_url":"https://example.test/136","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-137","reporter":900,"day":"2026-12-15","title":"seed 137","issue_url":"https://example.test/137","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-138","reporter":900,"day":"2026-12-15","title":"seed 138","issue_url":"https://example.test/138","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-139","reporter":900,"day":"2026-12-15","title":"seed 139","issue_url":"https://example.test/139","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-140","reporter":900,"day":"2026-12-15","title":"seed 140","issue_url":"https://example.test/140","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-141","reporter":900,"day":"2026-12-15","title":"seed 141","issue_url":"https://example.test/141","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-142","reporter":900,"day":"2026-12-15","title":"seed 142","issue_url":"https://example.test/142","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-143","reporter":900,"day":"2026-12-15","title":"seed 143","issue_url":"https://example.test/143","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-144","reporter":900,"day":"2026-12-15","title":"seed 144","issue_url":"https://example.test/144","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-145","reporter":900,"day":"2026-12-15","title":"seed 145","issue_url":"https://example.test/145","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-146","reporter":900,"day":"2026-12-15","title":"seed 146","issue_url":"https://example.test/146","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-147","reporter":900,"day":"2026-12-15","title":"seed 147","issue_url":"https://example.test/147","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-148","reporter":900,"day":"2026-12-15","title":"seed 148","issue_url":"https://example.test/148","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-149","reporter":900,"day":"2026-12-15","title":"seed 149","issue_url":"https://example.test/149","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-150","reporter":900,"day":"2026-12-15","title":"seed 150","issue_url":"https://example.test/150","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-151","reporter":900,"day":"2026-12-15","title":"seed 151","issue_url":"https://example.test/151","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-152","reporter":900,"day":"2026-12-15","title":"seed 152","issue_url":"https://example.test/152","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-153","reporter":900,"day":"2026-12-15","title":"seed 153","issue_url":"https://example.test/153","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-154","reporter":900,"day":"2026-12-15","title":"seed 154","issue_url":"https://example.test/154","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-155","reporter":900,"day":"2026-12-15","title":"seed 155","issue_url":"https://example.test/155","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-156","reporter":900,"day":"2026-12-15","title":"seed 156","issue_url":"https://example.test/156","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-157","reporter":900,"day":"2026-12-15","title":"seed 157","issue_url":"https://example.test/157","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-158","reporter":900,"day":"2026-12-15","title":"seed 158","issue_url":"https://example.test/158","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-159","reporter":900,"day":"2026-12-15","title":"seed 159","issue_url":"https://example.test/159","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-160","reporter":900,"day":"2026-12-15","title":"seed 160","issue_url":"https://example.test/160","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-161","reporter":900,"day":"2026-12-15","title":"seed 161","issue_url":"https://example.test/161","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-162","reporter":900,"day":"2026-12-15","title":"seed 162","issue_url":"https://example.test/162","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-163","reporter":900,"day":"2026-12-15","title":"seed 163","issue_url":"https://example.test/163","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-164","reporter":900,"day":"2026-12-15","title":"seed 164","issue_url":"https://example.test/164","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-165","reporter":900,"day":"2026-12-15","title":"seed 165","issue_url":"https://example.test/165","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-166","reporter":900,"day":"2026-12-15","title":"seed 166","issue_url":"https://example.test/166","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-167","reporter":900,"day":"2026-12-15","title":"seed 167","issue_url":"https://example.test/167","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-168","reporter":900,"day":"2026-12-15","title":"seed 168","issue_url":"https://example.test/168","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-169","reporter":900,"day":"2026-12-15","title":"seed 169","issue_url":"https://example.test/169","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-170","reporter":900,"day":"2026-12-15","title":"seed 170","issue_url":"https://example.test/170","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-171","reporter":900,"day":"2026-12-15","title":"seed 171","issue_url":"https://example.test/171","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-172","reporter":900,"day":"2026-12-15","title":"seed 172","issue_url":"https://example.test/172","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-173","reporter":900,"day":"2026-12-15","title":"seed 173","issue_url":"https://example.test/173","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-174","reporter":900,"day":"2026-12-15","title":"seed 174","issue_url":"https://example.test/174","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-175","reporter":900,"day":"2026-12-15","title":"seed 175","issue_url":"https://example.test/175","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-176","reporter":900,"day":"2026-12-15","title":"seed 176","issue_url":"https://example.test/176","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-177","reporter":900,"day":"2026-12-15","title":"seed 177","issue_url":"https://example.test/177","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-178","reporter":900,"day":"2026-12-15","title":"seed 178","issue_url":"https://example.test/178","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-179","reporter":900,"day":"2026-12-15","title":"seed 179","issue_url":"https://example.test/179","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-180","reporter":900,"day":"2026-12-15","title":"seed 180","issue_url":"https://example.test/180","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-181","reporter":900,"day":"2026-12-15","title":"seed 181","issue_url":"https://example.test/181","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-182","reporter":900,"day":"2026-12-15","title":"seed 182","issue_url":"https://example.test/182","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-183","reporter":900,"day":"2026-12-15","title":"seed 183","issue_url":"https://example.test/183","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-184","reporter":900,"day":"2026-12-15","title":"seed 184","issue_url":"https://example.test/184","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-185","reporter":900,"day":"2026-12-15","title":"seed 185","issue_url":"https://example.test/185","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-186","reporter":900,"day":"2026-12-15","title":"seed 186","issue_url":"https://example.test/186","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-187","reporter":900,"day":"2026-12-15","title":"seed 187","issue_url":"https://example.test/187","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-188","reporter":900,"day":"2026-12-15","title":"seed 188","issue_url":"https://example.test/188","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-189","reporter":900,"day":"2026-12-15","title":"seed 189","issue_url":"https://example.test/189","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-190","reporter":900,"day":"2026-12-15","title":"seed 190","issue_url":"https://example.test/190","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-191","reporter":900,"day":"2026-12-15","title":"seed 191","issue_url":"https://example.test/191","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-192","reporter":900,"day":"2026-12-15","title":"seed 192","issue_url":"https://example.test/192","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-193","reporter":900,"day":"2026-12-15","title":"seed 193","issue_url":"https://example.test/193","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-194","reporter":900,"day":"2026-12-15","title":"seed 194","issue_url":"https://example.test/194","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-195","reporter":900,"day":"2026-12-15","title":"seed 195","issue_url":"https://example.test/195","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-196","reporter":900,"day":"2026-12-15","title":"seed 196","issue_url":"https://example.test/196","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-197","reporter":900,"day":"2026-12-15","title":"seed 197","issue_url":"https://example.test/197","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-198","reporter":900,"day":"2026-12-15","title":"seed 198","issue_url":"https://example.test/198","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-199","reporter":900,"day":"2026-12-15","title":"seed 199","issue_url":"https://example.test/199","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-200","reporter":900,"day":"2026-12-15","title":"seed 200","issue_url":"https://example.test/200","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-201","reporter":900,"day":"2026-12-15","title":"seed 201","issue_url":"https://example.test/201","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-202","reporter":900,"day":"2026-12-15","title":"seed 202","issue_url":"https://example.test/202","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-203","reporter":900,"day":"2026-12-15","title":"seed 203","issue_url":"https://example.test/203","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-204","reporter":900,"day":"2026-12-15","title":"seed 204","issue_url":"https://example.test/204","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-205","reporter":900,"day":"2026-12-15","title":"seed 205","issue_url":"https://example.test/205","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-206","reporter":900,"day":"2026-12-15","title":"seed 206","issue_url":"https://example.test/206","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-207","reporter":900,"day":"2026-12-15","title":"seed 207","issue_url":"https://example.test/207","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-208","reporter":900,"day":"2026-12-15","title":"seed 208","issue_url":"https://example.test/208","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-209","reporter":900,"day":"2026-12-15","title":"seed 209","issue_url":"https://example.test/209","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-210","reporter":900,"day":"2026-12-15","title":"seed 210","issue_url":"https://example.test/210","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-211","reporter":900,"day":"2026-12-15","title":"seed 211","issue_url":"https://example.test/211","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-212","reporter":900,"day":"2026-12-15","title":"seed 212","issue_url":"https://example.test/212","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-213","reporter":900,"day":"2026-12-15","title":"seed 213","issue_url":"https://example.test/213","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-214","reporter":900,"day":"2026-12-15","title":"seed 214","issue_url":"https://example.test/214","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-215","reporter":900,"day":"2026-12-15","title":"seed 215","issue_url":"https://example.test/215","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-216","reporter":900,"day":"2026-12-15","title":"seed 216","issue_url":"https://example.test/216","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-217","reporter":900,"day":"2026-12-15","title":"seed 217","issue_url":"https://example.test/217","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-218","reporter":900,"day":"2026-12-15","title":"seed 218","issue_url":"https://example.test/218","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-219","reporter":900,"day":"2026-12-15","title":"seed 219","issue_url":"https://example.test/219","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-220","reporter":900,"day":"2026-12-15","title":"seed 220","issue_url":"https://example.test/220","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-221","reporter":900,"day":"2026-12-15","title":"seed 221","issue_url":"https://example.test/221","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-222","reporter":900,"day":"2026-12-15","title":"seed 222","issue_url":"https://example.test/222","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-223","reporter":900,"day":"2026-12-15","title":"seed 223","issue_url":"https://example.test/223","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-224","reporter":900,"day":"2026-12-15","title":"seed 224","issue_url":"https://example.test/224","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-225","reporter":900,"day":"2026-12-15","title":"seed 225","issue_url":"https://example.test/225","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-226","reporter":900,"day":"2026-12-15","title":"seed 226","issue_url":"https://example.test/226","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-227","reporter":900,"day":"2026-12-15","title":"seed 227","issue_url":"https://example.test/227","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-228","reporter":900,"day":"2026-12-15","title":"seed 228","issue_url":"https://example.test/228","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-229","reporter":900,"day":"2026-12-15","title":"seed 229","issue_url":"https://example.test/229","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-230","reporter":900,"day":"2026-12-15","title":"seed 230","issue_url":"https://example.test/230","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-231","reporter":900,"day":"2026-12-15","title":"seed 231","issue_url":"https://example.test/231","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-232","reporter":900,"day":"2026-12-15","title":"seed 232","issue_url":"https://example.test/232","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-233","reporter":900,"day":"2026-12-15","title":"seed 233","issue_url":"https://example.test/233","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-234","reporter":900,"day":"2026-12-15","title":"seed 234","issue_url":"https://example.test/234","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-235","reporter":900,"day":"2026-12-15","title":"seed 235","issue_url":"https://example.test/235","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-236","reporter":900,"day":"2026-12-15","title":"seed 236","issue_url":"https://example.test/236","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-237","reporter":900,"day":"2026-12-15","title":"seed 237","issue_url":"https://example.test/237","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-238","reporter":900,"day":"2026-12-15","title":"seed 238","issue_url":"https://example.test/238","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-239","reporter":900,"day":"2026-12-15","title":"seed 239","issue_url":"https://example.test/239","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-240","reporter":900,"day":"2026-12-15","title":"seed 240","issue_url":"https://example.test/240","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-241","reporter":900,"day":"2026-12-15","title":"seed 241","issue_url":"https://example.test/241","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-242","reporter":900,"day":"2026-12-15","title":"seed 242","issue_url":"https://example.test/242","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-243","reporter":900,"day":"2026-12-15","title":"seed 243","issue_url":"https://example.test/243","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-244","reporter":900,"day":"2026-12-15","title":"seed 244","issue_url":"https://example.test/244","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-245","reporter":900,"day":"2026-12-15","title":"seed 245","issue_url":"https://example.test/245","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-246","reporter":900,"day":"2026-12-15","title":"seed 246","issue_url":"https://example.test/246","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-247","reporter":900,"day":"2026-12-15","title":"seed 247","issue_url":"https://example.test/247","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-248","reporter":900,"day":"2026-12-15","title":"seed 248","issue_url":"https://example.test/248","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-249","reporter":900,"day":"2026-12-15","title":"seed 249","issue_url":"https://example.test/249","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-250","reporter":900,"day":"2026-12-15","title":"seed 250","issue_url":"https://example.test/250","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-251","reporter":900,"day":"2026-12-15","title":"seed 251","issue_url":"https://example.test/251","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-252","reporter":900,"day":"2026-12-15","title":"seed 252","issue_url":"https://example.test/252","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-253","reporter":900,"day":"2026-12-15","title":"seed 253","issue_url":"https://example.test/253","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-254","reporter":900,"day":"2026-12-15","title":"seed 254","issue_url":"https://example.test/254","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-255","reporter":900,"day":"2026-12-15","title":"seed 255","issue_url":"https://example.test/255","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-256","reporter":900,"day":"2026-12-15","title":"seed 256","issue_url":"https://example.test/256","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-257","reporter":900,"day":"2026-12-15","title":"seed 257","issue_url":"https://example.test/257","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-258","reporter":900,"day":"2026-12-15","title":"seed 258","issue_url":"https://example.test/258","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-259","reporter":900,"day":"2026-12-15","title":"seed 259","issue_url":"https://example.test/259","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-260","reporter":900,"day":"2026-12-15","title":"seed 260","issue_url":"https://example.test/260","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-261","reporter":900,"day":"2026-12-15","title":"seed 261","issue_url":"https://example.test/261","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-262","reporter":900,"day":"2026-12-15","title":"seed 262","issue_url":"https://example.test/262","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-263","reporter":900,"day":"2026-12-15","title":"seed 263","issue_url":"https://example.test/263","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-264","reporter":900,"day":"2026-12-15","title":"seed 264","issue_url":"https://example.test/264","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-265","reporter":900,"day":"2026-12-15","title":"seed 265","issue_url":"https://example.test/265","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-266","reporter":900,"day":"2026-12-15","title":"seed 266","issue_url":"https://example.test/266","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-267","reporter":900,"day":"2026-12-15","title":"seed 267","issue_url":"https://example.test/267","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-268","reporter":900,"day":"2026-12-15","title":"seed 268","issue_url":"https://example.test/268","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-269","reporter":900,"day":"2026-12-15","title":"seed 269","issue_url":"https://example.test/269","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-270","reporter":900,"day":"2026-12-15","title":"seed 270","issue_url":"https://example.test/270","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-271","reporter":900,"day":"2026-12-15","title":"seed 271","issue_url":"https://example.test/271","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-272","reporter":900,"day":"2026-12-15","title":"seed 272","issue_url":"https://example.test/272","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-273","reporter":900,"day":"2026-12-15","title":"seed 273","issue_url":"https://example.test/273","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-274","reporter":900,"day":"2026-12-15","title":"seed 274","issue_url":"https://example.test/274","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-275","reporter":900,"day":"2026-12-15","title":"seed 275","issue_url":"https://example.test/275","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-276","reporter":900,"day":"2026-12-15","title":"seed 276","issue_url":"https://example.test/276","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-277","reporter":900,"day":"2026-12-15","title":"seed 277","issue_url":"https://example.test/277","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-278","reporter":900,"day":"2026-12-15","title":"seed 278","issue_url":"https://example.test/278","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-279","reporter":900,"day":"2026-12-15","title":"seed 279","issue_url":"https://example.test/279","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-280","reporter":900,"day":"2026-12-15","title":"seed 280","issue_url":"https://example.test/280","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-281","reporter":900,"day":"2026-12-15","title":"seed 281","issue_url":"https://example.test/281","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-282","reporter":900,"day":"2026-12-15","title":"seed 282","issue_url":"https://example.test/282","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-283","reporter":900,"day":"2026-12-15","title":"seed 283","issue_url":"https://example.test/283","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-284","reporter":900,"day":"2026-12-15","title":"seed 284","issue_url":"https://example.test/284","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-285","reporter":900,"day":"2026-12-15","title":"seed 285","issue_url":"https://example.test/285","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-286","reporter":900,"day":"2026-12-15","title":"seed 286","issue_url":"https://example.test/286","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-287","reporter":900,"day":"2026-12-15","title":"seed 287","issue_url":"https://example.test/287","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-288","reporter":900,"day":"2026-12-15","title":"seed 288","issue_url":"https://example.test/288","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-289","reporter":900,"day":"2026-12-15","title":"seed 289","issue_url":"https://example.test/289","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-290","reporter":900,"day":"2026-12-15","title":"seed 290","issue_url":"https://example.test/290","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-291","reporter":900,"day":"2026-12-15","title":"seed 291","issue_url":"https://example.test/291","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-292","reporter":900,"day":"2026-12-15","title":"seed 292","issue_url":"https://example.test/292","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-293","reporter":900,"day":"2026-12-15","title":"seed 293","issue_url":"https://example.test/293","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-294","reporter":900,"day":"2026-12-15","title":"seed 294","issue_url":"https://example.test/294","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-295","reporter":900,"day":"2026-12-15","title":"seed 295","issue_url":"https://example.test/295","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-296","reporter":900,"day":"2026-12-15","title":"seed 296","issue_url":"https://example.test/296","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-297","reporter":900,"day":"2026-12-15","title":"seed 297","issue_url":"https://example.test/297","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-298","reporter":900,"day":"2026-12-15","title":"seed 298","issue_url":"https://example.test/298","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-299","reporter":900,"day":"2026-12-15","title":"seed 299","issue_url":"https://example.test/299","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-300","reporter":900,"day":"2026-12-15","title":"seed 300","issue_url":"https://example.test/300","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-301","reporter":900,"day":"2026-12-15","title":"seed 301","issue_url":"https://example.test/301","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-302","reporter":900,"day":"2026-12-15","title":"seed 302","issue_url":"https://example.test/302","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-303","reporter":900,"day":"2026-12-15","title":"seed 303","issue_url":"https://example.test/303","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-304","reporter":900,"day":"2026-12-15","title":"seed 304","issue_url":"https://example.test/304","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-305","reporter":900,"day":"2026-12-15","title":"seed 305","issue_url":"https://example.test/305","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-306","reporter":900,"day":"2026-12-15","title":"seed 306","issue_url":"https://example.test/306","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-307","reporter":900,"day":"2026-12-15","title":"seed 307","issue_url":"https://example.test/307","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-308","reporter":900,"day":"2026-12-15","title":"seed 308","issue_url":"https://example.test/308","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-309","reporter":900,"day":"2026-12-15","title":"seed 309","issue_url":"https://example.test/309","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-310","reporter":900,"day":"2026-12-15","title":"seed 310","issue_url":"https://example.test/310","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-311","reporter":900,"day":"2026-12-15","title":"seed 311","issue_url":"https://example.test/311","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-312","reporter":900,"day":"2026-12-15","title":"seed 312","issue_url":"https://example.test/312","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-313","reporter":900,"day":"2026-12-15","title":"seed 313","issue_url":"https://example.test/313","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-314","reporter":900,"day":"2026-12-15","title":"seed 314","issue_url":"https://example.test/314","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-315","reporter":900,"day":"2026-12-15","title":"seed 315","issue_url":"https://example.test/315","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-316","reporter":900,"day":"2026-12-15","title":"seed 316","issue_url":"https://example.test/316","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-317","reporter":900,"day":"2026-12-15","title":"seed 317","issue_url":"https://example.test/317","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-318","reporter":900,"day":"2026-12-15","title":"seed 318","issue_url":"https://example.test/318","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-319","reporter":900,"day":"2026-12-15","title":"seed 319","issue_url":"https://example.test/319","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-320","reporter":900,"day":"2026-12-15","title":"seed 320","issue_url":"https://example.test/320","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-321","reporter":900,"day":"2026-12-15","title":"seed 321","issue_url":"https://example.test/321","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-322","reporter":900,"day":"2026-12-15","title":"seed 322","issue_url":"https://example.test/322","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-323","reporter":900,"day":"2026-12-15","title":"seed 323","issue_url":"https://example.test/323","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-324","reporter":900,"day":"2026-12-15","title":"seed 324","issue_url":"https://example.test/324","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-325","reporter":900,"day":"2026-12-15","title":"seed 325","issue_url":"https://example.test/325","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-326","reporter":900,"day":"2026-12-15","title":"seed 326","issue_url":"https://example.test/326","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-327","reporter":900,"day":"2026-12-15","title":"seed 327","issue_url":"https://example.test/327","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-328","reporter":900,"day":"2026-12-15","title":"seed 328","issue_url":"https://example.test/328","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-329","reporter":900,"day":"2026-12-15","title":"seed 329","issue_url":"https://example.test/329","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-330","reporter":900,"day":"2026-12-15","title":"seed 330","issue_url":"https://example.test/330","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-331","reporter":900,"day":"2026-12-15","title":"seed 331","issue_url":"https://example.test/331","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-332","reporter":900,"day":"2026-12-15","title":"seed 332","issue_url":"https://example.test/332","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-333","reporter":900,"day":"2026-12-15","title":"seed 333","issue_url":"https://example.test/333","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-334","reporter":900,"day":"2026-12-15","title":"seed 334","issue_url":"https://example.test/334","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-335","reporter":900,"day":"2026-12-15","title":"seed 335","issue_url":"https://example.test/335","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-336","reporter":900,"day":"2026-12-15","title":"seed 336","issue_url":"https://example.test/336","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-337","reporter":900,"day":"2026-12-15","title":"seed 337","issue_url":"https://example.test/337","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-338","reporter":900,"day":"2026-12-15","title":"seed 338","issue_url":"https://example.test/338","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-339","reporter":900,"day":"2026-12-15","title":"seed 339","issue_url":"https://example.test/339","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-340","reporter":900,"day":"2026-12-15","title":"seed 340","issue_url":"https://example.test/340","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-341","reporter":900,"day":"2026-12-15","title":"seed 341","issue_url":"https://example.test/341","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-342","reporter":900,"day":"2026-12-15","title":"seed 342","issue_url":"https://example.test/342","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-343","reporter":900,"day":"2026-12-15","title":"seed 343","issue_url":"https://example.test/343","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-344","reporter":900,"day":"2026-12-15","title":"seed 344","issue_url":"https://example.test/344","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-345","reporter":900,"day":"2026-12-15","title":"seed 345","issue_url":"https://example.test/345","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-346","reporter":900,"day":"2026-12-15","title":"seed 346","issue_url":"https://example.test/346","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-347","reporter":900,"day":"2026-12-15","title":"seed 347","issue_url":"https://example.test/347","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-348","reporter":900,"day":"2026-12-15","title":"seed 348","issue_url":"https://example.test/348","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-349","reporter":900,"day":"2026-12-15","title":"seed 349","issue_url":"https://example.test/349","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-350","reporter":900,"day":"2026-12-15","title":"seed 350","issue_url":"https://example.test/350","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-351","reporter":900,"day":"2026-12-15","title":"seed 351","issue_url":"https://example.test/351","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-352","reporter":900,"day":"2026-12-15","title":"seed 352","issue_url":"https://example.test/352","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-353","reporter":900,"day":"2026-12-15","title":"seed 353","issue_url":"https://example.test/353","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-354","reporter":900,"day":"2026-12-15","title":"seed 354","issue_url":"https://example.test/354","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-355","reporter":900,"day":"2026-12-15","title":"seed 355","issue_url":"https://example.test/355","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-356","reporter":900,"day":"2026-12-15","title":"seed 356","issue_url":"https://example.test/356","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-357","reporter":900,"day":"2026-12-15","title":"seed 357","issue_url":"https://example.test/357","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-358","reporter":900,"day":"2026-12-15","title":"seed 358","issue_url":"https://example.test/358","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-359","reporter":900,"day":"2026-12-15","title":"seed 359","issue_url":"https://example.test/359","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-360","reporter":900,"day":"2026-12-15","title":"seed 360","issue_url":"https://example.test/360","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-361","reporter":900,"day":"2026-12-15","title":"seed 361","issue_url":"https://example.test/361","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-362","reporter":900,"day":"2026-12-15","title":"seed 362","issue_url":"https://example.test/362","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-363","reporter":900,"day":"2026-12-15","title":"seed 363","issue_url":"https://example.test/363","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-364","reporter":900,"day":"2026-12-15","title":"seed 364","issue_url":"https://example.test/364","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-365","reporter":900,"day":"2026-12-15","title":"seed 365","issue_url":"https://example.test/365","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-366","reporter":900,"day":"2026-12-15","title":"seed 366","issue_url":"https://example.test/366","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-367","reporter":900,"day":"2026-12-15","title":"seed 367","issue_url":"https://example.test/367","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-368","reporter":900,"day":"2026-12-15","title":"seed 368","issue_url":"https://example.test/368","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-369","reporter":900,"day":"2026-12-15","title":"seed 369","issue_url":"https://example.test/369","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-370","reporter":900,"day":"2026-12-15","title":"seed 370","issue_url":"https://example.test/370","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-371","reporter":900,"day":"2026-12-15","title":"seed 371","issue_url":"https://example.test/371","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-372","reporter":900,"day":"2026-12-15","title":"seed 372","issue_url":"https://example.test/372","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-373","reporter":900,"day":"2026-12-15","title":"seed 373","issue_url":"https://example.test/373","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-374","reporter":900,"day":"2026-12-15","title":"seed 374","issue_url":"https://example.test/374","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-375","reporter":900,"day":"2026-12-15","title":"seed 375","issue_url":"https://example.test/375","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-376","reporter":900,"day":"2026-12-15","title":"seed 376","issue_url":"https://example.test/376","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-377","reporter":900,"day":"2026-12-15","title":"seed 377","issue_url":"https://example.test/377","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-378","reporter":900,"day":"2026-12-15","title":"seed 378","issue_url":"https://example.test/378","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-379","reporter":900,"day":"2026-12-15","title":"seed 379","issue_url":"https://example.test/379","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-380","reporter":900,"day":"2026-12-15","title":"seed 380","issue_url":"https://example.test/380","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-381","reporter":900,"day":"2026-12-15","title":"seed 381","issue_url":"https://example.test/381","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-382","reporter":900,"day":"2026-12-15","title":"seed 382","issue_url":"https://example.test/382","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-383","reporter":900,"day":"2026-12-15","title":"seed 383","issue_url":"https://example.test/383","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-384","reporter":900,"day":"2026-12-15","title":"seed 384","issue_url":"https://example.test/384","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-385","reporter":900,"day":"2026-12-15","title":"seed 385","issue_url":"https://example.test/385","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-386","reporter":900,"day":"2026-12-15","title":"seed 386","issue_url":"https://example.test/386","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-387","reporter":900,"day":"2026-12-15","title":"seed 387","issue_url":"https://example.test/387","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-388","reporter":900,"day":"2026-12-15","title":"seed 388","issue_url":"https://example.test/388","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-389","reporter":900,"day":"2026-12-15","title":"seed 389","issue_url":"https://example.test/389","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-390","reporter":900,"day":"2026-12-15","title":"seed 390","issue_url":"https://example.test/390","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-391","reporter":900,"day":"2026-12-15","title":"seed 391","issue_url":"https://example.test/391","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-392","reporter":900,"day":"2026-12-15","title":"seed 392","issue_url":"https://example.test/392","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-393","reporter":900,"day":"2026-12-15","title":"seed 393","issue_url":"https://example.test/393","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-394","reporter":900,"day":"2026-12-15","title":"seed 394","issue_url":"https://example.test/394","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-395","reporter":900,"day":"2026-12-15","title":"seed 395","issue_url":"https://example.test/395","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-396","reporter":900,"day":"2026-12-15","title":"seed 396","issue_url":"https://example.test/396","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-397","reporter":900,"day":"2026-12-15","title":"seed 397","issue_url":"https://example.test/397","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-398","reporter":900,"day":"2026-12-15","title":"seed 398","issue_url":"https://example.test/398","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-399","reporter":900,"day":"2026-12-15","title":"seed 399","issue_url":"https://example.test/399","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-400","reporter":900,"day":"2026-12-15","title":"seed 400","issue_url":"https://example.test/400","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-401","reporter":900,"day":"2026-12-15","title":"seed 401","issue_url":"https://example.test/401","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-402","reporter":900,"day":"2026-12-15","title":"seed 402","issue_url":"https://example.test/402","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-403","reporter":900,"day":"2026-12-15","title":"seed 403","issue_url":"https://example.test/403","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-404","reporter":900,"day":"2026-12-15","title":"seed 404","issue_url":"https://example.test/404","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-405","reporter":900,"day":"2026-12-15","title":"seed 405","issue_url":"https://example.test/405","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-406","reporter":900,"day":"2026-12-15","title":"seed 406","issue_url":"https://example.test/406","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-407","reporter":900,"day":"2026-12-15","title":"seed 407","issue_url":"https://example.test/407","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-408","reporter":900,"day":"2026-12-15","title":"seed 408","issue_url":"https://example.test/408","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-409","reporter":900,"day":"2026-12-15","title":"seed 409","issue_url":"https://example.test/409","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-410","reporter":900,"day":"2026-12-15","title":"seed 410","issue_url":"https://example.test/410","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-411","reporter":900,"day":"2026-12-15","title":"seed 411","issue_url":"https://example.test/411","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-412","reporter":900,"day":"2026-12-15","title":"seed 412","issue_url":"https://example.test/412","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-413","reporter":900,"day":"2026-12-15","title":"seed 413","issue_url":"https://example.test/413","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-414","reporter":900,"day":"2026-12-15","title":"seed 414","issue_url":"https://example.test/414","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-415","reporter":900,"day":"2026-12-15","title":"seed 415","issue_url":"https://example.test/415","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-416","reporter":900,"day":"2026-12-15","title":"seed 416","issue_url":"https://example.test/416","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-417","reporter":900,"day":"2026-12-15","title":"seed 417","issue_url":"https://example.test/417","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-418","reporter":900,"day":"2026-12-15","title":"seed 418","issue_url":"https://example.test/418","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-419","reporter":900,"day":"2026-12-15","title":"seed 419","issue_url":"https://example.test/419","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-420","reporter":900,"day":"2026-12-15","title":"seed 420","issue_url":"https://example.test/420","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-421","reporter":900,"day":"2026-12-15","title":"seed 421","issue_url":"https://example.test/421","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-422","reporter":900,"day":"2026-12-15","title":"seed 422","issue_url":"https://example.test/422","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-423","reporter":900,"day":"2026-12-15","title":"seed 423","issue_url":"https://example.test/423","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-424","reporter":900,"day":"2026-12-15","title":"seed 424","issue_url":"https://example.test/424","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-425","reporter":900,"day":"2026-12-15","title":"seed 425","issue_url":"https://example.test/425","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-426","reporter":900,"day":"2026-12-15","title":"seed 426","issue_url":"https://example.test/426","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-427","reporter":900,"day":"2026-12-15","title":"seed 427","issue_url":"https://example.test/427","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-428","reporter":900,"day":"2026-12-15","title":"seed 428","issue_url":"https://example.test/428","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-429","reporter":900,"day":"2026-12-15","title":"seed 429","issue_url":"https://example.test/429","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-430","reporter":900,"day":"2026-12-15","title":"seed 430","issue_url":"https://example.test/430","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-431","reporter":900,"day":"2026-12-15","title":"seed 431","issue_url":"https://example.test/431","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-432","reporter":900,"day":"2026-12-15","title":"seed 432","issue_url":"https://example.test/432","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-433","reporter":900,"day":"2026-12-15","title":"seed 433","issue_url":"https://example.test/433","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-434","reporter":900,"day":"2026-12-15","title":"seed 434","issue_url":"https://example.test/434","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-435","reporter":900,"day":"2026-12-15","title":"seed 435","issue_url":"https://example.test/435","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-436","reporter":900,"day":"2026-12-15","title":"seed 436","issue_url":"https://example.test/436","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-437","reporter":900,"day":"2026-12-15","title":"seed 437","issue_url":"https://example.test/437","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-438","reporter":900,"day":"2026-12-15","title":"seed 438","issue_url":"https://example.test/438","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-439","reporter":900,"day":"2026-12-15","title":"seed 439","issue_url":"https://example.test/439","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-440","reporter":900,"day":"2026-12-15","title":"seed 440","issue_url":"https://example.test/440","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-441","reporter":900,"day":"2026-12-15","title":"seed 441","issue_url":"https://example.test/441","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-442","reporter":900,"day":"2026-12-15","title":"seed 442","issue_url":"https://example.test/442","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-443","reporter":900,"day":"2026-12-15","title":"seed 443","issue_url":"https://example.test/443","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-444","reporter":900,"day":"2026-12-15","title":"seed 444","issue_url":"https://example.test/444","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-445","reporter":900,"day":"2026-12-15","title":"seed 445","issue_url":"https://example.test/445","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-446","reporter":900,"day":"2026-12-15","title":"seed 446","issue_url":"https://example.test/446","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-447","reporter":900,"day":"2026-12-15","title":"seed 447","issue_url":"https://example.test/447","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-448","reporter":900,"day":"2026-12-15","title":"seed 448","issue_url":"https://example.test/448","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-449","reporter":900,"day":"2026-12-15","title":"seed 449","issue_url":"https://example.test/449","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-450","reporter":900,"day":"2026-12-15","title":"seed 450","issue_url":"https://example.test/450","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-451","reporter":900,"day":"2026-12-15","title":"seed 451","issue_url":"https://example.test/451","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-452","reporter":900,"day":"2026-12-15","title":"seed 452","issue_url":"https://example.test/452","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-453","reporter":900,"day":"2026-12-15","title":"seed 453","issue_url":"https://example.test/453","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-454","reporter":900,"day":"2026-12-15","title":"seed 454","issue_url":"https://example.test/454","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-455","reporter":900,"day":"2026-12-15","title":"seed 455","issue_url":"https://example.test/455","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-456","reporter":900,"day":"2026-12-15","title":"seed 456","issue_url":"https://example.test/456","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-457","reporter":900,"day":"2026-12-15","title":"seed 457","issue_url":"https://example.test/457","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-458","reporter":900,"day":"2026-12-15","title":"seed 458","issue_url":"https://example.test/458","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-459","reporter":900,"day":"2026-12-15","title":"seed 459","issue_url":"https://example.test/459","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-460","reporter":900,"day":"2026-12-15","title":"seed 460","issue_url":"https://example.test/460","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-461","reporter":900,"day":"2026-12-15","title":"seed 461","issue_url":"https://example.test/461","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-462","reporter":900,"day":"2026-12-15","title":"seed 462","issue_url":"https://example.test/462","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-463","reporter":900,"day":"2026-12-15","title":"seed 463","issue_url":"https://example.test/463","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-464","reporter":900,"day":"2026-12-15","title":"seed 464","issue_url":"https://example.test/464","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-465","reporter":900,"day":"2026-12-15","title":"seed 465","issue_url":"https://example.test/465","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-466","reporter":900,"day":"2026-12-15","title":"seed 466","issue_url":"https://example.test/466","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-467","reporter":900,"day":"2026-12-15","title":"seed 467","issue_url":"https://example.test/467","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-468","reporter":900,"day":"2026-12-15","title":"seed 468","issue_url":"https://example.test/468","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-469","reporter":900,"day":"2026-12-15","title":"seed 469","issue_url":"https://example.test/469","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-470","reporter":900,"day":"2026-12-15","title":"seed 470","issue_url":"https://example.test/470","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-471","reporter":900,"day":"2026-12-15","title":"seed 471","issue_url":"https://example.test/471","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-472","reporter":900,"day":"2026-12-15","title":"seed 472","issue_url":"https://example.test/472","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-473","reporter":900,"day":"2026-12-15","title":"seed 473","issue_url":"https://example.test/473","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-474","reporter":900,"day":"2026-12-15","title":"seed 474","issue_url":"https://example.test/474","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-475","reporter":900,"day":"2026-12-15","title":"seed 475","issue_url":"https://example.test/475","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-476","reporter":900,"day":"2026-12-15","title":"seed 476","issue_url":"https://example.test/476","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-477","reporter":900,"day":"2026-12-15","title":"seed 477","issue_url":"https://example.test/477","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-478","reporter":900,"day":"2026-12-15","title":"seed 478","issue_url":"https://example.test/478","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-479","reporter":900,"day":"2026-12-15","title":"seed 479","issue_url":"https://example.test/479","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-480","reporter":900,"day":"2026-12-15","title":"seed 480","issue_url":"https://example.test/480","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-481","reporter":900,"day":"2026-12-15","title":"seed 481","issue_url":"https://example.test/481","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-482","reporter":900,"day":"2026-12-15","title":"seed 482","issue_url":"https://example.test/482","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-483","reporter":900,"day":"2026-12-15","title":"seed 483","issue_url":"https://example.test/483","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-484","reporter":900,"day":"2026-12-15","title":"seed 484","issue_url":"https://example.test/484","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-485","reporter":900,"day":"2026-12-15","title":"seed 485","issue_url":"https://example.test/485","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-486","reporter":900,"day":"2026-12-15","title":"seed 486","issue_url":"https://example.test/486","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-487","reporter":900,"day":"2026-12-15","title":"seed 487","issue_url":"https://example.test/487","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-488","reporter":900,"day":"2026-12-15","title":"seed 488","issue_url":"https://example.test/488","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-489","reporter":900,"day":"2026-12-15","title":"seed 489","issue_url":"https://example.test/489","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-490","reporter":900,"day":"2026-12-15","title":"seed 490","issue_url":"https://example.test/490","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-491","reporter":900,"day":"2026-12-15","title":"seed 491","issue_url":"https://example.test/491","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-492","reporter":900,"day":"2026-12-15","title":"seed 492","issue_url":"https://example.test/492","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-493","reporter":900,"day":"2026-12-15","title":"seed 493","issue_url":"https://example.test/493","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-494","reporter":900,"day":"2026-12-15","title":"seed 494","issue_url":"https://example.test/494","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-495","reporter":900,"day":"2026-12-15","title":"seed 495","issue_url":"https://example.test/495","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-496","reporter":900,"day":"2026-12-15","title":"seed 496","issue_url":"https://example.test/496","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-497","reporter":900,"day":"2026-12-15","title":"seed 497","issue_url":"https://example.test/497","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-498","reporter":900,"day":"2026-12-15","title":"seed 498","issue_url":"https://example.test/498","at":"{now}"}
+ given + bug_reports {
+  "id":"BUG-seed-900-499","reporter":900,"day":"2026-12-15","title":"seed 499","issue_url":"https://example.test/499","at":"{now}"}
+ given + device_flows {
+  "poll_hash":"b53f33ca886a5be8fae4db1475dcc9cd4d1c7bccea553fc6319e586154befdf3","device_code":"","expires_at":"2026-12-16T00:14:59.200Z",
+  "created_at":"{now}","done":1}
+ given + people "@people-fa43"
+ given + sessions {
+  "id":"ses_pLpppgwDQirQZrPG","person":501,"access_hash":"795036cb6a9b0c8e2110cda47caddca3dfa7f9a724051ca18d36a31be125ef40",
+  "access_expires":"2026-12-16T23:59:59.200Z","refresh_hash":"bbc00ee6542bf4295f9a316826502400e741a8a53c936cadcb7bfbed547b57ff",
+  "refresh_expires":"2027-01-14T23:59:59.200Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"d9759051a4aab5f72fcf8254d65e853c","person":501,"at":"{now}"}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {"dep":"issueFiler","fn":"searchOpenBugs","args":[],"ok":[]}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_14Pboz0ITkR7KbAY474xOYWqmfUAcgUEWl9-A_6Qyjo"],["content-type","application/json"],
+  ["idempotency-key","c3e31456-bd7c-48c7-9955-124aa3f1e4f6"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-POST-api-v1-leases-claim-b746"
+ answer 429
+ field headers [
+  ["content-type","application/json"],["retry-after","1"],["x-content-type-options","nosniff"],["x-request-id","{request}"],
+  ["x-robots-tag","noindex, nofollow"]]
+ body {"error":"rate-limited","reason":"bug-reports-global-per-day","retry_after":1}
+
+trace SOKxGl9ecmo9KglT "bugreport-limits-delivery > bug-report daily cap retry_after resets at UTC midnight (#40985) > returns the time until UTC midnight for the per-person daily cap, not a fixed hour"
+step 2 2026-12-15T23:50:30.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:d71112a81797dbf7","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_Z5mxHyuQYGAf"}
+ given + audit {"@like":"@audit-316b","request_id":"req_dm5CKJh1-HX8"}
+ given + audit {
+  "at":"{now}","actor":"u501","op":"auth.session.create","object":"ses_DO2ZhlD5Es5KSVhb","new_state":"contributor","reason":"device",
+  "request_id":"req_dm5CKJh1-HX8"}
+ given + bug_reports {"id":"BUG-seed-501-0","reporter":501,"day":"2026-12-15","title":"seed 0","issue_url":"https://example.test/0","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-1","reporter":501,"day":"2026-12-15","title":"seed 1","issue_url":"https://example.test/1","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-2","reporter":501,"day":"2026-12-15","title":"seed 2","issue_url":"https://example.test/2","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-3","reporter":501,"day":"2026-12-15","title":"seed 3","issue_url":"https://example.test/3","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-4","reporter":501,"day":"2026-12-15","title":"seed 4","issue_url":"https://example.test/4","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-5","reporter":501,"day":"2026-12-15","title":"seed 5","issue_url":"https://example.test/5","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-6","reporter":501,"day":"2026-12-15","title":"seed 6","issue_url":"https://example.test/6","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-7","reporter":501,"day":"2026-12-15","title":"seed 7","issue_url":"https://example.test/7","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-8","reporter":501,"day":"2026-12-15","title":"seed 8","issue_url":"https://example.test/8","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-9","reporter":501,"day":"2026-12-15","title":"seed 9","issue_url":"https://example.test/9","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-10","reporter":501,"day":"2026-12-15","title":"seed 10","issue_url":"https://example.test/10","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-11","reporter":501,"day":"2026-12-15","title":"seed 11","issue_url":"https://example.test/11","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-12","reporter":501,"day":"2026-12-15","title":"seed 12","issue_url":"https://example.test/12","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-13","reporter":501,"day":"2026-12-15","title":"seed 13","issue_url":"https://example.test/13","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-14","reporter":501,"day":"2026-12-15","title":"seed 14","issue_url":"https://example.test/14","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-15","reporter":501,"day":"2026-12-15","title":"seed 15","issue_url":"https://example.test/15","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-16","reporter":501,"day":"2026-12-15","title":"seed 16","issue_url":"https://example.test/16","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-17","reporter":501,"day":"2026-12-15","title":"seed 17","issue_url":"https://example.test/17","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-18","reporter":501,"day":"2026-12-15","title":"seed 18","issue_url":"https://example.test/18","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-19","reporter":501,"day":"2026-12-15","title":"seed 19","issue_url":"https://example.test/19","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-20","reporter":501,"day":"2026-12-15","title":"seed 20","issue_url":"https://example.test/20","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-21","reporter":501,"day":"2026-12-15","title":"seed 21","issue_url":"https://example.test/21","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-22","reporter":501,"day":"2026-12-15","title":"seed 22","issue_url":"https://example.test/22","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-23","reporter":501,"day":"2026-12-15","title":"seed 23","issue_url":"https://example.test/23","at":"{now}"}
+ given + bug_reports {"id":"BUG-seed-501-24","reporter":501,"day":"2026-12-15","title":"seed 24","issue_url":"https://example.test/24","at":"{now}"}
+ given + device_flows {
+  "poll_hash":"d71112a81797dbf7c13c09e856c5c85d1e0b888a25822523dc7954a6affaf775","device_code":"","expires_at":"2026-12-16T00:05:30.000Z",
+  "created_at":"{now}","done":1}
+ given + people "@people-fa43"
+ given + sessions {
+  "id":"ses_DO2ZhlD5Es5KSVhb","person":501,"access_hash":"b0e601a2f0988811e8ab53892357210673af99be69b504f3af5ce0cab749ac9a",
+  "access_expires":"2026-12-16T23:50:30.000Z","refresh_hash":"e1a1b9a8010b6f55ee9362a6eb63bcae0fab88435d7935c7764110126a62c5ae",
+  "refresh_expires":"2027-01-14T23:50:30.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":501,"at":"{now}"}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_kGpwNvoC2MkEMt9H_jXs77vXIOxUaoM8ze9NUJchOPc"],["content-type","application/json"],
+  ["idempotency-key","85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-POST-api-v1-leases-claim-b746"
+ answer 429
+ field headers [
+  ["content-type","application/json"],["retry-after","570"],["x-content-type-options","nosniff"],["x-request-id","{request}"],
+  ["x-robots-tag","noindex, nofollow"]]
+ body {"error":"rate-limited","reason":"bug-reports-per-person-per-day","retry_after":570}
+
+trace uC_vE2UbSMDwkxN7 "bugreport-limits-delivery > bug-report delivery outcomes and labels (#39946) > includes kind:platform in bug labels, preview form URLs and body notes"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8c89"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"bugreport.previewBug","args":["@body-POST-api-v1-leases-claim-b746"]}
+ returns {
+  "ok":{
+   "status":"preview","filed":false,"reason":"not-signed-in: reports are never filed anonymously; file this one by hand","kind":"bug",
+   "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks",
+   "body":{"@lines":[
+    "**Component:** `leases` · **Severity:** `major`","",
+    "### Steps to reproduce","1. claim","","### Expected","201","","### Actual","500","","### Context","| Field | Value |","|---|---|",
+    "| Frequency | always |","","### Server record","| Field | Value |","|---|---|",
+    "| Reported at | {now} |",
+    "| Reporter | not signed in (filed by hand) |",
+    "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+    "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>"]},
+   "redacted":[],
+   "form_url":"https://github.com/shrincsnet/shrincs.review/issues/new?template=bug.yml&title=bug%3A+leases%3A+POST+%2Fapi%2Fv1%2Fleases%2Fclaim+returns+500+for+review+tasks&labels=kind%3Aplatform%2Cbug%2Creported-via-api%2Ccomponent%3Aleases&component=leases&severity=major&frequency=always&steps=1.+claim&expected=201&actual=500",
+   "labels":["kind:platform","bug","reported-via-api","component:leases"],
+   "manual_selections":{"component":"leases","severity":"major","frequency":"always"},"truncated_fields":[],
+   "manual_note":"GitHub Issue Form dropdowns ignore URL query parameters; select the values in manual_selections by hand after opening form_url."}}
+
+trace PBs9yYVVl6rPs6AB "bugreport-limits-delivery > bug-report delivery outcomes and labels (#39946) > returns an explicit status for filed, duplicate and manual receipts and recovery guidance before duplicates (#39946)"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-b1af"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"u501","op":"report.bug.manual","object":"BUG-VBSXlGL6Etc","new_state":"manual","request_id":"req_manual",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":null,"redacted":0,"outcome_uncertain":false,"retryable":true}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.manual","object":"BUG-8wCP2xXfoFc","new_state":"manual","request_id":"req_uncertain",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":null,"redacted":0,"outcome_uncertain":true,"retryable":false}}}
+ given + bug_reports {
+  "id":"BUG-VBSXlGL6Etc","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","outcome":"manual"}
+ given + bug_reports {
+  "id":"BUG-8wCP2xXfoFc","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: A distinct unreported failure in another area","outcome":"manual"}
+ drawn 1
+ call {
+  "fn":"bugreport.fileBug",
+  "args":[
+   501,
+   {
+    "title":"Another distinct unreported failure","component":"leases","severity":"major","steps":"1. claim","expected":"201","actual":"500",
+    "frequency":"always"},
+   "req_unconfigured",
+   {"$":"undefined"}]}
+ returns {
+  "ok":{
+   "status":"manual","report":"BUG-LBocab_Yr7o","filed":false,"reason":"issue-filer-unconfigured",
+   "operator_step":"no reporter broker is configured (BROKER_REPORTER_FUNCTION_NAME); nothing was written to GitHub. Check https://github.com/shrincsnet/shrincs.review/issues?q=is%3Aissue+is%3Aopen+bug%3A+leases%3A+Another+distinct+unreported+failure and file by hand only if no matching open issue exists",
+   "outcome_uncertain":false,"retryable":false,
+   "check_url":"https://github.com/shrincsnet/shrincs.review/issues?q=is%3Aissue+is%3Aopen+bug%3A+leases%3A+Another+distinct+unreported+failure",
+   "title":"bug: leases: Another distinct unreported failure",
+   "body":{"@lines":[
+    "**Reported by:** `u501` (GitHub ID `501`) · report `BUG-LBocab_Yr7o`","",
+    "**Component:** `leases` · **Severity:** `major`","",
+    "### Steps to reproduce","1. claim","","### Expected","201","","### Actual","500","","### Context","| Field | Value |","|---|---|",
+    "| Frequency | always |","","### Server record","| Field | Value |","|---|---|",
+    "| Reported at | {now} |",
+    "| Reporter | `u501` |",
+    "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+    "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+    "<!-- shrincs-report: v1 report=BUG-LBocab_Yr7o reporter_id=501 login=u501 kind=bug -->"]},
+   "redacted":[],
+   "form_url":"https://github.com/shrincsnet/shrincs.review/issues/new?template=bug.yml&title=bug%3A+leases%3A+Another+distinct+unreported+failure&labels=kind%3Aplatform%2Cbug%2Creported-via-api%2Ccomponent%3Aleases&component=leases&severity=major&frequency=always&steps=1.+claim&expected=201&actual=500",
+   "labels":["kind:platform","bug","reported-via-api","component:leases"],
+   "manual_selections":{"component":"leases","severity":"major","frequency":"always"},"truncated_fields":[],
+   "manual_note":"GitHub Issue Form dropdowns ignore URL query parameters; select the values in manual_selections by hand after opening form_url."}}
+ row + audit {
+  "actor":"u501","op":"report.bug.manual","object":"BUG-LBocab_Yr7o","new_state":"manual","request_id":"req_unconfigured",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":null,"redacted":0,"outcome_uncertain":false,"retryable":false}}}
+ row + bug_reports {
+  "id":"BUG-LBocab_Yr7o","reporter":501,"component":"leases","severity":"major","title":"bug: leases: Another distinct unreported failure",
+  "outcome":"manual"}

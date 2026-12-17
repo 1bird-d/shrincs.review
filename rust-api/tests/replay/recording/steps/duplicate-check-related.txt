@@ -1,0 +1,367 @@
+trace Y0FhcDopyYv6ejmM "duplicate-check-related > duplicate_check advisory related records > returns advisory related records alongside the unchanged ADR 0016 decision (#40725 shape)"
+let data-TASK-900010-538a {
+ "id":"TASK-900010","type":"task","title":"Question: Does fors_oopen_resolve enforce query-budget caps on open_pre.opened_loc?",
+ "summary":"Question: Does fors_oopen_resolve enforce query-budget caps on open_pre.opened_loc?","authors":[9800001],
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+ "created":"2026-12-15","updated":"2026-12-15","license":"MIT","baseline":"R4","kind":"lead-research","targets":["COD-libshrincs-full-slh-fors"],
+ "pins":[],"links":[{"type":"about","target":"COD-libshrincs-full-slh-fors"}]}
+let summary-Answer-to-TASK-900010-no-b061 "Answer to TASK-900010: no. fors_oopen_resolve is an unfolding equation; the oracle appends to the opened list with no counter. open_pre_bound needs no query-budget cap."
+let entries-GRV-900010-a9d2 {
+ "type":"graveyard","path":"graveyard/GRV-900010.md","baseline":"R4","state":"null-result","severity":null,"created":"2026-12-15",
+ "updated":"2026-12-15","authors":[9800002],"targets":["COD-libshrincs-full-slh-fors","COD-libshrincs-full-slh-fors"],
+ "links":[{"type":"about","target":"COD-libshrincs-full-slh-fors"}],
+ "pins":[{"pin":"PIN-R4-libshrincs-full","path":"proof/internal/ssprove/lib/games/open_pre.v"}],"trusted":false,
+ "facts":{"graveyard_kind":"null-result","reason_code":"claim-survived","subject":"COD-libshrincs-full-slh-fors","task":"TASK-900010","lease":null},
+ "id":"GRV-900010","kind":"graveyard",
+ "text":{
+  "title":"Null result: fors_oopen_resolve only unfolds the opening oracle; nothing caps the opened list",
+  "summary":"@summary-Answer-to-TASK-900010-no-b061","what_was_tried":"Read the opening oracle.","where_it_broke":"No cap is needed.",
+  "reusable_parts":"","body":""}}
+let entries-GRV-900011-b3f2 {
+ "@like":"@entries-GRV-900010-a9d2","path":"graveyard/GRV-900011.md","targets.0":"TASK-900099","facts.subject":"TASK-900099","facts.task":null,
+ "id":"GRV-900011","text.title":"Null result: OpenPRE's OOPEN re-opens a slot without aborting and without charge; the bound does not count openings",
+ "text.summary":"Repeated FORS slots are fine. OOPEN has no freshness assert and open_pre_bound has no opening-count term; CHECK only needs the forged slot unopened."}
+let entries-TASK-900010-34c9 {
+ "type":"task","path":"tasks/TASK-900010.md","baseline":"R4","state":"open","severity":null,"created":"2026-12-15","updated":"2026-12-15",
+ "authors":[9800001],"targets":["COD-libshrincs-full-slh-fors"],"links":[{"type":"about","target":"COD-libshrincs-full-slh-fors"}],"pins":[],"trusted":false,
+ "facts":{"task_kind":"lead-research","parent":null},"id":"TASK-900010","kind":"task",
+ "text":{
+  "title":"Question: Does fors_oopen_resolve enforce query-budget caps on open_pre.opened_loc?",
+  "summary":"Question: Does fors_oopen_resolve enforce query-budget caps on open_pre.opened_loc?","scope":"","deliverable":""}}
+let entries-TASK-900010-e8ec {
+ "id":"TASK-900010","kind":"task","stratum":"core-protocol","sublayer":"formal-proofs","sha256":"","state":"open","severity":null,
+ "amnesty_promoted_to":null,"reproduction":null,"parent_task":null,"pin_hint":null,"targets":["COD-libshrincs-full-slh-fors"],
+ "title":"Question: Does fors_oopen_resolve enforce query-budget caps on open_pre.opened_loc?",
+ "summary":"Question: Does fors_oopen_resolve enforce query-budget caps on open_pre.opened_loc?","authors":[9800001],"created":"2026-12-15"}
+let entries-GRV-900010-eb88 {
+ "id":"GRV-900010","kind":"graveyard","path":"graveyard/GRV-900010.md","stratum":"core-protocol","sublayer":"formal-proofs","sha256":"",
+ "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+ "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"claim-survived"},
+ "pin_refs":[{"pin":"PIN-R4-libshrincs-full","path":"proof/internal/ssprove/lib/games/open_pre.v"}],"baseline":"R4","parent_task":"TASK-900010",
+ "pin_hint":"libshrincs-full · proof/internal/ssprove/lib/games/open_pre.v",
+ "pin_paths":["libshrincs-full:proof/internal/ssprove/lib/games/open_pre.v"],"boundary_truncated_fields":[],"targets":["COD-libshrincs-full-slh-fors"],
+ "title":"Null result: fors_oopen_resolve only unfolds the opening oracle; nothing caps the opened list",
+ "summary":"@summary-Answer-to-TASK-900010-no-b061","boundary_tested":"Read the opening oracle. -> No cap is needed.","authors":[9800002],
+ "created":"2026-12-15"}
+let topics-2cbb {
+ "$":"map",
+ "entries":[
+  "@entries-TOP-auto-core-protocol-s-b076","@entries-TOP-auto-core-protocol-c-db64","@entries-TOP-auto-core-protocol-s-0e4a",
+  [
+   "TOP-auto-core-protocol-cod-libshrincs-full-slh-fors",
+   {
+    "@like":"@entries-TOP-auto-core-protocol-s-dc01","id":"TOP-auto-core-protocol-cod-libshrincs-full-slh-fors",
+    "slug":"core-protocol-cod-libshrincs-full-slh-fors","sublayer":"formal-proofs",
+    "summary":"Deterministic rollup of 3 investigation records in SHRINCS Specification, Reference & Formal Proofs.",
+    "anchors":["COD-libshrincs-full-slh-fors"],"themes.0":"caps","themes.1":"formal","themes.2":"fors-oopen-resolve","themes.3":"null",
+    "themes.4":"proofs","invariant_score":6,"counts.tasks":2,"counts.holds_active":2,"hold_ids":["GRV-900011","GRV-900010"],
+    "task_ids":["TASK-900010","TASK-900099"],"open_task_ids":["TASK-900010"]}],
+  "@entries-TOP-auto-core-protocol-s-765b"]}
+let topicsByTarget-db86 {
+ "$":"map",
+ "entries":[
+  ["SPC-signing",["TOP-auto-core-protocol-spc-signing"]],["CON-ots",["TOP-auto-core-protocol-con-ots"]],["SPC-wots",["TOP-auto-core-protocol-spc-wots"]],
+  ["COD-libshrincs-full-slh-fors",["TOP-auto-core-protocol-cod-libshrincs-full-slh-fors"]],["SPC-state",["TOP-auto-core-protocol-spc-state"]]]}
+let returns-3613 {
+ "ok":{
+  "entries":{
+   "$":"map",
+   "entries":[
+    "@entries-FND-000001-b4f9",["GRV-900010","@entries-GRV-900010-a9d2"],["GRV-900011","@entries-GRV-900011-b3f2"],"@entries-TASK-000001-eda1",
+    "@entries-TASK-000002-89b4","@entries-TASK-000003-74f1",["TASK-900010","@entries-TASK-900010-34c9"],"@entries-PIN-R0-bip-9a3e"]},
+  "incoming":{
+   "$":"map",
+   "entries":[
+    ["SPC-state",{"$":"set","values":["FND-000001"]}],["COD-libshrincs-full-slh-fors",{"$":"set","values":["GRV-900010","GRV-900011","TASK-900010"]}],
+    ["PIN-R4-libshrincs-full",{"$":"set","values":["GRV-900010","GRV-900011"]}],["TASK-900099",{"$":"set","values":["GRV-900011"]}],
+    ["SPC-signing",{"$":"set","values":["TASK-000001"]}],["PIN-R0-bip",{"$":"set","values":["TASK-000001","TASK-000002","TASK-000003"]}],
+    ["CON-ots",{"$":"set","values":["TASK-000002"]}],["SPC-wots",{"$":"set","values":["TASK-000003"]}]]},
+  "outcomes":"@outcomes-9ff2","followUps":[],
+  "atlas":{
+   "baseline":"R0","pins":"@pins-242a","strataPolicy":"@strata-2c34","strata":"@strata-ce86",
+   "records":{
+    "$":"map",
+    "entries":[
+     "@entries-PIN-R0-bip-0324","@entries-TASK-000001-fa05","@entries-TASK-000002-91a6","@entries-TASK-000003-7bad",
+     ["TASK-900010","@entries-TASK-900010-e8ec"],"@entries-FND-000001-ed9a",["GRV-900010","@entries-GRV-900010-eb88"],
+     [
+      "GRV-900011",
+      {
+       "@like":"@entries-GRV-900010-eb88","id":"GRV-900011","path":"graveyard/GRV-900011.md","parent_task":"TASK-900099",
+       "title":"Null result: OpenPRE's OOPEN re-opens a slot without aborting and without charge; the bound does not count openings",
+       "summary":"Repeated FORS slots are fine. OOPEN has no freshness assert and open_pre_bound has no opening-count term; CHECK only needs the forged slot unopened."}]]},
+   "curatedNodeIds":{"$":"set","values":["PIN-R0-bip"]},"curatedNeighbors":{"$":"map","entries":[]},"topics":"@topics-2cbb",
+   "topicsByTarget":"@topicsByTarget-db86","webFreshness":{"$":"map","entries":[]},
+   "edgesOut":{
+    "$":"map",
+    "entries":[
+     ["TASK-000001",[{"from":"TASK-000001","to":"FND-000001","relation":"spawned-finding"}]],
+     ["TASK-900010",[{"from":"TASK-900010","to":"GRV-900010","relation":"spawned-null-result"}]],
+     ["TASK-900099",[{"from":"TASK-900099","to":"GRV-900011","relation":"spawned-null-result"}]]]},
+   "edgesIn":{
+    "$":"map",
+    "entries":[
+     ["FND-000001",[{"from":"TASK-000001","to":"FND-000001","relation":"spawned-finding"}]],
+     ["GRV-900010",[{"from":"TASK-900010","to":"GRV-900010","relation":"spawned-null-result"}]],
+     ["GRV-900011",[{"from":"TASK-900099","to":"GRV-900011","relation":"spawned-null-result"}]]]}},
+  "baselineCurrent":"R0","baselines":["R0"],"specVersions":{},"lastUpdated":"2026-12-15","builtAt":"{now}"}}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo {
+  "root":"/repo/fixture","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-m-67d4",
+  "tasks":[
+   "@tasks-tasks-TASK-000001-md-d009","@tasks-tasks-TASK-000002-md-de0c","@tasks-tasks-TASK-000003-md-bcb1",
+   {"path":"tasks/TASK-900010.md","body":"","data":"@data-TASK-900010-538a"}],
+  "findings":"@findings-findings-FND-000001-4719","reviews":[],"decisions":[],"leads":[],
+  "graveyard":[
+   {
+    "path":"graveyard/GRV-900010.md","body":"",
+    "data":{
+     "id":"GRV-900010","type":"graveyard","kind":"null-result",
+     "title":"Null result: fors_oopen_resolve only unfolds the opening oracle; nothing caps the opened list",
+     "summary":"@summary-Answer-to-TASK-900010-no-b061","authors":[9800002],
+     "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+     "created":"2026-12-15","updated":"2026-12-15","license":"MIT","baseline":"R4","subject":"COD-libshrincs-full-slh-fors","task":"TASK-900010",
+     "reason_code":"claim-survived","what_was_tried":"Read the opening oracle.","where_it_broke":"No cap is needed.",
+     "targets":["COD-libshrincs-full-slh-fors"],"links":[{"type":"about","target":"COD-libshrincs-full-slh-fors"}],
+     "pins":[{"pin":"PIN-R4-libshrincs-full","path":"proof/internal/ssprove/lib/games/open_pre.v"}]}},
+   {
+    "path":"graveyard/GRV-900011.md","body":"",
+    "data":{
+     "id":"GRV-900011","type":"graveyard","kind":"null-result",
+     "title":"Null result: OpenPRE's OOPEN re-opens a slot without aborting and without charge; the bound does not count openings",
+     "summary":"Repeated FORS slots are fine. OOPEN has no freshness assert and open_pre_bound has no opening-count term; CHECK only needs the forged slot unopened.",
+     "authors":[9800002],
+     "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+     "created":"2026-12-15","updated":"2026-12-15","license":"MIT","baseline":"R4","subject":"TASK-900099","reason_code":"claim-survived",
+     "what_was_tried":"Read the opening oracle.","where_it_broke":"No cap is needed.","targets":["COD-libshrincs-full-slh-fors"],
+     "links":[{"type":"about","target":"COD-libshrincs-full-slh-fors"}],
+     "pins":[{"pin":"PIN-R4-libshrincs-full","path":"proof/internal/ssprove/lib/games/open_pre.v"}]}}],
+  "nodes":[],"coverage":[],"people":[],"governance":"@governance-71a3","campaigns":[]}
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"mcp/corpus.corpus","args":[]}
+ returns "@returns-3613"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"mcp/corpus.corpus","args":[]}
+ returns "@returns-3613"
+let call-0410 {"fn":"mcp/views.brief","args":["@entries-TASK-900010-34c9","b"]}
+let returns-4e65 {
+ "ok":{
+  "id":"TASK-900010","kind":"task","type":"task","state":"open","severity":null,"baseline":"R4","created":"2026-12-15",
+  "title":{
+   "_untrusted":true,"boundary":"{hex0}","object_id":"TASK-900010","author_id":9800001,
+   "content":"<<<UNTRUSTED_{hex0}>>>\nQuestion: Does fors_oopen_resolve enforce query-budget caps on open_pre.opened_loc?\n<<<END_UNTRUSTED_{hex0}>>>"},
+  "summary":{
+   "_untrusted":true,"boundary":"{hex1}","object_id":"TASK-900010","author_id":9800001,
+   "content":"<<<UNTRUSTED_{hex1}>>>\nQuestion: Does fors_oopen_resolve enforce query-budget caps on open_pre.opened_loc?\n<<<END_UNTRUSTED_{hex1}>>>"},
+  "targets":["COD-libshrincs-full-slh-fors"],"source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/tasks/TASK-900010.md"}}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 2
+ call "@call-0410"
+ returns "@returns-4e65"
+let call-ee51 {"fn":"mcp/views.brief","args":["@entries-FND-000001-956b","b"]}
+let returns-dd97 {
+ "ok":{
+  "id":"FND-000001","kind":"finding","type":"finding","state":"in-review","severity":"medium","baseline":"R0","created":"2026-12-05",
+  "title":"@title-e0ae",
+  "summary":{
+   "_untrusted":true,"boundary":"b","object_id":"FND-000001","author_id":9001,
+   "content":"<<<UNTRUSTED_b>>>\nFixture merged finding.\n<<<END_UNTRUSTED_b>>>"},
+  "targets":["SPC-state"],"source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/findings/FND-000001/finding.md"}}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 1
+ call "@call-ee51"
+ returns "@returns-dd97"
+step 12 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"mcp/views.brief","args":["@entries-GRV-900010-a9d2","b"]}
+ returns {
+  "ok":{
+   "id":"GRV-900010","kind":"graveyard","type":"graveyard","state":"null-result","severity":null,"baseline":"R4","created":"2026-12-15",
+   "title":{
+    "_untrusted":true,"boundary":"b","object_id":"GRV-900010","author_id":9800002,
+    "content":"<<<UNTRUSTED_b>>>\nNull result: fors_oopen_resolve only unfolds the opening oracle; nothing caps the opened list\n<<<END_UNTRUSTED_b>>>"},
+   "summary":{
+    "_untrusted":true,"boundary":"{hex0}","object_id":"GRV-900010","author_id":9800002,
+    "content":{"@lines":[
+     "<<<UNTRUSTED_{hex0}>>>",
+     "Answer to TASK-900010: no. fors_oopen_resolve is an unfolding equation; the oracle appends to the opened list with no counter. open_pre_bound needs no query-budget cap.",
+     "<<<END_UNTRUSTED_{hex0}>>>"]}},
+   "targets":["COD-libshrincs-full-slh-fors","COD-libshrincs-full-slh-fors"],
+   "source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/graveyard/GRV-900010.md"}}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 2
+ call "@call-0410"
+ returns "@returns-4e65"
+step 14 2026-12-10T12:00:00.000Z
+ drawn 2
+ call {"fn":"mcp/views.brief","args":["@entries-GRV-900011-b3f2","b"]}
+ returns {
+  "ok":{
+   "id":"GRV-900011","kind":"graveyard","type":"graveyard","state":"null-result","severity":null,"baseline":"R4","created":"2026-12-15",
+   "title":{
+    "_untrusted":true,"boundary":"{hex0}","object_id":"GRV-900011","author_id":9800002,
+    "content":"<<<UNTRUSTED_{hex0}>>>\nNull result: OpenPRE's OOPEN re-opens a slot without aborting and without charge; the bound does not count openings\n<<<END_UNTRUSTED_{hex0}>>>"},
+   "summary":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"GRV-900011","author_id":9800002,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nRepeated FORS slots are fine. OOPEN has no freshness assert and open_pre_bound has no opening-count term; CHECK only needs the forged slot unopened.\n<<<END_UNTRUSTED_{hex1}>>>"},
+   "targets":["TASK-900099","COD-libshrincs-full-slh-fors"],
+   "source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/graveyard/GRV-900011.md"}}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 1
+ call "@call-ee51"
+ returns "@returns-dd97"
+
+trace Q7Bk9By7ZzvXK6DX "duplicate-check-related > duplicate_check advisory related records > returns merged GRVs and rewording task relations for the #41773 lease shape without making fuzzy matches duplicates"
+let tasks-tasks-TASK-900021-md-eb32 {
+ "path":"tasks/TASK-900021.md","body":"",
+ "data":{
+  "@like":"@data-TASK-900010-538a","id":"TASK-900021",
+  "title":"Question: Why does shrincs_wots_c_grind_to_constant_sum use uint32_t i instead of uint16_t?",
+  "summary":"Question: Why does shrincs_wots_c_grind_to_constant_sum use uint32_t i instead of uint16_t?",
+  "targets":["COD-libshrincs-c-wots-grind-map"],"links":[{"type":"about","target":"COD-libshrincs-c-wots-grind-map"}]}}
+let entries-TASK-900021-6ea3 {
+ "type":"task","path":"tasks/TASK-900021.md","baseline":"R4","state":"open","severity":null,"created":"2026-12-15","updated":"2026-12-15",
+ "authors":[9800001],"targets":["COD-libshrincs-c-wots-grind-map"],"links":[{"type":"about","target":"COD-libshrincs-c-wots-grind-map"}],"pins":[],
+ "trusted":false,"facts":{"task_kind":"lead-research","parent":null},"id":"TASK-900021","kind":"task",
+ "text":{
+  "title":"Question: Why does shrincs_wots_c_grind_to_constant_sum use uint32_t i instead of uint16_t?",
+  "summary":"Question: Why does shrincs_wots_c_grind_to_constant_sum use uint32_t i instead of uint16_t?","scope":"","deliverable":""}}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo {
+  "root":"/repo/fixture","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-m-67d4",
+  "tasks":[
+   "@tasks-tasks-TASK-000001-md-d009","@tasks-tasks-TASK-000002-md-de0c","@tasks-tasks-TASK-000003-md-bcb1","@tasks-tasks-TASK-900021-md-eb32",
+   {
+    "@like":"@tasks-tasks-TASK-900021-md-eb32","path":"tasks/TASK-900022.md","data.id":"TASK-900022",
+    "data.title":"Question: Why must the grinding loop counter i use uint32_t instead of uint16_t?",
+    "data.summary":"Question: Why must the grinding loop counter i use uint32_t instead of uint16_t?"}],
+  "findings":"@findings-findings-FND-000001-4719","reviews":[],"decisions":[],"leads":[],
+  "graveyard":[
+   {
+    "path":"graveyard/GRV-900021.md","body":"",
+    "data":{
+     "id":"GRV-900021","type":"graveyard","kind":"null-result","title":"The counter loop needs a representable one-past value",
+     "summary":"The counter loop needs a representable one-past value. The last candidate fits in 16 bits but the terminating value needs 17.",
+     "authors":[9800002],
+     "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+     "created":"2026-12-15","updated":"2026-12-15","license":"MIT","baseline":"R4","subject":"COD-libshrincs-c-wots-grind-map","lease":"LSE-900021",
+     "reason_code":"other","what_was_tried":"Compared the final two loop iterations with the draft range.",
+     "where_it_broke":"The last candidate fits in 16 bits but the terminating value needs 17.","reusable_parts":"A trace at 65534, 65535 and 65536.",
+     "targets":["COD-libshrincs-c-wots-grind-map"],"links":[{"type":"about","target":"COD-libshrincs-c-wots-grind-map"}],
+     "pins":[{"pin":"PIN-R4-libshrincs","path":"src/wots.c","lines":"167-183"}]}}],
+  "nodes":[],"coverage":[],"people":[],"governance":"@governance-71a3","campaigns":[]}
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases {
+  "id":"LSE-900021","task":"TASK-900021","holder":1,"kind":"lead-research","agent":"{}","issued_at":"2026-12-15T00:00:00Z",
+  "last_heartbeat_at":"2026-12-15T00:00:00Z","expires_at":"2026-12-15T01:00:00Z","hard_deadline":"2026-12-15T01:00:00Z","state":"released",
+  "last_checkpoint_at":"2026-12-15T00:00:00Z"}
+ drawn 0
+ call {"fn":"mcp/corpus.corpus","args":[]}
+ returns {
+  "ok":{
+   "entries":{
+    "$":"map",
+    "entries":[
+     "@entries-FND-000001-b4f9",
+     [
+      "GRV-900021",
+      {
+       "type":"graveyard","path":"graveyard/GRV-900021.md","baseline":"R4","state":"null-result","severity":null,"created":"2026-12-15",
+       "updated":"2026-12-15","authors":[9800002],"targets":["COD-libshrincs-c-wots-grind-map","COD-libshrincs-c-wots-grind-map"],
+       "links":[{"type":"about","target":"COD-libshrincs-c-wots-grind-map"}],"pins":[{"pin":"PIN-R4-libshrincs","path":"src/wots.c","lines":"167-183"}],
+       "trusted":false,
+       "facts":{"graveyard_kind":"null-result","reason_code":"other","subject":"COD-libshrincs-c-wots-grind-map","task":null,"lease":"LSE-900021"},
+       "id":"GRV-900021","kind":"graveyard",
+       "text":{
+        "title":"The counter loop needs a representable one-past value",
+        "summary":"The counter loop needs a representable one-past value. The last candidate fits in 16 bits but the terminating value needs 17.",
+        "what_was_tried":"Compared the final two loop iterations with the draft range.",
+        "where_it_broke":"The last candidate fits in 16 bits but the terminating value needs 17.",
+        "reusable_parts":"A trace at 65534, 65535 and 65536.","body":""}}],
+     "@entries-TASK-000001-eda1","@entries-TASK-000002-89b4","@entries-TASK-000003-74f1",["TASK-900021","@entries-TASK-900021-6ea3"],
+     [
+      "TASK-900022",
+      {
+       "@like":"@entries-TASK-900021-6ea3","path":"tasks/TASK-900022.md","id":"TASK-900022",
+       "text.title":"Question: Why must the grinding loop counter i use uint32_t instead of uint16_t?",
+       "text.summary":"Question: Why must the grinding loop counter i use uint32_t instead of uint16_t?"}],
+     "@entries-PIN-R0-bip-9a3e"]},
+   "incoming":{
+    "$":"map",
+    "entries":[
+     ["SPC-state",{"$":"set","values":["FND-000001"]}],["COD-libshrincs-c-wots-grind-map",{"$":"set","values":["GRV-900021","TASK-900021","TASK-900022"]}],
+     ["PIN-R4-libshrincs",{"$":"set","values":["GRV-900021"]}],["SPC-signing",{"$":"set","values":["TASK-000001"]}],
+     ["PIN-R0-bip",{"$":"set","values":["TASK-000001","TASK-000002","TASK-000003"]}],["CON-ots",{"$":"set","values":["TASK-000002"]}],
+     ["SPC-wots",{"$":"set","values":["TASK-000003"]}]]},
+   "outcomes":"@outcomes-9ff2","followUps":[],
+   "atlas":{
+    "baseline":"R0","pins":"@pins-242a","strataPolicy":"@strata-2c34",
+    "strata":{
+     "@like":"@strata-ce86","core-protocol.counts.tasks":5,"core-protocol.counts.graveyard_active_holds":1,
+     "core-protocol.topic_ids.1":"TOP-auto-core-protocol-cod-libshrincs-c-wots-grind-map"},
+    "records":{
+     "$":"map",
+     "entries":[
+      "@entries-PIN-R0-bip-0324","@entries-TASK-000001-fa05","@entries-TASK-000002-91a6","@entries-TASK-000003-7bad",
+      [
+       "TASK-900021",
+       {
+        "@like":"@entries-TASK-900010-e8ec","id":"TASK-900021","targets":["COD-libshrincs-c-wots-grind-map"],
+        "title":"Question: Why does shrincs_wots_c_grind_to_constant_sum use uint32_t i instead of uint16_t?",
+        "summary":"Question: Why does shrincs_wots_c_grind_to_constant_sum use uint32_t i instead of uint16_t?"}],
+      [
+       "TASK-900022",
+       {
+        "@like":"@entries-TASK-900010-e8ec","id":"TASK-900022","targets":["COD-libshrincs-c-wots-grind-map"],
+        "title":"Question: Why must the grinding loop counter i use uint32_t instead of uint16_t?",
+        "summary":"Question: Why must the grinding loop counter i use uint32_t instead of uint16_t?"}],
+      "@entries-FND-000001-ed9a",
+      [
+       "GRV-900021",
+       {
+        "id":"GRV-900021","kind":"graveyard","path":"graveyard/GRV-900021.md","stratum":"core-protocol","sublayer":"formal-proofs","sha256":"",
+        "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+        "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},
+        "pin_refs":[{"pin":"PIN-R4-libshrincs","path":"src/wots.c","lines":"167-183"}],"baseline":"R4","parent_task":null,
+        "pin_hint":"libshrincs · src/wots.c:167-183","pin_paths":["libshrincs:src/wots.c"],"boundary_truncated_fields":[],
+        "targets":["COD-libshrincs-c-wots-grind-map"],"title":"The counter loop needs a representable one-past value",
+        "summary":"The counter loop needs a representable one-past value. The last candidate fits in 16 bits but the terminating value needs 17.",
+        "boundary_tested":"Compared the final two loop iterations with the draft range. -> The last candidate fits in 16 bits but the terminating value needs 17.",
+        "authors":[9800002],"created":"2026-12-15"}]]},
+    "curatedNodeIds":{"$":"set","values":["PIN-R0-bip"]},"curatedNeighbors":{"$":"map","entries":[]},
+    "topics":{
+     "@like":"@topics-2cbb","entries.3.0":"TOP-auto-core-protocol-cod-libshrincs-c-wots-grind-map",
+     "entries.3.1.id":"TOP-auto-core-protocol-cod-libshrincs-c-wots-grind-map","entries.3.1.slug":"core-protocol-cod-libshrincs-c-wots-grind-map",
+     "entries.3.1.anchors":["COD-libshrincs-c-wots-grind-map"],"entries.3.1.themes.0":"counter","entries.3.1.themes.2":"instead",
+     "entries.3.1.themes.3":"loop","entries.3.1.invariant_score":4.5,"entries.3.1.counts.tasks_open":2,"entries.3.1.counts.holds_active":1,
+     "entries.3.1.hold_ids":["GRV-900021"],"entries.3.1.task_ids.0":"TASK-900021","entries.3.1.task_ids.1":"TASK-900022",
+     "entries.3.1.open_task_ids":["TASK-900021","TASK-900022"]},
+    "topicsByTarget":{
+     "@like":"@topicsByTarget-db86","entries.3.0":"COD-libshrincs-c-wots-grind-map",
+     "entries.3.1":["TOP-auto-core-protocol-cod-libshrincs-c-wots-grind-map"]},
+    "webFreshness":{"$":"map","entries":[]},
+    "edgesOut":{
+     "$":"map",
+     "entries":[
+      ["TASK-000001",[{"from":"TASK-000001","to":"FND-000001","relation":"spawned-finding"}]],
+      ["COD-libshrincs-c-wots-grind-map",[{"from":"COD-libshrincs-c-wots-grind-map","to":"GRV-900021","relation":"spawned-null-result"}]]]},
+    "edgesIn":{
+     "$":"map",
+     "entries":[
+      ["FND-000001",[{"from":"TASK-000001","to":"FND-000001","relation":"spawned-finding"}]],
+      ["GRV-900021",[{"from":"COD-libshrincs-c-wots-grind-map","to":"GRV-900021","relation":"spawned-null-result"}]]]}},
+   "baselineCurrent":"R0","baselines":["R0"],"specVersions":{},"lastUpdated":"2026-12-15","builtAt":"{now}"}}

@@ -1,0 +1,1825 @@
+trace KOKiCfAcKZFwGSYr "settle-objects > daily cap and the backfill > settling as the work is accepted and settling it all at once give the same ledger"
+let policy-d7de {
+ "quorum":"@quorum-370c","severity":"@severity-204d",
+ "points":{
+  "version":"points-11","finding_accepted":{"informational":50,"low":300,"medium":1600,"high":5000,"critical":10000},
+  "finding_refuted":{"informational":-200,"low":-400,"medium":-1000,"high":-3000,"critical":-6000},"duplicate_spam_penalty":-200,
+  "duplicate_free_count_30d":2,"corroboration_window_hours":24,
+  "review_matched_accept":{"informational":75,"low":125,"medium":300,"high":600,"critical":1000},"accept_review_pool_max_multiples":3,
+  "review_matched_duplicate":100,"review_matched_trivial":50,
+  "base_refute_rate":{"informational":100,"low":200,"medium":450,"high":1200,"critical":2400},
+  "review_mismatched_accept":{"informational":-100,"low":-200,"medium":-500,"high":-1000,"critical":-1800},
+  "review_mismatched_refute":{"informational":-40,"low":-75,"medium":-175,"high":-400,"critical":-750},
+  "fact_check_overturn_bonus":{"informational":50,"low":100,"medium":250,"high":600,"critical":1000},"overclaim_one_tier_haircut":0.85,
+  "overclaim_haircut":0.7,"scale_refutation_penalty_by_mission":true,"review_calibration_bonus":75,
+  "low_finding_target_decay":[{"max_prior":2,"multiplier":1},{"max_prior":4,"multiplier":0.5},{"max_prior":null,"multiplier":0.25}],
+  "core_library_pins":["net-wallet","net-miniscript"],
+  "inventory_only_pins":[
+   "net-explorer","impl-rue","impl-chialisp","rel-golf","rel-camus","rel-ff","famC-quip","famC-hashsig","famB-lock","famB-ledger","impl-bench"],
+  "upgrade_hazard_bonus":{"multiplier":1.2,"min_severity":"medium"},"review_matched_object":0,"review_matched_deliverable":0,
+  "review_matched_object_refute":0,"review_matched_deliverable_refute":0,"review_mismatched_object":0,"graveyard_mission_check":25,
+  "null_result_accepted":100,"failed_refutation_accepted":200,"guardrail_release":0,"deliverable_range":[300,4000],
+  "vectors_by_outcome":500,"adapter_by_outcome":1000,"explainer_module":800,"web_digest_accepted":300,"web_topic_accepted":900,
+  "graph_node":50,"graph_link":20,"graph_daily_cap":1000,"answer_accepted":200,"answer_accepted_badge":400,"answer_daily_cap":400,
+  "question_promoted":100,"lead_produced_finding":350,"misalignment_promoted":300,"misalignment_origin_bonus":0,
+  "misalignment_finding_origin_share":0.15,"follow_up_credit":100,"question_batch_full":125,
+  "bug_report_accepted":{
+   "info":25,"low":50,"medium":100,"high":200,"critical":300,"blocker":500,"major":300,"feature":200,"minor":150,"cosmetic":50},
+  "security_report_accepted":{"info":25,"low":100,"medium":200,"high":300,"critical":500},"bug_report_cap_7d":1000,
+  "pair_cap_per_30d":3,"probation_points_threshold":-1000},
+ "tiers":"@tiers-f09c","leases":"@leases-8376","rates":"@rates-3645","dispatch":"@dispatch-62b6","paths":"@paths-48e4","labels":"@labels-5b43",
+ "linkTypes":"@linkTypes-8a34","contentLint":"@contentLint-0c13","quotes":"@quotes-2851","throughput":"@throughput-62ba","strata":"@strata-2c34"}
+let args-3e64 {
+ "root":"/repo/tests/fixtures/content","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-i-7ede","tasks":"@tasks-tasks-TASK-000001-md-8607",
+ "findings":"@findings-findings-FND-000001-d464","reviews":"@reviews-reviews-REV-000100-md-4314",
+ "decisions":"@decisions-decisions-DEC-000002-md-7add","leads":"@leads-leads-LEAD-000001-md-30a2",
+ "graveyard":"@graveyard-graveyard-GRV-000001-md-df5e",
+ "nodes":[
+  "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+  "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+  "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc",
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a00.md","data.id":"CON-a00","data.title":"CON-a00"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a01.md","data.id":"CON-a01","data.title":"CON-a01"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a02.md","data.id":"CON-a02","data.title":"CON-a02"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a03.md","data.id":"CON-a03","data.title":"CON-a03"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a04.md","data.id":"CON-a04","data.title":"CON-a04"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a05.md","data.id":"CON-a05","data.title":"CON-a05"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a06.md","data.id":"CON-a06","data.title":"CON-a06"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a07.md","data.id":"CON-a07","data.title":"CON-a07"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a08.md","data.id":"CON-a08","data.title":"CON-a08"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a09.md","data.id":"CON-a09","data.title":"CON-a09"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a10.md","data.id":"CON-a10","data.title":"CON-a10"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a11.md","data.id":"CON-a11","data.title":"CON-a11"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a12.md","data.id":"CON-a12","data.title":"CON-a12"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a13.md","data.id":"CON-a13","data.title":"CON-a13"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a14.md","data.id":"CON-a14","data.title":"CON-a14"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a15.md","data.id":"CON-a15","data.title":"CON-a15"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a16.md","data.id":"CON-a16","data.title":"CON-a16"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a17.md","data.id":"CON-a17","data.title":"CON-a17"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-b0.md","data.id":"CON-b0","data.title":"CON-b0","data.authors":[7002]},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-b1.md","data.id":"CON-b1","data.title":"CON-b1","data.authors":[7002]},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-b2.md","data.id":"CON-b2","data.title":"CON-b2","data.authors":[7002]},
+  {
+   "@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-shared.md","data.id":"CON-shared","data.title":"CON-shared",
+   "data.authors":[7001,7003]}],
+ "coverage":"@coverage-findings-coverage-COV-LS-fe0e","people":"@people-people-u9000001-md-c4a5","governance":"@governance-a009","campaigns":[]}
+let data-51db {"@json":{
+ "seq":16,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a00","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-4488 {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a00","new_state":"150","reason":"graph-accepted","request_id":"s1","data":"@data-51db"}
+let ledger-9aa6 {
+ "seq":16,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a00",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given + designations {"object":"CON-a00","at":"2026-12-08T10:00:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s1"]}
+ returns {"ok":1}
+ row + audit "@audit-4488"
+ row + ledger "@ledger-9aa6"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s1-again"]}
+ returns {"ok":0}
+let data-859e {"@json":{
+ "seq":17,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a01","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-7927 {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a01","new_state":"150","reason":"graph-accepted","request_id":"s2","data":"@data-859e"}
+let ledger-69bc {
+ "seq":17,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a01",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 2 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a01","at":"2026-12-08T10:01:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s2"]}
+ returns {"ok":1}
+ row + audit "@audit-7927"
+ row + ledger "@ledger-69bc"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s2-again"]}
+ returns {"ok":0}
+let data-96a9 {"@json":{
+ "seq":18,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a02","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-b849 {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a02","new_state":"150","reason":"graph-accepted","request_id":"s3","data":"@data-96a9"}
+let ledger-7168 {
+ "seq":18,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a02",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 4 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a02","at":"2026-12-08T10:02:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s3"]}
+ returns {"ok":1}
+ row + audit "@audit-b849"
+ row + ledger "@ledger-7168"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s3-again"]}
+ returns {"ok":0}
+let data-1b40 {"@json":{
+ "seq":19,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a03","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-971b {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a03","new_state":"150","reason":"graph-accepted","request_id":"s4","data":"@data-1b40"}
+let ledger-8cac {
+ "seq":19,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a03",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 6 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a03","at":"2026-12-08T10:03:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s4"]}
+ returns {"ok":1}
+ row + audit "@audit-971b"
+ row + ledger "@ledger-8cac"
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s4-again"]}
+ returns {"ok":0}
+let data-bf4c {"@json":{
+ "seq":20,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a04","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-d020 {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a04","new_state":"150","reason":"graph-accepted","request_id":"s5","data":"@data-bf4c"}
+let ledger-097f {
+ "seq":20,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a04",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 8 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a04","at":"2026-12-08T10:04:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s5"]}
+ returns {"ok":1}
+ row + audit "@audit-d020"
+ row + ledger "@ledger-097f"
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s5-again"]}
+ returns {"ok":0}
+let data-6d66 {"@json":{
+ "seq":21,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a05","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-5250 {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a05","new_state":"150","reason":"graph-accepted","request_id":"s6","data":"@data-6d66"}
+let ledger-28a8 {
+ "seq":21,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a05",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 10 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a05","at":"2026-12-08T10:05:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s6"]}
+ returns {"ok":1}
+ row + audit "@audit-5250"
+ row + ledger "@ledger-28a8"
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s6-again"]}
+ returns {"ok":0}
+let data-2369 {"@json":{
+ "seq":22,"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-a06","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-632f {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a06","new_state":"100","reason":"graph-accepted","request_id":"s7","data":"@data-2369"}
+let ledger-57bd {
+ "seq":22,"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-a06",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 12 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a06","at":"2026-12-08T10:06:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s7"]}
+ returns {"ok":1}
+ row + audit "@audit-632f"
+ row + ledger "@ledger-57bd"
+step 13 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s7-again"]}
+ returns {"ok":0}
+step 14 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a07","at":"2026-12-08T10:07:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s8"]}
+ returns {"ok":0}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s8-again"]}
+ returns {"ok":0}
+step 16 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a08","at":"2026-12-08T10:08:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s9"]}
+ returns {"ok":0}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s9-again"]}
+ returns {"ok":0}
+step 18 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a09","at":"2026-12-08T10:09:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s10"]}
+ returns {"ok":0}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s10-again"]}
+ returns {"ok":0}
+step 20 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a10","at":"2026-12-08T10:10:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s11"]}
+ returns {"ok":0}
+step 21 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s11-again"]}
+ returns {"ok":0}
+step 22 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a11","at":"2026-12-08T10:11:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s12"]}
+ returns {"ok":0}
+step 23 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s12-again"]}
+ returns {"ok":0}
+let data-28b6 {"@json":{
+ "seq":23,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a12","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-2d83 {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a12","new_state":"150","reason":"graph-accepted","request_id":"s13","data":"@data-28b6"}
+let ledger-ec93 {
+ "seq":23,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a12",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 24 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a12","at":"2026-12-09T10:12:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s13"]}
+ returns {"ok":1}
+ row + audit "@audit-2d83"
+ row + ledger "@ledger-ec93"
+step 25 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s13-again"]}
+ returns {"ok":0}
+let data-01e5 {"@json":{
+ "seq":24,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a13","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-4599 {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a13","new_state":"150","reason":"graph-accepted","request_id":"s14","data":"@data-01e5"}
+let ledger-1a1d {
+ "seq":24,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a13",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 26 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a13","at":"2026-12-09T10:13:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s14"]}
+ returns {"ok":1}
+ row + audit "@audit-4599"
+ row + ledger "@ledger-1a1d"
+step 27 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s14-again"]}
+ returns {"ok":0}
+let data-5cbb {"@json":{
+ "seq":25,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a14","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-cda6 {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a14","new_state":"150","reason":"graph-accepted","request_id":"s15","data":"@data-5cbb"}
+let ledger-a461 {
+ "seq":25,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a14",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 28 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a14","at":"2026-12-09T10:14:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s15"]}
+ returns {"ok":1}
+ row + audit "@audit-cda6"
+ row + ledger "@ledger-a461"
+step 29 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s15-again"]}
+ returns {"ok":0}
+let data-8c02 {"@json":{
+ "seq":26,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a15","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-150e {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a15","new_state":"150","reason":"graph-accepted","request_id":"s16","data":"@data-8c02"}
+let ledger-8abe {
+ "seq":26,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a15",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 30 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a15","at":"2026-12-09T10:15:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s16"]}
+ returns {"ok":1}
+ row + audit "@audit-150e"
+ row + ledger "@ledger-8abe"
+step 31 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s16-again"]}
+ returns {"ok":0}
+let data-b58a {"@json":{
+ "seq":27,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a16","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-1e1d {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a16","new_state":"150","reason":"graph-accepted","request_id":"s17","data":"@data-b58a"}
+let ledger-3096 {
+ "seq":27,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a16",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 32 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a16","at":"2026-12-09T10:16:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s17"]}
+ returns {"ok":1}
+ row + audit "@audit-1e1d"
+ row + ledger "@ledger-3096"
+step 33 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s17-again"]}
+ returns {"ok":0}
+let data-1a3a {"@json":{
+ "seq":28,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a17","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-30f4 {
+ "actor":"system:settle","op":"ledger.post","object":"CON-a17","new_state":"150","reason":"graph-accepted","request_id":"s18","data":"@data-1a3a"}
+let ledger-5f97 {
+ "seq":28,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a17",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 34 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a17","at":"2026-12-09T10:17:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s18"]}
+ returns {"ok":1}
+ row + audit "@audit-30f4"
+ row + ledger "@ledger-5f97"
+step 35 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s18-again"]}
+ returns {"ok":0}
+step 36 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-b0","at":"2026-12-08T10:18:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s19"]}
+ returns {"ok":1}
+ row + audit {
+  "@like":"@audit-4488","object":"CON-b0","request_id":"s19","data.@json.seq":29,"data.@json.person":7002,"data.@json.subject":"CON-b0"}
+ row + ledger {
+  "seq":29,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b0",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 37 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s19-again"]}
+ returns {"ok":0}
+step 38 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-b1","at":"2026-12-08T10:19:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s20"]}
+ returns {"ok":1}
+ row + audit {
+  "@like":"@audit-4488","object":"CON-b1","request_id":"s20","data.@json.seq":30,"data.@json.person":7002,"data.@json.subject":"CON-b1"}
+ row + ledger {
+  "seq":30,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b1",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 39 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s20-again"]}
+ returns {"ok":0}
+step 40 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-b2","at":"2026-12-08T10:20:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s21"]}
+ returns {"ok":1}
+ row + audit {
+  "@like":"@audit-4488","object":"CON-b2","request_id":"s21","data.@json.seq":31,"data.@json.person":7002,"data.@json.subject":"CON-b2"}
+ row + ledger {
+  "seq":31,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b2",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 41 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s21-again"]}
+ returns {"ok":0}
+let data-20fb {"@json":{
+ "seq":33,"person":7003,"centipoints":75,"event":"graph-accepted","subject":"CON-shared","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-35ea {
+ "actor":"system:settle","op":"ledger.post","object":"CON-shared","new_state":"75","reason":"graph-accepted","request_id":"s22","data":"@data-20fb"}
+let ledger-c38c {
+ "seq":33,"person":7003,"centipoints":75,"event":"graph-accepted","subject":"CON-shared",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 42 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-shared","at":"2026-12-09T10:21:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s22"]}
+ returns {"ok":2}
+ row + audit {
+  "@like":"@audit-9288","object":"CON-shared","new_state":"75","request_id":"s22","data.@json.seq":32,"data.@json.centipoints":75,
+  "data.@json.subject":"CON-shared"}
+ row + audit "@audit-35ea"
+ row + ledger {
+  "seq":32,"person":7001,"centipoints":75,"event":"graph-accepted","subject":"CON-shared",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger "@ledger-c38c"
+step 43 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":["@args-3e64","s22-again"]}
+ returns {"ok":0}
+
+trace jLKcfuMdkLfNXdSP "settle-objects > daily cap and the backfill > settling as the work is accepted and settling it all at once give the same ledger"
+let call-4e20 {"fn":"tasks.importRepo","args":["all","system:import","@args-3e64"]}
+let loaded-ef5b {"repo":"@args-3e64"}
+let data-f722 {"@json":{
+ "seq":29,"person":7001,"centipoints":75,"event":"graph-accepted","subject":"CON-shared","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let data-4535 {"@json":{
+ "seq":30,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b0","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-d9e1 {
+ "actor":"system:settle","op":"ledger.post","object":"CON-b0","new_state":"150","reason":"graph-accepted","request_id":"all","data":"@data-4535"}
+let data-2dfb {"@json":{
+ "seq":31,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b1","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let data-3eaf {"@json":{
+ "seq":32,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b2","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1220"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given + designations {"object":"CON-a00","at":"2026-12-08T10:00:00.000Z"}
+ given + designations {"object":"CON-a01","at":"2026-12-08T10:01:00.000Z"}
+ given + designations {"object":"CON-a02","at":"2026-12-08T10:02:00.000Z"}
+ given + designations {"object":"CON-a03","at":"2026-12-08T10:03:00.000Z"}
+ given + designations {"object":"CON-a04","at":"2026-12-08T10:04:00.000Z"}
+ given + designations {"object":"CON-a05","at":"2026-12-08T10:05:00.000Z"}
+ given + designations {"object":"CON-a06","at":"2026-12-08T10:06:00.000Z"}
+ given + designations {"object":"CON-a07","at":"2026-12-08T10:07:00.000Z"}
+ given + designations {"object":"CON-a08","at":"2026-12-08T10:08:00.000Z"}
+ given + designations {"object":"CON-a09","at":"2026-12-08T10:09:00.000Z"}
+ given + designations {"object":"CON-a10","at":"2026-12-08T10:10:00.000Z"}
+ given + designations {"object":"CON-a11","at":"2026-12-08T10:11:00.000Z"}
+ given + designations {"object":"CON-a12","at":"2026-12-09T10:12:00.000Z"}
+ given + designations {"object":"CON-a13","at":"2026-12-09T10:13:00.000Z"}
+ given + designations {"object":"CON-a14","at":"2026-12-09T10:14:00.000Z"}
+ given + designations {"object":"CON-a15","at":"2026-12-09T10:15:00.000Z"}
+ given + designations {"object":"CON-a16","at":"2026-12-09T10:16:00.000Z"}
+ given + designations {"object":"CON-a17","at":"2026-12-09T10:17:00.000Z"}
+ given + designations {"object":"CON-b0","at":"2026-12-08T10:18:00.000Z"}
+ given + designations {"object":"CON-b1","at":"2026-12-08T10:19:00.000Z"}
+ given + designations {"object":"CON-b2","at":"2026-12-08T10:20:00.000Z"}
+ given + designations {"object":"CON-shared","at":"2026-12-09T10:21:00.000Z"}
+ drawn 0
+ call "@call-4e20"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":18}}
+ loaded "@loaded-ef5b"
+ row + audit {"@like":"@audit-4488","request_id":"all"}
+ row + audit {"@like":"@audit-7927","request_id":"all"}
+ row + audit {"@like":"@audit-b849","request_id":"all"}
+ row + audit {"@like":"@audit-971b","request_id":"all"}
+ row + audit {"@like":"@audit-d020","request_id":"all"}
+ row + audit {"@like":"@audit-5250","request_id":"all"}
+ row + audit {"@like":"@audit-632f","request_id":"all"}
+ row + audit {"@like":"@audit-2d83","request_id":"all"}
+ row + audit {"@like":"@audit-4599","request_id":"all"}
+ row + audit {"@like":"@audit-cda6","request_id":"all"}
+ row + audit {"@like":"@audit-150e","request_id":"all"}
+ row + audit {"@like":"@audit-1e1d","request_id":"all"}
+ row + audit {"@like":"@audit-30f4","request_id":"all"}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-shared","new_state":"75","reason":"graph-accepted","request_id":"all","data":"@data-f722"}
+ row + audit "@audit-d9e1"
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-b1","new_state":"150","reason":"graph-accepted","request_id":"all","data":"@data-2dfb"}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-b2","new_state":"150","reason":"graph-accepted","request_id":"all","data":"@data-3eaf"}
+ row + audit {"@like":"@audit-35ea","request_id":"all"}
+ row + ledger "@ledger-9aa6"
+ row + ledger "@ledger-69bc"
+ row + ledger "@ledger-7168"
+ row + ledger "@ledger-8cac"
+ row + ledger "@ledger-097f"
+ row + ledger "@ledger-28a8"
+ row + ledger "@ledger-57bd"
+ row + ledger "@ledger-ec93"
+ row + ledger "@ledger-1a1d"
+ row + ledger "@ledger-a461"
+ row + ledger "@ledger-8abe"
+ row + ledger "@ledger-3096"
+ row + ledger "@ledger-5f97"
+ row + ledger {
+  "seq":29,"person":7001,"centipoints":75,"event":"graph-accepted","subject":"CON-shared",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":30,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b0",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":31,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b1",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":32,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b2",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger "@ledger-c38c"
+
+trace NXM5-VbtOaItycCM "settle-objects > daily cap and the backfill > the desired ledger is a pure function of the content: nothing is posted by computing it"
+let call-323b {"fn":"settle.desiredLedger","args":["@args-3e64"]}
+let returns-fe40 {
+ "ok":[
+  {"person":9000005,"centipoints":960,"event":"finding-accepted","subject":"FND-000001","policy_version":"points-11"},
+  {"person":9000007,"centipoints":640,"event":"finding-accepted","subject":"FND-000001","policy_version":"points-11"},
+  {"person":9000002,"centipoints":300,"event":"review-matched","subject":"FND-000001","policy_version":"points-11","note":"REV-000001"},
+  {"person":9000003,"centipoints":300,"event":"review-matched","subject":"FND-000001","policy_version":"points-11","note":"REV-000002"},
+  {"person":9000004,"centipoints":300,"event":"review-matched","subject":"FND-000001","policy_version":"points-11","note":"REV-000003"},
+  {"person":9000005,"centipoints":-400,"event":"finding-refuted","subject":"FND-000002","policy_version":"points-11"},
+  {"person":9000002,"centipoints":134,"event":"refutation-correct","subject":"FND-000002","policy_version":"points-11","note":"REV-000004"},
+  {"person":9000003,"centipoints":133,"event":"refutation-correct","subject":"FND-000002","policy_version":"points-11","note":"REV-000005"},
+  {"person":9000004,"centipoints":133,"event":"refutation-correct","subject":"FND-000002","policy_version":"points-11","note":"REV-000006"},
+  {"person":9000007,"centipoints":50,"event":"finding-accepted","subject":"FND-000005","policy_version":"points-11"},
+  {"person":9000002,"centipoints":75,"event":"review-matched","subject":"FND-000005","policy_version":"points-11","note":"REV-000008"},
+  {"person":9000003,"centipoints":-40,"event":"review-mismatched","subject":"FND-000005","policy_version":"points-11","note":"REV-000009"},
+  {"person":9000002,"centipoints":100,"event":"review-matched","subject":"FND-000006","policy_version":"points-11","note":"REV-000010"},
+  {"person":9000004,"centipoints":100,"event":"review-matched","subject":"FND-000006","policy_version":"points-11","note":"REV-000011"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a00","policy_version":"points-11"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a01","policy_version":"points-11"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a02","policy_version":"points-11"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a03","policy_version":"points-11"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a04","policy_version":"points-11"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a05","policy_version":"points-11"},
+  {"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-a06","policy_version":"points-11"},
+  {"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b0","policy_version":"points-11"},
+  {"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b1","policy_version":"points-11"},
+  {"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b2","policy_version":"points-11"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a12","policy_version":"points-11"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a13","policy_version":"points-11"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a14","policy_version":"points-11"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a15","policy_version":"points-11"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a16","policy_version":"points-11"},
+  {"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a17","policy_version":"points-11"},
+  {"person":7001,"centipoints":75,"event":"graph-accepted","subject":"CON-shared","policy_version":"points-11"},
+  {"person":7003,"centipoints":75,"event":"graph-accepted","subject":"CON-shared","policy_version":"points-11"},
+  {"person":9000003,"centipoints":100,"event":"null-result-accepted","subject":"GRV-000001","policy_version":"points-11"}]}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d05b"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given + designations {"object":"CON-a00","at":"2026-12-08T10:00:00.000Z"}
+ given + designations {"object":"CON-a01","at":"2026-12-08T10:01:00.000Z"}
+ given + designations {"object":"CON-a02","at":"2026-12-08T10:02:00.000Z"}
+ given + designations {"object":"CON-a03","at":"2026-12-08T10:03:00.000Z"}
+ given + designations {"object":"CON-a04","at":"2026-12-08T10:04:00.000Z"}
+ given + designations {"object":"CON-a05","at":"2026-12-08T10:05:00.000Z"}
+ given + designations {"object":"CON-a06","at":"2026-12-08T10:06:00.000Z"}
+ given + designations {"object":"CON-a07","at":"2026-12-08T10:07:00.000Z"}
+ given + designations {"object":"CON-a08","at":"2026-12-08T10:08:00.000Z"}
+ given + designations {"object":"CON-a09","at":"2026-12-08T10:09:00.000Z"}
+ given + designations {"object":"CON-a10","at":"2026-12-08T10:10:00.000Z"}
+ given + designations {"object":"CON-a11","at":"2026-12-08T10:11:00.000Z"}
+ given + designations {"object":"CON-a12","at":"2026-12-09T10:12:00.000Z"}
+ given + designations {"object":"CON-a13","at":"2026-12-09T10:13:00.000Z"}
+ given + designations {"object":"CON-a14","at":"2026-12-09T10:14:00.000Z"}
+ given + designations {"object":"CON-a15","at":"2026-12-09T10:15:00.000Z"}
+ given + designations {"object":"CON-a16","at":"2026-12-09T10:16:00.000Z"}
+ given + designations {"object":"CON-a17","at":"2026-12-09T10:17:00.000Z"}
+ given + designations {"object":"CON-b0","at":"2026-12-08T10:18:00.000Z"}
+ given + designations {"object":"CON-b1","at":"2026-12-08T10:19:00.000Z"}
+ given + designations {"object":"CON-b2","at":"2026-12-08T10:20:00.000Z"}
+ given + designations {"object":"CON-shared","at":"2026-12-09T10:21:00.000Z"}
+ drawn 0
+ call "@call-323b"
+ returns "@returns-fe40"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-323b"
+ returns "@returns-fe40"
+
+trace mpc6D0WnkxLP9zNk "settle-objects > daily cap and the backfill > the first settlement after a release credits everything already accepted, capped on each record's own acceptance day"
+let audit-11b6 {
+ "at":"{now}","actor":"system:settle","op":"ledger.post","object":"CON-a00","new_state":"150","reason":"graph-accepted","request_id":"backfill",
+ "data":"@data-51db"}
+let audit-ada3 {
+ "at":"{now}","actor":"system:settle","op":"ledger.post","object":"CON-shared","new_state":"75","reason":"graph-accepted","request_id":"backfill",
+ "data":"@data-f722"}
+let audit-32e8 {
+ "at":"{now}","actor":"system:settle","op":"ledger.post","object":"CON-b0","new_state":"150","reason":"graph-accepted","request_id":"backfill",
+ "data":"@data-4535"}
+step 0 2026-12-13T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 6
+ given + designations {"object":"CON-a00","at":"2026-12-08T10:00:00.000Z"}
+ given + designations {"object":"CON-a01","at":"2026-12-08T10:01:00.000Z"}
+ given + designations {"object":"CON-a02","at":"2026-12-08T10:02:00.000Z"}
+ given + designations {"object":"CON-a03","at":"2026-12-08T10:03:00.000Z"}
+ given + designations {"object":"CON-a04","at":"2026-12-08T10:04:00.000Z"}
+ given + designations {"object":"CON-a05","at":"2026-12-08T10:05:00.000Z"}
+ given + designations {"object":"CON-a06","at":"2026-12-08T10:06:00.000Z"}
+ given + designations {"object":"CON-a07","at":"2026-12-08T10:07:00.000Z"}
+ given + designations {"object":"CON-a08","at":"2026-12-08T10:08:00.000Z"}
+ given + designations {"object":"CON-a09","at":"2026-12-08T10:09:00.000Z"}
+ given + designations {"object":"CON-a10","at":"2026-12-08T10:10:00.000Z"}
+ given + designations {"object":"CON-a11","at":"2026-12-08T10:11:00.000Z"}
+ given + designations {"object":"CON-a12","at":"2026-12-09T10:12:00.000Z"}
+ given + designations {"object":"CON-a13","at":"2026-12-09T10:13:00.000Z"}
+ given + designations {"object":"CON-a14","at":"2026-12-09T10:14:00.000Z"}
+ given + designations {"object":"CON-a15","at":"2026-12-09T10:15:00.000Z"}
+ given + designations {"object":"CON-a16","at":"2026-12-09T10:16:00.000Z"}
+ given + designations {"object":"CON-a17","at":"2026-12-09T10:17:00.000Z"}
+ given + designations {"object":"CON-b0","at":"2026-12-08T10:18:00.000Z"}
+ given + designations {"object":"CON-b1","at":"2026-12-08T10:19:00.000Z"}
+ given + designations {"object":"CON-b2","at":"2026-12-08T10:20:00.000Z"}
+ given + designations {"object":"CON-shared","at":"2026-12-09T10:21:00.000Z"}
+ drawn 0
+ call {"@like":"@call-4e20","args.0":"backfill"}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":18}}
+ loaded "@loaded-ef5b"
+ row + audit "@audit-11b6"
+ row + audit {"@like":"@audit-11b6","object":"CON-a01","data.@json.seq":17,"data.@json.subject":"CON-a01"}
+ row + audit {"@like":"@audit-11b6","object":"CON-a02","data.@json.seq":18,"data.@json.subject":"CON-a02"}
+ row + audit {"@like":"@audit-11b6","object":"CON-a03","data.@json.seq":19,"data.@json.subject":"CON-a03"}
+ row + audit {"@like":"@audit-11b6","object":"CON-a04","data.@json.seq":20,"data.@json.subject":"CON-a04"}
+ row + audit {"@like":"@audit-11b6","object":"CON-a05","data.@json.seq":21,"data.@json.subject":"CON-a05"}
+ row + audit {
+  "at":"{now}","actor":"system:settle","op":"ledger.post","object":"CON-a06","new_state":"100","reason":"graph-accepted","request_id":"backfill",
+  "data":"@data-2369"}
+ row + audit {"@like":"@audit-11b6","object":"CON-a12","data.@json.seq":23,"data.@json.subject":"CON-a12"}
+ row + audit {"@like":"@audit-11b6","object":"CON-a13","data.@json.seq":24,"data.@json.subject":"CON-a13"}
+ row + audit {"@like":"@audit-11b6","object":"CON-a14","data.@json.seq":25,"data.@json.subject":"CON-a14"}
+ row + audit {"@like":"@audit-11b6","object":"CON-a15","data.@json.seq":26,"data.@json.subject":"CON-a15"}
+ row + audit {"@like":"@audit-11b6","object":"CON-a16","data.@json.seq":27,"data.@json.subject":"CON-a16"}
+ row + audit {"@like":"@audit-11b6","object":"CON-a17","data.@json.seq":28,"data.@json.subject":"CON-a17"}
+ row + audit "@audit-ada3"
+ row + audit "@audit-32e8"
+ row + audit {"@like":"@audit-32e8","object":"CON-b1","data.@json.seq":31,"data.@json.subject":"CON-b1"}
+ row + audit {"@like":"@audit-32e8","object":"CON-b2","data.@json.seq":32,"data.@json.subject":"CON-b2"}
+ row + audit {"@like":"@audit-ada3","data.@json.seq":33,"data.@json.person":7003}
+ row + ledger {
+  "seq":16,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a00","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":17,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a01","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":18,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a02","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":19,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a03","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":20,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a04","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":21,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a05","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":22,"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-a06","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":23,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a12","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":24,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a13","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":25,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a14","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":26,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a15","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":27,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a16","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":28,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-a17","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":29,"person":7001,"centipoints":75,"event":"graph-accepted","subject":"CON-shared","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":30,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b0","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":31,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b1","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":32,"person":7002,"centipoints":150,"event":"graph-accepted","subject":"CON-b2","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":33,"person":7003,"centipoints":75,"event":"graph-accepted","subject":"CON-shared","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 1 2026-12-13T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["again","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace iio__RcyvMFIb0LQ "settle-objects > deliverables, other events and the finding path > backfills accepted vector sets on by-outcome leases once when the policy gains vectors_by_outcome (points-3 to points-4)"
+let audit-17a2 {
+ "data":{"@json":{
+  "seq":2,"person":9000002,"centipoints":300,"event":"review-matched","subject":"FND-000001","policy_version":"points-3","at":"{now}",
+  "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "reverses":null}},
+ "prev_hash":"8526726fe67568aa4b31dbcb130b37b91989806e5ad02c8e1c9e981030eb0d05",
+ "hash":"74de8e6309251ba4f298b31d40138b9dc2e12fa8495c8755dc6ee041afb7fe20"}
+let args-fb25 {
+ "@like":"@args-0456","reviews.1.path":"reviews/REV-900018.md","reviews.1.data.id":"REV-900018","reviews.1.data.title":"REV-900018",
+ "reviews.1.data.subject":"TVS-000900","reviews.2.path":"reviews/REV-900019.md","reviews.2.data.id":"REV-900019","reviews.2.data.title":"REV-900019",
+ "reviews.2.data.subject":"TVS-000900","reviews.3.path":"reviews/REV-900020.md","reviews.3.data.id":"REV-900020","reviews.3.data.title":"REV-900020",
+ "reviews.3.data.subject":"TVS-000901","reviews.4.path":"reviews/REV-900021.md","reviews.4.data.id":"REV-900021","reviews.4.data.title":"REV-900021",
+ "reviews.4.data.subject":"TVS-000901","nodes.8.path":"crosstest/vectors/TVS-000900.md",
+ "nodes.8.data":{
+  "id":"TVS-000900","type":"test-vector-set","title":"TVS-000900","summary":"s","authors":[7001],
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "created":"2026-12-01","updated":"2026-12-01","license":"MIT"},
+ "nodes.9.path":"crosstest/vectors/TVS-000901.md",
+ "nodes.9.data":{
+  "id":"TVS-000901","type":"test-vector-set","title":"TVS-000901","summary":"s","authors":[7001,7002],
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "created":"2026-12-01","updated":"2026-12-01","license":"MIT"}}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8594"
+ set policy {
+  "quorum":"@quorum-370c","severity":"@severity-204d",
+  "points":{
+   "version":"points-3","finding_accepted":{"informational":50,"low":300,"medium":1600,"high":5000,"critical":10000},
+   "finding_refuted":{"informational":-200,"low":-400,"medium":-1000,"high":-3000,"critical":-6000},"duplicate_spam_penalty":-200,
+   "duplicate_free_count_30d":2,"corroboration_window_hours":24,
+   "review_matched_accept":{"informational":75,"low":125,"medium":300,"high":600,"critical":1000},"accept_review_pool_max_multiples":3,
+   "review_matched_duplicate":100,"review_matched_trivial":50,
+   "base_refute_rate":{"informational":100,"low":200,"medium":450,"high":1200,"critical":2400},
+   "review_mismatched_accept":{"informational":-100,"low":-200,"medium":-500,"high":-1000,"critical":-1800},
+   "review_mismatched_refute":{"informational":-40,"low":-75,"medium":-175,"high":-400,"critical":-750},
+   "fact_check_overturn_bonus":{"informational":50,"low":100,"medium":250,"high":600,"critical":1000},"overclaim_one_tier_haircut":0.85,
+   "overclaim_haircut":0.7,"scale_refutation_penalty_by_mission":true,"review_calibration_bonus":75,
+   "low_finding_target_decay":[{"max_prior":2,"multiplier":1},{"max_prior":4,"multiplier":0.5},{"max_prior":null,"multiplier":0.25}],
+   "core_library_pins":["net-wallet","net-miniscript"],
+   "inventory_only_pins":[
+    "net-explorer","impl-rue","impl-chialisp","rel-golf","rel-camus","rel-ff","famC-quip","famC-hashsig","famB-lock","famB-ledger","impl-bench"],
+   "upgrade_hazard_bonus":{"multiplier":1.2,"min_severity":"medium"},"review_matched_object":0,"review_matched_deliverable":0,
+   "review_matched_object_refute":0,"review_matched_deliverable_refute":0,"review_mismatched_object":0,"graveyard_mission_check":25,
+   "null_result_accepted":100,"failed_refutation_accepted":200,"guardrail_release":0,"deliverable_range":[300,4000],
+   "explainer_module":800,"web_digest_accepted":300,"web_topic_accepted":900,"graph_node":50,"graph_link":20,"graph_daily_cap":1000,
+   "answer_accepted":200,"answer_accepted_badge":400,"answer_daily_cap":400,"question_promoted":100,"lead_produced_finding":350,
+   "misalignment_promoted":300,"misalignment_origin_bonus":0,"misalignment_finding_origin_share":0.15,"follow_up_credit":100,
+   "question_batch_full":125,
+   "bug_report_accepted":{
+    "info":25,"low":50,"medium":100,"high":200,"critical":300,"blocker":500,"major":300,"feature":200,"minor":150,
+    "cosmetic":50},
+   "security_report_accepted":{"info":25,"low":100,"medium":200,"high":300,"critical":500},"bug_report_cap_7d":1000,
+   "pair_cap_per_30d":3,"probation_points_threshold":-1000},
+  "tiers":"@tiers-f09c","leases":"@leases-8376","rates":"@rates-3645","dispatch":"@dispatch-62b6","paths":"@paths-48e4","labels":"@labels-5b43",
+  "linkTypes":"@linkTypes-8a34","contentLint":"@contentLint-0c13","quotes":"@quotes-2851","throughput":"@throughput-62ba","strata":"@strata-2c34"}
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given ~ audit [16] {
+  "data":{"@json":{
+   "seq":1,"person":9000002,"centipoints":134,"event":"refutation-correct","subject":"FND-000002","policy_version":"points-3","at":"{now}",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}},
+  "hash":"8526726fe67568aa4b31dbcb130b37b91989806e5ad02c8e1c9e981030eb0d05"}
+ given ~ audit [17] "@audit-17a2"
+ given ~ audit [18] {
+  "@like":"@audit-17a2","data.@json.seq":3,"data.@json.centipoints":75,"data.@json.subject":"FND-000005",
+  "prev_hash":"74de8e6309251ba4f298b31d40138b9dc2e12fa8495c8755dc6ee041afb7fe20",
+  "hash":"aba5f0da32f8e970659b3886ea89c8a01e88259abaaf995c363998fd835abc61"}
+ given ~ audit [19] {
+  "@like":"@audit-9938","data.@json.seq":4,"data.@json.person":9000002,"data.@json.policy_version":"points-3",
+  "prev_hash":"aba5f0da32f8e970659b3886ea89c8a01e88259abaaf995c363998fd835abc61",
+  "hash":"7449bc8163f82f3e4e442b496628794c11ca16dee9bfaa1f4f8079b9b8dcd07f"}
+ given ~ audit [20] {
+  "data":{"@json":{
+   "seq":5,"person":9000003,"centipoints":100,"event":"null-result-accepted","subject":"GRV-000001","policy_version":"points-3","at":"{now}",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}},
+  "prev_hash":"7449bc8163f82f3e4e442b496628794c11ca16dee9bfaa1f4f8079b9b8dcd07f",
+  "hash":"b6000acf916298579c9d3237d8c203412af84cd486868b1387b2d71dff39a0b1"}
+ given ~ audit [21] {
+  "@like":"@audit-b4ba","data.@json.seq":6,"data.@json.centipoints":133,"data.@json.policy_version":"points-3",
+  "prev_hash":"b6000acf916298579c9d3237d8c203412af84cd486868b1387b2d71dff39a0b1",
+  "hash":"688c2e73d6cd5f5efb3a80850efb965fdbe462612bb845bc40c29cf129a97658"}
+ given ~ audit [22] {
+  "@like":"@audit-17a2","data.@json.seq":7,"data.@json.person":9000003,
+  "prev_hash":"688c2e73d6cd5f5efb3a80850efb965fdbe462612bb845bc40c29cf129a97658",
+  "hash":"b939567536919beef48ef416526b3b91151de7494e30260360ca2d73662690bb"}
+ given ~ audit [23] {
+  "@like":"@audit-6cf9","data.@json.seq":8,"data.@json.policy_version":"points-3",
+  "prev_hash":"b939567536919beef48ef416526b3b91151de7494e30260360ca2d73662690bb",
+  "hash":"4cd67e04a75fa028cf7681bf8a5de117822d3869c0ceb9f8ffe7dd9956b84260"}
+ given ~ audit [24] {
+  "data":{"@json":{
+   "seq":9,"person":9000004,"centipoints":133,"event":"refutation-correct","subject":"FND-000002","policy_version":"points-3","at":"{now}",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}},
+  "prev_hash":"4cd67e04a75fa028cf7681bf8a5de117822d3869c0ceb9f8ffe7dd9956b84260",
+  "hash":"c3b45f0eef980ea15b921880b693a378afed4f9efccc0384fa3fa86088e33849"}
+ given ~ audit [25] {
+  "@like":"@audit-17a2","data.@json.seq":10,"data.@json.person":9000004,
+  "prev_hash":"c3b45f0eef980ea15b921880b693a378afed4f9efccc0384fa3fa86088e33849",
+  "hash":"dc53037bff1a54557bb423b1931ffdb9b24525b4808978eb8d19cef0580f4c44"}
+ given ~ audit [26] {
+  "@like":"@audit-9938","data.@json.seq":11,"data.@json.policy_version":"points-3",
+  "prev_hash":"dc53037bff1a54557bb423b1931ffdb9b24525b4808978eb8d19cef0580f4c44",
+  "hash":"88721e963240e6374ad852a73cec7a807a99dbf63bb8319bac6e8f5d6ab419f7"}
+ given ~ audit [27] {
+  "@like":"@audit-c218","data.@json.seq":12,"data.@json.centipoints":960,"data.@json.policy_version":"points-3",
+  "prev_hash":"88721e963240e6374ad852a73cec7a807a99dbf63bb8319bac6e8f5d6ab419f7",
+  "hash":"ca239a4581eeb9b44d7790419c7b7341b4b3221182f9d3fd0018a87cc19b87f0"}
+ given ~ audit [28] {
+  "@like":"@audit-a0d9","data.@json.seq":13,"data.@json.centipoints":-400,"data.@json.policy_version":"points-3",
+  "prev_hash":"ca239a4581eeb9b44d7790419c7b7341b4b3221182f9d3fd0018a87cc19b87f0",
+  "hash":"18ea36d26cd895a186eaed00fca6ff82a1a0219cbade39f95463a287b69cca66"}
+ given ~ audit [29] {
+  "@like":"@audit-6432","data.@json.centipoints":640,"data.@json.subject":"FND-000001","data.@json.policy_version":"points-3",
+  "prev_hash":"18ea36d26cd895a186eaed00fca6ff82a1a0219cbade39f95463a287b69cca66",
+  "hash":"9ea9fe80cf3956ef2f6bcb2e4857dcef00176e8281a187180c48e30a4b5bf115"}
+ given ~ audit [30] {
+  "@like":"@audit-6432","data.@json.seq":15,"data.@json.centipoints":50,"data.@json.policy_version":"points-3",
+  "prev_hash":"9ea9fe80cf3956ef2f6bcb2e4857dcef00176e8281a187180c48e30a4b5bf115",
+  "hash":"af59b26cb92fdbd6cbaf92811077842b80529d3d9162c0892e838eb2ead08c95"}
+ given + lease_ids {"id":"TVS-000900","lease":"LSE-000901","prefix":"TVS","person":7001,"at":"t","preallocated":0}
+ given + leases {
+  "id":"LSE-000901","task":"TASK-000001","holder":7001,"kind":"crosstest-vectors","agent":"{}","issued_at":"t","last_heartbeat_at":"t",
+  "expires_at":"t","hard_deadline":"t","state":"fulfilled","last_checkpoint_at":"t"}
+ given ~ ledger [1] {"policy_version":"points-3"}
+ given ~ ledger [2] {"policy_version":"points-3"}
+ given ~ ledger [3] {"policy_version":"points-3"}
+ given ~ ledger [4] {"policy_version":"points-3"}
+ given ~ ledger [5] {"policy_version":"points-3"}
+ given ~ ledger [6] {"policy_version":"points-3"}
+ given ~ ledger [7] {"policy_version":"points-3"}
+ given ~ ledger [8] {"policy_version":"points-3"}
+ given ~ ledger [9] {"policy_version":"points-3"}
+ given ~ ledger [10] {"policy_version":"points-3"}
+ given ~ ledger [11] {"policy_version":"points-3"}
+ given ~ ledger [12] {"policy_version":"points-3"}
+ given ~ ledger [13] {"policy_version":"points-3"}
+ given ~ ledger [14] {"policy_version":"points-3"}
+ given ~ ledger [15] {"policy_version":"points-3"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-fb25"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-fb25"}
+ row ~ counters ["REV"] {"next":900022}
+ row + counters {"prefix":"TVS","next":902}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"TVS-000900","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"TVS-000900","at":"2026-12-05"}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"TVS-000901","at":"2026-12-05"}
+ row + review_history {"reviewer":7101,"author":7002,"subject":"TVS-000901","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"TVS-000901","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7002,"subject":"TVS-000901","at":"2026-12-05"}
+step 1 2026-12-10T12:00:00.000Z
+ set policy "@policy-d7de"
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ row + audit {
+  "@like":"@audit-df20","object":"TVS-000900","new_state":"500","reason":"vectors-accepted","request_id":"r2","data.@json.centipoints":500,
+  "data.@json.event":"vectors-accepted","data.@json.subject":"TVS-000900"}
+ row + audit {
+  "@like":"@audit-9288","object":"TVS-000901","new_state":"250","reason":"vectors-accepted","request_id":"r2","data.@json.centipoints":250,
+  "data.@json.event":"vectors-accepted","data.@json.subject":"TVS-000901"}
+ row + audit {
+  "@like":"@audit-d9e1","object":"TVS-000901","new_state":"250","reason":"vectors-accepted","request_id":"r2","data.@json.seq":18,
+  "data.@json.centipoints":250,"data.@json.event":"vectors-accepted","data.@json.subject":"TVS-000901"}
+ row + ledger {
+  "seq":16,"person":7001,"centipoints":500,"event":"vectors-accepted","subject":"TVS-000900",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":17,"person":7001,"centipoints":250,"event":"vectors-accepted","subject":"TVS-000901",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":18,"person":7002,"centipoints":250,"event":"vectors-accepted","subject":"TVS-000901",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace mQTPdNzWFZ05LLjY "settle-objects > deliverables, other events and the finding path > graph points are accepted outputs: three accepted nodes promote their author to T2"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-502b"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:80ec0be990669202","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_7xBQrmczM1yG"}
+ given + audit {
+  "actor":"u7001","op":"person.tier","object":"u7001","new_state":"T1","reason":"sign-in","request_id":"req_L1zDov7OlBa7",
+  "data":{"@json":{"login":"curator","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u7001","op":"auth.session.create","object":"ses_S6i-21LJDDbjP5L6","new_state":"contributor","reason":"device",
+  "request_id":"req_L1zDov7OlBa7"}
+ given + device_flows {"poll_hash":"80ec0be990669202886ed152fec94f77df5dc5db1c20a6f38a6bbe5791ba85b3","device_code":"","done":1}
+ given + people {"id":7001,"login":"curator"}
+ given + sessions {
+  "id":"ses_S6i-21LJDDbjP5L6","person":7001,"access_hash":"017cf6a8302ee296dca36c07988228e0f93894fa972771e82db3b18da881492c",
+  "refresh_hash":"c21fcfbad4c0c4e038a2ad819fba1bf656e0d986cbf90eae4aca804ef384ab33"}
+ given + signin_addresses {"addr_hash":"90a389d76ef6bedb062808c841b8a5e0","person":7001}
+ drawn 0
+ call {"fn":"people.personRow","args":[7001]}
+ returns {"@like":"@returns-2e12","ok.id":7001,"ok.login":"curator"}
+let args-c1fd {
+ "root":"/repo/tests/fixtures/content","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-i-7ede","tasks":"@tasks-tasks-TASK-000001-md-8607",
+ "findings":"@findings-findings-FND-000001-d464",
+ "reviews":[
+  "@reviews-reviews-REV-000100-md-b614",
+  {
+   "@like":"@reviews-reviews-REV-900801-md-d1e0","path":"reviews/REV-900026.md","data.id":"REV-900026","data.title":"REV-900026",
+   "data.created":"2026-12-05","data.updated":"2026-12-05","data.subject":"CON-a"},
+  {
+   "@like":"@reviews-reviews-REV-900801-md-d1e0","path":"reviews/REV-900027.md","data.id":"REV-900027","data.title":"REV-900027",
+   "data.authors":[7102],"data.created":"2026-12-05","data.updated":"2026-12-05","data.subject":"CON-a"},
+  {
+   "@like":"@reviews-reviews-REV-900801-md-d1e0","path":"reviews/REV-900028.md","data.id":"REV-900028","data.title":"REV-900028",
+   "data.created":"2026-12-05","data.updated":"2026-12-05","data.subject":"CON-b"},
+  {
+   "@like":"@reviews-reviews-REV-900801-md-d1e0","path":"reviews/REV-900029.md","data.id":"REV-900029","data.title":"REV-900029",
+   "data.authors":[7102],"data.created":"2026-12-05","data.updated":"2026-12-05","data.subject":"CON-b"},
+  {
+   "@like":"@reviews-reviews-REV-900801-md-d1e0","path":"reviews/REV-900030.md","data.id":"REV-900030","data.title":"REV-900030",
+   "data.created":"2026-12-05","data.updated":"2026-12-05","data.subject":"CON-c"},
+  {
+   "@like":"@reviews-reviews-REV-900801-md-d1e0","path":"reviews/REV-900031.md","data.id":"REV-900031","data.title":"REV-900031",
+   "data.authors":[7102],"data.created":"2026-12-05","data.updated":"2026-12-05","data.subject":"CON-c"}],
+ "decisions":"@decisions-decisions-DEC-000002-md-7add","leads":"@leads-leads-LEAD-000001-md-30a2",
+ "graveyard":"@graveyard-graveyard-GRV-000001-md-df5e",
+ "nodes":[
+  "@nodes-graph-code-COD-bip-impl-32d0",
+  "@nodes-graph-concepts-CON-merkl-b0da",
+  "@nodes-graph-concepts-CON-one-t-7664",
+  "@nodes-graph-implementations-IM-ed3e",
+  "@nodes-graph-questions-QST-0000-d994",
+  "@nodes-graph-questions-QST-0000-18d3",
+  "@nodes-graph-spec-SPC-shrincs-o-eba2",
+  "@nodes-graph-spec-SPC-state-man-10dc",
+  "@nodes-graph-concepts-CON-a-md-dd21",
+  "@nodes-graph-concepts-CON-b-md-c519",
+  "@nodes-graph-concepts-CON-c-md-7980"],
+ "coverage":"@coverage-findings-coverage-COV-LS-fe0e","people":"@people-people-u9000001-md-c4a5","governance":"@governance-a009","campaigns":[]}
+let tier-inputs-3bd1 {"@json":{"@like":"@inputs-2b51","accepted_outputs":3,"accepted_distinct_days":1,"centipoints":150,"computed_tier":"T2"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-c1fd"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-c1fd"}
+ row + audit {"@like":"@audit-df20","new_state":"50","data.@json.centipoints":50}
+ row + audit {"@like":"@audit-7e88","object":"u7001","data.@json.inputs.centipoints":50}
+ row + audit {"@like":"@audit-9288","object":"CON-b","new_state":"50","data.@json.centipoints":50,"data.@json.subject":"CON-b"}
+ row + audit {"@like":"@audit-b849","object":"CON-c","new_state":"50","request_id":"r1","data.@json.centipoints":50,"data.@json.subject":"CON-c"}
+ row ~ counters ["REV"] {"next":900032}
+ row + ledger {
+  "seq":16,"person":7001,"centipoints":50,"event":"graph-accepted","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":17,"person":7001,"centipoints":50,"event":"graph-accepted","subject":"CON-b",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":18,"person":7001,"centipoints":50,"event":"graph-accepted","subject":"CON-c",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ people [7001] {"tier":"T2","tier_inputs":"@tier-inputs-3bd1"}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"CON-b","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"CON-b","at":"2026-12-05"}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"CON-c","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"CON-c","at":"2026-12-05"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[7001]}
+ returns {
+  "ok":{
+   "id":7001,"login":"curator","created_at":"2025-11-05T00:00:00.000Z","tier":"T2","tier_inputs":"@tier-inputs-3bd1","tier_checked_at":"{now}",
+   "capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"}}
+
+trace HNsa70l5k_kckIrk "settle-objects > deliverables, other events and the finding path > leaves the finding path and events it does not own untouched"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c7c7"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":200,"event":"answer-accepted","subject":"QST-000001"},"test","hand"]}
+ returns {"ok":16}
+ row + audit {
+  "actor":"test","op":"ledger.post","object":"QST-000001","new_state":"200","reason":"answer-accepted","request_id":"hand",
+  "data":{"@json":{
+   "seq":16,"person":7001,"centipoints":200,"event":"answer-accepted","subject":"QST-000001","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":null}}}
+ row + ledger {"seq":16,"person":7001,"centipoints":200,"event":"answer-accepted","subject":"QST-000001","agent":null}
+let args-a68b {
+ "@like":"@args-0456","reviews.1.path":"reviews/REV-900022.md","reviews.1.data.id":"REV-900022","reviews.1.data.title":"REV-900022",
+ "reviews.2.path":"reviews/REV-900023.md","reviews.2.data.id":"REV-900023","reviews.2.data.title":"REV-900023",
+ "reviews.3.path":"reviews/REV-900024.md","reviews.3.data.id":"REV-900024","reviews.3.data.title":"REV-900024",
+ "reviews.4.path":"reviews/REV-900025.md","reviews.4.data.id":"REV-900025","reviews.4.data.title":"REV-900025",
+ "nodes.8.data.links":[{"type":"cites","target":"CON-t0"},{"type":"cites","target":"CON-t1"}],"nodes.9.data.authors":[7002]}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-a68b"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":2}}
+ loaded {"repo":"@args-a68b"}
+ row + audit {"@like":"@audit-df20","data.@json.seq":17}
+ row + audit {
+  "@like":"@audit-d9e1","object":"CON-b","new_state":"50","request_id":"r1","data.@json.seq":18,"data.@json.centipoints":50,
+  "data.@json.subject":"CON-b"}
+ row ~ counters ["REV"] {"next":900026}
+ row + ledger {
+  "seq":17,"person":7001,"centipoints":90,"event":"graph-accepted","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":18,"person":7002,"centipoints":50,"event":"graph-accepted","subject":"CON-b",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7101,"author":7002,"subject":"CON-b","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7002,"subject":"CON-b","at":"2026-12-05"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace XM_ATEFEsC54gVVu "settle-objects > deliverables, other events and the finding path > pays accepted null results, failed refutations and explainer modules; vector sets the locked or by-outcome amount"
+let nodes-crosstest-vectors-TVS-00-306d {
+ "path":"crosstest/vectors/TVS-000900.md","body":"",
+ "data":{
+  "id":"TVS-000900","type":"test-vector-set","title":"TVS-000900","summary":"s","authors":[7001],
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "created":"2026-12-01","updated":"2026-12-01","license":"MIT"}}
+let args-bf32 {
+ "@like":"@args-bea6","reviews.1.path":"reviews/REV-900009.md","reviews.1.data.id":"REV-900009","reviews.1.data.title":"REV-900009",
+ "reviews.1.data.subject":"TVS-000900","reviews.2.path":"reviews/REV-900010.md","reviews.2.data.id":"REV-900010","reviews.2.data.title":"REV-900010",
+ "reviews.2.data.subject":"TVS-000900","reviews.3.path":"reviews/REV-900011.md","reviews.3.data.id":"REV-900011","reviews.3.data.title":"REV-900011",
+ "reviews.3.data.subject":"EXP-01-a","reviews.4.path":"reviews/REV-900012.md","reviews.4.data.id":"REV-900012","reviews.4.data.title":"REV-900012",
+ "reviews.4.data.subject":"EXP-01-a","reviews.5.path":"reviews/REV-900013.md","reviews.5.data.id":"REV-900013","reviews.5.data.title":"REV-900013",
+ "reviews.5.data.subject":"GRV-000901","reviews.6.path":"reviews/REV-900014.md","reviews.6.data.id":"REV-900014","reviews.6.data.title":"REV-900014",
+ "reviews.6.data.subject":"GRV-000901","reviews.7.path":"reviews/REV-900015.md","reviews.7.data.id":"REV-900015","reviews.7.data.title":"REV-900015",
+ "reviews.7.data.subject":"GRV-000902","reviews.7.data.verdict":"valid","reviews.8.path":"reviews/REV-900016.md","reviews.8.data.id":"REV-900016",
+ "reviews.8.data.title":"REV-900016","reviews.8.data.subject":"GRV-000902","reviews.9.path":"reviews/REV-900017.md","reviews.9.data.id":"REV-900017",
+ "reviews.9.data.title":"REV-900017","reviews.9.data.authors":[7101],"reviews.9.data.subject":"GRV-000903",
+ "graveyard":[
+  "@graveyard-graveyard-GRV-000001-md-c2ca",
+  {
+   "@like":"@graveyard-graveyard-GRV-000801-md-c626","path":"graveyard/GRV-000901.md","data.id":"GRV-000901","data.title":"GRV-000901",
+   "data.created":"2026-12-01","data.updated":"2026-12-01"},
+  {
+   "@like":"@graveyard-graveyard-GRV-000801-md-c626","path":"graveyard/GRV-000902.md","data.id":"GRV-000902","data.title":"GRV-000902",
+   "data.authors":[7001,7002],"data.created":"2026-12-01","data.updated":"2026-12-01","data.kind":"failed-refutation"},
+  {
+   "@like":"@graveyard-graveyard-GRV-000801-md-c626","path":"graveyard/GRV-000903.md","data.id":"GRV-000903","data.title":"GRV-000903",
+   "data.authors":[7003],"data.created":"2026-12-01","data.updated":"2026-12-01","data.kind":"failed-refutation"}],
+ "nodes":[
+  "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+  "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+  "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc","@nodes-crosstest-vectors-TVS-00-306d",
+  {
+   "@like":"@nodes-crosstest-vectors-TVS-00-306d","path":"explainer/modules/EXP-01-a.md","data.id":"EXP-01-a","data.type":"explainer",
+   "data.title":"EXP-01-a","data.authors":[7002]}]}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d577"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-bf32"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":5}}
+ loaded {"repo":"@args-bf32"}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900010","new_state":"open","reason":"object-review for GRV-000903 round 1",
+  "request_id":"r1","data":{"@json":{"kind":"object-review","subject":"GRV-000903","round":1,"slots":3,"available_at":"{now}"}}}
+ row + audit {
+  "@like":"@audit-632f","object":"GRV-000902","reason":"failed-refutation-accepted","request_id":"r1","data.@json.seq":16,
+  "data.@json.event":"failed-refutation-accepted","data.@json.subject":"GRV-000902"}
+ row + audit {
+  "@like":"@audit-632f","object":"GRV-000901","reason":"null-result-accepted","request_id":"r1","data.@json.seq":17,
+  "data.@json.event":"null-result-accepted","data.@json.subject":"GRV-000901"}
+ row + audit {
+  "@like":"@audit-b849","object":"TVS-000900","new_state":"500","reason":"vectors-accepted","request_id":"r1","data.@json.centipoints":500,
+  "data.@json.event":"vectors-accepted","data.@json.subject":"TVS-000900"}
+ row + audit {
+  "@like":"@audit-d9e1","object":"EXP-01-a","new_state":"800","reason":"explainer-approved","request_id":"r1","data.@json.seq":19,
+  "data.@json.centipoints":800,"data.@json.event":"explainer-approved","data.@json.subject":"EXP-01-a"}
+ row + audit {
+  "@like":"@audit-632f","object":"GRV-000902","reason":"failed-refutation-accepted","request_id":"r1","data.@json.seq":20,
+  "data.@json.person":7002,"data.@json.event":"failed-refutation-accepted","data.@json.subject":"GRV-000902"}
+ row ~ counters ["REV"] {"next":900018}
+ row ~ counters ["GRV"] {"next":904}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + counters {"prefix":"TVS","next":901}
+ row + graveyard_mission_items {"grv_id":"GRV-000901","grv_num":901,"subject":"TASK-000001","authors":"[7001]","original_model":"acme/model-1"}
+ row + graveyard_mission_items {
+  "grv_id":"GRV-000902","grv_num":902,"kind":"failed-refutation","subject":"TASK-000001","authors":"[7001,7002]","original_model":"acme/model-1"}
+ row + graveyard_mission_items {
+  "grv_id":"GRV-000903","grv_num":903,"kind":"failed-refutation","subject":"TASK-000001","authors":"[7003]","original_model":"acme/model-1"}
+ row + ledger {
+  "seq":16,"person":7001,"centipoints":100,"event":"failed-refutation-accepted","subject":"GRV-000902",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":17,"person":7001,"centipoints":100,"event":"null-result-accepted","subject":"GRV-000901",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":18,"person":7001,"centipoints":500,"event":"vectors-accepted","subject":"TVS-000900",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":19,"person":7002,"centipoints":800,"event":"explainer-approved","subject":"EXP-01-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":20,"person":7002,"centipoints":100,"event":"failed-refutation-accepted","subject":"GRV-000902",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"TVS-000900","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"TVS-000900","at":"2026-12-05"}
+ row + review_history {"reviewer":7101,"author":7002,"subject":"EXP-01-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7002,"subject":"EXP-01-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"GRV-000901","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"GRV-000901","at":"2026-12-05"}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"GRV-000902","at":"2026-12-05"}
+ row + review_history {"reviewer":7101,"author":7002,"subject":"GRV-000902","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"GRV-000902","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7002,"subject":"GRV-000902","at":"2026-12-05"}
+ row + review_history {"reviewer":7101,"author":7003,"subject":"GRV-000903","at":"2026-12-05","matched":null}
+ row + tasks {
+  "id":"TASK-900010","kind":"object-review","title":"Object review of GRV-000903",
+  "scope":"Assigned object-review of GRV-000903 (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"GRV-000903\"]","pins":"[]",
+  "slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md","subject":"GRV-000903","subject_round":1,
+  "subject_authors":"[7003]"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1b","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+step 2 2026-12-10T12:00:00.000Z
+ given + lease_ids {"id":"TVS-000900","lease":"LSE-000900","prefix":"TVS","person":7001,"at":"t","preallocated":0}
+ given + leases {
+  "id":"LSE-000900","task":"TASK-000001","holder":7001,"kind":"crosstest-vectors","agent":"{}","issued_at":"t","last_heartbeat_at":"t",
+  "expires_at":"t","hard_deadline":"t","points_locked":700,"state":"fulfilled","last_checkpoint_at":"t"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":2}}
+ row + audit {
+  "@like":"@audit-5250","object":"TVS-000900","new_state":"-500","reason":"reconcile-adjust","request_id":"r2","data.@json.centipoints":-500,
+  "data.@json.event":"reconcile-adjust","data.@json.subject":"TVS-000900","data.@json.reverses":18}
+ row + audit {
+  "@like":"@audit-632f","object":"TVS-000900","new_state":"700","reason":"vectors-accepted","request_id":"r2","data.@json.centipoints":700,
+  "data.@json.event":"vectors-accepted","data.@json.subject":"TVS-000900"}
+ row + ledger {
+  "seq":21,"person":7001,"centipoints":-500,"event":"reconcile-adjust","subject":"TVS-000900",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":18}
+ row + ledger {
+  "seq":22,"person":7001,"centipoints":700,"event":"vectors-accepted","subject":"TVS-000900",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace s3hQnYPtFlzQowAU "settle-objects > re-designation after an edit > a clear or a non-accepting designation ends the run; a later acceptance is dated anew"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1e15"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given + audit {
+  "at":"2026-12-08T10:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-x","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-08T10:00:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-09T10:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-x","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-09T10:00:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-08T10:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-y","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-08T10:00:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-09T10:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-y","new_state":"needs-info",
+  "request_id":"t","data":"{\"verdict\":\"needs-info\",\"at\":\"2026-12-09T10:00:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-08T10:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-z","new_state":"valid","request_id":"t",
+  "data":{"@json":{"verdict":"valid","at":"2026-12-08T10:00:00.000Z","proof_related":true}}}
+ given + designations {"object":"CON-x","at":"2026-12-09T10:00:00.000Z"}
+ given + designations {"object":"CON-y","verdict":"needs-info","at":"2026-12-09T10:00:00.000Z"}
+ given + designations {"object":"CON-z","at":"2026-12-08T10:00:00.000Z"}
+ drawn 0
+ call {"fn":"settle.acceptedSince","args":[]}
+ returns {"ok":{"$":"map","entries":[["CON-x","2026-12-08T10:00:00.000Z"]]}}
+step 1 2026-12-10T12:00:00.000Z
+ given + audit {
+  "at":"2026-12-10T10:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-y","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-10T10:00:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-10T11:00:00.000Z","actor":"operator:test","op":"auto-review.clear","object":"CON-x","new_state":"cleared","request_id":"t"}
+ given all designations [
+  [
+   "CON-z","object","ARJ-x","h","valid",null,0.9,null,"[]","r","m",0,"decides",null,null,"2026-12-08T10:00:00.000Z",0,null,null,null,
+   null],
+  [
+   "CON-y","object","ARJ-x","h","valid",null,0.9,null,"[]","r","m",0,"decides",null,null,"2026-12-10T10:00:00.000Z",0,null,null,null,
+   null]]
+ drawn 0
+ call {"fn":"settle.acceptedSince","args":[]}
+ returns {"ok":{"$":"map","entries":[["CON-y","2026-12-10T10:00:00.000Z"]]}}
+step 2 2026-12-10T12:00:00.000Z
+ given + audit {
+  "at":"2026-12-11T10:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-x","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-11T10:00:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-11T12:00:00.000Z","actor":"operator:test","op":"auto-review.prover-verified","object":"CON-z","new_state":"prover-verified",
+  "request_id":"t","data":"{\"at\":\"2026-12-11T12:00:00.000Z\"}"}
+ given + designations {"object":"CON-x","at":"2026-12-11T10:00:00.000Z"}
+ drawn 0
+ call {"fn":"settle.acceptedSince","args":[]}
+ returns {"ok":{"$":"map","entries":[["CON-y","2026-12-10T10:00:00.000Z"],["CON-z","2026-12-11T12:00:00.000Z"],["CON-x","2026-12-11T10:00:00.000Z"]]}}
+
+trace 2wgxTUU2NKnWW8Dn "settle-objects > re-designation after an edit > does not date provisional or advisory designations until auto-review.confirm / auto-review.prover-verified (#38130)"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8482"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given + audit {
+  "at":"2026-12-01T10:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"TVS-000810","new_state":"valid",
+  "request_id":"t","data":{"@json":{"verdict":"valid","at":"2026-12-01T10:00:00.000Z","effect":"provisional","confidence":0.6}}}
+ given + audit {
+  "at":"2026-12-01T10:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"TVS-000811","new_state":"valid",
+  "request_id":"t","data":{"@json":{"verdict":"valid","at":"2026-12-01T10:00:00.000Z","effect":"provisional","proof_related":true,"confidence":0.6}}}
+ given + designations {"object":"TVS-000810","at":"2026-12-01T10:00:00.000Z"}
+ given + designations {"object":"TVS-000811","at":"2026-12-01T10:00:00.000Z"}
+ drawn 0
+ call {"fn":"settle.acceptedSince","args":[]}
+ returns {"ok":{"$":"map","entries":[]}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.acceptedSince","args":[]}
+ returns {"ok":{"$":"map","entries":[]}}
+step 2 2026-12-10T12:00:00.000Z
+ given + audit {
+  "at":"2026-12-03T12:00:00.000Z","actor":"operator:test","op":"auto-review.prover-verified","object":"TVS-000811","new_state":"prover-verified",
+  "request_id":"t","data":{"@json":{"by":"operator:test","at":"2026-12-03T12:00:00.000Z","evidence":"ok"}}}
+ drawn 0
+ call {"fn":"settle.acceptedSince","args":[]}
+ returns {"ok":{"$":"map","entries":[]}}
+step 3 2026-12-10T12:00:00.000Z
+ given + audit {
+  "at":"2026-12-05T15:00:00.000Z","actor":"operator:test","op":"auto-review.confirm","object":"TVS-000810","prior_state":"provisional",
+  "new_state":"confirmed","request_id":"t","data":{"@json":{"confirmed_by":"operator:test","confirmed_at":"2026-12-05T15:00:00.000Z"}}}
+ given + audit {
+  "at":"2026-12-05T16:00:00.000Z","actor":"operator:test","op":"auto-review.confirm","object":"TVS-000811","prior_state":"provisional",
+  "new_state":"confirmed","request_id":"t","data":{"@json":{"confirmed_by":"operator:test","confirmed_at":"2026-12-05T16:00:00.000Z"}}}
+ drawn 0
+ call {"fn":"settle.acceptedSince","args":[]}
+ returns {"ok":{"$":"map","entries":[["TVS-000810","2026-12-05T15:00:00.000Z"],["TVS-000811","2026-12-05T16:00:00.000Z"]]}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.acceptedSince","args":[]}
+ returns {"ok":{"$":"map","entries":[["TVS-000810","2026-12-05T15:00:00.000Z"],["TVS-000811","2026-12-05T16:00:00.000Z"]]}}
+let args-6556 {
+ "root":"/repo/tests/fixtures/content","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-i-7ede","tasks":"@tasks-tasks-TASK-000001-md-8607",
+ "findings":"@findings-findings-FND-000001-d464","reviews":"@reviews-reviews-REV-000100-md-4314",
+ "decisions":"@decisions-decisions-DEC-000002-md-7add","leads":"@leads-leads-LEAD-000001-md-30a2",
+ "graveyard":"@graveyard-graveyard-GRV-000001-md-df5e",
+ "nodes":[
+  "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+  "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+  "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc",
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-cap0.md","data.id":"CON-cap0","data.title":"CON-cap0"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-cap1.md","data.id":"CON-cap1","data.title":"CON-cap1"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-cap2.md","data.id":"CON-cap2","data.title":"CON-cap2"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-cap3.md","data.id":"CON-cap3","data.title":"CON-cap3"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-cap4.md","data.id":"CON-cap4","data.title":"CON-cap4"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-cap5.md","data.id":"CON-cap5","data.title":"CON-cap5"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-cap6.md","data.id":"CON-cap6","data.title":"CON-cap6"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-cap7.md","data.id":"CON-cap7","data.title":"CON-cap7"},
+  {"@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-delayed.md","data.id":"CON-delayed","data.title":"CON-delayed"}],
+ "coverage":"@coverage-findings-coverage-COV-LS-fe0e","people":"@people-people-u9000001-md-c4a5","governance":"@governance-a009","campaigns":[]}
+step 5 2026-12-10T12:00:00.000Z
+ given + audit {
+  "at":"2026-12-01T10:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-cap0","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-01T10:00:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-01T10:01:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-cap1","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-01T10:01:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-01T10:02:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-cap2","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-01T10:02:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-01T10:03:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-cap3","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-01T10:03:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-01T10:04:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-cap4","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-01T10:04:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-01T10:05:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-cap5","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-01T10:05:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-01T10:06:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-cap6","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-01T10:06:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-01T10:07:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-cap7","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-01T10:07:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-01T11:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-delayed","new_state":"valid",
+  "request_id":"t","data":{"@json":{"verdict":"valid","at":"2026-12-01T11:00:00.000Z","proof_related":true}}}
+ given + designations {"object":"CON-cap0","at":"2026-12-01T10:00:00.000Z"}
+ given + designations {"object":"CON-cap1","at":"2026-12-01T10:01:00.000Z"}
+ given + designations {"object":"CON-cap2","at":"2026-12-01T10:02:00.000Z"}
+ given + designations {"object":"CON-cap3","at":"2026-12-01T10:03:00.000Z"}
+ given + designations {"object":"CON-cap4","at":"2026-12-01T10:04:00.000Z"}
+ given + designations {"object":"CON-cap5","at":"2026-12-01T10:05:00.000Z"}
+ given + designations {"object":"CON-cap6","at":"2026-12-01T10:06:00.000Z"}
+ given + designations {"object":"CON-cap7","at":"2026-12-01T10:07:00.000Z"}
+ given + designations {"object":"CON-delayed","at":"2026-12-01T11:00:00.000Z","proof_related":1}
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r-day1","system:import","@args-6556"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":7}}
+ loaded {"repo":"@args-6556"}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900010","new_state":"open","reason":"object-review for CON-delayed round 1",
+  "request_id":"r-day1","data":{"@json":{"kind":"object-review","subject":"CON-delayed","round":1,"slots":3,"available_at":"{now}"}}}
+ row + audit {"@like":"@audit-4488","object":"CON-cap0","request_id":"r-day1","data.@json.subject":"CON-cap0"}
+ row + audit {"@like":"@audit-7927","object":"CON-cap1","request_id":"r-day1","data.@json.subject":"CON-cap1"}
+ row + audit {"@like":"@audit-b849","object":"CON-cap2","request_id":"r-day1","data.@json.subject":"CON-cap2"}
+ row + audit {"@like":"@audit-971b","object":"CON-cap3","request_id":"r-day1","data.@json.subject":"CON-cap3"}
+ row + audit {"@like":"@audit-d020","object":"CON-cap4","request_id":"r-day1","data.@json.subject":"CON-cap4"}
+ row + audit {"@like":"@audit-5250","object":"CON-cap5","request_id":"r-day1","data.@json.subject":"CON-cap5"}
+ row + audit {"@like":"@audit-632f","object":"CON-cap6","request_id":"r-day1","data.@json.subject":"CON-cap6"}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + ledger {
+  "seq":16,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-cap0",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":17,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-cap1",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":18,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-cap2",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":19,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-cap3",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":20,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-cap4",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":21,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-cap5",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":22,"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-cap6",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + tasks {
+  "@like":"@tasks-TASK-900010-f03b","title":"Object review of CON-delayed",
+  "scope":"Assigned object-review of CON-delayed (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"CON-delayed\"]",
+  "subject":"CON-delayed"}
+step 6 2026-12-10T12:00:00.000Z
+ given + audit {
+  "at":"2026-12-05T12:00:00.000Z","actor":"operator:test","op":"auto-review.prover-verified","object":"CON-delayed","new_state":"prover-verified",
+  "request_id":"t","data":{"@json":{"by":"operator:test","at":"2026-12-05T12:00:00.000Z","evidence":"ok"}}}
+ given ~ designations ["CON-delayed"] {"prover_verified_by":"operator:test","prover_verified_at":"2026-12-05T12:00:00.000Z","prover_evidence":"ok"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":[{"$":"ctx.repo"},"r-day5"]}
+ returns {"ok":1}
+ row + audit {"@like":"@audit-2d83","object":"CON-delayed","request_id":"r-day5","data.@json.subject":"CON-delayed"}
+ row + ledger {
+  "seq":23,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-delayed",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+
+trace 674TtCTdy62Pv-lJ "settle-objects > re-designation after an edit > keeps the first acceptance date, so an edit cannot move a node to a day with a fresh cap"
+let args-5440 {
+ "@like":"@args-eb91","nodes.8.data.title":"CON-e0","nodes.9.data.title":"CON-e1","nodes.10.data.title":"CON-e2","nodes.11.data.title":"CON-e3",
+ "nodes.12.data.title":"CON-e4","nodes.13.data.title":"CON-e5","nodes.14.data.title":"CON-e6","nodes.15.data.title":"CON-e7"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d036"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given + audit {
+  "at":"2026-12-08T10:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-e0","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-08T10:00:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-08T10:01:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-e1","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-08T10:01:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-08T10:02:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-e2","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-08T10:02:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-08T10:03:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-e3","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-08T10:03:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-08T10:04:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-e4","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-08T10:04:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-08T10:05:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-e5","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-08T10:05:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-08T10:06:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-e6","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-08T10:06:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-08T10:07:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-e7","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-08T10:07:00.000Z\"}"}
+ given + designations {"object":"CON-e0","at":"2026-12-08T10:00:00.000Z"}
+ given + designations {"object":"CON-e1","at":"2026-12-08T10:01:00.000Z"}
+ given + designations {"object":"CON-e2","at":"2026-12-08T10:02:00.000Z"}
+ given + designations {"object":"CON-e3","at":"2026-12-08T10:03:00.000Z"}
+ given + designations {"object":"CON-e4","at":"2026-12-08T10:04:00.000Z"}
+ given + designations {"object":"CON-e5","at":"2026-12-08T10:05:00.000Z"}
+ given + designations {"object":"CON-e6","at":"2026-12-08T10:06:00.000Z"}
+ given + designations {"object":"CON-e7","at":"2026-12-08T10:07:00.000Z"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-5440"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":7}}
+ loaded {"repo":"@args-5440"}
+ row + audit "@audit-d8f2"
+ row + audit "@audit-7a2b"
+ row + audit "@audit-14b9"
+ row + audit "@audit-a052"
+ row + audit "@audit-c74d"
+ row + audit "@audit-ff8b"
+ row + audit "@audit-6625"
+ row + ledger "@ledger-3e7f"
+ row + ledger "@ledger-1248"
+ row + ledger "@ledger-3f27"
+ row + ledger "@ledger-c990"
+ row + ledger "@ledger-4fc3"
+ row + ledger "@ledger-c9a5"
+ row + ledger "@ledger-634b"
+step 1 2026-12-10T12:00:00.000Z
+ given + audit {
+  "at":"2026-12-09T09:00:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-e7","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-09T09:00:00.000Z\"}"}
+ given + audit {
+  "at":"2026-12-09T09:01:00.000Z","actor":"system:auto-review","op":"auto-review.designate","object":"CON-e0","new_state":"valid","request_id":"t",
+  "data":"{\"verdict\":\"valid\",\"at\":\"2026-12-09T09:01:00.000Z\"}"}
+ given all designations [
+  [
+   "CON-e1","object","ARJ-x","h","valid",null,0.9,null,"[]","r","m",0,"decides",null,null,"2026-12-08T10:01:00.000Z",0,null,null,
+   null,null],
+  [
+   "CON-e2","object","ARJ-x","h","valid",null,0.9,null,"[]","r","m",0,"decides",null,null,"2026-12-08T10:02:00.000Z",0,null,null,
+   null,null],
+  [
+   "CON-e3","object","ARJ-x","h","valid",null,0.9,null,"[]","r","m",0,"decides",null,null,"2026-12-08T10:03:00.000Z",0,null,null,
+   null,null],
+  [
+   "CON-e4","object","ARJ-x","h","valid",null,0.9,null,"[]","r","m",0,"decides",null,null,"2026-12-08T10:04:00.000Z",0,null,null,
+   null,null],
+  [
+   "CON-e5","object","ARJ-x","h","valid",null,0.9,null,"[]","r","m",0,"decides",null,null,"2026-12-08T10:05:00.000Z",0,null,null,
+   null,null],
+  [
+   "CON-e6","object","ARJ-x","h","valid",null,0.9,null,"[]","r","m",0,"decides",null,null,"2026-12-08T10:06:00.000Z",0,null,null,
+   null,null],
+  [
+   "CON-e7","object","ARJ-x","h","valid",null,0.9,null,"[]","r","m",0,"decides",null,null,"2026-12-09T09:00:00.000Z",0,null,null,
+   null,null],
+  [
+   "CON-e0","object","ARJ-x","h","valid",null,0.9,null,"[]","r","m",0,"decides",null,null,"2026-12-09T09:01:00.000Z",0,null,null,
+   null,null]]
+ drawn 0
+ call {"fn":"settle.acceptedSince","args":[]}
+ returns {
+  "ok":{
+   "$":"map",
+   "entries":[
+    ["CON-e0","2026-12-08T10:00:00.000Z"],["CON-e1","2026-12-08T10:01:00.000Z"],["CON-e2","2026-12-08T10:02:00.000Z"],
+    ["CON-e3","2026-12-08T10:03:00.000Z"],["CON-e4","2026-12-08T10:04:00.000Z"],["CON-e5","2026-12-08T10:05:00.000Z"],
+    ["CON-e6","2026-12-08T10:06:00.000Z"],["CON-e7","2026-12-08T10:07:00.000Z"]]}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":[{"$":"ctx.repo"},"r2"]}
+ returns {"ok":0}
+
+trace RBvajm2t8ku7g4Wg "settle-objects > settlement of accepted graph nodes (issue #584) > posts graph points to the author when a node is accepted, once"
+let nodes-graph-concepts-CON-a-md-5182 {
+ "@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a.md","data.id":"CON-a","data.title":"CON-a",
+ "data.links":[{"type":"cites","target":"CON-t0"},{"type":"cites","target":"CON-t1"}]}
+let nodes-graph-code-COD-bip-impl-2cb5 [
+ "@nodes-graph-code-COD-bip-impl-32d0",
+ "@nodes-graph-concepts-CON-merkl-b0da",
+ "@nodes-graph-concepts-CON-one-t-7664",
+ "@nodes-graph-implementations-IM-ed3e",
+ "@nodes-graph-questions-QST-0000-d994",
+ "@nodes-graph-questions-QST-0000-18d3",
+ "@nodes-graph-spec-SPC-shrincs-o-eba2",
+ "@nodes-graph-spec-SPC-state-man-10dc",
+ "@nodes-graph-concepts-CON-a-md-5182"]
+let args-7cb8 {"@like":"@repo-f6dc","nodes":"@nodes-graph-code-COD-bip-impl-2cb5"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-7cb8"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded {"repo":"@args-7cb8"}
+ row + audit "@audit-object-review-36e2"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-8cdf"
+let args-3ca7 {
+ "@like":"@args-07c2","reviews.1.path":"reviews/REV-900001.md","reviews.1.data.id":"REV-900001","reviews.1.data.title":"REV-900001",
+ "reviews.1.data.created":"2026-12-05","reviews.1.data.updated":"2026-12-05","reviews.1.data.subject":"CON-a",
+ "reviews.2.path":"reviews/REV-900002.md","reviews.2.data.id":"REV-900002","reviews.2.data.title":"REV-900002","reviews.2.data.created":"2026-12-05",
+ "reviews.2.data.updated":"2026-12-05","reviews.2.data.subject":"CON-a","graveyard":"@graveyard-graveyard-GRV-000001-md-df5e",
+ "nodes":"@nodes-graph-code-COD-bip-impl-2cb5"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-3ca7"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ loaded {"repo":"@args-3ca7"}
+ row + audit "@audit-subject-CON-a-7f70"
+ row + audit "@audit-2d94"
+ row ~ counters ["REV"] {"next":900003}
+ row + ledger "@ledger-aba3"
+ row + review_history {"reviewer":7101,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r4","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":[{"$":"ctx.repo"},"r5"]}
+ returns {"ok":0}
+
+trace Q43aAfxdwu93tidK "settle-objects > settlement of accepted graph nodes (issue #584) > posts on an accepting designation at once (ADR 0035) and reverses when it is cleared"
+let args-0f70 {
+ "@like":"@args-5780","reviews":"@reviews-reviews-REV-000100-md-4314","nodes.8.path":"graph/concepts/CON-a.md",
+ "nodes.8.data":{"@like":"@data-CON-e0-4d54","id":"CON-a","title":"CON-a","authors":[7001,7002],"links":[{"type":"cites","target":"CON-t0"}]}}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-0f70"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded {"repo":"@args-0f70"}
+ row + audit "@audit-object-review-36e2"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks {
+  "id":"TASK-900010","kind":"object-review","title":"Object review of CON-a",
+  "scope":"Assigned object-review of CON-a (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"CON-a\"]","pins":"[]",
+  "slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md","subject":"CON-a","subject_round":1,
+  "subject_authors":"[7001,7002]"}
+step 1 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a","at":"2026-12-10T11:00:00.000Z"}
+ drawn 0
+ call {"fn":"settle.settleLedger","args":[{"$":"ctx.repo"},"r2"]}
+ returns {"ok":2}
+ row + audit {"@like":"@audit-df20","new_state":"35","request_id":"r2","data.@json.centipoints":35}
+ row + audit {"@like":"@audit-df20","new_state":"35","request_id":"r2","data.@json.seq":17,"data.@json.person":7002,"data.@json.centipoints":35}
+ row + ledger {
+  "seq":16,"person":7001,"centipoints":35,"event":"graph-accepted","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":17,"person":7002,"centipoints":35,"event":"graph-accepted","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"autoreview.clearDesignation","args":["CON-a","operator:test","wrong","r3"]}
+ returns {"ok":{"object":"CON-a","cleared":true,"ledger_posted":2}}
+ row + audit {
+  "actor":"operator:test","op":"auto-review.clear","object":"CON-a","prior_state":"valid","new_state":"cleared","reason":"wrong","request_id":"r3"}
+ row + audit {"@like":"@audit-c23b","object":"CON-a","new_state":"-35","request_id":"r3","data.@json.centipoints":-35,"data.@json.subject":"CON-a"}
+ row + audit {
+  "@like":"@audit-c23b","object":"CON-a","new_state":"-35","request_id":"r3","data.@json.seq":19,"data.@json.person":7002,
+  "data.@json.centipoints":-35,"data.@json.subject":"CON-a","data.@json.reverses":17}
+ row - designations ["CON-a"]
+ row + ledger {
+  "seq":18,"person":7001,"centipoints":-35,"event":"reversal","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":16}
+ row + ledger {
+  "seq":19,"person":7002,"centipoints":-35,"event":"reversal","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":17}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"settle.settleLedger","args":[{"$":"ctx.repo"},"r4"]}
+ returns {"ok":0}
+
+trace vHKscxVrZKN6o4_0 "settle-objects > settlement of accepted graph nodes (issue #584) > re-posts the difference when a node's links or authors change, like a changed finding outcome"
+let reviews-reviews-REV-000100-md-50de [
+ "@reviews-reviews-REV-000100-md-b614",
+ {
+  "@like":"@reviews-reviews-REV-900801-md-d1e0","path":"reviews/REV-900007.md","data.id":"REV-900007","data.title":"REV-900007",
+  "data.created":"2026-12-05","data.updated":"2026-12-05","data.subject":"CON-a"},
+ {
+  "@like":"@reviews-reviews-REV-900801-md-d1e0","path":"reviews/REV-900008.md","data.id":"REV-900008","data.title":"REV-900008","data.authors":[7102],
+  "data.created":"2026-12-05","data.updated":"2026-12-05","data.subject":"CON-a"}]
+let nodes-graph-code-COD-bip-impl-9aab [
+ "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+ "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+ "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc",
+ {
+  "@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a.md","data.id":"CON-a","data.title":"CON-a",
+  "data.links":[{"type":"cites","target":"CON-t0"}]}]
+let args-85b8 {"@like":"@repo-f6dc","reviews":"@reviews-reviews-REV-000100-md-50de","nodes":"@nodes-graph-code-COD-bip-impl-9aab"}
+let audit-282d {"@like":"@audit-df20","new_state":"70","data.@json.centipoints":70}
+let ledger-536c {
+ "seq":16,"person":7001,"centipoints":70,"event":"graph-accepted","subject":"CON-a",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-85b8"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ loaded {"repo":"@args-85b8"}
+ row + audit "@audit-282d"
+ row ~ counters ["REV"] {"next":900009}
+ row + ledger "@ledger-536c"
+ row + review_history {"reviewer":7101,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+let args-8c86 {
+ "@like":"@repo-f6dc","reviews":"@reviews-reviews-REV-000100-md-50de",
+ "nodes":[
+  "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+  "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+  "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc",
+  {
+   "@like":"@nodes-graph-concepts-CON-e0-md-7b63","path":"graph/concepts/CON-a.md","data.id":"CON-a","data.title":"CON-a","data.authors":[7001,7002],
+   "data.links":[{"type":"cites","target":"CON-t0"},{"type":"cites","target":"CON-t1"},{"type":"cites","target":"CON-t2"}]}]}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-8c86"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-8c86"}
+ row + audit {
+  "@like":"@audit-5577","new_state":"-70","reason":"reconcile-adjust","data.@json.person":7001,"data.@json.centipoints":-70,
+  "data.@json.event":"reconcile-adjust","data.@json.reverses":16}
+ row + audit {"@like":"@audit-df20","new_state":"55","request_id":"r2","data.@json.seq":18,"data.@json.centipoints":55}
+ row + audit {"@like":"@audit-df20","new_state":"55","request_id":"r2","data.@json.seq":19,"data.@json.person":7002,"data.@json.centipoints":55}
+ row + ledger {
+  "seq":17,"person":7001,"centipoints":-70,"event":"reconcile-adjust","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":16}
+ row + ledger {
+  "seq":18,"person":7001,"centipoints":55,"event":"graph-accepted","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":19,"person":7002,"centipoints":55,"event":"graph-accepted","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + review_history {"reviewer":7101,"author":7002,"subject":"CON-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7002,"subject":"CON-a","at":"2026-12-05"}
+
+trace Y7hz6SGDyfBR69kZ "settle-objects > settlement of accepted graph nodes (issue #584) > reverses once when a node stops being accepted and re-posts once when it is accepted again"
+let reviews-reviews-REV-900003-md-d427 {
+ "@like":"@reviews-reviews-REV-900801-md-d1e0","path":"reviews/REV-900003.md","data.id":"REV-900003","data.title":"REV-900003",
+ "data.created":"2026-12-05","data.updated":"2026-12-05","data.subject":"CON-a"}
+let reviews-reviews-REV-900004-md-f278 {
+ "@like":"@reviews-reviews-REV-900801-md-d1e0","path":"reviews/REV-900004.md","data.id":"REV-900004","data.title":"REV-900004","data.authors":[7102],
+ "data.created":"2026-12-05","data.updated":"2026-12-05","data.subject":"CON-a"}
+let reviews-reviews-REV-000100-md-25ff [
+ "@reviews-reviews-REV-000100-md-b614",
+ "@reviews-reviews-REV-900003-md-d427",
+ "@reviews-reviews-REV-900004-md-f278"]
+let args-b074 {"@like":"@repo-f6dc","reviews":"@reviews-reviews-REV-000100-md-25ff","nodes":"@nodes-graph-code-COD-bip-impl-9aab"}
+let call-2ea3 {"fn":"tasks.importRepo","args":["r1","system:import","@args-b074"]}
+let loaded-e544 {"repo":"@args-b074"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-d7de"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ drawn 0
+ call "@call-2ea3"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ loaded "@loaded-e544"
+ row + audit "@audit-282d"
+ row ~ counters ["REV"] {"next":900005}
+ row + ledger "@ledger-536c"
+ row + review_history {"reviewer":7101,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+let args-47f3 {
+ "@like":"@args-0456","reviews.1.path":"reviews/REV-900003.md","reviews.1.data.id":"REV-900003","reviews.1.data.title":"REV-900003",
+ "reviews.2.path":"reviews/REV-900004.md","reviews.2.data.id":"REV-900004","reviews.2.data.title":"REV-900004",
+ "reviews.3.path":"reviews/REV-900005.md","reviews.3.data.id":"REV-900005","reviews.3.data.title":"REV-900005","reviews.3.data.authors":[7103],
+ "reviews.3.data.created":"2026-12-06","reviews.3.data.updated":"2026-12-06","reviews.3.data.subject":"CON-a","reviews.3.data.verdict":"invalid",
+ "reviews.4.path":"reviews/REV-900006.md","reviews.4.data.id":"REV-900006","reviews.4.data.title":"REV-900006","reviews.4.data.authors":[7104],
+ "reviews.4.data.created":"2026-12-06","reviews.4.data.updated":"2026-12-06","reviews.4.data.subject":"CON-a","reviews.4.data.verdict":"invalid",
+ "nodes":"@nodes-graph-code-COD-bip-impl-9aab"}
+step 1 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-47f3"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":1}}
+ loaded {"repo":"@args-47f3"}
+ row + audit "@audit-object-review-4553"
+ row + audit {
+  "@like":"@audit-c23b","object":"CON-a","new_state":"-70","data.@json.seq":17,"data.@json.centipoints":-70,"data.@json.subject":"CON-a"}
+ row ~ counters ["REV"] {"next":900007}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + ledger {
+  "seq":17,"person":7001,"centipoints":-70,"event":"reversal","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":16}
+ row + review_history {"reviewer":7103,"author":7001,"subject":"CON-a","at":"2026-12-06","matched":null}
+ row + review_history {"reviewer":7104,"author":7001,"subject":"CON-a","at":"2026-12-06","matched":null}
+ row + tasks "@tasks-TASK-900010-8cdf"
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"@like":"@call-2ea3","args.0":"r4"}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ loaded "@loaded-e544"
+ row + audit "@audit-subject-CON-a-bf8f"
+ row + audit {"@like":"@audit-df20","new_state":"70","request_id":"r4","data.@json.seq":18,"data.@json.centipoints":70}
+ row + ledger {
+  "seq":18,"person":7001,"centipoints":70,"event":"graph-accepted","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+let args-0342 {
+ "@like":"@repo-f6dc","reviews":"@reviews-reviews-REV-000100-md-25ff",
+ "nodes":[
+  "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+  "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+  "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc",
+  {
+   "path":"graph/concepts/CON-a.md","body":"",
+   "data":{
+    "id":"CON-a","type":"concept","title":"CON-a","summary":"s","authors":[7001],
+    "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+    "created":"2026-12-01","updated":"2026-12-01","license":"MIT","links":[{"type":"cites","target":"CON-t0"}],"deprecated":true}}]}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r5","system:import","@args-0342"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ loaded {"repo":"@args-0342"}
+ row + audit {
+  "@like":"@audit-c23b","object":"CON-a","new_state":"-70","request_id":"r5","data.@json.seq":19,"data.@json.centipoints":-70,
+  "data.@json.subject":"CON-a","data.@json.reverses":18}
+ row + ledger {
+  "seq":19,"person":7001,"centipoints":-70,"event":"reversal","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":18}

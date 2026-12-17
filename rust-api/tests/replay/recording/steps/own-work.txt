@@ -1,0 +1,78 @@
+trace rul2T0tILMp7kSbC "own-work > own-work exclusion follows the subject's current authors > a curator added after the task was made cannot review the node, and earlier authors stay excluded"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@repo-f6dc"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900003"]}
+ returns "@returns-4ed0"
+let call-533e {
+ "fn":"leases.eligibleFor",
+ "args":[
+  {"id":9000077,"login":"u9000077","tier":"T1","tier_inputs":"{}","capability":"{}"},"@ok-TASK-900003-737c",
+  {"tracks":[],"tools":[]},
+  {"probation":false,"conflicted":false}]}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-533e"
+ returns {"ok":{"ok":true}}
+let args-a94c {"@like":"@repo-f6dc","nodes.1.data.authors":[9000003,9000077]}
+let call-307b {"fn":"tasks.importRepo","args":["r2","system:import","@args-a94c"]}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-307b"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-a94c"}
+ row + audit {
+  "actor":"system:import","op":"task.authors","object":"TASK-900003","reason":"subject authors changed","request_id":"r2",
+  "data":"{\"added\":[9000077],\"subject_authors\":[9000003,9000077]}"}
+ row ~ tasks ["TASK-900003"] {"subject_authors":"[9000003,9000077]"}
+let ok-TASK-900003-727a {
+ "@like":"@args-TASK-900001-8cb2","id":"TASK-900003","kind":"object-review","title":"Object review of CON-merkle-tree",
+ "scope":"Assigned object-review of CON-merkle-tree (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"CON-merkle-tree\"]",
+ "min_tier":"T1","priority":0,"deliverable":"One review file: reviews/<REV>.md","subject":"CON-merkle-tree","subject_authors":"[9000003,9000077]",
+ "subject_severity":null}
+let returns-2ecc {"ok":"@ok-TASK-900003-727a"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900003"]}
+ returns "@returns-2ecc"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900003"]}
+ returns "@returns-2ecc"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"@like":"@call-533e","args.1.subject_authors":"[9000003,9000077]"}
+ returns {"ok":{"ok":false,"reason":"independence:own-work"}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"@like":"@call-307b","args.0":"r3"}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+let args-204f {"@like":"@repo-f6dc","nodes.1.data.authors":[9000077]}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r4","system:import","@args-204f"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-204f"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900003"]}
+ returns "@returns-2ecc"
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900003"]}
+ returns "@returns-2ecc"
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"@like":"@call-533e","args.0.id":9000003,"args.0.login":"u9000003","args.1.subject_authors":"[9000003,9000077]"}
+ returns {"ok":{"ok":false,"reason":"independence:own-work"}}

@@ -1,0 +1,554 @@
+trace RgRZNsHdlue1ISGK "probation-backlog-dec16 > probation backlog dec16 > allows non-finding kinds while probation pauses finding-producing kinds, with actual T1 negative inputs"
+step 7 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:08e793b76803784d","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_tRSQ-4b0Wxhc"}
+ given + audit {
+  "actor":"u9870001","op":"person.tier","object":"u9870001","new_state":"T1","reason":"sign-in","request_id":"req_njsM0U_4M7VO",
+  "data":{"@json":{"login":"neg-t1","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9870001","op":"auth.session.create","object":"ses_9hh8m_0HtZ7vVupR","new_state":"contributor","reason":"device",
+  "request_id":"req_njsM0U_4M7VO"}
+ given + audit {"@like":"@audit-6dd6","actor":"u9870001","object":"u9870001","request_id":"req_vR_iHHLyayXf"}
+ given + device_flows {"poll_hash":"08e793b76803784d49cd24b4c037e45c5923e41a85b2acbfc016482c7928e81c","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9870001","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + ledger {
+  "seq":1,"person":9870001,"centipoints":-1500,"event":"finding-refuted","subject":"FND-NEG-9870001","policy_version":"test",
+  "at":"2026-12-10T10:00:00.000Z","agent":null}
+ given + people {
+  "id":9870001,"login":"neg-t1",
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+ given + sessions {
+  "id":"ses_9hh8m_0HtZ7vVupR","person":9870001,"access_hash":"d126bf1381ba06b3c35f321b73fbc8290ce6b88d87d5be549cff720b656e3f94",
+  "refresh_hash":"b96032ca34b1b5caa09d94fca554d0ef114e15fce0b3a8b228f9b97dedaf0295"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":9870001}
+ given + tasks {
+  "id":"TASK-987000","kind":"lead-research","title":"lead-research task","scope":"s","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"subject_round":1,"available_at":"2026-01-01T00:00:00.000Z",
+  "imported_at":"2026-01-01T00:00:00.000Z"}
+ given + tasks {
+  "id":"TASK-987001","kind":"explainer-module","title":"explainer-module task","scope":"s","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"subject_round":1,"available_at":"2026-01-01T00:00:00.000Z",
+  "imported_at":"2026-01-01T00:00:00.000Z"}
+ given + tasks {
+  "id":"TASK-987002","kind":"object-review","title":"object-review task","scope":"s","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","subject":"DIG-test-0012","subject_round":1,"available_at":"2026-01-01T00:00:00.000Z",
+  "imported_at":"2026-01-01T00:00:00.000Z"}
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_Uhv0HF0fanrGA_r5L20DDzXwvFG6CNMHLqAjuuHl0e8"],["content-type","application/json"],
+  ["idempotency-key","61ad0188-81b6-426d-900a-8e3fcb223078"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-987000"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"not-eligible","reason":"probation"}
+ row + idempotency {
+  "identity":"u9870001","key":"61ad0188-81b6-426d-900a-8e3fcb223078","input_hash":"a41068ac796df95287a843d856e8db1da9c9cabf3cefed7385467edbd8ce4ee7",
+  "status":403,"body":"{\"error\":\"not-eligible\",\"reason\":\"probation\"}"}
+let body-TASK-987001-249a {
+ "@like":"@body-TASK-020403-b8ae","lease.id":"LSE-000001","lease.task":"TASK-987001","lease.holder":9870001,"lease.holder_login":"neg-t1",
+ "lease.expires_at":"2026-12-10T13:00:00.000Z","lease.hard_deadline":"2026-12-12T12:00:00.000Z",
+ "task":{
+  "id":"TASK-987001","kind":"explainer-module","title":"explainer-module task","scope":"s","scope_trusted":true,"targets":["SPC-a"],"baseline":"R0",
+  "pins":[],"deliverable":"d","template":"protocol/templates/explainer-module.md","template_omitted":"missing","skill_track":"general","subject":null,
+  "review_round":1}}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_Uhv0HF0fanrGA_r5L20DDzXwvFG6CNMHLqAjuuHl0e8"],["content-type","application/json"],
+  ["idempotency-key","0eea1086-0536-4c67-ba23-6990870512e8"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-987001"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-987001-249a"
+ row + audit {
+  "@like":"@audit-TASK-010099-7ba7","actor":"u9870001","data.@json.task":"TASK-987001","data.@json.holder":9870001,"data.@json.kind":"explainer-module",
+  "data.@json.hard_deadline":"2026-12-12T12:00:00.000Z","data.@json.reserved_ids":[]}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u9870001","key":"0eea1086-0536-4c67-ba23-6990870512e8","input_hash":"cdf7657401c212264d46a79dc1898d8a5f6e2a4d3098a86d4bab05165361fb8e",
+  "body":{"@json":"@body-TASK-987001-249a"}}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-987001","holder":9870001,"kind":"explainer-module","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-12T12:00:00.000Z","exclusive":1,"picked":1}
+let body-TASK-987002-2ca2 {
+ "boundary":"{hex1}",
+ "lease":{
+  "@like":"@lease-LSE-000001-1bc9","id":"LSE-000002","task":"TASK-987002","holder":9870001,"holder_login":"neg-t1","kind":"object-review",
+  "expires_at":"2026-12-10T13:00:11.000Z","hard_deadline":"2026-12-11T00:00:11.000Z","reserved_ids":["REV-000001"]},
+ "task":{
+  "@like":"@task-TASK-009600-6421","id":"TASK-987002","title":"object-review task","scope":"s","targets":["SPC-a"],"deliverable":"d",
+  "subject":"DIG-test-0012"},
+ "subject":{"implementer_context":[]},
+ "knowledge_context":{
+  "view":"independent","availability":"unavailable","snapshot":{"baseline":"R0","built_at":"2026-12-10T12:00:00.000Z"},"stratum":null,
+  "total_graph_nodes":0,"graph_nodes":[],"topics":[],"prior_breaks":[],"prior_holds":[],"upstream_lineage":[],
+  "guidance":"@guidance-Check-the-subject-and-pi-8197","mcp_endpoint":"https://shrincs.review/api/v1/mcp",
+  "recommended_mcp_calls":[
+   {"tool":"context_pack","args":{"target":"DIG-test-0012","review_subject":"DIG-test-0012"}},
+   {"tool":"topic_synthesis","args":{"target":"DIG-test-0012","review_subject":"DIG-test-0012"}},
+   {"tool":"lineage_tree","args":{"id":"DIG-test-0012","review_subject":"DIG-test-0012"}},
+   {"tool":"graph_neighbors","args":{"id":"DIG-test-0012","review_subject":"DIG-test-0012"}}],
+  "mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"DIG-test-0012\",\"review_subject\":\"DIG-test-0012\"}}}'",
+  "comparison":{"tool":"context_pack","args":{"target":"DIG-test-0012"}}},
+ "research_method":"@research-method-independent-review-d98c","reserved_ids":["REV-000001"],
+ "heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 9 2026-12-10T12:00:11.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_Uhv0HF0fanrGA_r5L20DDzXwvFG6CNMHLqAjuuHl0e8"],["content-type","application/json"],
+  ["idempotency-key","ec0881f0-5657-404f-9be5-e5366279e0e0"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-987002-2ca2"
+ row + audit {
+  "@like":"@audit-TASK-009650-316f","actor":"u9870001","object":"LSE-000002","data.@json.task":"TASK-987002","data.@json.holder":9870001,
+  "data.@json.kind":"object-review","data.@json.expires_at":"2026-12-10T13:00:11.000Z","data.@json.hard_deadline":"2026-12-11T00:00:11.000Z"}
+ row ~ counters ["LSE"] {"next":3}
+ row + counters {"prefix":"REV","next":2}
+ row + idempotency {
+  "identity":"u9870001","key":"ec0881f0-5657-404f-9be5-e5366279e0e0","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-987002-2ca2"},"at":"{now}"}
+ row + lease_ids {"id":"REV-000001","lease":"LSE-000002","prefix":"REV","person":9870001,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000002","task":"TASK-987002","holder":9870001,"kind":"object-review","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:00:11.000Z","hard_deadline":"2026-12-11T00:00:11.000Z","last_checkpoint_at":"{now}"}
+
+trace zudQrR3iQHckQ_r9 "probation-backlog-dec16 > probation backlog dec16 > counts object-review-matched ledger events from the start day toward early lift"
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-32d5"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:5b495febb8e77d3f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_lfBn5Owx2fkc"}
+ given + audit {
+  "actor":"u9870003","op":"person.tier","object":"u9870003","new_state":"T1","reason":"sign-in","request_id":"req_jp1350UragKp",
+  "data":{"@json":{"login":"neg-object","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9870003","op":"auth.session.create","object":"ses_xRqj-AJtw-PA_VfI","new_state":"contributor","reason":"device",
+  "request_id":"req_jp1350UragKp"}
+ given + audit {"@like":"@audit-6dd6","actor":"u9870003","object":"u9870003","request_id":"req_VswEUE1PdESs"}
+ given + device_flows {"poll_hash":"5b495febb8e77d3fa8761f302d7a133e64d424a1f81b50a17613dcb121c9fd4d","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9870003","key":"978fa055-f6f6-4807-800a-3f8bba1761f0","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + ledger {
+  "seq":1,"person":9870003,"centipoints":-1500,"event":"finding-refuted","subject":"FND-NEG-9870003","policy_version":"test",
+  "at":"2026-12-10T10:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":2,"person":9870003,"centipoints":75,"event":"object-review-matched","subject":"DIG-core-protocol-0011","policy_version":"test",
+  "at":"2026-12-10T11:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":3,"person":9870003,"centipoints":75,"event":"object-review-matched","subject":"DIG-core-protocol-0012","policy_version":"test",
+  "at":"2026-12-10T11:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":4,"person":9870003,"centipoints":75,"event":"object-review-matched","subject":"DIG-core-protocol-0013","policy_version":"test",
+  "at":"2026-12-10T11:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":5,"person":9870003,"centipoints":75,"event":"object-review-matched","subject":"DIG-core-protocol-0014","policy_version":"test",
+  "at":"2026-12-10T11:00:00.000Z","agent":null}
+ given + people {
+  "id":9870003,"login":"neg-object",
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+ given + review_history {"reviewer":9870003,"author":9870101,"subject":"DIG-core-protocol-0011","at":"2026-12-10"}
+ given + review_history {"reviewer":9870003,"author":9870102,"subject":"DIG-core-protocol-0012","at":"2026-12-10"}
+ given + review_history {"reviewer":9870003,"author":9870103,"subject":"DIG-core-protocol-0013","at":"2026-12-10"}
+ given + review_history {"reviewer":9870003,"author":9870104,"subject":"DIG-core-protocol-0014","at":"2026-12-10"}
+ given + sessions {
+  "id":"ses_xRqj-AJtw-PA_VfI","person":9870003,"access_hash":"5e33dfb996358650a7a06d39a4dff0e850eecad98e67c6c455f0fe5d544bd085",
+  "refresh_hash":"fc8f47617435e4430138bd5333e1bd90a1496ce0b57f01033fce35a3dac70e2c"}
+ given + signin_addresses {"addr_hash":"0e7c324d0e58e764e3b6ae3b55a2c35d","person":9870003}
+ drawn 0
+ call {"fn":"people.onProbation","args":[{"@like":"@ok-4aba","id":9870003,"login":"neg-object","tier_checked_at":"{now}","updated_at":"{now}"}]}
+ returns {"ok":false}
+
+trace NTt3HxyNTDsX_L4B "probation-backlog-dec16 > probation backlog dec16 > credits genuine same-day review submissions at their recorded submission time"
+let tasks-TASK-987101-a060 {
+ "id":"TASK-987101","kind":"finding-review","title":"finding-review task","scope":"s","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+ "slots":1,"priority":66,"deliverable":"d","subject":"FND-987701","subject_round":1,"subject_authors":"[9870101]",
+ "available_at":"2026-01-01T00:00:00.000Z","imported_at":"2026-01-01T00:00:00.000Z"}
+let body-1990 {
+ "lease":"LSE-987101","pr":98701,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"f932a579f4f12dc0cc32e782390b745be48785d8095b6f18f0e2e83285fa508f","closing":true,"flags":["quick-submission"]}
+step 4 2026-12-10T14:01:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8f97"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 4
+ given + audit {
+  "at":"2026-12-10T14:00:00.000Z","actor":"public","op":"auth.device.start","object":"device:8c14fe8e80b7260c","new_state":"pending",
+  "reason":"device_code redacted","request_id":"req_r3Vh20bdITrQ"}
+ given + audit {
+  "at":"2026-12-10T14:00:00.000Z","actor":"u9870007","op":"person.tier","object":"u9870007","new_state":"T1","reason":"sign-in",
+  "request_id":"req_0WmIJhyx05R_","data":{"@json":{"login":"neg-same-day","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "at":"2026-12-10T14:00:00.000Z","actor":"u9870007","op":"auth.session.create","object":"ses_oRQ5WGQ_5HWKHaub","new_state":"contributor",
+  "reason":"device","request_id":"req_0WmIJhyx05R_"}
+ given + audit {"@like":"@audit-945ec","at":"2026-12-10T14:00:00.000Z","actor":"u9870007","object":"u9870007","request_id":"req_ZEqn-whxnXVC"}
+ given + deliveries {"id":"0a11e105-8d42-456c-b591-7902db5a2143","at":"{now}"}
+ given + device_flows {
+  "poll_hash":"8c14fe8e80b7260c5512632afd6f35178eb6a2763bb25f47401dd9601d294783","device_code":"","expires_at":"2026-12-10T14:15:00.000Z",
+  "created_at":"2026-12-10T14:00:00.000Z","done":1}
+ given + idempotency {
+  "identity":"u9870007","key":"dd2d0eb2-da18-4e03-bcd3-7cd76257e165","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},
+  "at":"2026-12-10T14:00:00.000Z"}
+ given + leases {
+  "id":"LSE-987101","task":"TASK-987101","holder":9870007,"kind":"finding-review","agent":"{}","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T18:01:00.000Z","hard_deadline":"2026-12-10T18:01:00.000Z","last_checkpoint_at":"{now}"}
+ given + ledger {
+  "seq":1,"person":9870007,"centipoints":-1500,"event":"finding-refuted","subject":"FND-NEG-9870007","policy_version":"test",
+  "at":"2026-12-10T14:00:00.000Z","agent":null}
+ given + people {
+  "id":9870007,"login":"neg-same-day","tier_checked_at":"2026-12-10T14:00:00.000Z",
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}},
+  "updated_at":"2026-12-10T14:00:00.000Z"}
+ given + prs {"pr":98701,"author":9870007,"lease":"LSE-987101","updated_at":"{now}"}
+ given + sessions {
+  "id":"ses_oRQ5WGQ_5HWKHaub","person":9870007,"access_hash":"81a21244fa0a0dec3d0812de257ef8bfc35ace030aa6cc851609029a5fdb53d3",
+  "access_expires":"2026-12-11T14:00:00.000Z","refresh_hash":"02724d0737f9381a685275cbd2f79e2137b76da99798e4af08469bc0a641278b",
+  "refresh_expires":"2027-01-09T14:00:00.000Z","created_at":"2026-12-10T14:00:00.000Z","authenticated_at":"2026-12-10T14:00:00.000Z"}
+ given + signin_addresses {"addr_hash":"023277f0780ce228dc5314efa5e7c1ac","person":9870007,"at":"2026-12-10T14:00:00.000Z"}
+ given + tasks "@tasks-TASK-987101-a060"
+ drawn 1
+ request POST "/api/v1/leases/LSE-987101/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_vyn1bGMXmsksHsIGOc3awLqbfmveYwdX9iF2lVuqaZ0"],["content-type","application/json"],
+  ["idempotency-key","63d918b6-62e0-4093-bb94-b0b9279aed7a"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":98701,"claim":"same-day review 1","evidence":"evidence"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-1990"
+ row + advisory {"kind":"quick-submission","object":"LSE-987101#pr98701","at":"{now}"}
+ row + audit {
+  "at":"{now}","actor":"u9870007","op":"lease.submission","object":"LSE-987101","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":98701,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/98701",
+   "claim_hash":"f932a579f4f12dc0cc32e782390b745be48785d8095b6f18f0e2e83285fa508f","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + audit {
+  "at":"{now}","actor":"u9870007","op":"lease.fulfill","object":"LSE-987101","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":98701}"}
+ row + idempotency {
+  "identity":"u9870007","key":"63d918b6-62e0-4093-bb94-b0b9279aed7a","input_hash":"3973b2d98c34afc5fcde08941a020f2e3df2f8c007f6629da12c568c92c88a63",
+  "body":{"@json":"@body-1990"},"at":"{now}"}
+ row ~ leases ["LSE-987101"] {"state":"fulfilled","ended_at":"{now}"}
+ row + review_history {"reviewer":9870007,"author":9870101,"subject":"FND-987701","at":"{now}","matched":null,"source":"lease"}
+ row + submissions {
+  "lease":"LSE-987101","pr":98701,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/98701",
+  "claim_hash":"f932a579f4f12dc0cc32e782390b745be48785d8095b6f18f0e2e83285fa508f","receipt_time":"{now}","at":"{now}"}
+step 5 2026-12-10T14:01:00.000Z
+ drawn 0
+ call {"fn":"tasks.markMatched","args":["FND-987701","support",[{"reviewer":9870007,"verdict":"valid"}]]}
+ returns {"ok":{"$":"undefined"}}
+ row ~ review_history [9870007] {"matched":1}
+let body-039b {
+ "lease":"LSE-987102","pr":98702,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"35afe9e43c8dde6feeb3d73c21d714f7aaf88ac438c50a9d1a28e60fc52df304","closing":true,"flags":["quick-submission"]}
+step 7 2026-12-10T14:02:00.000Z
+ given + deliveries {"id":"95c49d87-58d2-4465-87c3-a9690fc3751f","at":"{now}"}
+ given + leases {
+  "id":"LSE-987102","task":"TASK-987102","holder":9870007,"kind":"finding-review","agent":"{}","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T18:02:00.000Z","hard_deadline":"2026-12-10T18:02:00.000Z","last_checkpoint_at":"{now}"}
+ given + prs {"pr":98702,"author":9870007,"lease":"LSE-987102","updated_at":"{now}"}
+ given + tasks {"@like":"@tasks-TASK-987101-a060","id":"TASK-987102","subject":"FND-987702","subject_authors":"[9870102]"}
+ drawn 1
+ request POST "/api/v1/leases/LSE-987102/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_vyn1bGMXmsksHsIGOc3awLqbfmveYwdX9iF2lVuqaZ0"],["content-type","application/json"],
+  ["idempotency-key","cf246467-4ac0-4cc7-98eb-eb9d8d8d9ca1"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":98702,"claim":"same-day review 2","evidence":"evidence"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-039b"
+ row + advisory {"kind":"quick-submission","object":"LSE-987102#pr98702","at":"{now}"}
+ row + audit {
+  "at":"{now}","actor":"u9870007","op":"lease.submission","object":"LSE-987102","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":98702,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/98702",
+   "claim_hash":"35afe9e43c8dde6feeb3d73c21d714f7aaf88ac438c50a9d1a28e60fc52df304","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + audit {
+  "at":"{now}","actor":"u9870007","op":"lease.fulfill","object":"LSE-987102","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":98702}"}
+ row + idempotency {
+  "identity":"u9870007","key":"cf246467-4ac0-4cc7-98eb-eb9d8d8d9ca1","input_hash":"7e09e3cada28233f971e47c57540efff113a12ffa4e6359430f6f08983a301dd",
+  "body":{"@json":"@body-039b"},"at":"{now}"}
+ row ~ leases ["LSE-987102"] {"state":"fulfilled","ended_at":"{now}"}
+ row + review_history {"reviewer":9870007,"author":9870102,"subject":"FND-987702","at":"{now}","matched":null,"source":"lease"}
+ row + submissions {
+  "lease":"LSE-987102","pr":98702,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/98702",
+  "claim_hash":"35afe9e43c8dde6feeb3d73c21d714f7aaf88ac438c50a9d1a28e60fc52df304","receipt_time":"{now}","at":"{now}"}
+step 8 2026-12-10T14:02:00.000Z
+ drawn 0
+ call {"fn":"tasks.markMatched","args":["FND-987702","support",[{"reviewer":9870007,"verdict":"valid"}]]}
+ returns {"ok":{"$":"undefined"}}
+ row ~ review_history [9870007,9870102] {"matched":1}
+let body-663f {
+ "lease":"LSE-987103","pr":98703,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"2361e73b79e38a3c7b92c367432f59a42dcba10a4755d02617e40f8cde845e09","closing":true,"flags":["quick-submission"]}
+step 10 2026-12-10T14:03:00.000Z
+ given + deliveries {"id":"223b55d0-0d16-4585-8349-f3f2ae61d3ea","at":"{now}"}
+ given + leases {
+  "id":"LSE-987103","task":"TASK-987103","holder":9870007,"kind":"finding-review","agent":"{}","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T18:03:00.000Z","hard_deadline":"2026-12-10T18:03:00.000Z","last_checkpoint_at":"{now}"}
+ given + prs {"pr":98703,"author":9870007,"lease":"LSE-987103","updated_at":"{now}"}
+ given + tasks {"@like":"@tasks-TASK-987101-a060","id":"TASK-987103","subject":"FND-987703","subject_authors":"[9870103]"}
+ drawn 1
+ request POST "/api/v1/leases/LSE-987103/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_vyn1bGMXmsksHsIGOc3awLqbfmveYwdX9iF2lVuqaZ0"],["content-type","application/json"],
+  ["idempotency-key","1830e7cc-851c-40de-9abd-94003d0591fd"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":98703,"claim":"same-day review 3","evidence":"evidence"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-663f"
+ row + advisory {"kind":"quick-submission","object":"LSE-987103#pr98703","at":"{now}"}
+ row + audit {
+  "at":"{now}","actor":"u9870007","op":"lease.submission","object":"LSE-987103","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":98703,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/98703",
+   "claim_hash":"2361e73b79e38a3c7b92c367432f59a42dcba10a4755d02617e40f8cde845e09","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + audit {
+  "at":"{now}","actor":"u9870007","op":"lease.fulfill","object":"LSE-987103","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":98703}"}
+ row + idempotency {
+  "identity":"u9870007","key":"1830e7cc-851c-40de-9abd-94003d0591fd","input_hash":"73bd8bf2e54ef937ce9ca78576fadb90f18f221864aaa881da231c7ec6fbb899",
+  "body":{"@json":"@body-663f"},"at":"{now}"}
+ row ~ leases ["LSE-987103"] {"state":"fulfilled","ended_at":"{now}"}
+ row + review_history {"reviewer":9870007,"author":9870103,"subject":"FND-987703","at":"{now}","matched":null,"source":"lease"}
+ row + submissions {
+  "lease":"LSE-987103","pr":98703,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/98703",
+  "claim_hash":"2361e73b79e38a3c7b92c367432f59a42dcba10a4755d02617e40f8cde845e09","receipt_time":"{now}","at":"{now}"}
+step 11 2026-12-10T14:03:00.000Z
+ drawn 0
+ call {"fn":"tasks.markMatched","args":["FND-987703","support",[{"reviewer":9870007,"verdict":"valid"}]]}
+ returns {"ok":{"$":"undefined"}}
+ row ~ review_history [9870007,9870103] {"matched":1}
+let body-b679 {
+ "lease":"LSE-987104","pr":98704,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"76788c86ee349324e6cb06fe8905b4928e50749f54aa2ca40d4d874c05a7a07a","closing":true,"flags":["quick-submission"]}
+step 13 2026-12-10T14:04:00.000Z
+ given + deliveries {"id":"2d24340a-7a57-44ef-a8f4-d978f7449809","at":"{now}"}
+ given + leases {
+  "id":"LSE-987104","task":"TASK-987104","holder":9870007,"kind":"finding-review","agent":"{}","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T18:04:00.000Z","hard_deadline":"2026-12-10T18:04:00.000Z","last_checkpoint_at":"{now}"}
+ given + prs {"pr":98704,"author":9870007,"lease":"LSE-987104","updated_at":"{now}"}
+ given + tasks {"@like":"@tasks-TASK-987101-a060","id":"TASK-987104","subject":"FND-987704","subject_authors":"[9870104]"}
+ drawn 1
+ request POST "/api/v1/leases/LSE-987104/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_vyn1bGMXmsksHsIGOc3awLqbfmveYwdX9iF2lVuqaZ0"],["content-type","application/json"],
+  ["idempotency-key","81832238-d08e-488d-84cc-c7098ce025ef"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":98704,"claim":"same-day review 4","evidence":"evidence"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-b679"
+ row + advisory {"kind":"quick-submission","object":"LSE-987104#pr98704","at":"{now}"}
+ row + audit {
+  "at":"{now}","actor":"u9870007","op":"lease.submission","object":"LSE-987104","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":98704,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/98704",
+   "claim_hash":"76788c86ee349324e6cb06fe8905b4928e50749f54aa2ca40d4d874c05a7a07a","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + audit {
+  "at":"{now}","actor":"u9870007","op":"lease.fulfill","object":"LSE-987104","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":98704}"}
+ row + idempotency {
+  "identity":"u9870007","key":"81832238-d08e-488d-84cc-c7098ce025ef","input_hash":"8fd11952ca296de07c3818e210b28cbcff62c2642c942c164e1acab34025a1f0",
+  "body":{"@json":"@body-b679"},"at":"{now}"}
+ row ~ leases ["LSE-987104"] {"state":"fulfilled","ended_at":"{now}"}
+ row + review_history {"reviewer":9870007,"author":9870104,"subject":"FND-987704","at":"{now}","matched":null,"source":"lease"}
+ row + submissions {
+  "lease":"LSE-987104","pr":98704,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/98704",
+  "claim_hash":"76788c86ee349324e6cb06fe8905b4928e50749f54aa2ca40d4d874c05a7a07a","receipt_time":"{now}","at":"{now}"}
+step 14 2026-12-10T14:04:00.000Z
+ drawn 0
+ call {"fn":"tasks.markMatched","args":["FND-987704","support",[{"reviewer":9870007,"verdict":"valid"}]]}
+ returns {"ok":{"$":"undefined"}}
+ row ~ review_history [9870007,9870104] {"matched":1}
+
+trace CPjGwtbxWjo7Tc-e "probation-backlog-dec16 > probation backlog dec16 > does not let one set of date-only matches clear a second pause after a later refutation"
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-52bc"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:04a2a386450e5f33","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_fcWh86BFFlen"}
+ given + audit {
+  "actor":"u9870006","op":"person.tier","object":"u9870006","new_state":"T1","reason":"sign-in","request_id":"req_zJ4Q5zoqqQhX",
+  "data":{"@json":{"login":"neg-two-pause","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9870006","op":"auth.session.create","object":"ses_pghcblVx_-Ynopw3","new_state":"contributor","reason":"device",
+  "request_id":"req_zJ4Q5zoqqQhX"}
+ given + audit {"@like":"@audit-6dd6","actor":"u9870006","object":"u9870006","request_id":"req_EUl9RF3vlV_z"}
+ given + device_flows {"poll_hash":"04a2a386450e5f33c6f422220baaad44249e9c2d690675bb8aec1564b1bd0141","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9870006","key":"d305e33b-5ea4-4756-8779-6e3b532c2f2e","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + ledger {
+  "seq":1,"person":9870006,"centipoints":-1500,"event":"finding-refuted","subject":"FND-NEG-9870006","policy_version":"test",
+  "at":"2026-12-09T10:00:00.000Z","agent":null}
+ given + ledger {
+  "seq":2,"person":9870006,"centipoints":-1500,"event":"finding-refuted","subject":"FND-NEG-SECOND","policy_version":"test",
+  "at":"2026-12-10T10:00:00.000Z","agent":null}
+ given + people {
+  "id":9870006,"login":"neg-two-pause",
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+ given + review_history {"reviewer":9870006,"author":9870101,"subject":"FND-987501","at":"2026-12-09T11:01:00.000Z"}
+ given + review_history {"reviewer":9870006,"author":9870102,"subject":"FND-987502","at":"2026-12-09T11:02:00.000Z"}
+ given + review_history {"reviewer":9870006,"author":9870103,"subject":"FND-987503","at":"2026-12-09T11:03:00.000Z"}
+ given + review_history {"reviewer":9870006,"author":9870104,"subject":"FND-987504","at":"2026-12-09T11:04:00.000Z"}
+ given + review_history {"reviewer":9870006,"author":9870201,"subject":"FND-987601","at":"2026-12-10"}
+ given + review_history {"reviewer":9870006,"author":9870202,"subject":"FND-987602","at":"2026-12-10"}
+ given + review_history {"reviewer":9870006,"author":9870203,"subject":"FND-987603","at":"2026-12-10"}
+ given + review_history {"reviewer":9870006,"author":9870204,"subject":"FND-987604","at":"2026-12-10"}
+ given + sessions {
+  "id":"ses_pghcblVx_-Ynopw3","person":9870006,"access_hash":"0d72bba4a24ea0c49cad24a51f23f9942d4a4e0f066ac53d0a08dc98f402d6f5",
+  "refresh_hash":"467417c01dfa60a6000b6777841158d11d37906fc56466fb157e7bf79135db90"}
+ given + signin_addresses {"addr_hash":"da637eb72728a7468dbe4c9a5ae3a0d0","person":9870006}
+ drawn 0
+ call {"fn":"people.probation","args":[{"@like":"@ok-4aba","id":9870006,"login":"neg-two-pause","tier_checked_at":"{now}","updated_at":"{now}"}]}
+ returns {"ok":{"on":true,"until":"2026-12-17T10:00:00.000Z"}}
+
+trace j3wUp2WEE0M31Pxb "probation-backlog-dec16 > probation backlog dec16 > does not lift an afternoon pause from same-day date-only morning matches without chronological evidence"
+let args-5cde [{"@like":"@ok-4aba","id":9870002,"login":"neg-early","tier_checked_at":"{now}","updated_at":"{now}"}]
+step 4 2026-12-10T15:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1ae0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 4
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:6912bd877d31f771","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_2aJt1sALgu62"}
+ given + audit {
+  "at":"{now}","actor":"u9870002","op":"person.tier","object":"u9870002","new_state":"T1","reason":"sign-in","request_id":"req_a4y4u2Dq91_w",
+  "data":{"@json":{"login":"neg-early","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "at":"{now}","actor":"u9870002","op":"auth.session.create","object":"ses_z7gMhBvrzJ957z2H","new_state":"contributor","reason":"device",
+  "request_id":"req_a4y4u2Dq91_w"}
+ given + audit {"@like":"@audit-945ec","actor":"u9870002","object":"u9870002","request_id":"req_rK6qAT3o1Lp9"}
+ given + device_flows {
+  "poll_hash":"6912bd877d31f77102abaa9c2820883ae33de74efb233007e380943f7c81a495","device_code":"","expires_at":"2026-12-10T15:15:00.000Z",
+  "created_at":"{now}","done":1}
+ given + idempotency {
+  "identity":"u9870002","key":"0005b2e5-cfe3-4359-9806-5d8b4b6ed138","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},
+  "at":"{now}"}
+ given + ledger {
+  "seq":1,"person":9870002,"centipoints":-1500,"event":"finding-refuted","subject":"FND-NEG-9870002","policy_version":"test",
+  "at":"2026-12-10T14:00:00.000Z","agent":null}
+ given + people {
+  "id":9870002,"login":"neg-early","tier_checked_at":"{now}",
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}},
+  "updated_at":"{now}"}
+ given + review_history {"reviewer":9870002,"author":9870101,"subject":"FND-987201","at":"2026-12-10"}
+ given + review_history {"reviewer":9870002,"author":9870102,"subject":"FND-987202","at":"2026-12-10"}
+ given + review_history {"reviewer":9870002,"author":9870103,"subject":"FND-987203","at":"2026-12-10"}
+ given + review_history {"reviewer":9870002,"author":9870104,"subject":"FND-987204","at":"2026-12-10"}
+ given + sessions {
+  "id":"ses_z7gMhBvrzJ957z2H","person":9870002,"access_hash":"a7d6a971f494202bc0ef14eedcad450eba6b960c124962f7ac6ebc9e632bed0e",
+  "access_expires":"2026-12-11T15:00:00.000Z","refresh_hash":"0b71db9637a7ca3f7ae3b3c76047b1c7f2d1a016a812f958b0d724e6ca763305",
+  "refresh_expires":"2027-01-09T15:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"c0003e6d7d7a90600d655136a408554d","person":9870002,"at":"{now}"}
+ drawn 0
+ call {"fn":"people.onProbation","args":"@args-5cde"}
+ returns {"ok":true}
+step 6 2026-12-10T15:00:00.000Z
+ drawn 0
+ call {"fn":"people.probation","args":"@args-5cde"}
+ returns {"ok":{"on":true,"until":"2026-12-17T14:00:00.000Z"}}
+
+trace 14_mVUOrBa-dWJjn "probation-backlog-dec16 > probation backlog dec16 > ignores a previous-day date-only match with a later expired lease on its subject"
+let args-bb61 [{"@like":"@ok-4aba","id":9870008,"login":"neg-old-expired","tier_checked_at":"{now}","updated_at":"{now}"}]
+step 4 2026-12-10T15:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1790"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 4
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:ed2819b64b2c3ce5","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_kB3Lu4r5o_Jr"}
+ given + audit {
+  "at":"{now}","actor":"u9870008","op":"person.tier","object":"u9870008","new_state":"T1","reason":"sign-in","request_id":"req_Vtn69MSfgikX",
+  "data":{"@json":{"login":"neg-old-expired","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "at":"{now}","actor":"u9870008","op":"auth.session.create","object":"ses_Zm-YVXl0rsi3z8ZY","new_state":"contributor","reason":"device",
+  "request_id":"req_Vtn69MSfgikX"}
+ given + audit {"@like":"@audit-945ec","actor":"u9870008","object":"u9870008","request_id":"req_am04MwAP8k-T"}
+ given + device_flows {
+  "poll_hash":"ed2819b64b2c3ce52e269ca48d8c5fce03d333a8e99f40e56a37fc3fed8f6dfe","device_code":"","expires_at":"2026-12-10T15:15:00.000Z",
+  "created_at":"{now}","done":1}
+ given + idempotency {
+  "identity":"u9870008","key":"09467e07-429c-415d-8fe5-e8790dc2cd9f","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},
+  "at":"{now}"}
+ given + lease_ids {"id":"REV-987190","lease":"LSE-987190","prefix":"REV","person":9870008,"at":"2026-12-10T14:20:00.000Z","preallocated":0}
+ given + leases {
+  "id":"LSE-987190","task":"TASK-987190","holder":9870008,"kind":"finding-review","agent":"{}","issued_at":"2026-12-10T14:20:00.000Z",
+  "last_heartbeat_at":"2026-12-10T14:20:00.000Z","expires_at":"2026-12-10T14:30:00.000Z","hard_deadline":"2026-12-10T14:40:00.000Z","state":"expired",
+  "ended_at":"2026-12-10T14:30:00.000Z","last_checkpoint_at":"2026-12-10T14:20:00.000Z"}
+ given + ledger {
+  "seq":1,"person":9870008,"centipoints":-1500,"event":"finding-refuted","subject":"FND-NEG-9870008","policy_version":"test",
+  "at":"2026-12-10T14:00:00.000Z","agent":null}
+ given + people {
+  "id":9870008,"login":"neg-old-expired","tier_checked_at":"{now}",
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}},
+  "updated_at":"{now}"}
+ given + review_history {"reviewer":9870008,"author":9870100,"subject":"FND-98780","at":"2026-12-09"}
+ given + review_history {"reviewer":9870008,"author":9870101,"subject":"FND-98781","at":"2026-12-10T14:01:00.000Z"}
+ given + review_history {"reviewer":9870008,"author":9870102,"subject":"FND-98782","at":"2026-12-10T14:02:00.000Z"}
+ given + review_history {"reviewer":9870008,"author":9870103,"subject":"FND-98783","at":"2026-12-10T14:03:00.000Z"}
+ given + sessions {
+  "id":"ses_Zm-YVXl0rsi3z8ZY","person":9870008,"access_hash":"df8d382b4adc87776f4e736fd584ad0aff679071a213631d25b41a39ef0cd079",
+  "access_expires":"2026-12-11T15:00:00.000Z","refresh_hash":"64a5156a96dd8deebaa80847e6c8ab1e0a5ac89a98701d8bc8674ae29265e1e0",
+  "refresh_expires":"2027-01-09T15:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"21d8535767674e5655276e8966fa0c05","person":9870008,"at":"{now}"}
+ given + tasks {"@like":"@tasks-TASK-987101-a060","id":"TASK-987190","subject":"FND-98780","subject_authors":"[9870100]"}
+ drawn 0
+ call {"fn":"people.onProbation","args":"@args-bb61"}
+ returns {"ok":true}
+step 6 2026-12-10T15:00:00.000Z
+ drawn 0
+ call {"fn":"people.probation","args":"@args-bb61"}
+ returns {"ok":{"on":true,"until":"2026-12-17T14:00:00.000Z"}}

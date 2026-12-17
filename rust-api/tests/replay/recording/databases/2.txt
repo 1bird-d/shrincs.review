@@ -1,0 +1,264 @@
+database 2
+ row + audit {
+  "actor":"system:import","op":"task.import","object":"TASK-000001","new_state":"open",
+  "data":{"@json":{"kind":"area-review","slots":3,"path":"tasks/TASK-000001.md"}}}
+ row + audit {
+  "actor":"system:import","op":"task.import","object":"TASK-000002","new_state":"open",
+  "data":{"@json":{"kind":"crosstest-vectors","slots":1,"path":"tasks/TASK-000002.md"}}}
+ row + audit {
+  "actor":"system:import","op":"task.import","object":"TASK-000003","new_state":"open",
+  "data":{"@json":{"kind":"graph-curation","slots":2,"path":"tasks/TASK-000003.md"}}}
+ row + audit {
+  "actor":"system:import","op":"task.import","object":"TASK-000004","new_state":"paused",
+  "data":{"@json":{"kind":"lead-research","slots":2,"path":"tasks/TASK-000004.md","backlog":true}}}
+ row + audit {
+  "actor":"system:import","op":"task.import","object":"TASK-000005","new_state":"retired",
+  "data":{"@json":{"kind":"proof-recheck","slots":1,"path":"tasks/TASK-000005.md"}}}
+ row + audit {"actor":"system:import","op":"task.synthesize","object":"unsolicited-finding","new_state":"open"}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900001","new_state":"open","reason":"finding-review for FND-000004 round 1",
+  "data":{"@json":{"kind":"finding-review","subject":"FND-000004","round":1,"slots":4,"available_at":"2026-12-10T12:00:00.000Z"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900002","new_state":"open","reason":"object-review for COD-bip-impl-sign round 1",
+  "data":{"@json":{"kind":"object-review","subject":"COD-bip-impl-sign","round":1,"slots":3,"available_at":"2026-12-10T12:00:00.000Z"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900003","new_state":"open","reason":"object-review for CON-merkle-tree round 1",
+  "data":{"@json":{"kind":"object-review","subject":"CON-merkle-tree","round":1,"slots":3,"available_at":"2026-12-10T12:00:00.000Z"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900004","new_state":"open",
+  "reason":"object-review for CON-one-time-signature round 1",
+  "data":{"@json":{"kind":"object-review","subject":"CON-one-time-signature","round":1,"slots":3,"available_at":"2026-12-10T12:00:00.000Z"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900005","new_state":"open","reason":"object-review for IMP-bip-impl round 1",
+  "data":{"@json":{"kind":"object-review","subject":"IMP-bip-impl","round":1,"slots":3,"available_at":"2026-12-10T12:00:00.000Z"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900006","new_state":"open","reason":"object-review for QST-000001 round 1",
+  "data":{"@json":{"kind":"object-review","subject":"QST-000001","round":1,"slots":3,"available_at":"2026-12-10T12:00:00.000Z"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900007","new_state":"open","reason":"object-review for QST-000002 round 1",
+  "data":{"@json":{"kind":"object-review","subject":"QST-000002","round":1,"slots":3,"available_at":"2026-12-10T12:00:00.000Z"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900008","new_state":"open","reason":"object-review for SPC-shrincs-overview round 1",
+  "data":{"@json":{"kind":"object-review","subject":"SPC-shrincs-overview","round":1,"slots":3,"available_at":"2026-12-10T12:00:00.000Z"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900009","new_state":"open","reason":"object-review for SPC-state-management round 1",
+  "data":{"@json":{"kind":"object-review","subject":"SPC-state-management","round":1,"slots":3,"available_at":"2026-12-10T12:00:00.000Z"}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000002","new_state":"200","reason":"refutation-correct",
+  "data":{"@json":{
+   "seq":1,"person":9000002,"centipoints":200,"event":"refutation-correct","subject":"FND-000002","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"450","reason":"review-matched",
+  "data":{"@json":{
+   "seq":2,"person":9000002,"centipoints":450,"event":"review-matched","subject":"FND-000001","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000005","new_state":"112","reason":"review-matched",
+  "data":{"@json":{
+   "seq":3,"person":9000002,"centipoints":112,"event":"review-matched","subject":"FND-000005","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000006","new_state":"100","reason":"review-matched",
+  "data":{"@json":{
+   "seq":4,"person":9000002,"centipoints":100,"event":"review-matched","subject":"FND-000006","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"GRV-000001","new_state":"60","reason":"null-result-accepted",
+  "data":{"@json":{
+   "seq":5,"person":9000003,"centipoints":60,"event":"null-result-accepted","subject":"GRV-000001","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000002","new_state":"200","reason":"refutation-correct",
+  "data":{"@json":{
+   "seq":6,"person":9000003,"centipoints":200,"event":"refutation-correct","subject":"FND-000002","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"450","reason":"review-matched",
+  "data":{"@json":{
+   "seq":7,"person":9000003,"centipoints":450,"event":"review-matched","subject":"FND-000001","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000005","new_state":"-40","reason":"review-mismatched",
+  "data":{"@json":{
+   "seq":8,"person":9000003,"centipoints":-40,"event":"review-mismatched","subject":"FND-000005","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000002","new_state":"200","reason":"refutation-correct",
+  "data":{"@json":{
+   "seq":9,"person":9000004,"centipoints":200,"event":"refutation-correct","subject":"FND-000002","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"450","reason":"review-matched",
+  "data":{"@json":{
+   "seq":10,"person":9000004,"centipoints":450,"event":"review-matched","subject":"FND-000001","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000006","new_state":"100","reason":"review-matched",
+  "data":{"@json":{
+   "seq":11,"person":9000004,"centipoints":100,"event":"review-matched","subject":"FND-000006","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"1440","reason":"finding-accepted",
+  "data":{"@json":{
+   "seq":12,"person":9000005,"centipoints":1440,"event":"finding-accepted","subject":"FND-000001","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000002","new_state":"-600","reason":"finding-refuted",
+  "data":{"@json":{
+   "seq":13,"person":9000005,"centipoints":-600,"event":"finding-refuted","subject":"FND-000002","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"960","reason":"finding-accepted",
+  "data":{"@json":{
+   "seq":14,"person":9000007,"centipoints":960,"event":"finding-accepted","subject":"FND-000001","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000005","new_state":"75","reason":"finding-accepted",
+  "data":{"@json":{
+   "seq":15,"person":9000007,"centipoints":75,"event":"finding-accepted","subject":"FND-000005","policy_version":"points-11",
+   "at":"2026-12-10T12:00:00.000Z",
+   "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "reverses":null}}}
+ row + counters {"prefix":"TASK","next":6}
+ row + counters {"prefix":"FND","next":7}
+ row + counters {"prefix":"REV","next":101}
+ row + counters {"prefix":"DEC","next":3}
+ row + counters {"prefix":"LEAD","next":2}
+ row + counters {"prefix":"GRV","next":2}
+ row + counters {"prefix":"QST","next":3}
+ row + counters {"prefix":"TASKGEN","next":900010}
+ row + graveyard_mission_items {"grv_id":"GRV-000001","grv_num":1,"subject":"LEAD-000001","authors":"[9000003]","original_model":"fixture-model-a"}
+ row + ledger {"seq":1,"person":9000002,"centipoints":200,"event":"refutation-correct","subject":"FND-000002"}
+ row + ledger {"seq":2,"person":9000002,"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ row + ledger {"seq":3,"person":9000002,"centipoints":112,"event":"review-matched","subject":"FND-000005"}
+ row + ledger {"seq":4,"person":9000002,"centipoints":100,"event":"review-matched","subject":"FND-000006"}
+ row + ledger {"seq":5,"person":9000003,"centipoints":60,"event":"null-result-accepted","subject":"GRV-000001"}
+ row + ledger {"seq":6,"person":9000003,"centipoints":200,"event":"refutation-correct","subject":"FND-000002"}
+ row + ledger {"seq":7,"person":9000003,"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ row + ledger {"seq":8,"person":9000003,"centipoints":-40,"event":"review-mismatched","subject":"FND-000005"}
+ row + ledger {"seq":9,"person":9000004,"centipoints":200,"event":"refutation-correct","subject":"FND-000002"}
+ row + ledger {"seq":10,"person":9000004,"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ row + ledger {"seq":11,"person":9000004,"centipoints":100,"event":"review-matched","subject":"FND-000006"}
+ row + ledger {"seq":12,"person":9000005,"centipoints":1440,"event":"finding-accepted","subject":"FND-000001"}
+ row + ledger {"seq":13,"person":9000005,"centipoints":-600,"event":"finding-refuted","subject":"FND-000002"}
+ row + ledger {"seq":14,"person":9000007,"centipoints":960,"event":"finding-accepted","subject":"FND-000001"}
+ row + ledger {"seq":15,"person":9000007,"centipoints":75,"event":"finding-accepted","subject":"FND-000005"}
+ row + review_history {"reviewer":9000002}
+ row + review_history {"reviewer":9000002,"author":9000007}
+ row + review_history {"reviewer":9000003}
+ row + review_history {"reviewer":9000003,"author":9000007}
+ row + review_history {"reviewer":9000004}
+ row + review_history {"reviewer":9000004,"author":9000007}
+ row + review_history {"reviewer":9000002,"subject":"FND-000002"}
+ row + review_history {"reviewer":9000003,"subject":"FND-000002"}
+ row + review_history {"reviewer":9000004,"subject":"FND-000002"}
+ row + review_history {"reviewer":9000004,"author":9000002,"subject":"FND-000004","matched":null}
+ row + review_history {"reviewer":9000002,"author":9000007,"subject":"FND-000005"}
+ row + review_history {"reviewer":9000003,"author":9000007,"subject":"FND-000005","matched":0}
+ row + review_history {"reviewer":9000002,"author":9000003,"subject":"FND-000006"}
+ row + review_history {"reviewer":9000004,"author":9000003,"subject":"FND-000006"}
+ row + review_history {"reviewer":9000004,"author":9000003,"subject":"CON-one-time-signature","matched":null}
+ row + schema_version {"version":27}
+ row + tasks {
+  "id":"TASK-000001","kind":"area-review","title":"Review the state-management section for reuse hazards",
+  "scope":"In scope: the named target at R0. Out of scope: everything else.","scope_by_maintainer":0,"targets":"[\"SPC-state-management\"]",
+  "pins":"[\"PIN-R0-bip\"]","skill_track":"cryptography","slots":3,"priority":50,"deliverable":"See the task kind template.","synthetic":0,
+  "path":"tasks/TASK-000001.md"}
+ row + tasks {
+  "id":"TASK-000002","kind":"crosstest-vectors","title":"Write negative vectors for malformed signature lengths",
+  "scope":"In scope: the named target at R0. Out of scope: everything else.","scope_by_maintainer":0,"targets":"[\"SPC-shrincs-overview\"]",
+  "pins":"[\"PIN-R0-bip\",\"PIN-R0-bip-impl\"]","skill_track":"engineering","tools":"[\"python\"]","slots":1,"priority":50,"points_basis":"1200",
+  "deliverable":"See the task kind template.","synthetic":0,"path":"tasks/TASK-000002.md"}
+ row + tasks {
+  "id":"TASK-000003","kind":"graph-curation","title":"Curate concept nodes for one-time signatures",
+  "scope":"In scope: the named target at R0. Out of scope: everything else.","scope_by_maintainer":0,"targets":"[\"CON-one-time-signature\"]",
+  "pins":"[\"PIN-R0-bip\"]","slots":2,"priority":50,"points_basis":"300","deliverable":"See the task kind template.","synthetic":0,
+  "path":"tasks/TASK-000003.md"}
+ row + tasks {
+  "id":"TASK-000004","kind":"lead-research","title":"Investigate the lead on counter restore after backup",
+  "scope":"In scope: the named target at R0. Out of scope: everything else.","scope_by_maintainer":0,"targets":"[\"LEAD-000001\"]",
+  "pins":"[\"PIN-R0-bip\"]","skill_track":"cryptography","slots":2,"priority":45,"deliverable":"See the task kind template.",
+  "base_state":"paused","synthetic":0,"path":"tasks/TASK-000004.md","backlog":1}
+ row + tasks {
+  "id":"TASK-000005","kind":"proof-recheck","title":"Recheck an upstream formal artifact build",
+  "scope":"In scope: the named target at R0. Out of scope: everything else.","scope_by_maintainer":0,"targets":"[\"SPC-shrincs-overview\"]",
+  "pins":"[\"PIN-R0-bip\"]","skill_track":"formal-methods","min_tier":"T2","tools":"[\"rocq\"]","slots":1,"priority":50,"points_basis":"2000",
+  "deliverable":"See the task kind template.","base_state":"retired","synthetic":0,"path":"tasks/TASK-000005.md"}
+ row + tasks {
+  "id":"unsolicited-finding","kind":"unsolicited-finding","title":"Unsolicited finding","scope":"Submit one out-of-band finding under a short lease.",
+  "targets":"[]","pins":"[]","slots":0,"priority":0,"deliverable":"findings/<FND>/finding.md"}
+ row + tasks {
+  "id":"TASK-900001","kind":"finding-review","title":"Review FND-000004 (round 1)",
+  "scope":"Assigned finding-review of FND-000004 (review round 1). Follow protocol/templates/finding-review.md.","targets":"[\"FND-000004\"]",
+  "pins":"[\"PIN-R0-bip\",\"PIN-R0-bip-impl\"]","min_tier":"T2","slots":4,"badge_slots":1,"priority":60,
+  "deliverable":"One review file: findings/<FND>/reviews/<REV>.md","subject":"FND-000004","subject_round":1,"subject_authors":"[9000002]",
+  "subject_severity":"high"}
+ row + tasks {
+  "id":"TASK-900002","kind":"object-review","title":"Object review of COD-bip-impl-sign",
+  "scope":"Assigned object-review of COD-bip-impl-sign (review round 1). Follow protocol/templates/object-review.md.",
+  "targets":"[\"COD-bip-impl-sign\"]","pins":"[\"PIN-R0-bip-impl\"]","slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md",
+  "subject":"COD-bip-impl-sign","subject_round":1,"subject_authors":"[9000003]"}
+ row + tasks {
+  "id":"TASK-900003","kind":"object-review","title":"Object review of CON-merkle-tree",
+  "scope":"Assigned object-review of CON-merkle-tree (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"CON-merkle-tree\"]",
+  "pins":"[]","slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md","subject":"CON-merkle-tree","subject_round":1,
+  "subject_authors":"[9000003]"}
+ row + tasks {
+  "id":"TASK-900004","kind":"object-review","title":"Object review of CON-one-time-signature",
+  "scope":"Assigned object-review of CON-one-time-signature (review round 1). Follow protocol/templates/object-review.md.",
+  "targets":"[\"CON-one-time-signature\"]","pins":"[]","slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md",
+  "subject":"CON-one-time-signature","subject_round":1,"subject_authors":"[9000003]"}
+ row + tasks {
+  "id":"TASK-900005","kind":"object-review","title":"Object review of IMP-bip-impl",
+  "scope":"Assigned object-review of IMP-bip-impl (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"IMP-bip-impl\"]",
+  "pins":"[\"PIN-R0-bip-impl\"]","slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md","subject":"IMP-bip-impl",
+  "subject_round":1,"subject_authors":"[9000003]"}
+ row + tasks {
+  "id":"TASK-900006","kind":"object-review","title":"Object review of QST-000001",
+  "scope":"Assigned object-review of QST-000001 (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"QST-000001\"]","pins":"[]",
+  "slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md","subject":"QST-000001","subject_round":1,
+  "subject_authors":"[9000003]"}
+ row + tasks {
+  "id":"TASK-900007","kind":"object-review","title":"Object review of QST-000002",
+  "scope":"Assigned object-review of QST-000002 (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"QST-000002\"]","pins":"[]",
+  "slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md","subject":"QST-000002","subject_round":1,
+  "subject_authors":"[9000003]"}
+ row + tasks {
+  "id":"TASK-900008","kind":"object-review","title":"Object review of SPC-shrincs-overview",
+  "scope":"Assigned object-review of SPC-shrincs-overview (review round 1). Follow protocol/templates/object-review.md.",
+  "targets":"[\"SPC-shrincs-overview\"]","pins":"[\"PIN-R0-bip\"]","slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md",
+  "subject":"SPC-shrincs-overview","subject_round":1,"subject_authors":"[9000003]"}
+ row + tasks {
+  "id":"TASK-900009","kind":"object-review","title":"Object review of SPC-state-management",
+  "scope":"Assigned object-review of SPC-state-management (review round 1). Follow protocol/templates/object-review.md.",
+  "targets":"[\"SPC-state-management\"]","pins":"[\"PIN-R0-bip\"]","slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md",
+  "subject":"SPC-state-management","subject_round":1,"subject_authors":"[9000003]"}

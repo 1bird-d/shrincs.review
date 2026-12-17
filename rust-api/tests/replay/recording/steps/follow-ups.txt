@@ -1,0 +1,613 @@
+trace t7asVpqiyf5DQjeQ "follow-ups > follow-up auto tasks (ADR 0033) > creates one open lead-research task per follow-up when auto_task is on, idempotently, that the asker cannot claim"
+let repo-4790 {
+ "@like":"@args-d425","pins":"@pins-baseline-R0-PIN-R0-bip-i-7ede","tasks":"@tasks-tasks-TASK-000001-md-8607",
+ "findings.3.finding.data.task":"TASK-000001",
+ "findings.3.finding.data.follow_ups":[
+  {"title":"Counter rollback after restore","question":"Can a restored signer reuse a stateful counter?","why":"Reuse leaks the key.","targets":[]}],
+ "campaigns":[]}
+let audit-lead-research-5b5c {
+ "actor":"system:import","op":"task.synthesize","object":"TASK-900012","new_state":"open","reason":"lead-research for LEAD-auto-FND-000004-1 round 1",
+ "request_id":"r1","data":{"@json":{"kind":"lead-research","subject":"LEAD-auto-FND-000004-1","round":1,"slots":3,"available_at":"{now}"}}}
+let tasks-TASK-900012-1229 {
+ "@like":"@tasks-TASK-900011-2b32","id":"TASK-900012","title":"Follow-up: LEAD-auto-FND-000004-1","scope":"@scope-Research-the-follow-up-q-7e12",
+ "targets":"[]","subject":"LEAD-auto-FND-000004-1","subject_authors":"[9000002]"}
+let returns-e81a {
+ "ok":{
+  "@like":"@args-TASK-900001-8cb2","id":"TASK-900012","kind":"lead-research","title":"Follow-up: LEAD-auto-FND-000004-1",
+  "scope":"@scope-Research-the-follow-up-q-7e12","targets":"[]","pins":"[\"PIN-R0-bip\"]","min_tier":"T1","priority":0,
+  "deliverable":"A finding (findings/<FND>/finding.md) or a null result (graveyard/GRV-<id>.md) answering the question",
+  "subject":"LEAD-auto-FND-000004-1","subject_authors":"[9000002]","subject_severity":null,"parent_task":"TASK-000001","follow_up_depth":1}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-671b"
+ set policy "@policy-8170"
+ set governance "@governance-a009"
+ set repo "@repo-4790"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [16] "@audit-lead-research-b400"
+ given ~ audit [17] "@audit-lead-research-8e4c"
+ given ~ audit [18] "@audit-c494"
+ given ~ audit [19] "@audit-3035"
+ given ~ audit [20] "@audit-88f4"
+ given ~ audit [21] "@audit-b911"
+ given ~ audit [22] "@audit-e683"
+ given ~ audit [23] "@audit-4d12"
+ given ~ audit [24] "@audit-108e"
+ given ~ audit [25] "@audit-265c"
+ given ~ audit [26] "@audit-4678"
+ given ~ audit [27] "@audit-329f"
+ given ~ audit [28] "@audit-fa96"
+ given ~ audit [29] "@audit-2794"
+ given ~ audit [30] "@audit-28ae"
+ given + audit "@audit-9418"
+ given + audit "@audit-49bb"
+ given + audit "@audit-lead-research-5b5c"
+ given ~ counters ["TASKGEN"] {"next":900013}
+ given + tasks "@tasks-TASK-900010-75fe"
+ given + tasks "@tasks-TASK-900011-2b32"
+ given + tasks "@tasks-TASK-900012-1229"
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900012"]}
+ returns "@returns-e81a"
+let audit-subject-LEAD-auto-FND-00-892f {
+ "actor":"system:import","op":"task.state","object":"TASK-900012","prior_state":"open","new_state":"done","reason":"follow-up-promoted-or-removed",
+ "request_id":"r3","data":"{\"subject\":\"LEAD-auto-FND-000004-1\"}"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-b6a5"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded "@loaded-0012"
+ row + audit "@audit-subject-LEAD-auto-FND-00-892f"
+ row ~ tasks ["TASK-900012"] {"base_state":"done"}
+
+trace IY3TWINdseaJr6Pu "follow-ups > follow-up auto tasks (ADR 0033) > credits the asker when someone else's accepted finding came from the follow-up task; not an accepted output"
+let call-4aa0 {"fn":"tasks.importRepo","args":["r1","system:import","@repo-4790"]}
+let loaded-b66b {"repo":"@repo-4790"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-9454"
+ set policy "@policy-8170"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [16] "@audit-lead-research-b400"
+ given ~ audit [17] "@audit-lead-research-8e4c"
+ given ~ audit [18] "@audit-c494"
+ given ~ audit [19] "@audit-3035"
+ given ~ audit [20] "@audit-88f4"
+ given ~ audit [21] "@audit-b911"
+ given ~ audit [22] "@audit-e683"
+ given ~ audit [23] "@audit-4d12"
+ given ~ audit [24] "@audit-108e"
+ given ~ audit [25] "@audit-265c"
+ given ~ audit [26] "@audit-4678"
+ given ~ audit [27] "@audit-329f"
+ given ~ audit [28] "@audit-fa96"
+ given ~ audit [29] "@audit-2794"
+ given ~ audit [30] "@audit-28ae"
+ given + audit "@audit-9418"
+ given + audit "@audit-49bb"
+ given ~ counters ["TASKGEN"] {"next":900012}
+ given + tasks "@tasks-TASK-900010-75fe"
+ given + tasks "@tasks-TASK-900011-2b32"
+ randoms [0]
+ drawn 0
+ call "@call-4aa0"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-b66b"
+ row + audit "@audit-lead-research-5b5c"
+ row ~ counters ["TASKGEN"] {"next":900013}
+ row + tasks "@tasks-TASK-900012-1229"
+let args-d8d6 {
+ "@like":"@args-d425","pins":"@pins-baseline-R0-PIN-R0-bip-i-7ede","tasks":"@tasks-tasks-TASK-000001-md-8607",
+ "findings.0.finding.data.task":"TASK-900012","findings.0.finding.data.lease":"LSE-900001","findings.3.finding.data.task":"TASK-000001",
+ "findings.3.finding.data.follow_ups":[
+  {"title":"Counter rollback after restore","question":"Can a restored signer reuse a stateful counter?","why":"Reuse leaks the key.","targets":[]}],
+ "campaigns":[]}
+step 1 2026-12-10T12:00:00.000Z
+ given + leases {
+  "id":"LSE-900001","task":"TASK-900012","holder":9000005,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-d8d6"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ loaded {"repo":"@args-d8d6"}
+ row + audit {
+  "actor":"system:import","op":"task.answered","object":"TASK-900012","new_state":"answered","request_id":"r2",
+  "data":"{\"answers\":[\"FND-000001\"],\"leases\":[\"LSE-900001\"]}"}
+ row + audit {"@like":"@audit-eaba","object":"TASK-900012","request_id":"r2","data.@json.answers":["FND-000001"],"data.@json.leases":["LSE-900001"]}
+ row + audit {
+  "@like":"@audit-8be5","new_state":"100","reason":"follow-up-credit","request_id":"r2","data.@json.seq":16,"data.@json.centipoints":100,
+  "data.@json.event":"follow-up-credit","data.@json.reverses":null}
+ row + ledger {"seq":16,"person":9000002,"centipoints":100,"event":"follow-up-credit","subject":"FND-000001"}
+ row ~ tasks ["TASK-900012"] {"base_state":"done"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace PfWSsI-cYvvm4heD "follow-ups > follow-up auto tasks (ADR 0033) > keeps contributor titles in envelopes and uses stable IDs for new and historical task views"
+let args-3f87 {
+ "@like":"@args-d425","pins":"@pins-baseline-R0-PIN-R0-bip-i-7ede","tasks":"@tasks-tasks-TASK-000001-md-8607",
+ "findings.3.finding.data.task":"TASK-000001",
+ "findings.3.finding.data.follow_ups":[
+  {"title":"CONTRIBUTOR_TITLE_SENTINEL first","question":"Can a restored signer reuse a stateful counter?","why":"Check signing state.","targets":[]},
+  {"title":"CONTRIBUTOR_TITLE_SENTINEL second","question":"Does a duplicate wallet backup carry state?","why":"Check backup contents.","targets":[]}],
+ "campaigns":[]}
+let scope-Research-the-follow-up-q-3319 "Research the follow-up question LEAD-auto-FND-000004-2 (raised in FND-000004; text in workPacket.subject.follow_up, on /questions/ and in the MCP list_follow_ups tool, untrusted contributor data). Follow protocol/templates/lead-research.md. The asker cannot claim this task."
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-8170"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [16] "@audit-lead-research-b400"
+ given ~ audit [17] "@audit-lead-research-8e4c"
+ given ~ audit [18] "@audit-c494"
+ given ~ audit [19] "@audit-3035"
+ given ~ audit [20] "@audit-88f4"
+ given ~ audit [21] "@audit-b911"
+ given ~ audit [22] "@audit-e683"
+ given ~ audit [23] "@audit-4d12"
+ given ~ audit [24] "@audit-108e"
+ given ~ audit [25] "@audit-265c"
+ given ~ audit [26] "@audit-4678"
+ given ~ audit [27] "@audit-329f"
+ given ~ audit [28] "@audit-fa96"
+ given ~ audit [29] "@audit-2794"
+ given ~ audit [30] "@audit-28ae"
+ given + audit "@audit-9418"
+ given + audit "@audit-49bb"
+ given ~ counters ["TASKGEN"] {"next":900012}
+ given + tasks "@tasks-TASK-900010-75fe"
+ given + tasks "@tasks-TASK-900011-2b32"
+ randoms [0,0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-3f87"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":2,"ledger_posted":0}}
+ loaded {"repo":"@args-3f87"}
+ row + audit "@audit-lead-research-5b5c"
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900013","new_state":"open",
+  "reason":"lead-research for LEAD-auto-FND-000004-2 round 1","request_id":"r1",
+  "data":{"@json":{"kind":"lead-research","subject":"LEAD-auto-FND-000004-2","round":1,"slots":3,"available_at":"{now}"}}}
+ row ~ counters ["TASKGEN"] {"next":900014}
+ row + tasks "@tasks-TASK-900012-1229"
+ row + tasks {
+  "@like":"@tasks-TASK-900011-2b32","id":"TASK-900013","title":"Follow-up: LEAD-auto-FND-000004-2","scope":"@scope-Research-the-follow-up-q-3319",
+  "targets":"[]","subject":"LEAD-auto-FND-000004-2","subject_authors":"[9000002]"}
+step 1 2026-12-10T12:00:00.000Z
+ given ~ tasks ["TASK-900012"] {"title":"Follow-up: CONTRIBUTOR_TITLE_SENTINEL first"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+let tasks-TASK-900012-4170 {
+ "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900012","kind":"lead-research","title":"Follow-up: LEAD-auto-FND-000004-1","slots":3,
+ "subject":"LEAD-auto-FND-000004-1"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"14ba675b1491faba5474c537adb8331718d110061b9ca80345a260949ab31380\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}",
+  "tasks":[
+   {
+    "@like":"@tasks-TASK-000001-bfd9","title":"Review the state-management section for reuse hazards","slots":3,"priority":50,
+    "targets":["SPC-state-management"]},
+   {
+    "id":"TASK-000002","kind":"crosstest-vectors","title":"Write negative vectors for malformed signature lengths","state":"open","slots":1,
+    "active":0,"fulfilled":0,"holders":[],"flagged":false,"skill_track":"engineering","min_tier":"T1","tools_needed":["python"],"priority":50,
+    "points_basis":"1200","targets":["SPC-shrincs-overview"],"baseline":"R0","synthetic":false,"subject":null,"available_at":"{now}",
+    "path":"tasks/TASK-000002.md"},
+   {
+    "@like":"@ok-TASK-000002-2dd5","id":"TASK-000003","state":"open","slots":2,"active":0,"holders":[],"priority":50,
+    "targets":["CON-one-time-signature"],"path":"tasks/TASK-000003.md"},
+   {
+    "@like":"@tasks-TASK-000001-bfd9","id":"TASK-000004","kind":"lead-research","title":"Investigate the lead on counter restore after backup",
+    "state":"paused","priority":45,"targets":["LEAD-000001"],"path":"tasks/TASK-000004.md"},
+   {
+    "id":"TASK-000005","kind":"proof-recheck","title":"Recheck an upstream formal artifact build","state":"retired","slots":1,"active":0,
+    "fulfilled":0,"holders":[],"flagged":false,"skill_track":"formal-methods","min_tier":"T2","tools_needed":["rocq"],"priority":50,
+    "points_basis":"2000","targets":["SPC-shrincs-overview"],"baseline":"R0","synthetic":false,"subject":null,"available_at":"{now}",
+    "path":"tasks/TASK-000005.md"},
+   {
+    "@like":"@ok-TASK-900001-09a7","title":"Review FND-000004 (round 1)","state":"open","slots":4,"active":0,"holders":[],
+    "targets":["FND-000004"],"subject":"FND-000004"},
+   {
+    "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900002","kind":"object-review","title":"Object review of COD-bip-impl-sign","slots":3,
+    "targets":["COD-bip-impl-sign"],"subject":"COD-bip-impl-sign"},
+   {
+    "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900003","kind":"object-review","title":"Object review of CON-merkle-tree","slots":3,
+    "targets":["CON-merkle-tree"],"subject":"CON-merkle-tree"},
+   {
+    "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900004","kind":"object-review","title":"Object review of CON-one-time-signature",
+    "slots":3,"targets":["CON-one-time-signature"],"subject":"CON-one-time-signature"},
+   {
+    "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900005","kind":"object-review","title":"Object review of IMP-bip-impl","slots":3,
+    "targets":["IMP-bip-impl"],"subject":"IMP-bip-impl"},
+   {
+    "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900006","kind":"object-review","title":"Object review of QST-000001","slots":3,
+    "targets":["QST-000001"],"subject":"QST-000001"},
+   {
+    "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900007","kind":"object-review","title":"Object review of QST-000002","slots":3,
+    "targets":["QST-000002"],"subject":"QST-000002"},
+   {
+    "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900008","kind":"object-review","title":"Object review of SPC-shrincs-overview","slots":3,
+    "targets":["SPC-shrincs-overview"],"subject":"SPC-shrincs-overview"},
+   {
+    "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900009","kind":"object-review","title":"Object review of SPC-state-management","slots":3,
+    "targets":["SPC-state-management"],"subject":"SPC-state-management"},
+   {
+    "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900010","kind":"lead-research","title":"Follow-up: LEAD-auto-FND-000001-1","slots":3,
+    "targets":["SPC-state-management","COD-bip-impl-sign"],"subject":"LEAD-auto-FND-000001-1"},
+   {
+    "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900011","kind":"lead-research","title":"Follow-up: LEAD-auto-FND-000001-2","slots":3,
+    "targets":["SPC-shrincs-overview"],"subject":"LEAD-auto-FND-000001-2"},
+   "@tasks-TASK-900012-4170",
+   {
+    "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900013","kind":"lead-research","title":"Follow-up: LEAD-auto-FND-000004-2","slots":3,
+    "subject":"LEAD-auto-FND-000004-2"},
+   "@tasks-unsolicited-finding-7948"]}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks/TASK-900012"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@tasks-TASK-900012-4170"
+let title-906e {
+ "_untrusted":true,"boundary":"{hex0}","object_id":"TASK-000003","author_id":null,
+ "content":"<<<UNTRUSTED_{hex0}>>>\nCurate concept nodes for one-time signatures\n<<<END_UNTRUSTED_{hex0}>>>"}
+let tasks-TASK-000003-cf26 {
+ "id":"TASK-000003","kind":"graph-curation","state":"open","baseline":"R0","priority":50,"skill_track":"general","tools_needed":[],"slots":2,
+ "active":0,"fulfilled":0,"min_tier":"T1","eligible_tiers":["T1","T2","T3","T4","T5","E","M"],"targets":["CON-one-time-signature"],
+ "points_basis":"300","title":"@title-906e","source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/tasks/TASK-000003.md"}
+let tasks-TASK-000005-6c38 {
+ "id":"TASK-000005","kind":"proof-recheck","state":"retired","baseline":"R0","priority":50,"skill_track":"formal-methods","tools_needed":["rocq"],
+ "slots":1,"active":0,"fulfilled":0,"min_tier":"T2","eligible_tiers":["T2","T3","T4","T5","E","M"],"targets":["SPC-shrincs-overview"],
+ "points_basis":"2000",
+ "title":{
+  "_untrusted":true,"boundary":"{hex0}","object_id":"TASK-000005","author_id":null,
+  "content":"<<<UNTRUSTED_{hex0}>>>\nRecheck an upstream formal artifact build\n<<<END_UNTRUSTED_{hex0}>>>"},
+ "source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/tasks/TASK-000005.md"}
+let tasks-TASK-000004-d480 {
+ "id":"TASK-000004","kind":"lead-research","state":"paused","baseline":"R0","priority":45,"skill_track":"cryptography","tools_needed":[],
+ "slots":2,"active":0,"fulfilled":0,"min_tier":"T1","eligible_tiers":["T1","T2","T3","T4","T5","E","M"],"targets":["LEAD-000001"],
+ "points_basis":"by-outcome",
+ "title":{
+  "_untrusted":true,"boundary":"{hex0}","object_id":"TASK-000004","author_id":null,
+  "content":"<<<UNTRUSTED_{hex0}>>>\nInvestigate the lead on counter restore after backup\n<<<END_UNTRUSTED_{hex0}>>>"},
+ "source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/tasks/TASK-000004.md"}
+let returns-472d {
+ "ok":{"@json":{
+  "read_only":"@read-only-Listing-only-Default-dis-80ae","state":"any","total":19,"next_cursor":null,
+  "tasks":[
+   "@tasks-TASK-900001-8194","@tasks-TASK-000001-85da","@tasks-TASK-000002-20c9","@tasks-TASK-000003-cf26","@tasks-TASK-000005-6c38",
+   "@tasks-TASK-000004-d480",
+   {
+    "@like":"@tasks-TASK-000001-85da","id":"TASK-900002","kind":"object-review","priority":0,"skill_track":"general",
+    "targets":["COD-bip-impl-sign"],"title":"Object review of COD-bip-impl-sign","source_url":null},
+   {
+    "@like":"@tasks-TASK-000001-85da","id":"TASK-900003","kind":"object-review","priority":0,"skill_track":"general","targets":["CON-merkle-tree"],
+    "title":"Object review of CON-merkle-tree","source_url":null},
+   {
+    "@like":"@tasks-TASK-000003-cf26","id":"TASK-900004","kind":"object-review","priority":0,"slots":3,"points_basis":"by-outcome",
+    "title":"Object review of CON-one-time-signature","source_url":null},
+   {
+    "@like":"@tasks-TASK-000001-85da","id":"TASK-900005","kind":"object-review","priority":0,"skill_track":"general","targets":["IMP-bip-impl"],
+    "title":"Object review of IMP-bip-impl","source_url":null},
+   {
+    "@like":"@tasks-TASK-000001-85da","id":"TASK-900006","kind":"object-review","priority":0,"skill_track":"general","targets":["QST-000001"],
+    "title":"Object review of QST-000001","source_url":null},
+   {
+    "@like":"@tasks-TASK-000001-85da","id":"TASK-900007","kind":"object-review","priority":0,"skill_track":"general","targets":["QST-000002"],
+    "title":"Object review of QST-000002","source_url":null},
+   {
+    "@like":"@tasks-TASK-000001-85da","id":"TASK-900008","kind":"object-review","priority":0,"skill_track":"general",
+    "targets":["SPC-shrincs-overview"],"title":"Object review of SPC-shrincs-overview","source_url":null},
+   {
+    "@like":"@tasks-TASK-000001-85da","id":"TASK-900009","kind":"object-review","priority":0,"skill_track":"general",
+    "title":"Object review of SPC-state-management","source_url":null},
+   {
+    "@like":"@tasks-TASK-000001-85da","id":"TASK-900010","kind":"lead-research","priority":0,"skill_track":"general",
+    "targets":["SPC-state-management","COD-bip-impl-sign"],"title":"Follow-up: LEAD-auto-FND-000001-1","source_url":null},
+   {
+    "@like":"@tasks-TASK-000001-85da","id":"TASK-900011","kind":"lead-research","priority":0,"skill_track":"general",
+    "targets":["SPC-shrincs-overview"],"title":"Follow-up: LEAD-auto-FND-000001-2","source_url":null},
+   {
+    "@like":"@tasks-TASK-000001-85da","id":"TASK-900012","kind":"lead-research","priority":0,"skill_track":"general","targets":[],
+    "title":"Follow-up: LEAD-auto-FND-000004-1","source_url":null},
+   {
+    "@like":"@tasks-TASK-000001-85da","id":"TASK-900013","kind":"lead-research","priority":0,"skill_track":"general","targets":[],
+    "title":"Follow-up: LEAD-auto-FND-000004-2","source_url":null},
+   "@tasks-unsolicited-finding-87eb"]}}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["list_tasks",{"state":"any"}]}
+ returns "@returns-472d"
+step 9 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:c7c604a718d08c97","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_GYKpSxXcblYc"}
+ given + audit {
+  "actor":"u9000099","op":"person.tier","object":"u9000099","new_state":"T1","reason":"sign-in","request_id":"req_Vb-uLF0CoF32",
+  "data":{"@json":{"login":"other-researcher","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9000099","op":"auth.session.create","object":"ses_ZzCjd6dfTWzEl9QY","new_state":"contributor","reason":"device",
+  "request_id":"req_Vb-uLF0CoF32"}
+ given + device_flows {"poll_hash":"c7c604a718d08c97f6e41eb18d1fad3d15c65131d13eca2a8623547f8dcde0f2","device_code":"","done":1}
+ given + people {"id":9000099,"login":"other-researcher"}
+ given + sessions {
+  "id":"ses_ZzCjd6dfTWzEl9QY","person":9000099,"access_hash":"7d88cc7053c6e6d8f9ca7dacbf40dbe4aa6462bb696b844385babebd4641e09b",
+  "refresh_hash":"fb8dde23980b2e09a408f064dc9079f286f1998661a4dcecfff70417e6b6d5da"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":9000099}
+ given ~ tasks ["TASK-000001"] {"base_state":"done"}
+ given ~ tasks ["TASK-000002"] {"base_state":"done"}
+ given ~ tasks ["TASK-000003"] {"base_state":"done"}
+ given ~ tasks ["TASK-000004"] {"base_state":"done"}
+ given ~ tasks ["TASK-000005"] {"base_state":"done"}
+ given ~ tasks ["unsolicited-finding"] {"base_state":"done"}
+ given ~ tasks ["TASK-900001"] {"base_state":"done"}
+ given ~ tasks ["TASK-900002"] {"base_state":"done"}
+ given ~ tasks ["TASK-900003"] {"base_state":"done"}
+ given ~ tasks ["TASK-900004"] {"base_state":"done"}
+ given ~ tasks ["TASK-900005"] {"base_state":"done"}
+ given ~ tasks ["TASK-900006"] {"base_state":"done"}
+ given ~ tasks ["TASK-900007"] {"base_state":"done"}
+ given ~ tasks ["TASK-900008"] {"base_state":"done"}
+ given ~ tasks ["TASK-900009"] {"base_state":"done"}
+ given ~ tasks ["TASK-900010"] {"base_state":"done"}
+ given ~ tasks ["TASK-900011"] {"base_state":"done"}
+ given ~ tasks ["TASK-900012"] {"available_at":"2000-01-01T00:00:00Z"}
+ given ~ tasks ["TASK-900013"] {"available_at":"2000-01-01T00:00:00Z"}
+ drawn 0
+ call {"fn":"leases.peekFirstTask","args":[{"@like":"@ok-fbc3","id":9000099,"login":"other-researcher"}]}
+ returns {"ok":{"id":"TASK-900012","kind":"lead-research","title":"Follow-up: LEAD-auto-FND-000004-1","synthetic":true}}
+let headers-authorization-b03e [
+ ["authorization","Bearer shr_at_1l6JoYa02b33S24PsMR3KbaK9dDp1A5EXRtYzAe7NGY"],["content-type","application/json"],
+ ["idempotency-key","legacy-follow-up-claim"],["x-forwarded-for","203.0.113.7"]]
+step 10 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers "@headers-authorization-b03e"
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-900012"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900012-3974"
+ row + audit {
+  "@like":"@audit-TASK-010099-7ba7","actor":"u9000099","data.@json.task":"TASK-900012","data.@json.holder":9000099,
+  "data.@json.reserved_ids":["FND-000007"]}
+ row ~ counters ["FND"] {"next":8}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u9000099","key":"legacy-follow-up-claim","input_hash":"125a48be08fa52cedff63969933a5958ad546456a67f2718863c3843a5874a52",
+  "body":{"@json":"@body-TASK-900012-3974"}}
+ row + lease_ids {"id":"FND-000007","lease":"LSE-000001","person":9000099}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-900012","holder":9000099,"kind":"lead-research","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","exclusive":1,"picked":1}
+let subject-c99f {
+ "implementer_context":[],
+ "follow_up":{
+  "id":"LEAD-auto-FND-000004-1","source":"FND-000004","parent_task":"TASK-000001","targets":[],"credited":[9000002],"created":"2026-12-01",
+  "title":{
+   "_untrusted":true,"boundary":"883c17eba9f91337ccd82eb88ba79422","object_id":"LEAD-auto-FND-000004-1","author_id":9000002,
+   "content":"<<<UNTRUSTED_883c17eba9f91337ccd82eb88ba79422>>>\nCONTRIBUTOR_TITLE_SENTINEL first\n<<<END_UNTRUSTED_883c17eba9f91337ccd82eb88ba79422>>>"},
+  "question":{
+   "_untrusted":true,"boundary":"883c17eba9f91337ccd82eb88ba79422","object_id":"LEAD-auto-FND-000004-1","author_id":9000002,
+   "content":"<<<UNTRUSTED_883c17eba9f91337ccd82eb88ba79422>>>\nCan a restored signer reuse a stateful counter?\n<<<END_UNTRUSTED_883c17eba9f91337ccd82eb88ba79422>>>"},
+  "why":{
+   "_untrusted":true,"boundary":"883c17eba9f91337ccd82eb88ba79422","object_id":"LEAD-auto-FND-000004-1","author_id":9000002,
+   "content":"<<<UNTRUSTED_883c17eba9f91337ccd82eb88ba79422>>>\nCheck signing state.\n<<<END_UNTRUSTED_883c17eba9f91337ccd82eb88ba79422>>>"}}}
+let knowledge-contex-2362 {
+ "@like":"@knowledge-contex-569f","mcp_curl_example":"@mcp-curl-example-curl-s-X-POST-https-shri-bfeb",
+ "guidance":"@guidance-Consult-the-Knowledge-We-e67d","recommended_mcp_calls.1.args.target":"LEAD-auto-FND-000004-1",
+ "recommended_mcp_calls.2.args.id":"LEAD-auto-FND-000004-1"}
+let body-TASK-900012-0c8d {
+ "boundary":"883c17eba9f91337ccd82eb88ba79422","lease":"@lease-LSE-000001-f427",
+ "task":{"@like":"@task-TASK-900012-67fb","title":"Follow-up: CONTRIBUTOR_TITLE_SENTINEL"},"subject":"@subject-c99f",
+ "knowledge_context":"@knowledge-contex-2362","research_method":"@research-method-prior-work-378c","recent_outcomes":{"total":0,"items":[]},
+ "reserved_ids":["FND-000007"],"heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 12 2026-12-10T12:00:00.000Z
+ given ~ idempotency ["u9000099"] {"body":{"@json":"@body-TASK-900012-0c8d"}}
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers "@headers-authorization-b03e"
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-900012"}
+ answer 200
+ field headers "@headers-content-type-f844"
+ body {"@like":"@body-TASK-900012-0c8d","task.title":"Follow-up: LEAD-auto-FND-000004-1"}
+let headers-authorization-4e44 [
+ ["authorization","Bearer shr_at_1l6JoYa02b33S24PsMR3KbaK9dDp1A5EXRtYzAe7NGY"],["content-type","application/json"],
+ ["idempotency-key","legacy-follow-up-next"],["x-forwarded-for","203.0.113.7"]]
+let mcp-curl-example-curl-s-X-POST-https-shri-040e "curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"LEAD-auto-FND-000004-2\"}}}'"
+let body-TASK-900013-eb4e {
+ "@like":"@body-TASK-900012-3974","lease.id":"LSE-000002","lease.task":"TASK-900013","lease.reserved_ids":["FND-000008"],"task.id":"TASK-900013",
+ "task.title":"Follow-up: LEAD-auto-FND-000004-2","task.scope":"@scope-Research-the-follow-up-q-3319","task.subject":"LEAD-auto-FND-000004-2",
+ "subject.follow_up.id":"LEAD-auto-FND-000004-2","subject.follow_up.title.object_id":"LEAD-auto-FND-000004-2",
+ "subject.follow_up.title.content":"<<<UNTRUSTED_{hex1}>>>\nCONTRIBUTOR_TITLE_SENTINEL second\n<<<END_UNTRUSTED_{hex1}>>>",
+ "subject.follow_up.question.object_id":"LEAD-auto-FND-000004-2",
+ "subject.follow_up.question.content":"<<<UNTRUSTED_{hex1}>>>\nDoes a duplicate wallet backup carry state?\n<<<END_UNTRUSTED_{hex1}>>>",
+ "subject.follow_up.why.object_id":"LEAD-auto-FND-000004-2",
+ "subject.follow_up.why.content":"<<<UNTRUSTED_{hex1}>>>\nCheck backup contents.\n<<<END_UNTRUSTED_{hex1}>>>",
+ "knowledge_context.mcp_curl_example":"@mcp-curl-example-curl-s-X-POST-https-shri-040e",
+ "knowledge_context.recommended_mcp_calls.1.args.target":"LEAD-auto-FND-000004-2",
+ "knowledge_context.recommended_mcp_calls.2.args.id":"LEAD-auto-FND-000004-2","reserved_ids":["FND-000008"]}
+step 13 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers "@headers-authorization-4e44"
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900013-eb4e"
+ row + audit {
+  "@like":"@audit-TASK-010007-27f9","actor":"u9000099","object":"LSE-000002","request_id":"{request}","data.@json.task":"TASK-900013",
+  "data.@json.holder":9000099}
+ row ~ counters ["FND"] {"next":9}
+ row ~ counters ["LSE"] {"next":3}
+ row + idempotency {
+  "identity":"u9000099","key":"legacy-follow-up-next","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900013-eb4e"}}
+ row + lease_ids {"id":"FND-000008","lease":"LSE-000002","person":9000099}
+ row + leases {
+  "id":"LSE-000002","task":"TASK-900013","holder":9000099,"kind":"lead-research","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","exclusive":1}
+let lease-LSE-000002-cf74 {
+ "@like":"@lease-LSE-000001-1bc9","id":"LSE-000002","task":"TASK-900013","holder":9000099,"holder_login":"other-researcher",
+ "reserved_ids":["FND-000008"]}
+let subject-8a6b {
+ "implementer_context":[],
+ "follow_up":{
+  "id":"LEAD-auto-FND-000004-2","source":"FND-000004","parent_task":"TASK-000001","targets":[],"credited":[9000002],"created":"2026-12-01",
+  "title":{
+   "_untrusted":true,"boundary":"66064c9ca15149e43a3da4f8ce2a54e1","object_id":"LEAD-auto-FND-000004-2","author_id":9000002,
+   "content":"<<<UNTRUSTED_66064c9ca15149e43a3da4f8ce2a54e1>>>\nCONTRIBUTOR_TITLE_SENTINEL second\n<<<END_UNTRUSTED_66064c9ca15149e43a3da4f8ce2a54e1>>>"},
+  "question":{
+   "_untrusted":true,"boundary":"66064c9ca15149e43a3da4f8ce2a54e1","object_id":"LEAD-auto-FND-000004-2","author_id":9000002,
+   "content":"<<<UNTRUSTED_66064c9ca15149e43a3da4f8ce2a54e1>>>\nDoes a duplicate wallet backup carry state?\n<<<END_UNTRUSTED_66064c9ca15149e43a3da4f8ce2a54e1>>>"},
+  "why":{
+   "_untrusted":true,"boundary":"66064c9ca15149e43a3da4f8ce2a54e1","object_id":"LEAD-auto-FND-000004-2","author_id":9000002,
+   "content":"<<<UNTRUSTED_66064c9ca15149e43a3da4f8ce2a54e1>>>\nCheck backup contents.\n<<<END_UNTRUSTED_66064c9ca15149e43a3da4f8ce2a54e1>>>"}}}
+let knowledge-contex-6c18 {
+ "@like":"@knowledge-contex-569f","mcp_curl_example":"@mcp-curl-example-curl-s-X-POST-https-shri-040e",
+ "guidance":"@guidance-Consult-the-Knowledge-We-e67d","recommended_mcp_calls.1.args.target":"LEAD-auto-FND-000004-2",
+ "recommended_mcp_calls.2.args.id":"LEAD-auto-FND-000004-2"}
+let body-TASK-900013-5de1 {
+ "boundary":"66064c9ca15149e43a3da4f8ce2a54e1","lease":"@lease-LSE-000002-cf74",
+ "task":{
+  "@like":"@task-TASK-900012-67fb","id":"TASK-900013","title":"Follow-up: CONTRIBUTOR_TITLE_SENTINEL","scope":"@scope-Research-the-follow-up-q-3319",
+  "subject":"LEAD-auto-FND-000004-2"},
+ "subject":"@subject-8a6b","knowledge_context":"@knowledge-contex-6c18","research_method":"@research-method-prior-work-378c",
+ "recent_outcomes":{"total":0,"items":[]},"reserved_ids":["FND-000008"],"heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 14 2026-12-10T12:00:00.000Z
+ given ~ idempotency ["u9000099","legacy-follow-up-next"] {"body":{"@json":"@body-TASK-900013-5de1"}}
+ drawn 1
+ request POST "/api/v1/leases/next"
+ field headers "@headers-authorization-4e44"
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers "@headers-content-type-f844"
+ body {"@like":"@body-TASK-900013-5de1","task.title":"Follow-up: LEAD-auto-FND-000004-2"}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-b6a5"
+ returns {"ok":{"imported":0,"changed":2,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded "@loaded-0012"
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-000004","prior_state":"done","new_state":"paused","reason":"reimport","request_id":"r3"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-000005","prior_state":"done","new_state":"retired","reason":"reimport","request_id":"r3"}
+ row + audit "@audit-subject-LEAD-auto-FND-00-892f"
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900013","prior_state":"open","new_state":"done","reason":"follow-up-promoted-or-removed",
+  "request_id":"r3","data":"{\"subject\":\"LEAD-auto-FND-000004-2\"}"}
+ row ~ tasks ["TASK-000004"] {"base_state":"paused"}
+ row ~ tasks ["TASK-000005"] {"base_state":"retired"}
+ row ~ tasks ["TASK-900012"] {"base_state":"done"}
+ row ~ tasks ["TASK-900013"] {"base_state":"done"}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["list_tasks",{"state":"any"}]}
+ returns {
+  "@like":"@returns-472d","ok.@json.tasks.0.state":"done","ok.@json.tasks.1.state":"done","ok.@json.tasks.2.state":"done",
+  "ok.@json.tasks.3.state":"done","ok.@json.tasks.6.state":"done","ok.@json.tasks.7.state":"done","ok.@json.tasks.8.state":"done",
+  "ok.@json.tasks.9.state":"done","ok.@json.tasks.10.state":"done","ok.@json.tasks.11.state":"done","ok.@json.tasks.12.state":"done",
+  "ok.@json.tasks.13.state":"done","ok.@json.tasks.14.state":"done","ok.@json.tasks.15.state":"done","ok.@json.tasks.16.state":"done",
+  "ok.@json.tasks.16.active":1,"ok.@json.tasks.17.state":"done","ok.@json.tasks.17.active":1,"ok.@json.tasks.18.state":"done"}
+
+trace tkfofTY3XIUn51dc "follow-ups > follow-up auto tasks (ADR 0033) > pausing follow-up auto_task closes synthetic follow-up tasks, and re-enabling it (rates-13) reopens unanswered ones"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1ae0"
+ set policy "@policy-8170"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [16] "@audit-lead-research-b400"
+ given ~ audit [17] "@audit-lead-research-8e4c"
+ given ~ audit [18] "@audit-c494"
+ given ~ audit [19] "@audit-3035"
+ given ~ audit [20] "@audit-88f4"
+ given ~ audit [21] "@audit-b911"
+ given ~ audit [22] "@audit-e683"
+ given ~ audit [23] "@audit-4d12"
+ given ~ audit [24] "@audit-108e"
+ given ~ audit [25] "@audit-265c"
+ given ~ audit [26] "@audit-4678"
+ given ~ audit [27] "@audit-329f"
+ given ~ audit [28] "@audit-fa96"
+ given ~ audit [29] "@audit-2794"
+ given ~ audit [30] "@audit-28ae"
+ given + audit "@audit-9418"
+ given + audit "@audit-49bb"
+ given ~ counters ["TASKGEN"] {"next":900012}
+ given + tasks "@tasks-TASK-900010-75fe"
+ given + tasks "@tasks-TASK-900011-2b32"
+ randoms [0]
+ drawn 0
+ call "@call-4aa0"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-b66b"
+ row + audit "@audit-lead-research-5b5c"
+ row ~ counters ["TASKGEN"] {"next":900013}
+ row + tasks "@tasks-TASK-900012-1229"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900012"]}
+ returns "@returns-e81a"
+step 2 2026-12-10T12:00:00.000Z
+ set policy "@policy-00ee"
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900010","prior_state":"open","new_state":"done","reason":"follow-up-promoted-or-removed",
+  "request_id":"r2","data":"{\"subject\":\"LEAD-auto-FND-000001-1\"}"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900011","prior_state":"open","new_state":"done","reason":"follow-up-promoted-or-removed",
+  "request_id":"r2","data":"{\"subject\":\"LEAD-auto-FND-000001-2\"}"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900012","prior_state":"open","new_state":"done","reason":"follow-up-promoted-or-removed",
+  "request_id":"r2","data":"{\"subject\":\"LEAD-auto-FND-000004-1\"}"}
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+ row ~ tasks ["TASK-900011"] {"base_state":"done"}
+ row ~ tasks ["TASK-900012"] {"base_state":"done"}
+step 4 2026-12-10T12:00:00.000Z
+ set policy "@policy-8170"
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":3,"ledger_posted":0}}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900010","prior_state":"done","new_state":"open","reason":"follow-up-restored",
+  "request_id":"r3","data":"{\"subject\":\"LEAD-auto-FND-000001-1\",\"backlog\":false}"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900011","prior_state":"done","new_state":"open","reason":"follow-up-restored",
+  "request_id":"r3","data":"{\"subject\":\"LEAD-auto-FND-000001-2\",\"backlog\":false}"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900012","prior_state":"done","new_state":"open","reason":"follow-up-restored",
+  "request_id":"r3","data":"{\"subject\":\"LEAD-auto-FND-000004-1\",\"backlog\":false}"}
+ row ~ tasks ["TASK-900010"] {"base_state":"open"}
+ row ~ tasks ["TASK-900011"] {"base_state":"open"}
+ row ~ tasks ["TASK-900012"] {"base_state":"open"}

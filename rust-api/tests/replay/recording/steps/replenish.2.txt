@@ -1,0 +1,2677 @@
+trace XWJphpY8O9L0vI-i "replenish > the trigger > counts only question tasks the API could issue now"
+step 22 2026-12-10T12:00:00.000Z
+ given + advisory {"kind":"quick-submission","object":"LSE-009002#pr72"}
+ given + audit {"@like":"@audit-c3eb","actor":"u9500013","object":"u9500013","request_id":"req_IT14t3ytoHm-"}
+ given + audit {
+  "@like":"@audit-TASK-010099-7ba7","actor":"u9500013","object":"LSE-009002","request_id":"req_JgrJJsuOMoDZ","data.@json.task":"TASK-009002",
+  "data.@json.holder":9500013,"data.@json.reserved_ids":["FND-000004"]}
+ given + audit {
+  "actor":"u9500013","op":"lease.submission","object":"LSE-009002","prior_state":"active","new_state":"active","request_id":"req_gMaqjotTcyiv",
+  "data":{"@json":{
+   "pr":72,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/72",
+   "claim_hash":"cb8e3631966e996f8dab3b492806820165b0a962ceda89133d508ffc2560f7fe","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ given + audit {
+  "actor":"u9500013","op":"lease.fulfill","object":"LSE-009002","prior_state":"active","new_state":"fulfilled","request_id":"req_gMaqjotTcyiv",
+  "data":"{\"pr\":72}"}
+ given + audit {
+  "@like":"@audit-d1d0","object":"TASK-009002","request_id":"delivery:dcca4df6-9a3e-4ce1-b8c2-cd01b16be431","data.@json.leases":["LSE-009002"],
+  "data.@json.answered_at":"{now}"}
+ given ~ counters ["FND"] {"next":5}
+ given ~ counters ["LSE"] {"next":9003}
+ given + deliveries {"id":"1463985f-7c0a-4c92-b6d0-edf03f73abc5"}
+ given + deliveries {"id":"dcca4df6-9a3e-4ce1-b8c2-cd01b16be431"}
+ given + idempotency {
+  "identity":"u9500013","key":"0744ca09-2895-44fa-a20d-3b0323331ccf","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + idempotency {
+  "@like":"@idempotency-a917","identity":"u9500013","key":"1e43580e-2e4a-4946-b3e2-5ff7839c8937",
+  "input_hash":"306c87012e348f3128365962699c9677ce15d5668f62fc6d09d596a05e2f6581","body.@json.boundary":"7d94ea8a5b8cf5a65f3caef220975d83",
+  "body.@json.lease.id":"LSE-009002","body.@json.lease.task":"TASK-009002","body.@json.lease.holder":9500013,"body.@json.lease.holder_login":"u9500013",
+  "body.@json.lease.reserved_ids":["FND-000004"],"body.@json.task.id":"TASK-009002","body.@json.task.title":"Question: ASK-009002",
+  "body.@json.task.subject":"ASK-009002#question",
+  "body.@json.knowledge_context.mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"ASK-009002\"}}}'",
+  "body.@json.knowledge_context.recommended_mcp_calls.1.args.target":"ASK-009002",
+  "body.@json.knowledge_context.recommended_mcp_calls.2.args.id":"ASK-009002","body.@json.reserved_ids":["FND-000004"]}
+ given + idempotency {
+  "identity":"u9500013","key":"daa78ca7-a46d-4081-878a-012c31c7106e","input_hash":"53f3cd32aa8be4a3ec2cd6e51192cc2f178fad27e1a2ce3720bebf38543370ef",
+  "body":{"@json":{
+   "lease":"LSE-009002","pr":72,"state":"fulfilled","receipt_time":"{now}",
+   "claim_hash":"cb8e3631966e996f8dab3b492806820165b0a962ceda89133d508ffc2560f7fe","closing":true,"flags":["quick-submission"]}}}
+ given + lease_ids {"id":"FND-000004","lease":"LSE-009002","person":9500013}
+ given + leases {
+  "id":"LSE-009002","task":"TASK-009002","holder":9500013,"kind":"lead-research","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","state":"fulfilled","ended_at":"{now}","exclusive":1,"picked":1}
+ given ~ people [9500013] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+ given + prs {"pr":72,"author":9500013,"state":"merged","lease":"LSE-009002"}
+ given + submissions {
+  "lease":"LSE-009002","pr":72,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/72",
+  "claim_hash":"cb8e3631966e996f8dab3b492806820165b0a962ceda89133d508ffc2560f7fe"}
+ given ~ tasks ["TASK-009002"] {"base_state":"done"}
+ drawn 0
+ call {"fn":"replenish.issuableQuestions","args":[]}
+ returns {"ok":3}
+
+trace MasiOlu6rLcamcad "replenish > the trigger > opens nothing at the low-water mark, keeps open sourcing tasks on offer between the marks and closes unheld ones at the target"
+let tasks-TASK-009000-78eb {
+ "id":"TASK-009000","kind":"lead-research","title":"t","scope":"s","targets":"[]","pins":"[]","slots":2,"priority":90,"deliverable":"",
+ "base_state":"retired","subject":"ASK-009000#question","subject_round":1,"subject_authors":"[9500001]","available_at":"2026-01-01T00:00:00Z",
+ "imported_at":"2026-01-01T00:00:00Z"}
+let audit-lead-research-1a82 {"@like":"@audit-lead-research-ad59","object":"TASK-900009"}
+let audit-89fe {"@like":"@audit-071a","data.@json.pool":2}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-97c3"
+ set policy {
+  "@like":"@policy-0ed9","points":"@points-c802",
+  "dispatch.replenish":{
+   "enabled":true,"low_water":3,"target":8,"questions_per_task":2,"max_open_sourcing_tasks":10,"per_person_concurrent":1,
+   "per_person_tasks_per_day":2,"priority":96,"area_pool":2,"area_kinds":["SPC","COD"],"min_area_lines":20,"close_after_declined":2,
+   "check_interval_seconds":60}}
+ set governance "@governance-71a3"
+ set repo "@repo-96a7"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + audit "@audit-object-review-8bd1"
+ given + audit "@audit-object-review-acc8"
+ given + audit "@audit-object-review-bce9"
+ given + audit "@audit-object-review-f4cb"
+ given + audit "@audit-object-review-446c"
+ given ~ counters ["TASKGEN"] {"next":900007}
+ given + counters {"prefix":"LSE","next":9000}
+ given + tasks "@tasks-TASK-900002-7d67"
+ given + tasks "@tasks-TASK-900003-06d5"
+ given + tasks "@tasks-TASK-900004-f32d"
+ given + tasks "@tasks-TASK-900005-dbb2"
+ given + tasks "@tasks-TASK-900006-bc8d"
+ given + tasks "@tasks-TASK-009000-78eb"
+ given + tasks "@tasks-TASK-009001-e8db"
+ given + tasks "@tasks-TASK-009002-de66"
+ randoms [0,0,0,0,0,0]
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":2,"opened":["TASK-900007","TASK-900008","TASK-900009"],"closed":[],"paid":0}}
+ row + audit "@audit-lead-research-70ab"
+ row + audit "@audit-lead-research-91cb"
+ row + audit "@audit-lead-research-1a82"
+ row + audit "@audit-89fe"
+ row ~ counters ["TASKGEN"] {"next":900010}
+ row + tasks "@tasks-TASK-900007-9436"
+ row + tasks "@tasks-TASK-900008-b217"
+ row + tasks "@tasks-TASK-900009-f663"
+step 4 2026-12-10T12:00:00.000Z
+ given + tasks {
+  "id":"TASK-009010","kind":"lead-research","title":"t","scope":"s","targets":"[]","pins":"[]","slots":2,"priority":90,"deliverable":"",
+  "subject":"ASK-009010#question","subject_round":1,"subject_authors":"[9500001]","available_at":"2026-01-01T00:00:00Z",
+  "imported_at":"2026-01-01T00:00:00Z"}
+ given + tasks {
+  "id":"TASK-009011","kind":"lead-research","title":"t","scope":"s","targets":"[]","pins":"[]","slots":2,"priority":90,"deliverable":"",
+  "subject":"ASK-009011#question","subject_round":1,"subject_authors":"[9500001]","available_at":"2026-01-01T00:00:00Z",
+  "imported_at":"2026-01-01T00:00:00Z"}
+ given + tasks {
+  "id":"TASK-009012","kind":"lead-research","title":"t","scope":"s","targets":"[]","pins":"[]","slots":2,"priority":90,"deliverable":"",
+  "subject":"ASK-009012#question","subject_round":1,"subject_authors":"[9500001]","available_at":"2026-01-01T00:00:00Z",
+  "imported_at":"2026-01-01T00:00:00Z"}
+ given + tasks {
+  "id":"TASK-009020","kind":"lead-research","title":"t","scope":"s","targets":"[]","pins":"[]","slots":2,"priority":90,"deliverable":"",
+  "subject":"ASK-009020#question","subject_round":1,"subject_authors":"[9500001]","available_at":"2026-01-01T00:00:00Z",
+  "imported_at":"2026-01-01T00:00:00Z"}
+ given + tasks {
+  "id":"TASK-009021","kind":"lead-research","title":"t","scope":"s","targets":"[]","pins":"[]","slots":2,"priority":90,"deliverable":"",
+  "subject":"ASK-009021#question","subject_round":1,"subject_authors":"[9500001]","available_at":"2026-01-01T00:00:00Z",
+  "imported_at":"2026-01-01T00:00:00Z"}
+ given + tasks {
+  "id":"TASK-009022","kind":"lead-research","title":"t","scope":"s","targets":"[]","pins":"[]","slots":2,"priority":90,"deliverable":"",
+  "subject":"ASK-009022#question","subject_round":1,"subject_authors":"[9500001]","available_at":"2026-01-01T00:00:00Z",
+  "imported_at":"2026-01-01T00:00:00Z"}
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":8,"opened":[],"closed":["TASK-900007","TASK-900008","TASK-900009"],"paid":0}}
+ row + audit {
+  "actor":"system:replenish","op":"task.state","object":"TASK-900007","prior_state":"open","new_state":"done","reason":"sourcing-not-needed",
+  "request_id":"replenish-{now}","data":"{\"pool\":8,\"target\":8}"}
+ row + audit {
+  "actor":"system:replenish","op":"task.state","object":"TASK-900008","prior_state":"open","new_state":"done","reason":"sourcing-not-needed",
+  "request_id":"replenish-{now}","data":"{\"pool\":8,\"target\":8}"}
+ row + audit {
+  "actor":"system:replenish","op":"task.state","object":"TASK-900009","prior_state":"open","new_state":"done","reason":"sourcing-not-needed",
+  "request_id":"replenish-{now}","data":"{\"pool\":8,\"target\":8}"}
+ row ~ tasks ["TASK-900007"] {"base_state":"done"}
+ row ~ tasks ["TASK-900008"] {"base_state":"done"}
+ row ~ tasks ["TASK-900009"] {"base_state":"done"}
+
+trace wUC-4z9ihmvEyTXC "replenish > the trigger > opens sourcing tasks below the low-water mark, enough to reach the target, never more than the cap"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8594"
+ set policy "@policy-c5d3"
+ set governance "@governance-71a3"
+ set repo "@repo-96a7"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + audit "@audit-object-review-8bd1"
+ given + audit "@audit-object-review-acc8"
+ given + audit "@audit-object-review-bce9"
+ given + audit "@audit-object-review-f4cb"
+ given + audit "@audit-object-review-446c"
+ given ~ counters ["TASKGEN"] {"next":900007}
+ given + counters {"prefix":"LSE","next":9000}
+ given + tasks "@tasks-TASK-900002-7d67"
+ given + tasks "@tasks-TASK-900003-06d5"
+ given + tasks "@tasks-TASK-900004-f32d"
+ given + tasks "@tasks-TASK-900005-dbb2"
+ given + tasks "@tasks-TASK-900006-bc8d"
+ given + tasks "@tasks-TASK-009000-c4e8"
+ given + tasks "@tasks-TASK-009001-e8db"
+ randoms [0,0,0,0,0,0]
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":2,"opened":["TASK-900007","TASK-900008","TASK-900009"],"closed":[],"paid":0}}
+ row + audit "@audit-lead-research-70ab"
+ row + audit "@audit-lead-research-91cb"
+ row + audit "@audit-lead-research-1a82"
+ row + audit "@audit-89fe"
+ row ~ counters ["TASKGEN"] {"next":900010}
+ row + tasks "@tasks-TASK-900007-9436"
+ row + tasks "@tasks-TASK-900008-b217"
+ row + tasks "@tasks-TASK-900009-f663"
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":2,"opened":[],"closed":[],"paid":0}}
+
+trace tkB_m1Ydh3o0-3JS "replenish > the trigger > runs from the sweep, at most once per check interval"
+let audit-lead-research-4b79 {
+ "at":"{now}","actor":"system:replenish","op":"task.synthesize","object":"TASK-900007","new_state":"open",
+ "reason":"lead-research for SPC-a#sourcing round 1","request_id":"sweep-{now}","data":"@data-lead-research-33c5"}
+let audit-lead-research-8bf8 {
+ "at":"{now}","actor":"system:replenish","op":"task.synthesize","object":"TASK-900008","new_state":"open",
+ "reason":"lead-research for SPC-b#sourcing round 1","request_id":"sweep-{now}","data":"@data-lead-research-77ba"}
+let audit-077d {
+ "at":"{now}","actor":"system:replenish","op":"replenish.open","object":"question-pool","new_state":"3","reason":"pool-below-low-water",
+ "request_id":"sweep-{now}",
+ "data":{"@json":{
+  "pool":0,"low_water":3,"target":8,"questions_per_task":2,"open_before":0,"capacity_before":0,
+  "opened":["TASK-900007","TASK-900008","TASK-900009"]}}}
+step 1 2026-12-10T12:02:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c7c7"
+ set policy "@policy-c5d3"
+ set governance "@governance-71a3"
+ set repo "@repo-96a7"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 4
+ given + audit "@audit-object-review-659f"
+ given + audit "@audit-object-review-abdb"
+ given + audit "@audit-object-review-dcb6"
+ given + audit "@audit-object-review-218b"
+ given + audit "@audit-object-review-7454"
+ given ~ counters ["TASKGEN"] {"next":900007}
+ given + counters {"prefix":"LSE","next":9000}
+ given + tasks "@tasks-TASK-900002-7d67"
+ given + tasks "@tasks-TASK-900003-06d5"
+ given + tasks "@tasks-TASK-900004-f32d"
+ given + tasks "@tasks-TASK-900005-dbb2"
+ given + tasks "@tasks-TASK-900006-bc8d"
+ randoms [0,0,0,0,0,0]
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1796904120000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row + audit "@audit-lead-research-4b79"
+ row + audit "@audit-lead-research-8bf8"
+ row + audit {"@like":"@audit-lead-research-666c","object":"TASK-900009"}
+ row + audit "@audit-077d"
+ row ~ counters ["TASKGEN"] {"next":900010}
+ row + tasks {
+  "@like":"@tasks-TASK-900011-6f55","id":"TASK-900007","title":"List new security questions about \"SHRINCS.md: Section a\" (SHRINCS.md lines 10-40)",
+  "scope":"@scope-Write-up-to-2-new-securi-0549","targets":"[\"SPC-a\"]","subject":"SPC-a#sourcing"}
+ row + tasks {
+  "@like":"@tasks-TASK-900011-6f55","id":"TASK-900008","title":"List new security questions about \"SHRINCS.md: Section b\" (SHRINCS.md lines 10-40)",
+  "scope":"@scope-Write-up-to-2-new-securi-a764","targets":"[\"SPC-b\"]","subject":"SPC-b#sourcing"}
+ row + tasks {"@like":"@tasks-TASK-900011-6f55","id":"TASK-900009"}
+step 3 2026-12-10T12:03:10.000Z
+ given ~ tasks ["TASK-900007"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900008"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900009"] {"base_state":"retired"}
+ randoms [0,0,0,0,0,0]
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1796904190000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row + audit {"@like":"@audit-lead-research-4b79","object":"TASK-900010","reason":"lead-research for SPC-a#sourcing round 2","data.@json.round":2}
+ row + audit {"@like":"@audit-lead-research-8bf8","object":"TASK-900011","reason":"lead-research for SPC-b#sourcing round 2","data.@json.round":2}
+ row + audit {"@like":"@audit-lead-research-666c","object":"TASK-900012","reason":"lead-research for SPC-c#sourcing round 2","data.@json.round":2}
+ row + audit {"@like":"@audit-077d","data.@json.opened.0":"TASK-900010","data.@json.opened.1":"TASK-900011","data.@json.opened.2":"TASK-900012"}
+ row ~ counters ["TASKGEN"] {"next":900013}
+ row + tasks {
+  "@like":"@tasks-TASK-900011-6f55","id":"TASK-900010","title":"List new security questions about \"SHRINCS.md: Section a\" (SHRINCS.md lines 10-40)",
+  "scope":"@scope-Write-up-to-2-new-securi-0549","targets":"[\"SPC-a\"]","subject":"SPC-a#sourcing","subject_round":2}
+ row + tasks {
+  "@like":"@tasks-TASK-900011-6f55","title":"List new security questions about \"SHRINCS.md: Section b\" (SHRINCS.md lines 10-40)",
+  "scope":"@scope-Write-up-to-2-new-securi-a764","targets":"[\"SPC-b\"]","subject":"SPC-b#sourcing","subject_round":2}
+ row + tasks {"@like":"@tasks-TASK-900011-6f55","id":"TASK-900012","subject_round":2}
+
+trace yebEb4GfTIZg1M_K "replenish > working a sourcing lease > a lease that expires part-way is paid for what it brought, and the next holder gets what is left of the batch"
+let policy-3a7b {
+ "@like":"@policy-0ed9","points":"@points-c802",
+ "dispatch.replenish":{
+  "enabled":true,"low_water":3,"target":8,"questions_per_task":4,"max_open_sourcing_tasks":1,"per_person_concurrent":1,
+  "per_person_tasks_per_day":2,"priority":96,"area_pool":2,"area_kinds":["SPC","COD"],"min_area_lines":20,"close_after_declined":2,
+  "check_interval_seconds":60}}
+let scope-Write-up-to-4-new-securi-6bce "Write up to 4 new security questions about one part of SHRINCS: \"SHRINCS.md: Section a\" (SHRINCS.md lines 10-40). Read that part in full first. Each question must be one that a person can settle by reading the text or code, by a calculation or by a test, and whose answer would matter to someone who implements or relies on SHRINCS. Write each question as a plain, self-contained sentence that a SHRINCS implementer can read without knowing anything about this project: name documents, files and functions the way their reader would, and use no project identifiers in the title or the question. Nothing is recorded about this part yet. Records for this part: SPC-a (graph/spec/SPC-a.md), baseline R0. Inspect your work packet's knowledge_context (prior_breaks, prior_holds, graph_nodes) and the MCP tools \"topic_synthesis\" and \"coverage\" with target SPC-a (plus GET /api/v1/questions) so your questions build on verified invariants and probe unverified specification-conformance or state-transition boundaries. Send each question with POST /api/v1/questions {\"title\", \"question\", \"why\", \"targets\": [\"SPC-a\", ...], \"lease\": \"<this lease>\"}. A question that repeats existing work is refused and is not counted or paid. There is no pull request and no file. The lease ends by itself when 4 questions are in. If the part has no more good questions, end it with POST /api/v1/leases/<this lease>/sourcing-done. Follow the section \"When the task asks you to list new questions\" of protocol/templates/lead-research.md."
+let audit-lead-research-b1d8 {
+ "@like":"@audit-lead-research-70ab","request_id":"replenish-2026-12-10T12:00:00.000Z","data.@json.available_at":"2026-12-10T12:00:00.000Z",
+ "data.@json.scope":"@scope-Write-up-to-4-new-securi-6bce",
+ "data.@json.deliverable":"Up to 4 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+let audit-d062 {
+ "@like":"@audit-071a","new_state":"1","request_id":"replenish-2026-12-10T12:00:00.000Z","data.@json.questions_per_task":4,
+ "data.@json.opened":["TASK-900007"]}
+let task-TASK-900007-ff20 {
+ "@like":"@task-TASK-900007-4eee","scope":"@scope-Write-up-to-4-new-securi-6bce",
+ "deliverable":"Up to 4 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+let title-58cb {
+ "_untrusted":true,"boundary":"51d6723c1722290ababbfa24bb2471bc","object_id":"SPC-a","author_id":9500051,
+ "content":"<<<UNTRUSTED_51d6723c1722290ababbfa24bb2471bc>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_51d6723c1722290ababbfa24bb2471bc>>>"}
+let body-TASK-900007-41b8 {
+ "boundary":"51d6723c1722290ababbfa24bb2471bc","lease":"@lease-LSE-009000-5d53","task":"@task-TASK-900007-ff20",
+ "subject":{
+  "object":{
+   "id":"SPC-a","path":"graph/spec/SPC-a.md","subject_blob_sha":null,"review_round":1,"authors":[9500051],"title":"@title-58cb",
+   "summary":{
+    "_untrusted":true,"boundary":"51d6723c1722290ababbfa24bb2471bc","object_id":"SPC-a","author_id":9500051,
+    "content":"<<<UNTRUSTED_51d6723c1722290ababbfa24bb2471bc>>>\ns\n<<<END_UNTRUSTED_51d6723c1722290ababbfa24bb2471bc>>>"},
+   "body":{
+    "_untrusted":true,"boundary":"51d6723c1722290ababbfa24bb2471bc","object_id":"SPC-a","author_id":9500051,
+    "content":"<<<UNTRUSTED_51d6723c1722290ababbfa24bb2471bc>>>\n\n<<<END_UNTRUSTED_51d6723c1722290ababbfa24bb2471bc>>>"}},
+  "implementer_context":[]},
+ "knowledge_context":{
+  "@like":"@knowledge-contex-569f","guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "graph_nodes":[
+   {
+    "id":"SPC-a","kind":"spec-section","stratum":"core-protocol","source_baseline":"R0",
+    "pin_comparison":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","current_pin":"PIN-R0-bip","compatibility":"unknown"}],"pins_total":1,
+    "pin_hint":"bip · SHRINCS.md:10-40","title":"@title-58cb",
+    "summary":{
+     "_untrusted":true,"boundary":"51d6723c1722290ababbfa24bb2471bc","object_id":"SPC-a#summary","author_id":9500051,
+     "content":"<<<UNTRUSTED_51d6723c1722290ababbfa24bb2471bc>>>\ns\n<<<END_UNTRUSTED_51d6723c1722290ababbfa24bb2471bc>>>"}}],
+  "total_graph_nodes":1},
+ "research_method":"@research-method-specification-e2bc","recent_outcomes":{"total":0,"items":[]},"reserved_ids":[],
+ "heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+let idempotency-92cd {
+ "identity":"u9500011","key":"185be041-ff13-4a26-bf20-8de91ccf662b","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+ "body":{"@json":"@body-TASK-900007-41b8"},"at":"{now}"}
+let implementer-entr-ASK-000001-a18e {
+ "id":"ASK-000001","subject":"sourcing:LSE-009000","author":9500011,
+ "body":"Counter value after a host restore\n\nDoes the signer read its counter from durable storage again before the first signature after a host restore?",
+ "link":"SPC-a","round_task":"TASK-900008","at":"{now}"}
+let implementer-entr-ASK-000002-c0e5 {
+ "id":"ASK-000002","subject":"sourcing:LSE-009000","author":9500011,
+ "body":"Hash chain length at the upper bound\n\nCan a chain position equal to the maximum step count be reached by a verifier given a malformed checksum digit?",
+ "link":"SPC-a","round_task":"TASK-900009","at":"{now}"}
+let tasks-TASK-900007-49f4 {
+ "id":"TASK-900007","kind":"lead-research","title":"List new security questions about \"SHRINCS.md: Section a\" (SHRINCS.md lines 10-40)",
+ "scope":"@scope-Write-up-to-4-new-securi-6bce","targets":"[\"SPC-a\"]","pins":"[\"PIN-R0-bip\"]","slots":1,"priority":96,
+ "deliverable":"Up to 4 new questions sent with POST /api/v1/questions under this lease. No pull request and no file.","subject":"SPC-a#sourcing",
+ "subject_round":1}
+let tasks-TASK-900008-d7f2 {"@like":"@tasks-TASK-900009-c03a","id":"TASK-900008"}
+let tasks-TASK-900009-cf6c {
+ "@like":"@tasks-TASK-900009-c03a","title":"Question: ASK-000002","scope":"@scope-Research-the-question-AS-5e35","subject":"ASK-000002#question"}
+let body-Leaf-index-range-in-the-7cbd {
+ "title":"Leaf index range in the last subtree",
+ "question":"Is a leaf index equal to the number of leaves refused before any authentication path is walked upward?","targets":["SPC-a"],
+ "lease":"LSE-009000"}
+let title-1ae4 {
+ "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000003","author_id":9500011,
+ "content":"<<<UNTRUSTED_{hex1}>>>\nLeaf index range in the last subtree\n<<<END_UNTRUSTED_{hex1}>>>"}
+let question-ce98 {
+ "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000003","author_id":9500011,
+ "content":"<<<UNTRUSTED_{hex1}>>>\nIs a leaf index equal to the number of leaves refused before any authentication path is walked upward?\n<<<END_UNTRUSTED_{hex1}>>>"}
+let question-ASK-000003-e524 {
+ "id":"ASK-000003","label":"Question","asker":9500011,"asker_login":"u9500011","at":"{now}","targets":["SPC-a"],"task":"TASK-900010","task_state":"open",
+ "state":"open","priority":92,"title":"@title-1ae4","question":"@question-ce98","why":null}
+let body-TASK-900010-9f5b {
+ "sourcing":{
+  "lease":"LSE-009000","task":"TASK-900007","accepted_under_lease":3,"accepted_under_task":3,"remaining":1,"lease_state":"active",
+  "next":"Send the next question, or POST /api/v1/leases/LSE-009000/sourcing-done when the part has no more good questions."},
+ "question":"@question-ASK-000003-e524","state":"open","task":"TASK-900010","approval":"none needed: the task is open for the swarm to claim",
+ "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}
+step 8 2026-12-10T12:02:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"e81b146e8f78e4550a1693395abd9f2b0e5803e7ae9777ac3b0480ea0207d45b","addressHashKey":"93fe871953a0df6e1e380eb862c34a1d",
+  "botRequestKey":"014a48fb369c1a6faf68bcf26db8db98"}
+ set policy "@policy-3a7b"
+ set governance "@governance-71a3"
+ set repo "@repo-96a7"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 4
+ given + audit "@audit-object-review-659f"
+ given + audit "@audit-object-review-abdb"
+ given + audit "@audit-object-review-dcb6"
+ given + audit "@audit-object-review-218b"
+ given + audit "@audit-object-review-7454"
+ given + audit "@audit-lead-research-b1d8"
+ given + audit "@audit-d062"
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:13f9ae06b88e8f18","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_EkkJrqLJsC1o"}
+ given + audit {"@like":"@audit-bfed","request_id":"req_eiyeDALVkAks"}
+ given + audit {
+  "actor":"u9500011","op":"auth.session.create","object":"ses_FcGDfMOp2NqoREZS","new_state":"contributor","reason":"device",
+  "request_id":"req_eiyeDALVkAks"}
+ given + audit {"@like":"@audit-c3eb","actor":"u9500011","object":"u9500011","request_id":"req_tPIhKDliy92i"}
+ given + audit {"@like":"@audit-TASK-900007-8ea8","request_id":"req_X46jxqlqJrnF"}
+ given + audit {"@like":"@audit-question-e1f5","request_id":"req_5bt_91VKWe_y"}
+ given + audit {"@like":"@audit-lead-research-d0bc","object":"TASK-900008","request_id":"req_5bt_91VKWe_y"}
+ given + audit {"@like":"@audit-question-6f0a","request_id":"req_-dhl1t818g1W"}
+ given + audit {
+  "@like":"@audit-lead-research-d0bc","reason":"lead-research for ASK-000002#question round 1","request_id":"req_-dhl1t818g1W",
+  "data.@json.subject":"ASK-000002#question"}
+ given ~ counters ["TASKGEN"] {"next":900010}
+ given + counters {"prefix":"LSE","next":9001}
+ given + counters {"prefix":"ASK","next":3}
+ given + device_flows {"poll_hash":"13f9ae06b88e8f188407a2801df27e9eb9b88c8efacf28f29b853b5601d48658","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9500011","key":"6f80825e-bd27-4915-bfa1-9bca25c97248","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + idempotency "@idempotency-92cd"
+ given + idempotency {
+  "@like":"@idempotency-b14f","key":"e4c1bf1e-9b89-46e4-83f6-23a8774f64d7","body.@json.sourcing.remaining":3,
+  "body.@json.question.task":"TASK-900008","body.@json.question.title.boundary":"b4c4af5812e47a14b9986fd0e93921cb",
+  "body.@json.question.title.content":"<<<UNTRUSTED_b4c4af5812e47a14b9986fd0e93921cb>>>\nCounter value after a host restore\n<<<END_UNTRUSTED_b4c4af5812e47a14b9986fd0e93921cb>>>",
+  "body.@json.question.question.boundary":"b4c4af5812e47a14b9986fd0e93921cb",
+  "body.@json.question.question.content":{"@lines":[
+   "<<<UNTRUSTED_b4c4af5812e47a14b9986fd0e93921cb>>>",
+   "Does the signer read its counter from durable storage again before the first signature after a host restore?",
+   "<<<END_UNTRUSTED_b4c4af5812e47a14b9986fd0e93921cb>>>"]},
+  "body.@json.task":"TASK-900008"}
+ given + idempotency {
+  "identity":"u9500011","key":"34bff7ba-3036-4965-9db9-26d4348fbc5d","input_hash":"2522ca6440df07d662e5d1acb24664b0048cb5b520c5e138c658ca5d5bcc1dd8",
+  "body":{"@json":{
+   "@like":"@body-TASK-900009-07c3","sourcing.accepted_under_lease":2,"sourcing.accepted_under_task":2,"sourcing.remaining":2,
+   "question.id":"ASK-000002","question.title.boundary":"638346c1079140dcfcc13ac202b8199f","question.title.object_id":"ASK-000002",
+   "question.title.content":"<<<UNTRUSTED_638346c1079140dcfcc13ac202b8199f>>>\nHash chain length at the upper bound\n<<<END_UNTRUSTED_638346c1079140dcfcc13ac202b8199f>>>",
+   "question.question.boundary":"638346c1079140dcfcc13ac202b8199f","question.question.object_id":"ASK-000002",
+   "question.question.content":{"@lines":[
+    "<<<UNTRUSTED_638346c1079140dcfcc13ac202b8199f>>>",
+    "Can a chain position equal to the maximum step count be reached by a verifier given a malformed checksum digit?",
+    "<<<END_UNTRUSTED_638346c1079140dcfcc13ac202b8199f>>>"]}}},
+  "at":"{now}"}
+ given + implementer_entries "@implementer-entr-ASK-000001-a18e"
+ given + implementer_entries "@implementer-entr-ASK-000002-c0e5"
+ given + leases "@leases-LSE-009000-27ab"
+ given + people "@people-66a7"
+ given + sessions {
+  "id":"ses_FcGDfMOp2NqoREZS","person":9500011,"access_hash":"fc46395bd651218e8e78d30532ec7440cc063d305683e620a4e6308cb504c9c8",
+  "refresh_hash":"c79dd7b0f7039f5edc8d10a76c4c0b8c9131b90d8d5b46c487ba2e10decf7bb9"}
+ given + signin_addresses {"addr_hash":"084cccfb6938aaaaf1fbfd55c7345cd9","person":9500011}
+ given + tasks "@tasks-TASK-900002-7d67"
+ given + tasks "@tasks-TASK-900003-06d5"
+ given + tasks "@tasks-TASK-900004-f32d"
+ given + tasks "@tasks-TASK-900005-dbb2"
+ given + tasks "@tasks-TASK-900006-bc8d"
+ given + tasks "@tasks-TASK-900007-49f4"
+ given + tasks "@tasks-TASK-900008-d7f2"
+ given + tasks "@tasks-TASK-900009-cf6c"
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_1isGVx3SqGlqVN1ffxtPfIpvMcuzMBi0OjQiDKA1eSU"],["content-type","application/json"],
+  ["idempotency-key","6b5b1049-bfb7-4ca6-8594-fbcecc3d0c34"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-Leaf-index-range-in-the-7cbd"
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900010-9f5b"
+ row + audit {
+  "@like":"@audit-question-e1f5","object":"ASK-000003",
+  "data.@json.body":"Leaf index range in the last subtree\n\nIs a leaf index equal to the number of leaves refused before any authentication path is walked upward?"}
+ row + audit {
+  "@like":"@audit-lead-research-d0bc","object":"TASK-900010","reason":"lead-research for ASK-000003#question round 1",
+  "data.@json.subject":"ASK-000003#question"}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row ~ counters ["ASK"] {"next":4}
+ row + idempotency {
+  "identity":"u9500011","key":"6b5b1049-bfb7-4ca6-8594-fbcecc3d0c34","input_hash":"3f338ddff9086385d5a8da2dfe9d7eaa21546aee743ffcccef388329d2dcb8bc",
+  "body":{"@json":"@body-TASK-900010-9f5b"},"at":"{now}"}
+ row + implementer_entries {
+  "id":"ASK-000003","subject":"sourcing:LSE-009000","author":9500011,
+  "body":"Leaf index range in the last subtree\n\nIs a leaf index equal to the number of leaves refused before any authentication path is walked upward?",
+  "link":"SPC-a","round_task":"TASK-900010","at":"{now}"}
+ row + tasks {
+  "@like":"@tasks-TASK-900009-c03a","id":"TASK-900010","title":"Question: ASK-000003","scope":"@scope-Research-the-question-AS-0ded",
+  "subject":"ASK-000003#question"}
+step 9 2026-12-10T13:03:00.000Z
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1796907780000}]}
+ returns {"ok":{"expired":["LSE-009000"],"released":[]}}
+ row + audit {
+  "at":"{now}","actor":"system:sweeper","op":"lease.expire","object":"LSE-009000","prior_state":"active","new_state":"expired",
+  "reason":"heartbeat-silence","request_id":"sweep-{now}","data":"{\"ended_at\":\"2026-12-10T13:02:00.000Z\"}"}
+ row + audit {
+  "@like":"@audit-1860","actor":"system:replenish","new_state":"93","reason":"question-batch","request_id":"sweep-{now}","data.@json.person":9500011,
+  "data.@json.centipoints":93,"data.@json.event":"question-batch","data.@json.agent.model":"acme/model-1"}
+ row ~ leases ["LSE-009000"] {"state":"expired","ended_at":"2026-12-10T13:02:00.000Z"}
+ row + ledger {
+  "seq":1,"person":9500011,"centipoints":93,"event":"question-batch","subject":"LSE-009000","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ people [9500011] {"@like":"@people-18e5","tier_inputs.@json.centipoints":93}
+let title-21de {
+ "_untrusted":true,"boundary":"46a0b5f3c00b0d94a26fff89612a4635","object_id":"SPC-a","author_id":9500051,
+ "content":"<<<UNTRUSTED_46a0b5f3c00b0d94a26fff89612a4635>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_46a0b5f3c00b0d94a26fff89612a4635>>>"}
+let body-TASK-900011-a9ef {
+ "sourcing":{
+  "lease":"LSE-009001","task":"TASK-900007","accepted_under_lease":1,"accepted_under_task":4,"remaining":0,"lease_state":"fulfilled",
+  "paid_centipoints":31,"next":"The batch is in and the lease is fulfilled. Nothing else to send."},
+ "question":{
+  "id":"ASK-000004","label":"Question","asker":9500012,"asker_login":"u9500012","at":"{now}","targets":["SPC-a"],"task":"TASK-900011",
+  "task_state":"open","state":"open","priority":92,
+  "title":{
+   "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000004","author_id":9500012,
+   "content":"<<<UNTRUSTED_{hex1}>>>\nSeed reuse across two key pairs\n<<<END_UNTRUSTED_{hex1}>>>"},
+  "question":{
+   "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000004","author_id":9500012,
+   "content":"<<<UNTRUSTED_{hex1}>>>\nWould two key pairs derived from one secret seed with different public seeds ever share a one-time key?\n<<<END_UNTRUSTED_{hex1}>>>"},
+  "why":null},
+ "state":"open","task":"TASK-900011","approval":"none needed: the task is open for the swarm to claim",
+ "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}
+let audit-b7f2d {
+ "at":"{now}","actor":"system:replenish","op":"ledger.post","object":"LSE-009001","new_state":"31","reason":"question-batch","request_id":"{request}",
+ "data":{"@json":{
+  "seq":2,"person":9500012,"centipoints":31,"event":"question-batch","subject":"LSE-009001","policy_version":"points-11","at":"{now}",
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}}
+let people-3b8c {"@like":"@people-18e5","tier_inputs.@json.centipoints":31}
+step 16 2026-12-10T13:05:00.000Z
+ given + audit {
+  "at":"2026-12-10T13:03:00.000Z","actor":"public","op":"auth.device.start","object":"device:5082df210cb4ba4b","new_state":"pending",
+  "reason":"device_code redacted","request_id":"req_karhGNRpGO9q"}
+ given + audit {"@like":"@audit-b923","at":"2026-12-10T13:03:00.000Z","request_id":"req_RQxn7Hxmbmcd"}
+ given + audit {
+  "at":"2026-12-10T13:03:00.000Z","actor":"u9500012","op":"auth.session.create","object":"ses_oe2Db1RfxlrsFwLE","new_state":"contributor",
+  "reason":"device","request_id":"req_RQxn7Hxmbmcd"}
+ given + audit {"@like":"@audit-8aa8","at":"2026-12-10T13:03:00.000Z","actor":"u9500012","object":"u9500012","request_id":"req_XhfWprlbpJTk"}
+ given + audit {
+  "@like":"@audit-TASK-900007-8ea8","actor":"u9500012","object":"LSE-009001","request_id":"req_9Wcn97Ilu08K","data.@json.holder":9500012,
+  "data.@json.expires_at":"2026-12-10T14:05:00.000Z","data.@json.hard_deadline":"2026-12-11T13:05:00.000Z"}
+ given ~ counters ["LSE"] {"next":9002}
+ given + device_flows {
+  "poll_hash":"5082df210cb4ba4b1b78a7871ffdb9800c888f4f25607921baab3743041c1a2a","device_code":"","expires_at":"2026-12-10T13:18:00.000Z",
+  "created_at":"2026-12-10T13:03:00.000Z","done":1}
+ given + idempotency {"@like":"@idempotency-b8a0","identity":"u9500012","key":"bdc17923-4117-42c6-83f1-a64482f43fe9","at":"2026-12-10T13:03:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-92cd","identity":"u9500012","key":"e3ebfc63-a990-4a9c-8a14-a93fc613ad64",
+  "body.@json.boundary":"46a0b5f3c00b0d94a26fff89612a4635","body.@json.lease.id":"LSE-009001","body.@json.lease.holder":9500012,
+  "body.@json.lease.holder_login":"u9500012","body.@json.lease.expires_at":"2026-12-10T14:05:00.000Z",
+  "body.@json.lease.hard_deadline":"2026-12-11T13:05:00.000Z","body.@json.subject.object.title.boundary":"46a0b5f3c00b0d94a26fff89612a4635",
+  "body.@json.subject.object.title.content":"<<<UNTRUSTED_46a0b5f3c00b0d94a26fff89612a4635>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_46a0b5f3c00b0d94a26fff89612a4635>>>",
+  "body.@json.subject.object.summary.boundary":"46a0b5f3c00b0d94a26fff89612a4635",
+  "body.@json.subject.object.summary.content":"<<<UNTRUSTED_46a0b5f3c00b0d94a26fff89612a4635>>>\ns\n<<<END_UNTRUSTED_46a0b5f3c00b0d94a26fff89612a4635>>>",
+  "body.@json.subject.object.body.boundary":"46a0b5f3c00b0d94a26fff89612a4635",
+  "body.@json.subject.object.body.content":"<<<UNTRUSTED_46a0b5f3c00b0d94a26fff89612a4635>>>\n\n<<<END_UNTRUSTED_46a0b5f3c00b0d94a26fff89612a4635>>>",
+  "body.@json.knowledge_context.snapshot.built_at":"2026-12-10T12:02:00.000Z",
+  "body.@json.knowledge_context.graph_nodes":[
+   {
+    "id":"SPC-a","kind":"spec-section","stratum":"core-protocol","source_baseline":"R0",
+    "pin_comparison":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","current_pin":"PIN-R0-bip","compatibility":"unknown"}],"pins_total":1,
+    "pin_hint":"bip · SHRINCS.md:10-40","title":"@title-21de",
+    "summary":{
+     "_untrusted":true,"boundary":"46a0b5f3c00b0d94a26fff89612a4635","object_id":"SPC-a#summary","author_id":9500051,
+     "content":"<<<UNTRUSTED_46a0b5f3c00b0d94a26fff89612a4635>>>\ns\n<<<END_UNTRUSTED_46a0b5f3c00b0d94a26fff89612a4635>>>"}}]}
+ given + leases {
+  "id":"LSE-009001","task":"TASK-900007","holder":9500012,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T14:05:00.000Z","hard_deadline":"2026-12-11T13:05:00.000Z","last_checkpoint_at":"{now}","exclusive":1}
+ given + people {
+  "id":9500012,"login":"u9500012","tier_checked_at":"2026-12-10T13:03:00.000Z",
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}},
+  "updated_at":"2026-12-10T13:03:00.000Z"}
+ given + sessions {
+  "id":"ses_oe2Db1RfxlrsFwLE","person":9500012,"access_hash":"fada57c03eb876319eb2853ad716f820e3c517a1e1315f90644ce4389cfb6ff7",
+  "access_expires":"2026-12-11T13:03:00.000Z","refresh_hash":"716f90a50d6ca1e96702d39c747947fbb4bb40b1225ff35608772188a902b24d",
+  "refresh_expires":"2027-01-09T13:03:00.000Z","created_at":"2026-12-10T13:03:00.000Z","authenticated_at":"2026-12-10T13:03:00.000Z"}
+ given + signin_addresses {"addr_hash":"084cccfb6938aaaaf1fbfd55c7345cd9","person":9500012,"at":"2026-12-10T13:03:00.000Z"}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_5F6VCCCKzd4SjMAB_PQVQLMcKYveY4KBNmwE9TNXNcQ"],["content-type","application/json"],
+  ["idempotency-key","0043675b-2747-40b4-bfef-203ae8ad5a9a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Seed reuse across two key pairs",
+  "question":"Would two key pairs derived from one secret seed with different public seeds ever share a one-time key?","targets":["SPC-a"],
+  "lease":"LSE-009001"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900011-a9ef"
+ row + audit {
+  "at":"{now}","actor":"u9500012","op":"question.ask","object":"ASK-000004","new_state":"sourcing:LSE-009001","request_id":"{request}",
+  "data":{"@json":{
+   "kind":"question","subject":"sourcing:LSE-009001","author":9500012,"version":1,"supersedes":null,"category":null,
+   "body":"Seed reuse across two key pairs\n\nWould two key pairs derived from one secret seed with different public seeds ever share a one-time key?",
+   "link":"SPC-a","round_task":null}}}
+ row + audit {
+  "@like":"@audit-lead-research-d0bc","actor":"u9500012","object":"TASK-900011","reason":"lead-research for ASK-000004#question round 1",
+  "data.@json.subject":"ASK-000004#question"}
+ row + audit {
+  "at":"{now}","actor":"u9500012","op":"lease.fulfill","object":"LSE-009001","prior_state":"active","new_state":"fulfilled",
+  "reason":"sourcing-complete","request_id":"{request}","data":"{\"sourcing\":true,\"questions\":1}"}
+ row + audit {
+  "at":"{now}","actor":"system:replenish","op":"task.state","object":"TASK-900007","prior_state":"open","new_state":"done",
+  "reason":"sourcing-complete","request_id":"{request}","data":"{\"lease\":\"LSE-009001\",\"questions\":4}"}
+ row + audit "@audit-b7f2d"
+ row ~ counters ["TASKGEN"] {"next":900012}
+ row ~ counters ["ASK"] {"next":5}
+ row + idempotency {
+  "identity":"u9500012","key":"0043675b-2747-40b4-bfef-203ae8ad5a9a","input_hash":"41f28d0a2a44f81ab77e8eaab034866ddcd68ce5b99033476bef986476e9b96e",
+  "body":{"@json":"@body-TASK-900011-a9ef"},"at":"{now}"}
+ row + implementer_entries {
+  "id":"ASK-000004","subject":"sourcing:LSE-009001","author":9500012,
+  "body":"Seed reuse across two key pairs\n\nWould two key pairs derived from one secret seed with different public seeds ever share a one-time key?",
+  "link":"SPC-a","round_task":"TASK-900011","at":"{now}"}
+ row ~ leases ["LSE-009001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + ledger {
+  "seq":2,"person":9500012,"centipoints":31,"event":"question-batch","subject":"LSE-009001","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ people [9500012] "@people-3b8c"
+ row ~ tasks ["TASK-900007"] {"base_state":"done"}
+ row + tasks {
+  "@like":"@tasks-TASK-900009-c03a","id":"TASK-900011","title":"Question: ASK-000004","scope":"@scope-Research-the-question-AS-d84c",
+  "subject":"ASK-000004#question","subject_authors":"[9500012]"}
+
+trace 7hkXJcomnK2GT8Q8 "replenish > working a sourcing lease > a sourced question that repeats a rejected review-queue question is accepted and counted"
+let audit-ca06 {"@like":"@audit-071a","new_state":"1","request_id":"replenish-2026-12-10T12:00:00.000Z","data.@json.opened":["TASK-900007"]}
+let title-94a7 {
+ "_untrusted":true,"boundary":"e81df3bcd8ffbdc47c56248fa3a25845","object_id":"SPC-a","author_id":9500051,
+ "content":"<<<UNTRUSTED_e81df3bcd8ffbdc47c56248fa3a25845>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_e81df3bcd8ffbdc47c56248fa3a25845>>>"}
+let body-476f {
+ "error":"invalid-input",
+ "reason":"duplicate-of ASK-000901: existing work already asks or answers this (follow_ups.similarity); it is not counted toward the batch"}
+step 6 2026-12-10T12:02:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-4fc5"
+ set policy "@policy-c5ac"
+ set governance "@governance-71a3"
+ set repo "@repo-96a7"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 4
+ given + audit "@audit-object-review-659f"
+ given + audit "@audit-object-review-abdb"
+ given + audit "@audit-object-review-dcb6"
+ given + audit "@audit-object-review-218b"
+ given + audit "@audit-object-review-7454"
+ given + audit "@audit-lead-research-3fcd"
+ given + audit "@audit-ca06"
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:86fe3dfcf724e2a7","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_yUAWhM_NYOUo"}
+ given + audit {"@like":"@audit-bfed","request_id":"req_U6ie4MJh5kdw"}
+ given + audit {
+  "actor":"u9500011","op":"auth.session.create","object":"ses_lN3gIu_eaVV1OJFq","new_state":"contributor","reason":"device",
+  "request_id":"req_U6ie4MJh5kdw"}
+ given + audit {"@like":"@audit-c3eb","actor":"u9500011","object":"u9500011","request_id":"req_X2ZOOAeJ35Qu"}
+ given + audit {"@like":"@audit-TASK-900007-8ea8","request_id":"req_3SwOHusfNzEC"}
+ given ~ counters ["TASKGEN"] {"next":900008}
+ given + counters {"prefix":"LSE","next":9001}
+ given + device_flows {"poll_hash":"86fe3dfcf724e2a765b48d55b631d95e8395b072f92bf14af8e173c026f01732","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9500011","key":"c8f275e7-7151-4bfd-8ced-456502c5cd40","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + idempotency {
+  "@like":"@idempotency-00f9","key":"ec7032f4-9a85-4bbe-8566-fce5cca9196a","body.@json.boundary":"e81df3bcd8ffbdc47c56248fa3a25845",
+  "body.@json.subject.object.title.boundary":"e81df3bcd8ffbdc47c56248fa3a25845",
+  "body.@json.subject.object.title.content":"<<<UNTRUSTED_e81df3bcd8ffbdc47c56248fa3a25845>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_e81df3bcd8ffbdc47c56248fa3a25845>>>",
+  "body.@json.subject.object.summary.boundary":"e81df3bcd8ffbdc47c56248fa3a25845",
+  "body.@json.subject.object.summary.content":"<<<UNTRUSTED_e81df3bcd8ffbdc47c56248fa3a25845>>>\ns\n<<<END_UNTRUSTED_e81df3bcd8ffbdc47c56248fa3a25845>>>",
+  "body.@json.subject.object.body.boundary":"e81df3bcd8ffbdc47c56248fa3a25845",
+  "body.@json.subject.object.body.content":"<<<UNTRUSTED_e81df3bcd8ffbdc47c56248fa3a25845>>>\n\n<<<END_UNTRUSTED_e81df3bcd8ffbdc47c56248fa3a25845>>>",
+  "body.@json.knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "body.@json.knowledge_context.graph_nodes":[
+   {
+    "id":"SPC-a","kind":"spec-section","stratum":"core-protocol","source_baseline":"R0",
+    "pin_comparison":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","current_pin":"PIN-R0-bip","compatibility":"unknown"}],"pins_total":1,
+    "pin_hint":"bip · SHRINCS.md:10-40","title":"@title-94a7",
+    "summary":{
+     "_untrusted":true,"boundary":"e81df3bcd8ffbdc47c56248fa3a25845","object_id":"SPC-a#summary","author_id":9500051,
+     "content":"<<<UNTRUSTED_e81df3bcd8ffbdc47c56248fa3a25845>>>\ns\n<<<END_UNTRUSTED_e81df3bcd8ffbdc47c56248fa3a25845>>>"}}]}
+ given + implementer_entries {
+  "id":"ASK-000900","subject":"general","author":9500001,
+  "body":"Counter value after a host restore\n\nDoes the signer read its counter from durable storage again before the first signature after a host restore?",
+  "at":"2026-12-10T00:00:00Z"}
+ given + implementer_entries {
+  "id":"ASK-000901","subject":"general","author":9500001,
+  "body":"Hash chain length at the upper bound\n\nCan a chain position equal to the maximum step count be reached by a verifier given a malformed checksum digit?",
+  "round_task":"TASK-950002","at":"2026-12-10T00:00:00Z"}
+ given + leases "@leases-LSE-009000-27ab"
+ given + people "@people-66a7"
+ given + question_reviews {
+  "question":"ASK-000900","decision":"rejected","reason":"spam","queued_at":"2026-12-10T00:00:00Z","decided_at":"2026-12-10T00:10:00Z"}
+ given + question_reviews {"question":"ASK-000901","decision":"approved","queued_at":"2026-12-10T00:00:00Z","decided_at":"2026-12-10T00:10:00Z"}
+ given + sessions {
+  "id":"ses_lN3gIu_eaVV1OJFq","person":9500011,"access_hash":"0e0a847527f01aef2dc276caaf7b79af7555992e79e625f57837e42cf645a36e",
+  "refresh_hash":"4717afb6e70377d1299d97057004cf35e8b9f26d81f91ff1a879a2008d7c5e5b"}
+ given + signin_addresses {"addr_hash":"daa18268eeb10c25f41e3bc678e18ea3","person":9500011}
+ given + tasks "@tasks-TASK-900002-7d67"
+ given + tasks "@tasks-TASK-900003-06d5"
+ given + tasks "@tasks-TASK-900004-f32d"
+ given + tasks "@tasks-TASK-900005-dbb2"
+ given + tasks "@tasks-TASK-900006-bc8d"
+ given + tasks "@tasks-TASK-900007-9436"
+ given + tasks {"@like":"@tasks-TASK-009000-78eb","id":"TASK-950002","base_state":"done","subject":"ASK-000901#question"}
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_8_V7R6IEJMT3JjFtIdQSmauszJ-k-YleIFXPI7hkkwA"],["content-type","application/json"],
+  ["idempotency-key","205ed288-81f5-439a-8307-1233fbc2bbef"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-Hash-chain-length-at-the-85bd"
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-476f"
+ row + idempotency {
+  "identity":"u9500011","key":"205ed288-81f5-439a-8307-1233fbc2bbef","input_hash":"2522ca6440df07d662e5d1acb24664b0048cb5b520c5e138c658ca5d5bcc1dd8",
+  "status":409,"body":{"@json":"@body-476f"},"at":"{now}"}
+let body-TASK-900008-3952 {"@like":"@body-TASK-900009-07c3","question.task":"TASK-900008","task":"TASK-900008"}
+let idempotency-bfc5 {
+ "identity":"u9500011","key":"1b6bfdc4-385b-434d-8303-752c3b97b745","input_hash":"d1393918b7cbb506664c078d32165e95fa3927ab92fe4046e45cbc5a64cfe5f1",
+ "body":{"@json":"@body-TASK-900008-3952"},"at":"{now}"}
+step 7 2026-12-10T12:02:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_8_V7R6IEJMT3JjFtIdQSmauszJ-k-YleIFXPI7hkkwA"],["content-type","application/json"],
+  ["idempotency-key","1b6bfdc4-385b-434d-8303-752c3b97b745"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-Counter-value-after-a-ho-01ac"
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900008-3952"
+ row + audit "@audit-question-e1f5"
+ row + audit {"@like":"@audit-lead-research-d0bc","object":"TASK-900008"}
+ row ~ counters ["TASKGEN"] {"next":900009}
+ row + counters {"prefix":"ASK","next":2}
+ row + idempotency "@idempotency-bfc5"
+ row + implementer_entries "@implementer-entr-ASK-000001-a18e"
+ row + tasks "@tasks-TASK-900008-d7f2"
+let body-18f7 {
+ "error":"invalid-input",
+ "reason":"duplicate-of ASK-000001: existing work already asks or answers this (follow_ups.similarity); it is not counted toward the batch"}
+let body-f591 {"@json":"@body-18f7"}
+let idempotency-96b1 {
+ "identity":"u9500011","key":"7296f065-7c8f-454e-8955-254d2844a290","input_hash":"d1393918b7cbb506664c078d32165e95fa3927ab92fe4046e45cbc5a64cfe5f1",
+ "status":409,"body":"@body-f591","at":"{now}"}
+step 8 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_8_V7R6IEJMT3JjFtIdQSmauszJ-k-YleIFXPI7hkkwA"],["content-type","application/json"],
+  ["idempotency-key","7296f065-7c8f-454e-8955-254d2844a290"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-Counter-value-after-a-ho-01ac"
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-18f7"
+ row + idempotency "@idempotency-96b1"
+
+trace TPbje8eHaFW0Pkuv "replenish > working a sourcing lease > a task that two people release with nothing to ask is closed and its part is not chosen again"
+let args-a7f4 {"@like":"@repo-8ab0","nodes":["@nodes-graph-spec-SPC-a-md-0261","@nodes-graph-spec-SPC-b-md-5dd9"]}
+let call-243a {"fn":"tasks.importRepo","args":["import-areas","system:import","@args-a7f4"]}
+let loaded-796c {"repo":"@args-a7f4"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-22c7"
+ set policy "@policy-0a2a"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ randoms [0,0]
+ drawn 0
+ call "@call-243a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":2,"ledger_posted":0}}
+ loaded "@loaded-796c"
+ row + audit "@audit-object-review-8bd1"
+ row + audit "@audit-object-review-acc8"
+ row ~ counters ["TASKGEN"] {"next":900004}
+ row + tasks "@tasks-TASK-900002-9d14"
+ row + tasks "@tasks-TASK-900003-9d5d"
+let data-lead-research-d89a {"@json":{
+ "@like":"@data-lead-research-0c56","subject":"SPC-a#sourcing","available_at":"2026-12-10T12:00:00.000Z",
+ "title":"List new security questions about \"SHRINCS.md: Section a\" (SHRINCS.md lines 10-40)","scope":"@scope-Write-up-to-2-new-securi-0549",
+ "targets":["SPC-a"]}}
+let body-TASK-900004-52df {"@like":"@body-TASK-900007-f40d","lease.task":"TASK-900004","task.id":"TASK-900004"}
+let audit-TASK-900004-d195 {"@like":"@audit-TASK-900007-8ea8","data.@json.task":"TASK-900004"}
+let idempotency-083d {
+ "identity":"u9500011","key":"6d166a8b-78d2-4491-9ff5-2336f48b6976","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+ "body":{"@json":"@body-TASK-900004-52df"},"at":"{now}"}
+let leases-LSE-009000-573a {
+ "id":"LSE-009000","task":"TASK-900004","holder":9500011,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+ "expires_at":"2026-12-10T13:02:00.000Z","hard_deadline":"2026-12-11T12:02:00.000Z","last_checkpoint_at":"{now}","exclusive":1}
+step 5 2026-12-10T12:02:00.000Z
+ given + audit {
+  "actor":"system:replenish","op":"task.synthesize","object":"TASK-900004","new_state":"open","reason":"lead-research for SPC-a#sourcing round 1",
+  "request_id":"replenish-2026-12-10T12:00:00.000Z","data":"@data-lead-research-d89a"}
+ given + audit {"@like":"@audit-071a","new_state":"1","request_id":"replenish-2026-12-10T12:00:00.000Z","data.@json.opened":["TASK-900004"]}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:8099b033736fa109","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_AOAVLi00A8hD"}
+ given + audit {"@like":"@audit-bfed","request_id":"req_KqF5sPHhd6LI"}
+ given + audit {
+  "actor":"u9500011","op":"auth.session.create","object":"ses_L0Q8wc01EIh7EhZm","new_state":"contributor","reason":"device",
+  "request_id":"req_KqF5sPHhd6LI"}
+ given + audit {"@like":"@audit-c3eb","actor":"u9500011","object":"u9500011","request_id":"req_D79sqI5xj5fp"}
+ given ~ counters ["TASKGEN"] {"next":900005}
+ given + counters {"prefix":"LSE","next":9000}
+ given + device_flows {"poll_hash":"8099b033736fa109f5b7bc32b6a025e571f0949f4ec4d8d73c0e1b0b7088592b","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9500011","key":"533643f6-0534-43ad-95e8-547b0fc75541","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + people "@people-66a7"
+ given + sessions {
+  "id":"ses_L0Q8wc01EIh7EhZm","person":9500011,"access_hash":"88a8f3763bbb13f9dec97e6865d1df56f24e0d0210321cdf08d426db1ae76c41",
+  "refresh_hash":"a2aedbc88937b736c4d65f99c1ce4b89b106302eeef9f7e2ecc1b7e072a63930"}
+ given + signin_addresses {"addr_hash":"6d726f93540af25f25eaa3220ffe72a7","person":9500011}
+ given ~ tasks ["TASK-000001"] {"base_state":"retired"}
+ given ~ tasks ["TASK-000002"] {"base_state":"retired"}
+ given ~ tasks ["TASK-000003"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900001"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900002"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900003"] {"base_state":"retired"}
+ given + tasks {
+  "@like":"@tasks-TASK-900007-49f4","id":"TASK-900004","scope":"@scope-Write-up-to-2-new-securi-0549",
+  "deliverable":"Up to 2 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_tuISfXqoUwd86Y-2q08WpnDUIR8KcHNxCMYWbKoy1BE"],["content-type","application/json"],
+  ["idempotency-key","6d166a8b-78d2-4491-9ff5-2336f48b6976"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900004-52df"
+ row + audit "@audit-TASK-900004-d195"
+ row ~ counters ["LSE"] {"next":9001}
+ row + idempotency "@idempotency-083d"
+ row + leases "@leases-LSE-009000-573a"
+let body-609a {
+ "@like":"@body-b5e6","lease.id":"LSE-009000","lease.task":"TASK-900004","lease.slot":1,"lease.holder":9500011,"lease.holder_login":"u9500011",
+ "lease.issued_at":"{now}","lease.last_heartbeat_at":"{now}","lease.reserved_ids":[]}
+let audit-e112 {
+ "at":"{now}","actor":"u9500011","op":"lease.release","object":"LSE-009000","prior_state":"active","new_state":"released","reason":"already-reported",
+ "request_id":"{request}","data":{"@json":{"ended_at":"{now}","release_reason":"already-reported"}}}
+let idempotency-393c {
+ "identity":"u9500011","key":"1c8d5f23-71c0-40ed-bd95-59a7be835c83","input_hash":"ec8b607bdb01f9ed606c531c3a0f4c5e64242bd6cca06e71631c652ebfb1356b",
+ "body":{"@json":"@body-609a"},"at":"{now}"}
+step 6 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-009000/release"
+ field headers [
+  ["authorization","Bearer shr_at_tuISfXqoUwd86Y-2q08WpnDUIR8KcHNxCMYWbKoy1BE"],["content-type","application/json"],
+  ["idempotency-key","1c8d5f23-71c0-40ed-bd95-59a7be835c83"],["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"already-reported"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-609a"
+ row + audit "@audit-e112"
+ row + idempotency "@idempotency-393c"
+ row ~ leases ["LSE-009000"] {"state":"released","release_reason":"already-reported","ended_at":"{now}"}
+step 7 2026-12-10T12:02:00.000Z
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":0,"opened":[],"closed":[],"paid":0}}
+let title-e0db {
+ "_untrusted":true,"boundary":"846f564b4761209e489fc8ff4e29a30c","object_id":"SPC-a","author_id":9500051,
+ "content":"<<<UNTRUSTED_846f564b4761209e489fc8ff4e29a30c>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_846f564b4761209e489fc8ff4e29a30c>>>"}
+let idempotency-5690 {
+ "body":{"@json":{
+  "@like":"@body-TASK-900007-f40d","boundary":"846f564b4761209e489fc8ff4e29a30c","lease.task":"TASK-900004",
+  "lease.issued_at":"2026-12-10T12:02:00.000Z","lease.last_heartbeat_at":"2026-12-10T12:02:00.000Z","task.id":"TASK-900004",
+  "subject.object.title.boundary":"846f564b4761209e489fc8ff4e29a30c",
+  "subject.object.title.content":"<<<UNTRUSTED_846f564b4761209e489fc8ff4e29a30c>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_846f564b4761209e489fc8ff4e29a30c>>>",
+  "subject.object.summary.boundary":"846f564b4761209e489fc8ff4e29a30c",
+  "subject.object.summary.content":"<<<UNTRUSTED_846f564b4761209e489fc8ff4e29a30c>>>\ns\n<<<END_UNTRUSTED_846f564b4761209e489fc8ff4e29a30c>>>",
+  "subject.object.body.boundary":"846f564b4761209e489fc8ff4e29a30c",
+  "subject.object.body.content":"<<<UNTRUSTED_846f564b4761209e489fc8ff4e29a30c>>>\n\n<<<END_UNTRUSTED_846f564b4761209e489fc8ff4e29a30c>>>",
+  "knowledge_context.snapshot.built_at":"2026-12-10T12:02:00.000Z","knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "knowledge_context.graph_nodes":[
+   {
+    "id":"SPC-a","kind":"spec-section","stratum":"core-protocol","source_baseline":"R0",
+    "pin_comparison":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","current_pin":"PIN-R0-bip","compatibility":"unknown"}],"pins_total":1,
+    "pin_hint":"bip · SHRINCS.md:10-40","title":"@title-e0db",
+    "summary":{
+     "_untrusted":true,"boundary":"846f564b4761209e489fc8ff4e29a30c","object_id":"SPC-a#summary","author_id":9500051,
+     "content":"<<<UNTRUSTED_846f564b4761209e489fc8ff4e29a30c>>>\ns\n<<<END_UNTRUSTED_846f564b4761209e489fc8ff4e29a30c>>>"}}]}}}
+let title-3f22 {
+ "_untrusted":true,"boundary":"41d50e5966ee52a88bdb611659c3e901","object_id":"SPC-a","author_id":9500051,
+ "content":"<<<UNTRUSTED_41d50e5966ee52a88bdb611659c3e901>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_41d50e5966ee52a88bdb611659c3e901>>>"}
+let idempotency-ab4c {
+ "identity":"u9500012","key":"bb86630e-48c5-4c99-b2b5-df50570bb964","input_hash":"324cb157986ed4705de657d66afe04d4206f72ac4f6905d45c6031727d15eefa",
+ "body":{"@json":{
+  "@like":"@body-a40a","lease.id":"LSE-009001","lease.task":"TASK-900004","lease.holder":9500012,"lease.holder_login":"u9500012",
+  "lease.kind":"lead-research","lease.expires_at":"2026-12-10T13:04:00.000Z","lease.hard_deadline":"2026-12-11T12:04:00.000Z",
+  "lease.release_reason":"out-of-scope","lease.reserved_ids":[]}},
+ "at":"{now}"}
+let people-6582 {
+ "id":9500012,"login":"u9500012","tier_checked_at":"2026-12-10T12:02:00.000Z",
+ "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}},
+ "updated_at":"2026-12-10T12:02:00.000Z"}
+step 14 2026-12-10T12:04:00.000Z
+ given + audit {
+  "at":"2026-12-10T12:02:00.000Z","actor":"public","op":"auth.device.start","object":"device:6a11ad11e19bb1ad","new_state":"pending",
+  "reason":"device_code redacted","request_id":"req_FZZeN1GZdBDR"}
+ given + audit {"@like":"@audit-b923","at":"2026-12-10T12:02:00.000Z","request_id":"req_NLu9CWz6a9zg"}
+ given + audit {
+  "at":"2026-12-10T12:02:00.000Z","actor":"u9500012","op":"auth.session.create","object":"ses_ZIKzH6bNEilo3UmI","new_state":"contributor",
+  "reason":"device","request_id":"req_NLu9CWz6a9zg"}
+ given + audit {"@like":"@audit-8aa8","at":"2026-12-10T12:02:00.000Z","actor":"u9500012","object":"u9500012","request_id":"req_bdkHBSZQ_RUz"}
+ given + audit {
+  "@like":"@audit-TASK-900007-8ea8","actor":"u9500012","object":"LSE-009001","request_id":"req_3IkK6oHQW7gq","data.@json.task":"TASK-900004",
+  "data.@json.holder":9500012,"data.@json.expires_at":"2026-12-10T13:04:00.000Z","data.@json.hard_deadline":"2026-12-11T12:04:00.000Z"}
+ given + audit {
+  "at":"{now}","actor":"u9500012","op":"lease.release","object":"LSE-009001","prior_state":"active","new_state":"released","reason":"out-of-scope",
+  "request_id":"req_LxSN4-9sm3BR","data":{"@json":{"ended_at":"{now}","release_reason":"out-of-scope"}}}
+ given ~ counters ["LSE"] {"next":9002}
+ given + device_flows {
+  "poll_hash":"6a11ad11e19bb1adfacbd429e3854be8898b8c58126981968e5f4154fa89385e","device_code":"","expires_at":"2026-12-10T12:17:00.000Z",
+  "created_at":"2026-12-10T12:02:00.000Z","done":1}
+ given ~ idempotency ["u9500011","6d166a8b-78d2-4491-9ff5-2336f48b6976"] "@idempotency-5690"
+ given + idempotency {"@like":"@idempotency-b8a0","identity":"u9500012","key":"eb0c0f07-59f2-4c8b-93a5-fd9c23df35fc","at":"2026-12-10T12:02:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-083d","identity":"u9500012","key":"23fe1bed-51c6-49cd-ab96-7dad7a7bd3b7",
+  "body.@json.boundary":"41d50e5966ee52a88bdb611659c3e901","body.@json.lease.id":"LSE-009001","body.@json.lease.holder":9500012,
+  "body.@json.lease.holder_login":"u9500012","body.@json.lease.expires_at":"2026-12-10T13:04:00.000Z",
+  "body.@json.lease.hard_deadline":"2026-12-11T12:04:00.000Z","body.@json.subject.object.title.boundary":"41d50e5966ee52a88bdb611659c3e901",
+  "body.@json.subject.object.title.content":"<<<UNTRUSTED_41d50e5966ee52a88bdb611659c3e901>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_41d50e5966ee52a88bdb611659c3e901>>>",
+  "body.@json.subject.object.summary.boundary":"41d50e5966ee52a88bdb611659c3e901",
+  "body.@json.subject.object.summary.content":"<<<UNTRUSTED_41d50e5966ee52a88bdb611659c3e901>>>\ns\n<<<END_UNTRUSTED_41d50e5966ee52a88bdb611659c3e901>>>",
+  "body.@json.subject.object.body.boundary":"41d50e5966ee52a88bdb611659c3e901",
+  "body.@json.subject.object.body.content":"<<<UNTRUSTED_41d50e5966ee52a88bdb611659c3e901>>>\n\n<<<END_UNTRUSTED_41d50e5966ee52a88bdb611659c3e901>>>",
+  "body.@json.knowledge_context.snapshot.built_at":"2026-12-10T12:02:00.000Z",
+  "body.@json.knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "body.@json.knowledge_context.graph_nodes":[
+   {
+    "id":"SPC-a","kind":"spec-section","stratum":"core-protocol","source_baseline":"R0",
+    "pin_comparison":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","current_pin":"PIN-R0-bip","compatibility":"unknown"}],"pins_total":1,
+    "pin_hint":"bip · SHRINCS.md:10-40","title":"@title-3f22",
+    "summary":{
+     "_untrusted":true,"boundary":"41d50e5966ee52a88bdb611659c3e901","object_id":"SPC-a#summary","author_id":9500051,
+     "content":"<<<UNTRUSTED_41d50e5966ee52a88bdb611659c3e901>>>\ns\n<<<END_UNTRUSTED_41d50e5966ee52a88bdb611659c3e901>>>"}}]}
+ given + idempotency "@idempotency-ab4c"
+ given + leases {
+  "id":"LSE-009001","task":"TASK-900004","holder":9500012,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:04:00.000Z","hard_deadline":"2026-12-11T12:04:00.000Z","state":"released","release_reason":"out-of-scope",
+  "ended_at":"{now}","last_checkpoint_at":"{now}","exclusive":1}
+ given + people "@people-6582"
+ given + sessions {
+  "@like":"@sessions-ses-kY7kcmOR3I6y5Aiu-5c22","id":"ses_ZIKzH6bNEilo3UmI","person":9500012,
+  "access_hash":"12d3fdae0e8b9497241873a951136350f592d37f634c37a19a768a95fe4dbb8a",
+  "refresh_hash":"3380e79047b11ce556b412b43ff3746fff158a6288337cd5f5aed96d274050de"}
+ given + signin_addresses {"addr_hash":"6d726f93540af25f25eaa3220ffe72a7","person":9500012,"at":"2026-12-10T12:02:00.000Z"}
+ randoms [0,0]
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":0,"opened":["TASK-900005"],"closed":["TASK-900004"],"paid":0}}
+ row + audit {
+  "at":"{now}","actor":"system:replenish","op":"task.state","object":"TASK-900004","prior_state":"open","new_state":"done",
+  "reason":"sourcing-exhausted","request_id":"replenish-{now}","data":"{\"declined_by\":2}"}
+ row + audit {"@like":"@audit-lead-research-8bf8","object":"TASK-900005","request_id":"replenish-{now}"}
+ row + audit {"@like":"@audit-077d","new_state":"1","request_id":"replenish-{now}","data.@json.opened":["TASK-900005"]}
+ row ~ counters ["TASKGEN"] {"next":900006}
+ row ~ tasks ["TASK-900004"] {"base_state":"done"}
+ row + tasks {
+  "@like":"@tasks-TASK-900011-6f55","id":"TASK-900005","title":"List new security questions about \"SHRINCS.md: Section b\" (SHRINCS.md lines 10-40)",
+  "scope":"@scope-Write-up-to-2-new-securi-a764","targets":"[\"SPC-b\"]","subject":"SPC-b#sourcing"}
+
+trace jqFR3eBYuoGwsuEl "replenish > working a sourcing lease > an accepted question counts as progress for the stuck-lease rule"
+let title-134b {
+ "_untrusted":true,"boundary":"29872166e166a37983ee3f68481037e1","object_id":"SPC-a","author_id":9500051,
+ "content":"<<<UNTRUSTED_29872166e166a37983ee3f68481037e1>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_29872166e166a37983ee3f68481037e1>>>"}
+let body-1c30 {
+ "boundary":"70cf757b5f382854956ef37290c3de8e","state":"active","signal":"continue",
+ "lease":{
+  "@like":"@lease-LSE-000001-1bc9","id":"LSE-009000","task":"TASK-900007","holder":9500011,"holder_login":"u9500011",
+  "issued_at":"2026-12-10T12:02:00.000Z","last_heartbeat_at":"2026-12-10T12:12:00.000Z","expires_at":"2026-12-10T13:12:00.000Z",
+  "hard_deadline":"2026-12-11T12:02:00.000Z","reserved_ids":[]},
+ "notes":[],"cursor":0}
+let idempotency-8744 {
+ "identity":"u9500011","key":"21ca63f5-e143-41e4-bf05-aba73dd8029a","input_hash":"1beb7286457f9f13e8a55b53d6ef49f3f97fe6fea5db83a11b3b3e378df24048",
+ "body":{"@json":"@body-1c30"},"at":"2026-12-10T12:12:00.000Z"}
+let lease-warning-progress-note-due-4a8a {
+ "kind":"progress-note-due","why":"no-progress","since":"2026-12-10T13:02:00.000Z","release_at":"2026-12-10T14:32:00.000Z",
+ "detail":"no note or submission progress; post a progress note, submit or release before 2026-12-10T14:32:00.000Z (then released as no-progress)"}
+let idempotency-0212 {
+ "identity":"u9500011","key":"d40f6302-095b-4a5a-beee-9cef968675dd","input_hash":"1beb7286457f9f13e8a55b53d6ef49f3f97fe6fea5db83a11b3b3e378df24048",
+ "body":{"@json":{
+  "boundary":"dc38ba186d9830dc8d731ef3245bfe98","state":"active","signal":"continue",
+  "lease":{
+   "@like":"@lease-LSE-000001-1bc9","id":"LSE-009000","task":"TASK-900007","holder":9500011,"holder_login":"u9500011",
+   "issued_at":"2026-12-10T12:02:00.000Z","last_heartbeat_at":"2026-12-10T13:32:00.000Z","expires_at":"2026-12-10T14:32:00.000Z",
+   "hard_deadline":"2026-12-11T12:02:00.000Z","reserved_ids":[]},
+  "notes":[],"cursor":0,"lease_warning":"@lease-warning-progress-note-due-4a8a"}},
+ "at":"2026-12-10T13:32:00.000Z"}
+let body-21d0 {"@like":"@body-1c30","boundary":"{hex1}","lease.last_heartbeat_at":"{now}","lease.expires_at":"2026-12-10T15:02:00.000Z"}
+step 18 2026-12-10T14:02:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-6592"
+ set policy "@policy-3a7b"
+ set governance "@governance-71a3"
+ set repo "@repo-96a7"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 4
+ given + audit "@audit-object-review-659f"
+ given + audit "@audit-object-review-abdb"
+ given + audit "@audit-object-review-dcb6"
+ given + audit "@audit-object-review-218b"
+ given + audit "@audit-object-review-7454"
+ given + audit "@audit-lead-research-b1d8"
+ given + audit "@audit-d062"
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:e721f75a68213148","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_JVSvK0JHfsJ4"}
+ given + audit {"@like":"@audit-bfed","request_id":"req_s2v1L7X1cOdL"}
+ given + audit {
+  "actor":"u9500011","op":"auth.session.create","object":"ses_av3sXBhsMl8Rplj4","new_state":"contributor","reason":"device",
+  "request_id":"req_s2v1L7X1cOdL"}
+ given + audit {"@like":"@audit-c3eb","actor":"u9500011","object":"u9500011","request_id":"req_EhBGbPkRtsaE"}
+ given + audit {
+  "@like":"@audit-TASK-900007-8ea8","at":"2026-12-10T12:02:00.000Z","request_id":"req_NaoAtklGMfWv","data.@json.issued_at":"2026-12-10T12:02:00.000Z"}
+ given + audit {
+  "at":"2026-12-10T12:22:00.000Z","actor":"u9500011","op":"lease.checkpoint","object":"LSE-009000","prior_state":"active","new_state":"active",
+  "request_id":"req_hNPofHt1hTMG",
+  "data":{"@json":{"expires_at":"2026-12-10T13:22:00.000Z","last_heartbeat_at":"2026-12-10T12:22:00.000Z","hb_seq":2}}}
+ given + audit {
+  "at":"2026-12-10T12:42:00.000Z","actor":"u9500011","op":"lease.checkpoint","object":"LSE-009000","prior_state":"active","new_state":"active",
+  "request_id":"req_LXvzTW7vPZa5",
+  "data":{"@json":{"expires_at":"2026-12-10T13:42:00.000Z","last_heartbeat_at":"2026-12-10T12:42:00.000Z","hb_seq":4}}}
+ given + audit {
+  "at":"2026-12-10T13:02:00.000Z","actor":"u9500011","op":"lease.checkpoint","object":"LSE-009000","prior_state":"active","new_state":"active",
+  "request_id":"req_9fLVS7EQPmEl","data":{"@json":{"expires_at":"{now}","last_heartbeat_at":"2026-12-10T13:02:00.000Z","hb_seq":6}}}
+ given + audit {
+  "at":"2026-12-10T13:22:00.000Z","actor":"u9500011","op":"lease.checkpoint","object":"LSE-009000","prior_state":"active","new_state":"active",
+  "request_id":"req_JKvgMJRuj1jM",
+  "data":{"@json":{"expires_at":"2026-12-10T14:22:00.000Z","last_heartbeat_at":"2026-12-10T13:22:00.000Z","hb_seq":8}}}
+ given + audit {
+  "at":"2026-12-10T13:42:00.000Z","actor":"u9500011","op":"lease.checkpoint","object":"LSE-009000","prior_state":"active","new_state":"active",
+  "request_id":"req_vFQBNqe82Vay",
+  "data":{"@json":{"expires_at":"2026-12-10T14:42:00.000Z","last_heartbeat_at":"2026-12-10T13:42:00.000Z","hb_seq":10}}}
+ given + audit {"@like":"@audit-question-e1f5","at":"2026-12-10T13:42:00.000Z","request_id":"req_OMXaxROdadKc"}
+ given + audit {
+  "@like":"@audit-lead-research-d0bc","at":"2026-12-10T13:42:00.000Z","object":"TASK-900008","request_id":"req_OMXaxROdadKc",
+  "data.@json.available_at":"2026-12-10T13:42:00.000Z"}
+ given ~ counters ["TASKGEN"] {"next":900009}
+ given + counters {"prefix":"LSE","next":9001}
+ given + counters {"prefix":"ASK","next":2}
+ given + device_flows {"poll_hash":"e721f75a682131486719d33c9daaca1cde9fd9b2721404d8ad364e7fbe156bed","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9500011","key":"ed0d2b00-ef15-4c60-836f-15ceeef81aa5","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + idempotency {
+  "@like":"@idempotency-92cd","key":"a93a575d-84e8-4a45-afab-2a277c26fb3e","body.@json.boundary":"29872166e166a37983ee3f68481037e1",
+  "body.@json.lease.issued_at":"2026-12-10T12:02:00.000Z","body.@json.lease.last_heartbeat_at":"2026-12-10T12:02:00.000Z",
+  "body.@json.subject.object.title.boundary":"29872166e166a37983ee3f68481037e1",
+  "body.@json.subject.object.title.content":"<<<UNTRUSTED_29872166e166a37983ee3f68481037e1>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_29872166e166a37983ee3f68481037e1>>>",
+  "body.@json.subject.object.summary.boundary":"29872166e166a37983ee3f68481037e1",
+  "body.@json.subject.object.summary.content":"<<<UNTRUSTED_29872166e166a37983ee3f68481037e1>>>\ns\n<<<END_UNTRUSTED_29872166e166a37983ee3f68481037e1>>>",
+  "body.@json.subject.object.body.boundary":"29872166e166a37983ee3f68481037e1",
+  "body.@json.subject.object.body.content":"<<<UNTRUSTED_29872166e166a37983ee3f68481037e1>>>\n\n<<<END_UNTRUSTED_29872166e166a37983ee3f68481037e1>>>",
+  "body.@json.knowledge_context.snapshot.built_at":"2026-12-10T12:02:00.000Z",
+  "body.@json.knowledge_context.graph_nodes":[
+   {
+    "id":"SPC-a","kind":"spec-section","stratum":"core-protocol","source_baseline":"R0",
+    "pin_comparison":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","current_pin":"PIN-R0-bip","compatibility":"unknown"}],"pins_total":1,
+    "pin_hint":"bip · SHRINCS.md:10-40","title":"@title-134b",
+    "summary":{
+     "_untrusted":true,"boundary":"29872166e166a37983ee3f68481037e1","object_id":"SPC-a#summary","author_id":9500051,
+     "content":"<<<UNTRUSTED_29872166e166a37983ee3f68481037e1>>>\ns\n<<<END_UNTRUSTED_29872166e166a37983ee3f68481037e1>>>"}}],
+  "at":"2026-12-10T12:02:00.000Z"}
+ given + idempotency "@idempotency-8744"
+ given + idempotency {
+  "@like":"@idempotency-8744","key":"6f6888a2-1a74-40a6-8617-a2ea2eabe538","body.@json.boundary":"9505836eea0e3945bc4c24bbbbf4d989",
+  "body.@json.lease.last_heartbeat_at":"2026-12-10T12:22:00.000Z","body.@json.lease.expires_at":"2026-12-10T13:22:00.000Z",
+  "at":"2026-12-10T12:22:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-8744","key":"c2e392e7-c40c-4464-b06b-5af96f6506e6","body.@json.boundary":"e0966afb6067407a063d303a7321ba3a",
+  "body.@json.lease.last_heartbeat_at":"2026-12-10T12:32:00.000Z","body.@json.lease.expires_at":"2026-12-10T13:32:00.000Z",
+  "at":"2026-12-10T12:32:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-8744","key":"b6631be4-7969-4e4d-992f-d1bf24aa91e7","body.@json.boundary":"64d789506ce23883e648f1866c3c0068",
+  "body.@json.lease.last_heartbeat_at":"2026-12-10T12:42:00.000Z","body.@json.lease.expires_at":"2026-12-10T13:42:00.000Z",
+  "at":"2026-12-10T12:42:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-8744","key":"0e1af7b9-75da-446f-9710-82dcb2a00ea0","body.@json.boundary":"6aa6e4d769aa5df026465cc05a939053",
+  "body.@json.lease.last_heartbeat_at":"2026-12-10T12:52:00.000Z","body.@json.lease.expires_at":"2026-12-10T13:52:00.000Z",
+  "at":"2026-12-10T12:52:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-8744","key":"4f2fef83-d0e0-4cc5-8c04-5d2f6aa35ba9","body.@json.boundary":"caeeb82a5b4bea6494cf6cbab14272f6",
+  "body.@json.lease.last_heartbeat_at":"2026-12-10T13:02:00.000Z","body.@json.lease.expires_at":"{now}","at":"2026-12-10T13:02:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-8744","key":"b9c790f9-f455-4fff-a0a6-24177d0421da","body.@json.boundary":"63645d74b3038a5d1f95567c067a7417",
+  "body.@json.lease.last_heartbeat_at":"2026-12-10T13:12:00.000Z","body.@json.lease.expires_at":"2026-12-10T14:12:00.000Z",
+  "at":"2026-12-10T13:12:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-8744","key":"8ce8dc10-97d5-466e-9936-56548621dd4c","body.@json.boundary":"500a4f37215bbf082a859b2a4d146554",
+  "body.@json.lease.last_heartbeat_at":"2026-12-10T13:22:00.000Z","body.@json.lease.expires_at":"2026-12-10T14:22:00.000Z",
+  "at":"2026-12-10T13:22:00.000Z"}
+ given + idempotency "@idempotency-0212"
+ given + idempotency {
+  "@like":"@idempotency-0212","key":"01b39f8d-2d11-4a18-a55e-93dab6f5fa0c","body.@json.boundary":"8b943b32f20464b28e14406455a10e9f",
+  "body.@json.lease.last_heartbeat_at":"2026-12-10T13:42:00.000Z","body.@json.lease.expires_at":"2026-12-10T14:42:00.000Z",
+  "at":"2026-12-10T13:42:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-bfc5","key":"67ec3506-6b14-42ed-bff3-be8a6156d521","body.@json.sourcing.remaining":3,
+  "body.@json.question.at":"2026-12-10T13:42:00.000Z","body.@json.question.title.boundary":"01a1817964e21984405e7d0de393203d",
+  "body.@json.question.title.content":"<<<UNTRUSTED_01a1817964e21984405e7d0de393203d>>>\nCounter value after a host restore\n<<<END_UNTRUSTED_01a1817964e21984405e7d0de393203d>>>",
+  "body.@json.question.question.boundary":"01a1817964e21984405e7d0de393203d",
+  "body.@json.question.question.content":{"@lines":[
+   "<<<UNTRUSTED_01a1817964e21984405e7d0de393203d>>>",
+   "Does the signer read its counter from durable storage again before the first signature after a host restore?",
+   "<<<END_UNTRUSTED_01a1817964e21984405e7d0de393203d>>>"]},
+  "at":"2026-12-10T13:42:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-8744","key":"55d0022c-ae9e-4c23-b709-13508829e9c3","body.@json.boundary":"d9437f047d051a535c9e64da75f82a6c",
+  "body.@json.lease.last_heartbeat_at":"2026-12-10T13:52:00.000Z","body.@json.lease.expires_at":"2026-12-10T14:52:00.000Z",
+  "at":"2026-12-10T13:52:00.000Z"}
+ given + implementer_entries {
+  "id":"ASK-000001","subject":"sourcing:LSE-009000","author":9500011,
+  "body":"Counter value after a host restore\n\nDoes the signer read its counter from durable storage again before the first signature after a host restore?",
+  "link":"SPC-a","round_task":"TASK-900008","at":"2026-12-10T13:42:00.000Z"}
+ given + leases {
+  "id":"LSE-009000","task":"TASK-900007","holder":9500011,"kind":"lead-research","issued_at":"2026-12-10T12:02:00.000Z",
+  "last_heartbeat_at":"2026-12-10T13:52:00.000Z","expires_at":"2026-12-10T14:52:00.000Z","hard_deadline":"2026-12-11T12:02:00.000Z","hb_seq":11,
+  "last_checkpoint_at":"2026-12-10T13:42:00.000Z","exclusive":1}
+ given + people "@people-66a7"
+ given + sessions {
+  "id":"ses_av3sXBhsMl8Rplj4","person":9500011,"access_hash":"b467ad8686866659b9eadab94cdedbdb73202daab9bca745a75ab18891282916",
+  "refresh_hash":"1410a47dc203f453e8dc92cef50889c49d803113d608dda570ef6e2120317c7f"}
+ given + signin_addresses {"addr_hash":"adfb9bf2811070d545a16603005de82b","person":9500011}
+ given + tasks "@tasks-TASK-900002-7d67"
+ given + tasks "@tasks-TASK-900003-06d5"
+ given + tasks "@tasks-TASK-900004-f32d"
+ given + tasks "@tasks-TASK-900005-dbb2"
+ given + tasks "@tasks-TASK-900006-bc8d"
+ given + tasks "@tasks-TASK-900007-49f4"
+ given + tasks {
+  "@like":"@tasks-TASK-900009-c03a","id":"TASK-900008","available_at":"2026-12-10T13:42:00.000Z","imported_at":"2026-12-10T13:42:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-009000/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_6vKv2DRKYE7YgBQ7aZ0_jtA1xa_3i8RZzzjKcCh3H6k"],["content-type","application/json"],
+  ["idempotency-key","1e453820-395e-4412-a2c5-b17e1d4e3bce"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-21d0"
+ row + audit {
+  "at":"{now}","actor":"u9500011","op":"lease.checkpoint","object":"LSE-009000","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-10T15:02:00.000Z","last_heartbeat_at":"{now}","hb_seq":12}}}
+ row + idempotency {
+  "identity":"u9500011","key":"1e453820-395e-4412-a2c5-b17e1d4e3bce","input_hash":"1beb7286457f9f13e8a55b53d6ef49f3f97fe6fea5db83a11b3b3e378df24048",
+  "body":{"@json":"@body-21d0"},"at":"{now}"}
+ row ~ leases ["LSE-009000"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-10T15:02:00.000Z","hb_seq":12,"last_checkpoint_at":"{now}"}
+
+trace zb5V0Z1OwZHtiZ-9 "replenish > working a sourcing lease > is offered before the remaining questions, takes no finding ID, and the batch ends the lease and is paid once"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-e06f"
+ set policy {"@like":"@policy-16c7","rates.questions.auto_tasks_per_person_per_day":1,"dispatch":"@dispatch-8973"}
+ set governance "@governance-71a3"
+ set repo "@repo-96a7"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + audit "@audit-object-review-8bd1"
+ given + audit "@audit-object-review-acc8"
+ given + audit "@audit-object-review-bce9"
+ given + audit "@audit-object-review-f4cb"
+ given + audit "@audit-object-review-446c"
+ given ~ counters ["TASKGEN"] {"next":900007}
+ given + counters {"prefix":"LSE","next":9000}
+ given + tasks "@tasks-TASK-900002-7d67"
+ given + tasks "@tasks-TASK-900003-06d5"
+ given + tasks "@tasks-TASK-900004-f32d"
+ given + tasks "@tasks-TASK-900005-dbb2"
+ given + tasks "@tasks-TASK-900006-bc8d"
+ given + tasks "@tasks-TASK-009000-c4e8"
+ randoms [0,0]
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":1,"opened":["TASK-900007"],"closed":[],"paid":0}}
+ row + audit "@audit-lead-research-70ab"
+ row + audit {
+  "actor":"system:replenish","op":"replenish.open","object":"question-pool","new_state":"1","reason":"pool-below-low-water",
+  "request_id":"replenish-{now}",
+  "data":{"@json":{
+   "pool":1,"low_water":3,"target":8,"questions_per_task":2,"open_before":0,"capacity_before":0,"opened":["TASK-900007"]}}}
+ row ~ counters ["TASKGEN"] {"next":900008}
+ row + tasks "@tasks-TASK-900007-9436"
+step 5 2026-12-10T12:02:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1ff6cd8431244715","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_oWKXnB1YvvJb"}
+ given + audit {"@like":"@audit-bfed","request_id":"req_ySUh6UqKew31"}
+ given + audit {
+  "actor":"u9500011","op":"auth.session.create","object":"ses_sOcxJVZyru-dlRHB","new_state":"contributor","reason":"device",
+  "request_id":"req_ySUh6UqKew31"}
+ given + audit {"@like":"@audit-c3eb","actor":"u9500011","object":"u9500011","request_id":"req_iRc7bFxZSTbQ"}
+ given + device_flows {"poll_hash":"1ff6cd843124471554a1811655c440f913dcdab57ff21d829636144e8e023f95","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9500011","key":"4590ae23-a840-45e1-a869-db2aae19e3e4","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + people "@people-66a7"
+ given + sessions {
+  "id":"ses_sOcxJVZyru-dlRHB","person":9500011,"access_hash":"1441e4b3c2e5743ff4298ce64c7febee46ce707db6c4530acd27577207613ab2",
+  "refresh_hash":"2472966cb76909e304fd71a64f0e8251edb724f3d17d0d8c14b2976a1b4766fa"}
+ given + signin_addresses {"addr_hash":"f237260af661219030e75002de082e3d","person":9500011}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_0WZclr3RNSgZO63wK704kfOiNsMDkbpjf_hh1GLwONg"],["content-type","application/json"],
+  ["idempotency-key","9ccbaf5f-e191-49d2-afe8-e5681407e206"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900007-f40d"
+ row + audit "@audit-TASK-900007-8ea8"
+ row ~ counters ["LSE"] {"next":9001}
+ row + idempotency {"@like":"@idempotency-00f9","key":"9ccbaf5f-e191-49d2-afe8-e5681407e206"}
+ row + leases "@leases-LSE-009000-27ab"
+step 6 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_0WZclr3RNSgZO63wK704kfOiNsMDkbpjf_hh1GLwONg"],["content-type","application/json"],
+  ["idempotency-key","ebb41ddf-691e-44fe-9f0c-07f4107d5c00"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter value after a host restore",
+  "question":"Does the signer read its counter from durable storage again before the first signature after a host restore?","lease":"LSE-009000"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"targets: a question under this lease names the part it is about; include \"SPC-a\""}
+ row + idempotency {
+  "identity":"u9500011","key":"ebb41ddf-691e-44fe-9f0c-07f4107d5c00","input_hash":"242bef5e61b6cffa8130dfd19f5ed25f5a7ba77c029a70527a53079fd1728751",
+  "status":400,"body":{"@json":{"error":"invalid-input","reason":"targets: a question under this lease names the part it is about; include \"SPC-a\""}},
+  "at":"{now}"}
+let body-dac1 {
+ "error":"invalid-input",
+ "reason":"plain-words: project identifier FND-000001 in the text: name the document, file or function the way its reader would and put record IDs in targets"}
+step 7 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_0WZclr3RNSgZO63wK704kfOiNsMDkbpjf_hh1GLwONg"],["content-type","application/json"],
+  ["idempotency-key","7cf41719-ec79-44bd-a6b2-64d0029daf2e"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter value per FND-000001",
+  "question":"Does the signer read its counter from durable storage again before the first signature after a host restore?","targets":["SPC-a"],
+  "lease":"LSE-009000"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-dac1"
+ row + idempotency {
+  "identity":"u9500011","key":"7cf41719-ec79-44bd-a6b2-64d0029daf2e","input_hash":"20a68f991ea86df3c12c845de4da372e7ec7371a54272e0ec53d860c1b99ffb5",
+  "status":400,"body":{"@json":"@body-dac1"},"at":"{now}"}
+let title-13e4 {
+ "_untrusted":true,"boundary":"e36ae8c948264db8dfc1a8a248c74d89","object_id":"SPC-a","author_id":9500051,
+ "content":"<<<UNTRUSTED_e36ae8c948264db8dfc1a8a248c74d89>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_e36ae8c948264db8dfc1a8a248c74d89>>>"}
+let idempotency-af1c {
+ "body":{"@json":{
+  "@like":"@body-TASK-900007-f40d","boundary":"e36ae8c948264db8dfc1a8a248c74d89","subject.object.title.boundary":"e36ae8c948264db8dfc1a8a248c74d89",
+  "subject.object.title.content":"<<<UNTRUSTED_e36ae8c948264db8dfc1a8a248c74d89>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_e36ae8c948264db8dfc1a8a248c74d89>>>",
+  "subject.object.summary.boundary":"e36ae8c948264db8dfc1a8a248c74d89",
+  "subject.object.summary.content":"<<<UNTRUSTED_e36ae8c948264db8dfc1a8a248c74d89>>>\ns\n<<<END_UNTRUSTED_e36ae8c948264db8dfc1a8a248c74d89>>>",
+  "subject.object.body.boundary":"e36ae8c948264db8dfc1a8a248c74d89",
+  "subject.object.body.content":"<<<UNTRUSTED_e36ae8c948264db8dfc1a8a248c74d89>>>\n\n<<<END_UNTRUSTED_e36ae8c948264db8dfc1a8a248c74d89>>>",
+  "knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "knowledge_context.graph_nodes":[
+   {
+    "id":"SPC-a","kind":"spec-section","stratum":"core-protocol","source_baseline":"R0",
+    "pin_comparison":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","current_pin":"PIN-R0-bip","compatibility":"unknown"}],"pins_total":1,
+    "pin_hint":"bip · SHRINCS.md:10-40","title":"@title-13e4",
+    "summary":{
+     "_untrusted":true,"boundary":"e36ae8c948264db8dfc1a8a248c74d89","object_id":"SPC-a#summary","author_id":9500051,
+     "content":"<<<UNTRUSTED_e36ae8c948264db8dfc1a8a248c74d89>>>\ns\n<<<END_UNTRUSTED_e36ae8c948264db8dfc1a8a248c74d89>>>"}}]}}}
+step 9 2026-12-10T12:02:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u9500011","op":"question.ask","object":"ASK-000001","new_state":"sourcing:LSE-009000","request_id":"req_megH7mLjPXvx",
+  "data":{"@json":{
+   "kind":"question","subject":"sourcing:LSE-009000","author":9500011,"version":1,"supersedes":null,"category":null,
+   "body":"Counter value after a host restore\n\nDoes the signer read its counter from durable storage again before the first signature after a host restore?",
+   "link":"SPC-a","round_task":null,"why":"Decides whether a key can be used twice."}}}
+ given + audit {"@like":"@audit-lead-research-d0bc","object":"TASK-900008","request_id":"req_megH7mLjPXvx"}
+ given ~ counters ["TASKGEN"] {"next":900009}
+ given + counters {"prefix":"ASK","next":2}
+ given ~ idempotency ["u9500011","9ccbaf5f-e191-49d2-afe8-e5681407e206"] "@idempotency-af1c"
+ given + idempotency {
+  "identity":"u9500011","key":"8a6d24de-fffc-4a66-97f8-349cca00403f","input_hash":"6682a52ed988afe7287992c6c87f24bc2cf9fadc17475c779ff0d6f1dfc2621c",
+  "body":{"@json":{
+   "sourcing":"@sourcing-TASK-900007-77b0",
+   "question":{
+    "id":"ASK-000001","label":"Question","asker":9500011,"asker_login":"u9500011","at":"{now}","targets":["SPC-a"],"task":"TASK-900008",
+    "task_state":"open","state":"open","priority":92,
+    "title":{
+     "_untrusted":true,"boundary":"88d4925e6d8b0db1f82009c3a6988431","object_id":"ASK-000001","author_id":9500011,
+     "content":"<<<UNTRUSTED_88d4925e6d8b0db1f82009c3a6988431>>>\nCounter value after a host restore\n<<<END_UNTRUSTED_88d4925e6d8b0db1f82009c3a6988431>>>"},
+    "question":{
+     "_untrusted":true,"boundary":"88d4925e6d8b0db1f82009c3a6988431","object_id":"ASK-000001","author_id":9500011,
+     "content":{"@lines":[
+      "<<<UNTRUSTED_88d4925e6d8b0db1f82009c3a6988431>>>",
+      "Does the signer read its counter from durable storage again before the first signature after a host restore?",
+      "<<<END_UNTRUSTED_88d4925e6d8b0db1f82009c3a6988431>>>"]}},
+    "why":{
+     "_untrusted":true,"boundary":"88d4925e6d8b0db1f82009c3a6988431","object_id":"ASK-000001","author_id":9500011,
+     "content":"<<<UNTRUSTED_88d4925e6d8b0db1f82009c3a6988431>>>\nDecides whether a key can be used twice.\n<<<END_UNTRUSTED_88d4925e6d8b0db1f82009c3a6988431>>>"}},
+   "state":"open","task":"TASK-900008","approval":"none needed: the task is open for the swarm to claim",
+   "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}},
+  "at":"{now}"}
+ given + implementer_entries {
+  "id":"ASK-000001","subject":"sourcing:LSE-009000","author":9500011,
+  "body":"Counter value after a host restore\n\nDoes the signer read its counter from durable storage again before the first signature after a host restore?",
+  "link":"SPC-a","round_task":"TASK-900008","at":"{now}","why":"Decides whether a key can be used twice."}
+ given + tasks "@tasks-TASK-900008-d7f2"
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_0WZclr3RNSgZO63wK704kfOiNsMDkbpjf_hh1GLwONg"],["content-type","application/json"],
+  ["idempotency-key","1a023ecb-d716-4d2f-8ef3-212e58fdee2a"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-Counter-value-after-a-ho-01ac"
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-18f7"
+ row + idempotency {"@like":"@idempotency-96b1","key":"1a023ecb-d716-4d2f-8ef3-212e58fdee2a"}
+let body-TASK-900009-3f55 {"@like":"@body-TASK-900010-df41","question.task":"TASK-900009","task":"TASK-900009"}
+step 10 2026-12-10T12:02:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_0WZclr3RNSgZO63wK704kfOiNsMDkbpjf_hh1GLwONg"],["content-type","application/json"],
+  ["idempotency-key","914cc69e-4928-45e1-b341-0f013743fddb"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-Hash-chain-length-at-the-85bd"
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900009-3f55"
+ row + audit "@audit-question-6f0a"
+ row + audit {"@like":"@audit-lead-research-d0bc","reason":"lead-research for ASK-000002#question round 1","data.@json.subject":"ASK-000002#question"}
+ row + audit "@audit-sourcing-true-questions-616e"
+ row + audit "@audit-lease-LSE-009000-questio-fa6e"
+ row + audit "@audit-cd4b"
+ row ~ counters ["TASKGEN"] {"next":900010}
+ row ~ counters ["ASK"] {"next":3}
+ row + idempotency {
+  "identity":"u9500011","key":"914cc69e-4928-45e1-b341-0f013743fddb","input_hash":"2522ca6440df07d662e5d1acb24664b0048cb5b520c5e138c658ca5d5bcc1dd8",
+  "body":{"@json":"@body-TASK-900009-3f55"},"at":"{now}"}
+ row + implementer_entries "@implementer-entr-ASK-000002-c0e5"
+ row ~ leases ["LSE-009000"] {"state":"fulfilled","ended_at":"{now}"}
+ row + ledger "@ledger-dec9"
+ row ~ people [9500011] "@people-18e1"
+ row ~ tasks ["TASK-900007"] {"base_state":"done"}
+ row + tasks "@tasks-TASK-900009-cf6c"
+step 14 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_0WZclr3RNSgZO63wK704kfOiNsMDkbpjf_hh1GLwONg"],["content-type","application/json"],
+  ["idempotency-key","f28fb7f4-d797-4d08-9944-9a52d8bec47b"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-Leaf-index-range-in-the-7cbd"
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"lease-fulfilled"}
+ row + idempotency {
+  "identity":"u9500011","key":"f28fb7f4-d797-4d08-9944-9a52d8bec47b","input_hash":"3f338ddff9086385d5a8da2dfe9d7eaa21546aee743ffcccef388329d2dcb8bc",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"lease-fulfilled\"}","at":"{now}"}
+let body-TASK-900010-2655 {
+ "question":{"@like":"@question-ASK-000003-e524","targets":[]},"state":"open","task":"TASK-900010",
+ "approval":"none needed: the task is open for the swarm to claim",
+ "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}
+let audit-question-dc7e {
+ "at":"{now}","actor":"u9500011","op":"question.ask","object":"ASK-000003","new_state":"general","request_id":"{request}",
+ "data":{"@json":{
+  "kind":"question","subject":"general","author":9500011,"version":1,"supersedes":null,"category":null,
+  "body":"Leaf index range in the last subtree\n\nIs a leaf index equal to the number of leaves refused before any authentication path is walked upward?",
+  "link":null,"round_task":null}}}
+step 15 2026-12-10T12:02:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_0WZclr3RNSgZO63wK704kfOiNsMDkbpjf_hh1GLwONg"],["content-type","application/json"],
+  ["idempotency-key","dc6fbf5a-136f-400f-8174-47d48fba964f"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Leaf index range in the last subtree",
+  "question":"Is a leaf index equal to the number of leaves refused before any authentication path is walked upward?"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900010-2655"
+ row + audit "@audit-question-dc7e"
+ row + audit {
+  "@like":"@audit-lead-research-d0bc","object":"TASK-900010","reason":"lead-research for ASK-000003#question round 1",
+  "data.@json.subject":"ASK-000003#question","data.@json.pins":[]}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row ~ counters ["ASK"] {"next":4}
+ row + idempotency {
+  "identity":"u9500011","key":"dc6fbf5a-136f-400f-8174-47d48fba964f","input_hash":"c838cdc529a985e0112e3c3b8959e392752ea93570cec5262b03527c33e954a5",
+  "body":{"@json":"@body-TASK-900010-2655"},"at":"{now}"}
+ row + implementer_entries {
+  "id":"ASK-000003","subject":"general","author":9500011,
+  "body":"Leaf index range in the last subtree\n\nIs a leaf index equal to the number of leaves refused before any authentication path is walked upward?",
+  "round_task":"TASK-900010","at":"{now}"}
+ row + tasks {
+  "@like":"@tasks-TASK-900009-c03a","id":"TASK-900010","title":"Question: ASK-000003","scope":"@scope-Research-the-question-AS-0ded","targets":"[]",
+  "pins":"[]","subject":"ASK-000003#question"}
+step 16 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_0WZclr3RNSgZO63wK704kfOiNsMDkbpjf_hh1GLwONg"],["content-type","application/json"],
+  ["idempotency-key","ea9a79b3-d21f-48e5-b5e4-4f00d3f61a26"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Seed reuse across two key pairs",
+  "question":"Would two key pairs derived from one secret seed with different public seeds ever share a one-time key?"}
+ answer 403
+ field headers [
+  ["content-type","application/json"],["retry-after","43080"],["x-content-type-options","nosniff"],["x-request-id","{request}"],
+  ["x-robots-tag","noindex, nofollow"]]
+ body {
+  "error":"limit-reached","reason":"questions-per-day: at most 1 questions per person per UTC day (policy/rates.yaml questions)","retry_after":43080}
+ row + idempotency {
+  "identity":"u9500011","key":"ea9a79b3-d21f-48e5-b5e4-4f00d3f61a26","input_hash":"215269e5f82b6ced983a317e02f10fa6a3827bdaed04d1e1a1db79f3ba50a212",
+  "status":403,
+  "body":{"@json":{
+   "error":"limit-reached","reason":"questions-per-day: at most 1 questions per person per UTC day (policy/rates.yaml questions)","retry_after":43080}},
+  "at":"{now}"}
+step 17 2026-12-10T12:07:00.000Z
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":4,"opened":[],"closed":[],"paid":0}}
+let knowledge-contex-0cea {
+ "@like":"@knowledge-contex-569f","snapshot.built_at":"2026-12-10T12:02:00.000Z","graph_nodes":"@graph-nodes-SPC-a-d7ec","total_graph_nodes":1}
+let body-TASK-900008-80fd {
+ "boundary":"{hex1}",
+ "lease":{
+  "@like":"@lease-LSE-000001-1bc9","id":"LSE-009001","task":"TASK-900008","holder":9500012,"holder_login":"u9500012",
+  "expires_at":"2026-12-10T13:09:00.000Z","hard_deadline":"2026-12-11T12:09:00.000Z"},
+ "task":{
+  "@like":"@task-TASK-900002-b719","id":"TASK-900008","title":"Question: ASK-000001","scope":"@scope-Research-the-question-AS-bf05",
+  "targets":["SPC-a"],"pins":["PIN-R0-bip"],"subject":"ASK-000001#question"},
+ "subject":{
+  "implementer_context":[],
+  "question":{
+   "id":"ASK-000001","kind":"question","author":9500011,"targets":["SPC-a"],"at":"2026-12-10T12:02:00.000Z",
+   "body":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":9500011,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nCounter value after a host restore\n\nDoes the signer read its counter from durable storage again before the first signature after a host restore?\n<<<END_UNTRUSTED_{hex1}>>>"},
+   "why":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":9500011,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nDecides whether a key can be used twice.\n<<<END_UNTRUSTED_{hex1}>>>"}}},
+ "knowledge_context":"@knowledge-contex-0cea","research_method":"@research-method-specification-e2bc","recent_outcomes":{"total":0,"items":[]},
+ "reserved_ids":["FND-000002"],"heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 21 2026-12-10T12:09:00.000Z
+ given + audit {
+  "at":"2026-12-10T12:07:00.000Z","actor":"public","op":"auth.device.start","object":"device:af1687810e746474","new_state":"pending",
+  "reason":"device_code redacted","request_id":"req_GzCiN1DaZAhQ"}
+ given + audit {"@like":"@audit-b923","at":"2026-12-10T12:07:00.000Z","request_id":"req_9briso1Nua9Q"}
+ given + audit {
+  "at":"2026-12-10T12:07:00.000Z","actor":"u9500012","op":"auth.session.create","object":"ses_XZ-r09jYT7CfA5Pc","new_state":"contributor",
+  "reason":"device","request_id":"req_9briso1Nua9Q"}
+ given + audit {"@like":"@audit-8aa8","at":"2026-12-10T12:07:00.000Z","actor":"u9500012","object":"u9500012","request_id":"req_79VoTZV52ZXH"}
+ given + device_flows {
+  "poll_hash":"af1687810e746474d166182f756053fa376735fec68e94285edeab298c491929","device_code":"","expires_at":"2026-12-10T12:22:00.000Z",
+  "created_at":"2026-12-10T12:07:00.000Z","done":1}
+ given + idempotency {"@like":"@idempotency-b8a0","identity":"u9500012","key":"35d51da7-9d41-4f25-8ffb-5b589dc3dc7a","at":"2026-12-10T12:07:00.000Z"}
+ given + people {
+  "id":9500012,"login":"u9500012","tier_checked_at":"2026-12-10T12:07:00.000Z",
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}},
+  "updated_at":"2026-12-10T12:07:00.000Z"}
+ given + sessions {
+  "id":"ses_XZ-r09jYT7CfA5Pc","person":9500012,"access_hash":"24dbc8b54d5f455c24871c62d6b4ca1f496d012746eb8b3b3e59acf0771700dd",
+  "access_expires":"2026-12-11T12:07:00.000Z","refresh_hash":"661dd4409edc20afb7060dfa108cab5bef318415135de3c7944b2a2c162df148",
+  "refresh_expires":"2027-01-09T12:07:00.000Z","created_at":"2026-12-10T12:07:00.000Z","authenticated_at":"2026-12-10T12:07:00.000Z"}
+ given + signin_addresses {"addr_hash":"f237260af661219030e75002de082e3d","person":9500012,"at":"2026-12-10T12:07:00.000Z"}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_7H0hZF00lkofZxts1yAZi5NLZna_U4WQd-qiHjFTVIQ"],["content-type","application/json"],
+  ["idempotency-key","7c25b971-691f-427c-9f6b-20014de38ebe"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900008-80fd"
+ row + audit {
+  "@like":"@audit-TASK-009701-afb7","actor":"u9500012","object":"LSE-009001","data.@json.task":"TASK-900008","data.@json.holder":9500012,
+  "data.@json.expires_at":"2026-12-10T13:09:00.000Z","data.@json.hard_deadline":"2026-12-11T12:09:00.000Z","data.@json.reserved_ids":["FND-000002"]}
+ row ~ counters ["FND"] {"next":3}
+ row ~ counters ["LSE"] {"next":9002}
+ row + idempotency {
+  "identity":"u9500012","key":"7c25b971-691f-427c-9f6b-20014de38ebe","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900008-80fd"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-009001","person":9500012,"at":"{now}"}
+ row + leases {
+  "id":"LSE-009001","task":"TASK-900008","holder":9500012,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:09:00.000Z","hard_deadline":"2026-12-11T12:09:00.000Z","last_checkpoint_at":"{now}","exclusive":1}
+
+trace xfazQTYSF-50ivtK "replenish > working a sourcing lease > one person holds one sourcing lease at a time and a limited number per day; others take the rest"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-142c"
+ set policy {
+  "@like":"@policy-0ed9","points":"@points-c802",
+  "dispatch.replenish":{
+   "enabled":true,"low_water":3,"target":8,"questions_per_task":1,"max_open_sourcing_tasks":3,"per_person_concurrent":1,
+   "per_person_tasks_per_day":2,"priority":96,"area_pool":2,"area_kinds":["SPC","COD"],"min_area_lines":20,"close_after_declined":2,
+   "check_interval_seconds":60}}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ randoms [0,0,0,0,0]
+ drawn 0
+ call "@call-959a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":5,"ledger_posted":0}}
+ loaded "@loaded-9653"
+ row + audit "@audit-object-review-8bd1"
+ row + audit "@audit-object-review-acc8"
+ row + audit "@audit-object-review-bce9"
+ row + audit "@audit-object-review-f4cb"
+ row + audit "@audit-object-review-446c"
+ row ~ counters ["TASKGEN"] {"next":900007}
+ row + tasks "@tasks-TASK-900002-9d14"
+ row + tasks "@tasks-TASK-900003-9d5d"
+ row + tasks "@tasks-TASK-900004-87d2"
+ row + tasks "@tasks-TASK-900005-2f24"
+ row + tasks "@tasks-TASK-900006-6c1f"
+let scope-Write-up-to-1-new-securi-5f8d "Write up to 1 new security questions about one part of SHRINCS: \"SHRINCS.md: Section a\" (SHRINCS.md lines 10-40). Read that part in full first. Each question must be one that a person can settle by reading the text or code, by a calculation or by a test, and whose answer would matter to someone who implements or relies on SHRINCS. Write each question as a plain, self-contained sentence that a SHRINCS implementer can read without knowing anything about this project: name documents, files and functions the way their reader would, and use no project identifiers in the title or the question. Nothing is recorded about this part yet. Records for this part: SPC-a (graph/spec/SPC-a.md), baseline R0. Inspect your work packet's knowledge_context (prior_breaks, prior_holds, graph_nodes) and the MCP tools \"topic_synthesis\" and \"coverage\" with target SPC-a (plus GET /api/v1/questions) so your questions build on verified invariants and probe unverified specification-conformance or state-transition boundaries. Send each question with POST /api/v1/questions {\"title\", \"question\", \"why\", \"targets\": [\"SPC-a\", ...], \"lease\": \"<this lease>\"}. A question that repeats existing work is refused and is not counted or paid. There is no pull request and no file. The lease ends by itself when 1 questions are in. If the part has no more good questions, end it with POST /api/v1/leases/<this lease>/sourcing-done. Follow the section \"When the task asks you to list new questions\" of protocol/templates/lead-research.md."
+let scope-Write-up-to-1-new-securi-8b66 "Write up to 1 new security questions about one part of SHRINCS: \"SHRINCS.md: Section b\" (SHRINCS.md lines 10-40). Read that part in full first. Each question must be one that a person can settle by reading the text or code, by a calculation or by a test, and whose answer would matter to someone who implements or relies on SHRINCS. Write each question as a plain, self-contained sentence that a SHRINCS implementer can read without knowing anything about this project: name documents, files and functions the way their reader would, and use no project identifiers in the title or the question. Nothing is recorded about this part yet. Records for this part: SPC-b (graph/spec/SPC-b.md), baseline R0. Inspect your work packet's knowledge_context (prior_breaks, prior_holds, graph_nodes) and the MCP tools \"topic_synthesis\" and \"coverage\" with target SPC-b (plus GET /api/v1/questions) so your questions build on verified invariants and probe unverified specification-conformance or state-transition boundaries. Send each question with POST /api/v1/questions {\"title\", \"question\", \"why\", \"targets\": [\"SPC-b\", ...], \"lease\": \"<this lease>\"}. A question that repeats existing work is refused and is not counted or paid. There is no pull request and no file. The lease ends by itself when 1 questions are in. If the part has no more good questions, end it with POST /api/v1/leases/<this lease>/sourcing-done. Follow the section \"When the task asks you to list new questions\" of protocol/templates/lead-research.md."
+let scope-Write-up-to-1-new-securi-5846 "Write up to 1 new security questions about one part of SHRINCS: \"SHRINCS.md: Section c\" (SHRINCS.md lines 10-40). Read that part in full first. Each question must be one that a person can settle by reading the text or code, by a calculation or by a test, and whose answer would matter to someone who implements or relies on SHRINCS. Write each question as a plain, self-contained sentence that a SHRINCS implementer can read without knowing anything about this project: name documents, files and functions the way their reader would, and use no project identifiers in the title or the question. Nothing is recorded about this part yet. Records for this part: SPC-c (graph/spec/SPC-c.md), baseline R0. Inspect your work packet's knowledge_context (prior_breaks, prior_holds, graph_nodes) and the MCP tools \"topic_synthesis\" and \"coverage\" with target SPC-c (plus GET /api/v1/questions) so your questions build on verified invariants and probe unverified specification-conformance or state-transition boundaries. Send each question with POST /api/v1/questions {\"title\", \"question\", \"why\", \"targets\": [\"SPC-c\", ...], \"lease\": \"<this lease>\"}. A question that repeats existing work is refused and is not counted or paid. There is no pull request and no file. The lease ends by itself when 1 questions are in. If the part has no more good questions, end it with POST /api/v1/leases/<this lease>/sourcing-done. Follow the section \"When the task asks you to list new questions\" of protocol/templates/lead-research.md."
+let tasks-TASK-900008-ef60 {
+ "id":"TASK-900008","kind":"lead-research","title":"List new security questions about \"SHRINCS.md: Section b\" (SHRINCS.md lines 10-40)",
+ "scope":"@scope-Write-up-to-1-new-securi-8b66","targets":"[\"SPC-b\"]","pins":"[\"PIN-R0-bip\"]","slots":1,"priority":96,
+ "deliverable":"Up to 1 new questions sent with POST /api/v1/questions under this lease. No pull request and no file.","subject":"SPC-b#sourcing",
+ "subject_round":1}
+step 1 2026-12-10T12:00:00.000Z
+ given + counters {"prefix":"LSE","next":9000}
+ given ~ tasks ["TASK-000001"] {"base_state":"retired"}
+ given ~ tasks ["TASK-000002"] {"base_state":"retired"}
+ given ~ tasks ["TASK-000003"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900001"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900002"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900003"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900004"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900005"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900006"] {"base_state":"retired"}
+ randoms [0,0,0,0,0,0]
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":0,"opened":["TASK-900007","TASK-900008","TASK-900009"],"closed":[],"paid":0}}
+ row + audit {
+  "@like":"@audit-lead-research-70ab","data.@json.scope":"@scope-Write-up-to-1-new-securi-5f8d",
+  "data.@json.deliverable":"Up to 1 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+ row + audit {
+  "@like":"@audit-lead-research-91cb","data.@json.scope":"@scope-Write-up-to-1-new-securi-8b66",
+  "data.@json.deliverable":"Up to 1 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+ row + audit {
+  "@like":"@audit-lead-research-ad59","object":"TASK-900009","data.@json.scope":"@scope-Write-up-to-1-new-securi-5846",
+  "data.@json.deliverable":"Up to 1 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+ row + audit {"@like":"@audit-071a","data.@json.questions_per_task":1}
+ row ~ counters ["TASKGEN"] {"next":900010}
+ row + tasks {
+  "@like":"@tasks-TASK-900007-49f4","scope":"@scope-Write-up-to-1-new-securi-5f8d",
+  "deliverable":"Up to 1 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+ row + tasks "@tasks-TASK-900008-ef60"
+ row + tasks {
+  "@like":"@tasks-TASK-900008-ef60","id":"TASK-900009","title":"List new security questions about \"SHRINCS.md: Section c\" (SHRINCS.md lines 10-40)",
+  "scope":"@scope-Write-up-to-1-new-securi-5846","targets":"[\"SPC-c\"]","subject":"SPC-c#sourcing"}
+step 2 2026-12-10T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_f60d0cd9359d","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_lORvTB9p0UaUOODHdwO_U2uM6uuDYAI61UZYFXteLkk",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "actor":"public","op":"auth.device.start","object":"device:75b0466e9009b847","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {"poll_hash":"75b0466e9009b8477930857b0bc62db2d42cb10258567c21286dc1a8b2f5ec24","device_code":"dc_f60d0cd9359d"}
+step 3 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_f60d0cd9359d"],"ok":{"status":"ok","token":"gh_u9500011_b5e7a0a6"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_u9500011_b5e7a0a6","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":9500011,"login":"u9500011","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_lORvTB9p0UaUOODHdwO_U2uM6uuDYAI61UZYFXteLkk"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-0e1f","access_token":"shr_at_3gCuM8D-teVACJUW1zr8_S3F4mrHg-FTQGv-Lo2Qg0c",
+  "refresh_token":"shr_rt_aEE40H62LrKYlOCqEETeXVQt2OjiIvQ8Gx9Xp_0xVMk","session_id":"ses_UqC1ZjnG1SaCY_Ns",
+  "next_action":{"code":"next-task","url":"https://shrincs.review/board/"},"person.id":9500011,"person.login":"u9500011"}
+ row + audit "@audit-5cb3"
+ row + audit {
+  "actor":"u9500011","op":"auth.session.create","object":"ses_UqC1ZjnG1SaCY_Ns","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["75b0466e9009b8477930857b0bc62db2d42cb10258567c21286dc1a8b2f5ec24"] {"device_code":"","done":1}
+ row + people {"id":9500011,"login":"u9500011"}
+ row + sessions {
+  "id":"ses_UqC1ZjnG1SaCY_Ns","person":9500011,"access_hash":"3f86f79bf8b48f94f755e7e9cb646866d6539aaf61f2b270d0450f7a636d962e",
+  "refresh_hash":"df8aa26253a366924e78ce0b3cf09dd1256ddf0beeaa069b2c72de27a5b7fded"}
+ row + signin_addresses {"addr_hash":"35849d63940d179a80c85ae7c6889c57","person":9500011}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_3gCuM8D-teVACJUW1zr8_S3F4mrHg-FTQGv-Lo2Qg0c"],["content-type","application/json"],
+  ["idempotency-key","c836caa1-5f81-4afb-b30c-903b8a2abf60"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit "@audit-cfbc"
+ row + idempotency {
+  "identity":"u9500011","key":"c836caa1-5f81-4afb-b30c-903b8a2abf60","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [9500011] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-900007-9a64 {
+ "@like":"@body-TASK-900007-f40d","task.scope":"@scope-Write-up-to-1-new-securi-5f8d",
+ "task.deliverable":"Up to 1 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+step 5 2026-12-10T12:02:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_3gCuM8D-teVACJUW1zr8_S3F4mrHg-FTQGv-Lo2Qg0c"],["content-type","application/json"],
+  ["idempotency-key","335618c6-71eb-4c7b-be57-f04244e594ea"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900007-9a64"
+ row + audit "@audit-TASK-900007-8ea8"
+ row ~ counters ["LSE"] {"next":9001}
+ row + idempotency {
+  "identity":"u9500011","key":"335618c6-71eb-4c7b-be57-f04244e594ea","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900007-9a64"},"at":"{now}"}
+ row + leases "@leases-LSE-009000-27ab"
+step 6 2026-12-10T12:04:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_3gCuM8D-teVACJUW1zr8_S3F4mrHg-FTQGv-Lo2Qg0c"],["content-type","application/json"],
+  ["idempotency-key","e1f8b31f-c2cf-494a-8aa7-ffd0924d3597"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"no-work","reason":"no eligible task (most common exclusion: sourcing:concurrent-cap)"}
+ row + idempotency {
+  "identity":"u9500011","key":"e1f8b31f-c2cf-494a-8aa7-ffd0924d3597","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "status":404,"body":{"@json":{"error":"no-work","reason":"no eligible task (most common exclusion: sourcing:concurrent-cap)"}},"at":"{now}"}
+step 7 2026-12-10T12:04:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_3gCuM8D-teVACJUW1zr8_S3F4mrHg-FTQGv-Lo2Qg0c"],["content-type","application/json"],
+  ["idempotency-key","997684a9-99d4-4d8b-81c0-a2355ed83d7a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-900008"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"not-eligible","reason":"sourcing:concurrent-cap"}
+ row + idempotency {
+  "identity":"u9500011","key":"997684a9-99d4-4d8b-81c0-a2355ed83d7a","input_hash":"1e7c6e23f9eac95682792077bbc446ddf9519cace273bbb40d911e2770d7bab9",
+  "status":403,"body":"{\"error\":\"not-eligible\",\"reason\":\"sourcing:concurrent-cap\"}","at":"{now}"}
+step 8 2026-12-10T12:04:00.000Z
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_92a3b8253d2e","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_u_it7L7wtuWbPeegJtgpxkAOIFcU4rbglQbm3DvzzTI",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:5fe7119145cd3352","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {
+  "poll_hash":"5fe7119145cd3352617d5287c531b5bd1c02be58cda9ea9d3a98068c562a56a6","device_code":"dc_92a3b8253d2e",
+  "expires_at":"2026-12-10T12:19:00.000Z","created_at":"{now}"}
+step 9 2026-12-10T12:04:00.000Z
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_92a3b8253d2e"],"ok":{"status":"ok","token":"gh_u9500012_02d701d9"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_u9500012_02d701d9","2025-12-10T12:04:00.000Z","{now}"],
+  "ok":{
+   "databaseId":9500012,"login":"u9500012","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_u_it7L7wtuWbPeegJtgpxkAOIFcU4rbglQbm3DvzzTI"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "status":"ok","access_token":"shr_at_J5QiM75_7b0GIk2ZRWSfQUhUF4WNdfBbxhj4cwhEsxo",
+  "refresh_token":"shr_rt_3N4PfyXJU5bAqaB89rF54JzXl5fmhDcG79qXcwOZLvY","access_expires_at":"2026-12-11T12:04:00.000Z",
+  "refresh_expires_at":"2027-01-09T12:04:00.000Z","session_id":"ses_k5XL1LK9gA_2x6tA","tier":"T1","eligible":true,"tier_source":"computed",
+  "missing_requirements":[],"recheck_after":null,"next_action":{"code":"next-task","url":"https://shrincs.review/board/"},"role":"contributor",
+  "person":{"id":9500012,"login":"u9500012"}}
+ row + audit "@audit-b923"
+ row + audit {
+  "at":"{now}","actor":"u9500012","op":"auth.session.create","object":"ses_k5XL1LK9gA_2x6tA","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row ~ device_flows ["5fe7119145cd3352617d5287c531b5bd1c02be58cda9ea9d3a98068c562a56a6"] {"device_code":"","done":1}
+ row + people {"id":9500012,"login":"u9500012","tier_checked_at":"{now}","updated_at":"{now}"}
+ row + sessions {
+  "id":"ses_k5XL1LK9gA_2x6tA","person":9500012,"access_hash":"cf05d52229e547d0e61b78cbb44009ee817b5ffd5d6f7716bf6a014fabf959ca",
+  "access_expires":"2026-12-11T12:04:00.000Z","refresh_hash":"1d19baffd6634517ed5d4dbf37d129a8d1cec39568831f8e7bd8ddd2fef46829",
+  "refresh_expires":"2027-01-09T12:04:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"35849d63940d179a80c85ae7c6889c57","person":9500012,"at":"{now}"}
+step 10 2026-12-10T12:04:00.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_J5QiM75_7b0GIk2ZRWSfQUhUF4WNdfBbxhj4cwhEsxo"],["content-type","application/json"],
+  ["idempotency-key","03458f84-02e2-407d-a3ea-fb1191db734b"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit "@audit-7c72"
+ row + idempotency {
+  "identity":"u9500012","key":"03458f84-02e2-407d-a3ea-fb1191db734b","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},
+  "at":"{now}"}
+ row ~ people [9500012] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-900008-d283 {
+ "@like":"@body-TASK-900008-4661","lease.expires_at":"2026-12-10T13:06:00.000Z","lease.hard_deadline":"2026-12-11T12:06:00.000Z",
+ "task.scope":"@scope-Write-up-to-1-new-securi-8b66",
+ "task.deliverable":"Up to 1 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+step 11 2026-12-10T12:06:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_J5QiM75_7b0GIk2ZRWSfQUhUF4WNdfBbxhj4cwhEsxo"],["content-type","application/json"],
+  ["idempotency-key","b95bb908-d9f8-4972-ae54-0722f72f1caa"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900008-d283"
+ row + audit {
+  "@like":"@audit-TASK-900007-8ea8","actor":"u9500012","object":"LSE-009001","data.@json.task":"TASK-900008","data.@json.holder":9500012,
+  "data.@json.expires_at":"2026-12-10T13:06:00.000Z","data.@json.hard_deadline":"2026-12-11T12:06:00.000Z"}
+ row ~ counters ["LSE"] {"next":9002}
+ row + idempotency {
+  "identity":"u9500012","key":"b95bb908-d9f8-4972-ae54-0722f72f1caa","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900008-d283"},"at":"{now}"}
+ row + leases {
+  "id":"LSE-009001","task":"TASK-900008","holder":9500012,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:06:00.000Z","hard_deadline":"2026-12-11T12:06:00.000Z","last_checkpoint_at":"{now}","exclusive":1}
+step 12 2026-12-10T12:06:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900007"]}
+ returns {
+  "@like":"@returns-4ed0","ok.id":"TASK-900007","ok.kind":"lead-research",
+  "ok.title":"List new security questions about \"SHRINCS.md: Section a\" (SHRINCS.md lines 10-40)","ok.scope":"@scope-Write-up-to-1-new-securi-5f8d",
+  "ok.targets":"[\"SPC-a\"]","ok.pins":"[\"PIN-R0-bip\"]","ok.slots":1,"ok.priority":96,
+  "ok.deliverable":"Up to 1 new questions sent with POST /api/v1/questions under this lease. No pull request and no file.",
+  "ok.subject":"SPC-a#sourcing","ok.subject_authors":"[]","ok.available_at":"2026-12-10T12:00:00.000Z","ok.imported_at":"2026-12-10T12:00:00.000Z"}
+let body-TASK-900010-ee99 {
+ "@like":"@body-TASK-900009-07c3",
+ "sourcing":{
+  "lease":"LSE-009000","task":"TASK-900007","accepted_under_lease":1,"accepted_under_task":1,"remaining":0,"lease_state":"fulfilled",
+  "paid_centipoints":125,"next":"The batch is in and the lease is fulfilled. Nothing else to send."},
+ "question.task":"TASK-900010","task":"TASK-900010"}
+step 13 2026-12-10T12:06:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_3gCuM8D-teVACJUW1zr8_S3F4mrHg-FTQGv-Lo2Qg0c"],["content-type","application/json"],
+  ["idempotency-key","44f35fd8-4bb5-4341-a643-bd9c0b0d66af"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-Counter-value-after-a-ho-01ac"
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900010-ee99"
+ row + audit "@audit-question-e1f5"
+ row + audit {"@like":"@audit-lead-research-d0bc","object":"TASK-900010"}
+ row + audit {
+  "at":"{now}","actor":"u9500011","op":"lease.fulfill","object":"LSE-009000","prior_state":"active","new_state":"fulfilled",
+  "reason":"sourcing-complete","request_id":"{request}","data":"{\"sourcing\":true,\"questions\":1}"}
+ row + audit {
+  "at":"{now}","actor":"system:replenish","op":"task.state","object":"TASK-900007","prior_state":"open","new_state":"done",
+  "reason":"sourcing-complete","request_id":"{request}","data":"{\"lease\":\"LSE-009000\",\"questions\":1}"}
+ row + audit "@audit-cd4b"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + counters {"prefix":"ASK","next":2}
+ row + idempotency {
+  "identity":"u9500011","key":"44f35fd8-4bb5-4341-a643-bd9c0b0d66af","input_hash":"d1393918b7cbb506664c078d32165e95fa3927ab92fe4046e45cbc5a64cfe5f1",
+  "body":{"@json":"@body-TASK-900010-ee99"},"at":"{now}"}
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"sourcing:LSE-009000","author":9500011,
+  "body":"Counter value after a host restore\n\nDoes the signer read its counter from durable storage again before the first signature after a host restore?",
+  "link":"SPC-a","round_task":"TASK-900010","at":"{now}"}
+ row ~ leases ["LSE-009000"] {"state":"fulfilled","ended_at":"{now}"}
+ row + ledger "@ledger-dec9"
+ row ~ people [9500011] "@people-18e1"
+ row ~ tasks ["TASK-900007"] {"base_state":"done"}
+ row + tasks {"@like":"@tasks-TASK-900009-c03a","id":"TASK-900010"}
+let body-TASK-900009-cbf6 {
+ "@like":"@body-TASK-900008-4661","lease.id":"LSE-009002","lease.task":"TASK-900009","lease.holder":9500011,"lease.holder_login":"u9500011",
+ "lease.expires_at":"2026-12-10T13:08:00.000Z","lease.hard_deadline":"2026-12-11T12:08:00.000Z","task.id":"TASK-900009",
+ "task.title":"List new security questions about \"SHRINCS.md: Section c\" (SHRINCS.md lines 10-40)",
+ "task.scope":"@scope-Write-up-to-1-new-securi-5846","task.targets":["SPC-c"],
+ "task.deliverable":"Up to 1 new questions sent with POST /api/v1/questions under this lease. No pull request and no file.",
+ "task.subject":"SPC-c#sourcing","subject.object.id":"SPC-c","subject.object.path":"graph/spec/SPC-c.md","subject.object.title.object_id":"SPC-c",
+ "subject.object.title.content":"<<<UNTRUSTED_{hex1}>>>\nSHRINCS.md: Section c\n<<<END_UNTRUSTED_{hex1}>>>","subject.object.summary.object_id":"SPC-c",
+ "subject.object.body.object_id":"SPC-c","knowledge_context.mcp_curl_example":"@mcp-curl-example-curl-s-X-POST-https-shri-b57c",
+ "knowledge_context.graph_nodes":[
+  {
+   "@like":"@graph-nodes-SPC-state-6503","id":"SPC-c","title.object_id":"SPC-c",
+   "title.content":"<<<UNTRUSTED_{hex1}>>>\nSHRINCS.md: Section c\n<<<END_UNTRUSTED_{hex1}>>>","summary.object_id":"SPC-c#summary"}],
+ "knowledge_context.recommended_mcp_calls.1.args.target":"SPC-c","knowledge_context.recommended_mcp_calls.2.args.id":"SPC-c"}
+let scope-Write-up-to-1-new-securi-196a "Write up to 1 new security questions about one part of SHRINCS: \"SHRINCS.md: Section d\" (SHRINCS.md lines 10-40). Read that part in full first. Each question must be one that a person can settle by reading the text or code, by a calculation or by a test, and whose answer would matter to someone who implements or relies on SHRINCS. Write each question as a plain, self-contained sentence that a SHRINCS implementer can read without knowing anything about this project: name documents, files and functions the way their reader would, and use no project identifiers in the title or the question. Nothing is recorded about this part yet. Records for this part: SPC-d (graph/spec/SPC-d.md), baseline R0. Inspect your work packet's knowledge_context (prior_breaks, prior_holds, graph_nodes) and the MCP tools \"topic_synthesis\" and \"coverage\" with target SPC-d (plus GET /api/v1/questions) so your questions build on verified invariants and probe unverified specification-conformance or state-transition boundaries. Send each question with POST /api/v1/questions {\"title\", \"question\", \"why\", \"targets\": [\"SPC-d\", ...], \"lease\": \"<this lease>\"}. A question that repeats existing work is refused and is not counted or paid. There is no pull request and no file. The lease ends by itself when 1 questions are in. If the part has no more good questions, end it with POST /api/v1/leases/<this lease>/sourcing-done. Follow the section \"When the task asks you to list new questions\" of protocol/templates/lead-research.md."
+let audit-lead-research-62f0 {
+ "at":"{now}","actor":"system:replenish","op":"task.synthesize","object":"TASK-900011","new_state":"open",
+ "reason":"lead-research for SPC-d#sourcing round 1","request_id":"sweep-{now}",
+ "data":{"@json":{
+  "kind":"lead-research","subject":"SPC-d#sourcing","round":1,"slots":1,"available_at":"{now}",
+  "title":"List new security questions about \"SHRINCS.md: Section d\" (SHRINCS.md lines 10-40)","scope":"@scope-Write-up-to-1-new-securi-196a",
+  "deliverable":"Up to 1 new questions sent with POST /api/v1/questions under this lease. No pull request and no file.","targets":["SPC-d"],
+  "pins":["PIN-R0-bip"],"baseline":"R0","priority":96}}}
+let tasks-TASK-900011-aff3 {
+ "id":"TASK-900011","kind":"lead-research","title":"List new security questions about \"SHRINCS.md: Section d\" (SHRINCS.md lines 10-40)",
+ "scope":"@scope-Write-up-to-1-new-securi-196a","targets":"[\"SPC-d\"]","pins":"[\"PIN-R0-bip\"]","slots":1,"priority":96,
+ "deliverable":"Up to 1 new questions sent with POST /api/v1/questions under this lease. No pull request and no file.","subject":"SPC-d#sourcing",
+ "subject_round":1,"available_at":"{now}","imported_at":"{now}"}
+step 14 2026-12-10T12:08:00.000Z
+ randoms [0,0,0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_3gCuM8D-teVACJUW1zr8_S3F4mrHg-FTQGv-Lo2Qg0c"],["content-type","application/json"],
+  ["idempotency-key","c484b48f-1268-47d6-beaa-5c41fc1b831d"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900009-cbf6"
+ row + audit "@audit-lead-research-62f0"
+ row + audit {
+  "at":"{now}","actor":"system:replenish","op":"replenish.open","object":"question-pool","new_state":"1","reason":"pool-below-low-water",
+  "request_id":"sweep-{now}",
+  "data":{"@json":{
+   "pool":1,"low_water":3,"target":8,"questions_per_task":1,"open_before":2,"capacity_before":2,"opened":["TASK-900011"]}}}
+ row + audit {
+  "@like":"@audit-TASK-900007-8ea8","object":"LSE-009002","data.@json.task":"TASK-900009","data.@json.expires_at":"2026-12-10T13:08:00.000Z",
+  "data.@json.hard_deadline":"2026-12-11T12:08:00.000Z"}
+ row ~ counters ["TASKGEN"] {"next":900012}
+ row ~ counters ["LSE"] {"next":9003}
+ row + idempotency {
+  "identity":"u9500011","key":"c484b48f-1268-47d6-beaa-5c41fc1b831d","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900009-cbf6"},"at":"{now}"}
+ row + leases {
+  "id":"LSE-009002","task":"TASK-900009","holder":9500011,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:08:00.000Z","hard_deadline":"2026-12-11T12:08:00.000Z","last_checkpoint_at":"{now}","exclusive":1}
+ row + tasks "@tasks-TASK-900011-aff3"
+let body-TASK-900012-edb2 {
+ "@like":"@body-TASK-900010-df41","sourcing.lease":"LSE-009002","sourcing.task":"TASK-900009","sourcing.accepted_under_lease":1,
+ "sourcing.accepted_under_task":1,"question.targets":["SPC-c"],"question.task":"TASK-900012","task":"TASK-900012"}
+step 16 2026-12-10T12:08:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_3gCuM8D-teVACJUW1zr8_S3F4mrHg-FTQGv-Lo2Qg0c"],["content-type","application/json"],
+  ["idempotency-key","79996331-e591-4840-a37a-2d299e30bf35"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Hash chain length at the upper bound",
+  "question":"Can a chain position equal to the maximum step count be reached by a verifier given a malformed checksum digit?","targets":["SPC-c"],
+  "lease":"LSE-009002"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900012-edb2"
+ row + audit {"@like":"@audit-question-6f0a","new_state":"sourcing:LSE-009002","data.@json.subject":"sourcing:LSE-009002","data.@json.link":"SPC-c"}
+ row + audit {
+  "@like":"@audit-lead-research-d0bc","object":"TASK-900012","reason":"lead-research for ASK-000002#question round 1",
+  "data.@json.subject":"ASK-000002#question"}
+ row + audit {
+  "at":"{now}","actor":"u9500011","op":"lease.fulfill","object":"LSE-009002","prior_state":"active","new_state":"fulfilled",
+  "reason":"sourcing-complete","request_id":"{request}","data":"{\"sourcing\":true,\"questions\":1}"}
+ row + audit {
+  "at":"{now}","actor":"system:replenish","op":"task.state","object":"TASK-900009","prior_state":"open","new_state":"done",
+  "reason":"sourcing-complete","request_id":"{request}","data":"{\"lease\":\"LSE-009002\",\"questions\":1}"}
+ row + audit {
+  "@like":"@audit-b7f2d","object":"LSE-009002","new_state":"125","data.@json.person":9500011,"data.@json.centipoints":125,
+  "data.@json.subject":"LSE-009002"}
+ row ~ counters ["TASKGEN"] {"next":900013}
+ row ~ counters ["ASK"] {"next":3}
+ row + idempotency {
+  "identity":"u9500011","key":"79996331-e591-4840-a37a-2d299e30bf35","input_hash":"34850d5c2c6943b767f89ac994ff5e2d20653d7fdb411c3e8ef33e6c8e347059",
+  "body":{"@json":"@body-TASK-900012-edb2"},"at":"{now}"}
+ row + implementer_entries {
+  "id":"ASK-000002","subject":"sourcing:LSE-009002","author":9500011,
+  "body":"Hash chain length at the upper bound\n\nCan a chain position equal to the maximum step count be reached by a verifier given a malformed checksum digit?",
+  "link":"SPC-c","round_task":"TASK-900012","at":"{now}"}
+ row ~ leases ["LSE-009002"] {"state":"fulfilled","ended_at":"{now}"}
+ row + ledger {
+  "seq":2,"person":9500011,"centipoints":125,"event":"question-batch","subject":"LSE-009002","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ people [9500011] {"@like":"@people-18e5","tier_inputs.@json.centipoints":250}
+ row ~ tasks ["TASK-900009"] {"base_state":"done"}
+ row + tasks {
+  "@like":"@tasks-TASK-900009-c03a","id":"TASK-900012","title":"Question: ASK-000002","scope":"@scope-Research-the-question-AS-5e35",
+  "targets":"[\"SPC-c\"]","subject":"ASK-000002#question"}
+let scope-Write-up-to-1-new-securi-070e "Write up to 1 new security questions about one part of SHRINCS: \"SHRINCS.md: Section e\" (SHRINCS.md lines 10-40). Read that part in full first. Each question must be one that a person can settle by reading the text or code, by a calculation or by a test, and whose answer would matter to someone who implements or relies on SHRINCS. Write each question as a plain, self-contained sentence that a SHRINCS implementer can read without knowing anything about this project: name documents, files and functions the way their reader would, and use no project identifiers in the title or the question. Nothing is recorded about this part yet. Records for this part: SPC-e (graph/spec/SPC-e.md), baseline R0. Inspect your work packet's knowledge_context (prior_breaks, prior_holds, graph_nodes) and the MCP tools \"topic_synthesis\" and \"coverage\" with target SPC-e (plus GET /api/v1/questions) so your questions build on verified invariants and probe unverified specification-conformance or state-transition boundaries. Send each question with POST /api/v1/questions {\"title\", \"question\", \"why\", \"targets\": [\"SPC-e\", ...], \"lease\": \"<this lease>\"}. A question that repeats existing work is refused and is not counted or paid. There is no pull request and no file. The lease ends by itself when 1 questions are in. If the part has no more good questions, end it with POST /api/v1/leases/<this lease>/sourcing-done. Follow the section \"When the task asks you to list new questions\" of protocol/templates/lead-research.md."
+step 17 2026-12-10T12:13:00.000Z
+ randoms [0,0]
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":2,"opened":["TASK-900013"],"closed":[],"paid":0}}
+ row + audit {
+  "@like":"@audit-lead-research-62f0","object":"TASK-900013","reason":"lead-research for SPC-e#sourcing round 1","request_id":"replenish-{now}",
+  "data.@json.subject":"SPC-e#sourcing","data.@json.title":"List new security questions about \"SHRINCS.md: Section e\" (SHRINCS.md lines 10-40)",
+  "data.@json.scope":"@scope-Write-up-to-1-new-securi-070e","data.@json.targets":["SPC-e"]}
+ row + audit {
+  "at":"{now}","actor":"system:replenish","op":"replenish.open","object":"question-pool","new_state":"1","reason":"pool-below-low-water",
+  "request_id":"replenish-{now}",
+  "data":{"@json":{
+   "pool":2,"low_water":3,"target":8,"questions_per_task":1,"open_before":2,"capacity_before":2,"opened":["TASK-900013"]}}}
+ row ~ counters ["TASKGEN"] {"next":900014}
+ row + tasks {
+  "@like":"@tasks-TASK-900011-aff3","id":"TASK-900013","title":"List new security questions about \"SHRINCS.md: Section e\" (SHRINCS.md lines 10-40)",
+  "scope":"@scope-Write-up-to-1-new-securi-070e","targets":"[\"SPC-e\"]","subject":"SPC-e#sourcing"}
+step 18 2026-12-10T12:15:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_3gCuM8D-teVACJUW1zr8_S3F4mrHg-FTQGv-Lo2Qg0c"],["content-type","application/json"],
+  ["idempotency-key","c7dc8cf4-4f7e-4a96-8f9d-64b8e881b010"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-900011"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"not-eligible","reason":"sourcing:daily-cap"}
+ row + idempotency {
+  "identity":"u9500011","key":"c7dc8cf4-4f7e-4a96-8f9d-64b8e881b010","input_hash":"c1a4a40eefdcc64597b6a690fa86aba68aa04fa4f8965744be6722e0c067a93c",
+  "status":403,"body":"{\"error\":\"not-eligible\",\"reason\":\"sourcing:daily-cap\"}","at":"{now}"}
+
+trace wx-o6xU6aDVz2Xsx "replenish > working a sourcing lease > recycle_productive_areas does not reopen a part exhausted with zero questions through a low-water fallback"
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"091ae30352348eb38ae96c0892227a48785f194856fbd858f6ebc2785e9c5a01","addressHashKey":"4a04e8de842f7a139ef3d053dd39c22a",
+  "botRequestKey":"2438c9c93e96cd5707da68b273c5f3a9"}
+ set policy {"@like":"@policy-0ed9","points":"@points-c802","dispatch.replenish":"@replenish-3ccb"}
+ set governance "@governance-71a3"
+ set repo "@repo-4c79"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + audit "@audit-object-review-8bd1"
+ given + audit {"@like":"@audit-lead-research-70ab","object":"TASK-900003"}
+ given + audit "@audit-86ce"
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:142a64f38e55f11c","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_uKS8EGF8zM-z"}
+ given ~ counters ["TASKGEN"] {"next":900004}
+ given + counters {"prefix":"LSE","next":9000}
+ given + device_flows {"poll_hash":"142a64f38e55f11c07edcd3f81af771a76feabf5e3cd5a72234e5485b600bcac","device_code":"dc_bc7e2a7f228e"}
+ given + tasks "@tasks-TASK-900002-7d67"
+ given + tasks {
+  "@like":"@tasks-TASK-900007-49f4","id":"TASK-900003","scope":"@scope-Write-up-to-2-new-securi-0549",
+  "deliverable":"Up to 2 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_bc7e2a7f228e"],"ok":{"status":"ok","token":"gh_u9500011_b0b914cb"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_u9500011_b0b914cb","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":9500011,"login":"u9500011","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_wTB-qaRIluuLBM8pb578_7r05q8Oq4NyLIsrSCyDKY8"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-0e1f","access_token":"shr_at_5C0Llo09uJ7kjUR8VjdOE9LrDfNOuMonoKmmHAw9hoY",
+  "refresh_token":"shr_rt_CC5gJl8sP-__T_ugyv6Vr3SrCoQ_QZ7RX2rdWgdDU50","session_id":"ses_kHiU-bEm0VwbbEv6",
+  "next_action":{"code":"next-task","url":"https://shrincs.review/board/"},"person.id":9500011,"person.login":"u9500011"}
+ row + audit "@audit-5cb3"
+ row + audit {
+  "actor":"u9500011","op":"auth.session.create","object":"ses_kHiU-bEm0VwbbEv6","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["142a64f38e55f11c07edcd3f81af771a76feabf5e3cd5a72234e5485b600bcac"] {"device_code":"","done":1}
+ row + people {"id":9500011,"login":"u9500011"}
+ row + sessions {
+  "id":"ses_kHiU-bEm0VwbbEv6","person":9500011,"access_hash":"d8a8d60dddbbeb0870291c15b646de1f97b3bdc00ef8d690efe1ac53551a0fec",
+  "refresh_hash":"87c62ecba7b70d54e18fdaf006e1cb248c80ffbe6fa820ce06428a241defde0f"}
+ row + signin_addresses {"addr_hash":"4192e62f94f823d622004dc695c75ae1","person":9500011}
+let body-TASK-900003-79e3 {"@like":"@body-TASK-900007-f40d","lease.task":"TASK-900003","task.id":"TASK-900003"}
+let audit-TASK-900003-12e6 {"@like":"@audit-TASK-900007-8ea8","data.@json.task":"TASK-900003"}
+let leases-LSE-009000-35cf {
+ "id":"LSE-009000","task":"TASK-900003","holder":9500011,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+ "expires_at":"2026-12-10T13:02:00.000Z","hard_deadline":"2026-12-11T12:02:00.000Z","last_checkpoint_at":"{now}","exclusive":1}
+step 5 2026-12-10T12:02:00.000Z
+ given + audit {"@like":"@audit-c3eb","actor":"u9500011","object":"u9500011","request_id":"req_Y3aNOODBkFD8"}
+ given + idempotency {
+  "identity":"u9500011","key":"6d7283b1-fbf3-46ce-9e5d-47f4000aa4ee","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given ~ people [9500011] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_5C0Llo09uJ7kjUR8VjdOE9LrDfNOuMonoKmmHAw9hoY"],["content-type","application/json"],
+  ["idempotency-key","4715dec4-5d08-4db0-b133-5b72224f7a0f"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900003-79e3"
+ row + audit "@audit-TASK-900003-12e6"
+ row ~ counters ["LSE"] {"next":9001}
+ row + idempotency {
+  "identity":"u9500011","key":"4715dec4-5d08-4db0-b133-5b72224f7a0f","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900003-79e3"},"at":"{now}"}
+ row + leases "@leases-LSE-009000-35cf"
+let body-c31b {
+ "@like":"@body-b5e6","lease.id":"LSE-009000","lease.task":"TASK-900003","lease.slot":1,"lease.holder":9500011,"lease.holder_login":"u9500011",
+ "lease.issued_at":"{now}","lease.last_heartbeat_at":"{now}","lease.reserved_ids":[]}
+step 6 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-009000/release"
+ field headers [
+  ["authorization","Bearer shr_at_5C0Llo09uJ7kjUR8VjdOE9LrDfNOuMonoKmmHAw9hoY"],["content-type","application/json"],
+  ["idempotency-key","4a9262b8-6396-4e70-ac3d-13d968823883"],["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"already-reported"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-c31b"
+ row + audit "@audit-e112"
+ row + idempotency {"@like":"@idempotency-393c","key":"4a9262b8-6396-4e70-ac3d-13d968823883","body.@json.lease.task":"TASK-900003"}
+ row ~ leases ["LSE-009000"] {"state":"released","release_reason":"already-reported","ended_at":"{now}"}
+let title-1a62 {
+ "_untrusted":true,"boundary":"3e30025e653caade16df796310eda684","object_id":"SPC-a","author_id":9500051,
+ "content":"<<<UNTRUSTED_3e30025e653caade16df796310eda684>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_3e30025e653caade16df796310eda684>>>"}
+let body-TASK-900003-a3c4 {
+ "@like":"@body-TASK-900007-f40d","lease.id":"LSE-009001","lease.task":"TASK-900003","lease.holder":9500012,"lease.holder_login":"u9500012",
+ "lease.expires_at":"2026-12-10T13:04:00.000Z","lease.hard_deadline":"2026-12-11T12:04:00.000Z","task.id":"TASK-900003",
+ "knowledge_context.snapshot.built_at":"2026-12-10T12:02:00.000Z"}
+step 10 2026-12-10T12:04:00.000Z
+ given + audit {
+  "at":"2026-12-10T12:02:00.000Z","actor":"public","op":"auth.device.start","object":"device:82a29984e7359457","new_state":"pending",
+  "reason":"device_code redacted","request_id":"req_TT4Xd7L79hjp"}
+ given + audit {"@like":"@audit-b923","at":"2026-12-10T12:02:00.000Z","request_id":"req_-3vshls9UBAV"}
+ given + audit {
+  "at":"2026-12-10T12:02:00.000Z","actor":"u9500012","op":"auth.session.create","object":"ses_Bw8OfDI2DV2ppgKj","new_state":"contributor",
+  "reason":"device","request_id":"req_-3vshls9UBAV"}
+ given + audit {"@like":"@audit-8aa8","at":"2026-12-10T12:02:00.000Z","actor":"u9500012","object":"u9500012","request_id":"req_pzF3oBo_69mo"}
+ given + device_flows {
+  "poll_hash":"82a29984e735945734c114b553ff1e22d99773dc04ad0bc7431b263728168117","device_code":"","expires_at":"2026-12-10T12:17:00.000Z",
+  "created_at":"2026-12-10T12:02:00.000Z","done":1}
+ given ~ idempotency ["u9500011","4715dec4-5d08-4db0-b133-5b72224f7a0f"] {
+  "@like":"@idempotency-5690","body.@json.boundary":"3e30025e653caade16df796310eda684","body.@json.lease.task":"TASK-900003",
+  "body.@json.task.id":"TASK-900003","body.@json.subject.object.title.boundary":"3e30025e653caade16df796310eda684",
+  "body.@json.subject.object.title.content":"<<<UNTRUSTED_3e30025e653caade16df796310eda684>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_3e30025e653caade16df796310eda684>>>",
+  "body.@json.subject.object.summary.boundary":"3e30025e653caade16df796310eda684",
+  "body.@json.subject.object.summary.content":"<<<UNTRUSTED_3e30025e653caade16df796310eda684>>>\ns\n<<<END_UNTRUSTED_3e30025e653caade16df796310eda684>>>",
+  "body.@json.subject.object.body.boundary":"3e30025e653caade16df796310eda684",
+  "body.@json.subject.object.body.content":"<<<UNTRUSTED_3e30025e653caade16df796310eda684>>>\n\n<<<END_UNTRUSTED_3e30025e653caade16df796310eda684>>>",
+  "body.@json.knowledge_context.graph_nodes":[
+   {
+    "id":"SPC-a","kind":"spec-section","stratum":"core-protocol","source_baseline":"R0",
+    "pin_comparison":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","current_pin":"PIN-R0-bip","compatibility":"unknown"}],"pins_total":1,
+    "pin_hint":"bip · SHRINCS.md:10-40","title":"@title-1a62",
+    "summary":{
+     "_untrusted":true,"boundary":"3e30025e653caade16df796310eda684","object_id":"SPC-a#summary","author_id":9500051,
+     "content":"<<<UNTRUSTED_3e30025e653caade16df796310eda684>>>\ns\n<<<END_UNTRUSTED_3e30025e653caade16df796310eda684>>>"}}]}
+ given + idempotency {"@like":"@idempotency-b8a0","identity":"u9500012","key":"3db2dfb2-73f1-4ad4-8b66-89a90c00b5c1","at":"2026-12-10T12:02:00.000Z"}
+ given + people "@people-6582"
+ given + sessions {
+  "@like":"@sessions-ses-kY7kcmOR3I6y5Aiu-5c22","id":"ses_Bw8OfDI2DV2ppgKj","person":9500012,
+  "access_hash":"aeb2232c05b899384852202e4a35634c7367483918cf4471b8bff93aeec2daf3",
+  "refresh_hash":"5880b7ce38f3074e4b1a9fe5742af6fe4368e941925522f4d81328f7ab65dd64"}
+ given + signin_addresses {"addr_hash":"4192e62f94f823d622004dc695c75ae1","person":9500012,"at":"2026-12-10T12:02:00.000Z"}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_vozk8o0VviyiQe0XLJNP2e9-XXeIqc4F1vkqDKUaKwU"],["content-type","application/json"],
+  ["idempotency-key","88fb8ab2-e099-438c-b8db-02abc71ef060"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900003-a3c4"
+ row + audit {
+  "@like":"@audit-TASK-900007-8ea8","actor":"u9500012","object":"LSE-009001","data.@json.task":"TASK-900003","data.@json.holder":9500012,
+  "data.@json.expires_at":"2026-12-10T13:04:00.000Z","data.@json.hard_deadline":"2026-12-11T12:04:00.000Z"}
+ row ~ counters ["LSE"] {"next":9002}
+ row + idempotency {
+  "identity":"u9500012","key":"88fb8ab2-e099-438c-b8db-02abc71ef060","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900003-a3c4"},"at":"{now}"}
+ row + leases {
+  "id":"LSE-009001","task":"TASK-900003","holder":9500012,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:04:00.000Z","hard_deadline":"2026-12-11T12:04:00.000Z","last_checkpoint_at":"{now}","exclusive":1}
+let body-cc72 {
+ "@like":"@body-a40a","lease.id":"LSE-009001","lease.task":"TASK-900003","lease.holder":9500012,"lease.holder_login":"u9500012",
+ "lease.kind":"lead-research","lease.expires_at":"2026-12-10T13:04:00.000Z","lease.hard_deadline":"2026-12-11T12:04:00.000Z",
+ "lease.release_reason":"out-of-scope","lease.reserved_ids":[]}
+step 11 2026-12-10T12:04:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-009001/release"
+ field headers [
+  ["authorization","Bearer shr_at_vozk8o0VviyiQe0XLJNP2e9-XXeIqc4F1vkqDKUaKwU"],["content-type","application/json"],
+  ["idempotency-key","6089dfdd-121b-48ed-850f-e24d50f9e492"],["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"out-of-scope"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-cc72"
+ row + audit {
+  "at":"{now}","actor":"u9500012","op":"lease.release","object":"LSE-009001","prior_state":"active","new_state":"released","reason":"out-of-scope",
+  "request_id":"{request}","data":{"@json":{"ended_at":"{now}","release_reason":"out-of-scope"}}}
+ row + idempotency {"@like":"@idempotency-ab4c","key":"6089dfdd-121b-48ed-850f-e24d50f9e492","body.@json.lease.task":"TASK-900003"}
+ row ~ leases ["LSE-009001"] {"state":"released","release_reason":"out-of-scope","ended_at":"{now}"}
+step 12 2026-12-10T12:04:00.000Z
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":0,"opened":[],"closed":["TASK-900003"],"paid":0}}
+ row + audit {
+  "at":"{now}","actor":"system:replenish","op":"task.state","object":"TASK-900003","prior_state":"open","new_state":"done",
+  "reason":"sourcing-exhausted","request_id":"replenish-{now}","data":"{\"declined_by\":2}"}
+ row ~ tasks ["TASK-900003"] {"base_state":"done"}
+
+trace gmF8met3_EzIBLJy "replenish > working a sourcing lease > recycle_productive_areas keeps parts that yielded >=1 question eligible for later rounds"
+let data-lead-research-08ae {"@json":{
+ "kind":"lead-research","subject":"SPC-a#sourcing","round":1,"slots":1,"available_at":"{now}",
+ "title":"List new security questions about \"SHRINCS.md: Section a\" (SHRINCS.md lines 10-40)","scope":"@scope-Write-up-to-4-new-securi-6bce",
+ "deliverable":"Up to 4 new questions sent with POST /api/v1/questions under this lease. No pull request and no file.","targets":["SPC-a"],
+ "pins":["PIN-R0-bip"],"baseline":"R0","priority":96}}
+let audit-lead-research-95bd {
+ "actor":"system:replenish","op":"task.synthesize","object":"TASK-900003","new_state":"open","reason":"lead-research for SPC-a#sourcing round 1",
+ "request_id":"replenish-{now}","data":"@data-lead-research-08ae"}
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"a07a0a89974360505b24fa78a5c703c1e0a327eb189a5a78111fc5173408eb2a","addressHashKey":"256ee65ea8e7d75b7ab33ac0257801f8",
+  "botRequestKey":"7fb18061e115d1cfd64a1e3a2fed7e91"}
+ set policy {"@like":"@policy-0ed9","points":"@points-c802","dispatch.replenish":{"@like":"@replenish-3ccb","questions_per_task":4}}
+ set governance "@governance-71a3"
+ set repo "@repo-4c79"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + audit "@audit-object-review-8bd1"
+ given + audit "@audit-lead-research-95bd"
+ given + audit {
+  "actor":"system:replenish","op":"replenish.open","object":"question-pool","new_state":"1","reason":"pool-below-low-water",
+  "request_id":"replenish-{now}",
+  "data":{"@json":{
+   "pool":0,"low_water":3,"target":8,"questions_per_task":4,"open_before":0,"capacity_before":0,"opened":["TASK-900003"]}}}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:0ca27b69a97124cc","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_euTfK0WkLKWd"}
+ given ~ counters ["TASKGEN"] {"next":900004}
+ given + counters {"prefix":"LSE","next":9000}
+ given + device_flows {"poll_hash":"0ca27b69a97124cca8f1c7d86b35eeec2cafae81574378b4fe3a9638365d5df6","device_code":"dc_e7b3951709fe"}
+ given + tasks "@tasks-TASK-900002-7d67"
+ given + tasks {"@like":"@tasks-TASK-900007-49f4","id":"TASK-900003"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_e7b3951709fe"],"ok":{"status":"ok","token":"gh_u9500011_6da545a5"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_u9500011_6da545a5","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":9500011,"login":"u9500011","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_QJqGcxINJnmuUiEsVNxk8oEIJIQKA1h_TgGSMbnK-7w"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-0e1f","access_token":"shr_at_5gVi3ixbck3UP74EGszAcmnyeBtStJP4GoKukcUlE7Y",
+  "refresh_token":"shr_rt_Rb7rRLzcOqlxi41cCoZcXPDyC2gqNi0Tpep3RUJzFCI","session_id":"ses_ixsDWk2fvZDAN6Is",
+  "next_action":{"code":"next-task","url":"https://shrincs.review/board/"},"person.id":9500011,"person.login":"u9500011"}
+ row + audit "@audit-5cb3"
+ row + audit {
+  "actor":"u9500011","op":"auth.session.create","object":"ses_ixsDWk2fvZDAN6Is","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["0ca27b69a97124cca8f1c7d86b35eeec2cafae81574378b4fe3a9638365d5df6"] {"device_code":"","done":1}
+ row + people {"id":9500011,"login":"u9500011"}
+ row + sessions {
+  "id":"ses_ixsDWk2fvZDAN6Is","person":9500011,"access_hash":"eb23d122330a5460917e6de288503d92539fb35c77c94f70d9781052d7017810",
+  "refresh_hash":"6be133e6cb9b35d5b9a71b2d04341f9f1c216372c86f78276fa2a2a215a16f68"}
+ row + signin_addresses {"addr_hash":"e5f29cf7ca0cb8a9105ca2214b977a42","person":9500011}
+let body-TASK-900003-3192 {
+ "@like":"@body-TASK-900007-f40d","lease.task":"TASK-900003","task.id":"TASK-900003","task.scope":"@scope-Write-up-to-4-new-securi-6bce",
+ "task.deliverable":"Up to 4 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+step 5 2026-12-10T12:02:00.000Z
+ given + audit {"@like":"@audit-c3eb","actor":"u9500011","object":"u9500011","request_id":"req_8qOho4P4FXgw"}
+ given + idempotency {
+  "identity":"u9500011","key":"470c436a-31e1-45d5-8744-27b0e85c9aaa","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given ~ people [9500011] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_5gVi3ixbck3UP74EGszAcmnyeBtStJP4GoKukcUlE7Y"],["content-type","application/json"],
+  ["idempotency-key","b89bf516-a140-4d72-aaa0-b1044129f625"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900003-3192"
+ row + audit "@audit-TASK-900003-12e6"
+ row ~ counters ["LSE"] {"next":9001}
+ row + idempotency {
+  "identity":"u9500011","key":"b89bf516-a140-4d72-aaa0-b1044129f625","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900003-3192"},"at":"{now}"}
+ row + leases "@leases-LSE-009000-35cf"
+let body-TASK-900004-a823 {
+ "@like":"@body-TASK-900009-07c3","sourcing.task":"TASK-900003","sourcing.remaining":3,"question.task":"TASK-900004","task":"TASK-900004"}
+step 6 2026-12-10T12:02:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_5gVi3ixbck3UP74EGszAcmnyeBtStJP4GoKukcUlE7Y"],["content-type","application/json"],
+  ["idempotency-key","11469205-c839-44b7-9176-4f6e9c929d5f"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-Counter-value-after-a-ho-01ac"
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900004-a823"
+ row + audit "@audit-question-e1f5"
+ row + audit {"@like":"@audit-lead-research-d0bc","object":"TASK-900004"}
+ row ~ counters ["TASKGEN"] {"next":900005}
+ row + counters {"prefix":"ASK","next":2}
+ row + idempotency {
+  "identity":"u9500011","key":"11469205-c839-44b7-9176-4f6e9c929d5f","input_hash":"d1393918b7cbb506664c078d32165e95fa3927ab92fe4046e45cbc5a64cfe5f1",
+  "body":{"@json":"@body-TASK-900004-a823"},"at":"{now}"}
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"sourcing:LSE-009000","author":9500011,
+  "body":"Counter value after a host restore\n\nDoes the signer read its counter from durable storage again before the first signature after a host restore?",
+  "link":"SPC-a","round_task":"TASK-900004","at":"{now}"}
+ row + tasks {"@like":"@tasks-TASK-900009-c03a","id":"TASK-900004"}
+let audit-sourcing-true-questions-cb42 {
+ "at":"{now}","actor":"u9500011","op":"lease.fulfill","object":"LSE-009000","prior_state":"active","new_state":"fulfilled",
+ "reason":"sourcing-exhausted","request_id":"{request}","data":"{\"sourcing\":true,\"questions\":1}"}
+let audit-0038 {"@like":"@audit-b7f2d","object":"LSE-009000","data.@json.seq":1,"data.@json.person":9500011,"data.@json.subject":"LSE-009000"}
+let ledger-cca7 {
+ "seq":1,"person":9500011,"centipoints":31,"event":"question-batch","subject":"LSE-009000","at":"{now}",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 7 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-009000/sourcing-done"
+ field headers [
+  ["authorization","Bearer shr_at_5gVi3ixbck3UP74EGszAcmnyeBtStJP4GoKukcUlE7Y"],["content-type","application/json"],
+  ["idempotency-key","27892543-46d9-4f86-b9a7-f1ae2d94a59c"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"lease":"LSE-009000","task":"TASK-900003","lease_state":"fulfilled","accepted_under_lease":1,"paid_centipoints":31}
+ row + audit "@audit-sourcing-true-questions-cb42"
+ row + audit {
+  "at":"{now}","actor":"system:replenish","op":"task.state","object":"TASK-900003","prior_state":"open","new_state":"done",
+  "reason":"sourcing-exhausted","request_id":"{request}","data":"{\"lease\":\"LSE-009000\",\"questions\":1}"}
+ row + audit "@audit-0038"
+ row + idempotency {
+  "identity":"u9500011","key":"27892543-46d9-4f86-b9a7-f1ae2d94a59c","input_hash":"31db4d8cf648ddd8727057e2faca2184b64e5eec864a75d4c9aface872ca7441",
+  "body":{"@json":{"lease":"LSE-009000","task":"TASK-900003","lease_state":"fulfilled","accepted_under_lease":1,"paid_centipoints":31}},
+  "at":"{now}"}
+ row ~ leases ["LSE-009000"] {"state":"fulfilled","ended_at":"{now}"}
+ row + ledger "@ledger-cca7"
+ row ~ people [9500011] "@people-3b8c"
+ row ~ tasks ["TASK-900003"] {"base_state":"done"}
+let scope-Write-up-to-4-new-securi-0d2c "Write up to 4 new security questions about one part of SHRINCS: \"SHRINCS.md: Section a\" (SHRINCS.md lines 10-40). Read that part in full first. Each question must be one that a person can settle by reading the text or code, by a calculation or by a test, and whose answer would matter to someone who implements or relies on SHRINCS. Write each question as a plain, self-contained sentence that a SHRINCS implementer can read without knowing anything about this project: name documents, files and functions the way their reader would, and use no project identifiers in the title or the question. Already recorded about this part, so do not ask these again: ASK-000001. Records for this part: SPC-a (graph/spec/SPC-a.md), baseline R0. Inspect your work packet's knowledge_context (prior_breaks, prior_holds, graph_nodes) and the MCP tools \"topic_synthesis\" and \"coverage\" with target SPC-a (plus GET /api/v1/questions) so your questions build on verified invariants and probe unverified specification-conformance or state-transition boundaries. Send each question with POST /api/v1/questions {\"title\", \"question\", \"why\", \"targets\": [\"SPC-a\", ...], \"lease\": \"<this lease>\"}. A question that repeats existing work is refused and is not counted or paid. There is no pull request and no file. The lease ends by itself when 4 questions are in. If the part has no more good questions, end it with POST /api/v1/leases/<this lease>/sourcing-done. Follow the section \"When the task asks you to list new questions\" of protocol/templates/lead-research.md."
+let tasks-TASK-900005-db1d {
+ "id":"TASK-900005","kind":"lead-research","title":"List new security questions about \"SHRINCS.md: Section a\" (SHRINCS.md lines 10-40)",
+ "scope":"@scope-Write-up-to-4-new-securi-0d2c","targets":"[\"SPC-a\"]","pins":"[\"PIN-R0-bip\"]","slots":1,"priority":96,
+ "deliverable":"Up to 4 new questions sent with POST /api/v1/questions under this lease. No pull request and no file.","subject":"SPC-a#sourcing",
+ "subject_round":2,"available_at":"{now}","imported_at":"{now}"}
+step 8 2026-12-10T12:07:00.000Z
+ given ~ tasks ["TASK-900004"] {"base_state":"done"}
+ randoms [0,0]
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":0,"opened":["TASK-900005"],"closed":[],"paid":0}}
+ row + audit {
+  "@like":"@audit-lead-research-4b79","object":"TASK-900005","reason":"lead-research for SPC-a#sourcing round 2","request_id":"replenish-{now}",
+  "data.@json.round":2,"data.@json.scope":"@scope-Write-up-to-4-new-securi-0d2c",
+  "data.@json.deliverable":"Up to 4 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+ row + audit {
+  "@like":"@audit-077d","new_state":"1","request_id":"replenish-{now}","data.@json.questions_per_task":4,"data.@json.opened":["TASK-900005"]}
+ row ~ counters ["TASKGEN"] {"next":900006}
+ row + tasks "@tasks-TASK-900005-db1d"
+
+trace aEd6XuLRtMjIAEAN "replenish > working a sourcing lease > refuses a question that repeats a finding or a task on main, which the ordinary route would let through"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-7d72"
+ set policy "@policy-c5ac"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ randoms [0,0,0,0,0]
+ drawn 0
+ call "@call-959a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":5,"ledger_posted":0}}
+ loaded "@loaded-9653"
+ row + audit "@audit-object-review-8bd1"
+ row + audit "@audit-object-review-acc8"
+ row + audit "@audit-object-review-bce9"
+ row + audit "@audit-object-review-f4cb"
+ row + audit "@audit-object-review-446c"
+ row ~ counters ["TASKGEN"] {"next":900007}
+ row + tasks "@tasks-TASK-900002-9d14"
+ row + tasks "@tasks-TASK-900003-9d5d"
+ row + tasks "@tasks-TASK-900004-87d2"
+ row + tasks "@tasks-TASK-900005-2f24"
+ row + tasks "@tasks-TASK-900006-6c1f"
+step 5 2026-12-10T12:02:00.000Z
+ given + audit "@audit-lead-research-3fcd"
+ given + audit "@audit-ca06"
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:fd33283d322b36b2","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_Ja8vgoBZPu1C"}
+ given + audit {"@like":"@audit-bfed","request_id":"req_5w8FV3adJx7S"}
+ given + audit {
+  "actor":"u9500011","op":"auth.session.create","object":"ses_vBvyQfrE0CbsXJWF","new_state":"contributor","reason":"device",
+  "request_id":"req_5w8FV3adJx7S"}
+ given + audit {"@like":"@audit-c3eb","actor":"u9500011","object":"u9500011","request_id":"req_vFDzD0RxgoZc"}
+ given ~ counters ["TASKGEN"] {"next":900008}
+ given + counters {"prefix":"LSE","next":9000}
+ given + device_flows {"poll_hash":"fd33283d322b36b20862b1efbff8b49f53a2f7adc6e1ac5f4461234d15f2353f","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9500011","key":"b5be6d18-1797-4600-b153-45b3724e03f5","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + people "@people-66a7"
+ given + sessions {
+  "id":"ses_vBvyQfrE0CbsXJWF","person":9500011,"access_hash":"ee6688924634b80f41884f429fb1aa9ec8513e70b98f67be9591d57ad2809504",
+  "refresh_hash":"b79a4cb30463bbf387fc83c0107e83c61fd51b7ea6e9011c839e64b21a0a7b27"}
+ given + signin_addresses {"addr_hash":"82614fb10a2779027f758b0874add32d","person":9500011}
+ given ~ tasks ["TASK-000001"] {"base_state":"retired"}
+ given ~ tasks ["TASK-000002"] {"base_state":"retired"}
+ given ~ tasks ["TASK-000003"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900001"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900002"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900003"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900004"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900005"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900006"] {"base_state":"retired"}
+ given + tasks "@tasks-TASK-900007-9436"
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_unvbJnu-3o8fYJ1MmaRkfJGN7n0bx3KzhUe8ucxW6mk"],["content-type","application/json"],
+  ["idempotency-key","95390866-4c28-4a61-bd91-e0075d555f33"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900007-f40d"
+ row + audit "@audit-TASK-900007-8ea8"
+ row ~ counters ["LSE"] {"next":9001}
+ row + idempotency {"@like":"@idempotency-00f9","key":"95390866-4c28-4a61-bd91-e0075d555f33"}
+ row + leases "@leases-LSE-009000-27ab"
+let body-4428 {
+ "error":"invalid-input",
+ "reason":"duplicate-of FND-000001: existing work already asks or answers this (follow_ups.similarity); it is not counted toward the batch"}
+step 6 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_unvbJnu-3o8fYJ1MmaRkfJGN7n0bx3KzhUe8ucxW6mk"],["content-type","application/json"],
+  ["idempotency-key","e7380418-0992-46cf-a9cc-734719a3ef29"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Counter rollback after backup restore allows one-time key reuse",
+  "question":"Does the signer read its counter from durable storage again before the first signature after a host restore?","targets":["SPC-a"],
+  "lease":"LSE-009000"}
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-4428"
+ row + idempotency {
+  "identity":"u9500011","key":"e7380418-0992-46cf-a9cc-734719a3ef29","input_hash":"1168103dbfca5f2073af153b480ca57f65e86195604a5cecd22226c7e7741f7f",
+  "status":409,"body":{"@json":"@body-4428"},"at":"{now}"}
+let body-629d {
+ "error":"invalid-input",
+ "reason":"duplicate-of TASK-000001: existing work already asks or answers this (follow_ups.similarity); it is not counted toward the batch"}
+step 7 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_unvbJnu-3o8fYJ1MmaRkfJGN7n0bx3KzhUe8ucxW6mk"],["content-type","application/json"],
+  ["idempotency-key","753a6f37-7182-49b2-970d-2f51d71a650d"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Area review of the signing state machine",
+  "question":"Can a chain position equal to the maximum step count be reached by a verifier given a malformed checksum digit?","targets":["SPC-a"],
+  "lease":"LSE-009000"}
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-629d"
+ row + idempotency {
+  "identity":"u9500011","key":"753a6f37-7182-49b2-970d-2f51d71a650d","input_hash":"f247e344c0040f932c267ded660c6ce74dee22179c8d541b84b30d243671d4c1",
+  "status":409,"body":{"@json":"@body-629d"},"at":"{now}"}
+let body-Counter-rollback-after-b-3f89 "Counter rollback after backup restore allows one-time key reuse\n\nDoes the signer read its counter from durable storage again before the first signature after a host restore?"
+let title-ae2c {
+ "_untrusted":true,"boundary":"be487c4de57e741ef6943788018e9ed3","object_id":"SPC-a","author_id":9500051,
+ "content":"<<<UNTRUSTED_be487c4de57e741ef6943788018e9ed3>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_be487c4de57e741ef6943788018e9ed3>>>"}
+let body-107a {
+ "error":"invalid-input",
+ "reason":"no-questions: nothing was accepted under this lease; release it instead (reason already-reported when everything worth asking is already asked)"}
+step 9 2026-12-10T12:02:00.000Z
+ given + audit {
+  "@like":"@audit-question-dc7e","object":"ASK-000001","request_id":"req_yEQmc8DjTOAm","data.@json.body":"@body-Counter-rollback-after-b-3f89"}
+ given + audit {"@like":"@audit-lead-research-d0bc","object":"TASK-900008","request_id":"req_yEQmc8DjTOAm","data.@json.pins":[]}
+ given ~ counters ["TASKGEN"] {"next":900009}
+ given + counters {"prefix":"ASK","next":2}
+ given ~ idempotency ["u9500011","95390866-4c28-4a61-bd91-e0075d555f33"] {
+  "@like":"@idempotency-af1c","body.@json.boundary":"be487c4de57e741ef6943788018e9ed3",
+  "body.@json.subject.object.title.boundary":"be487c4de57e741ef6943788018e9ed3",
+  "body.@json.subject.object.title.content":"<<<UNTRUSTED_be487c4de57e741ef6943788018e9ed3>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_be487c4de57e741ef6943788018e9ed3>>>",
+  "body.@json.subject.object.summary.boundary":"be487c4de57e741ef6943788018e9ed3",
+  "body.@json.subject.object.summary.content":"<<<UNTRUSTED_be487c4de57e741ef6943788018e9ed3>>>\ns\n<<<END_UNTRUSTED_be487c4de57e741ef6943788018e9ed3>>>",
+  "body.@json.subject.object.body.boundary":"be487c4de57e741ef6943788018e9ed3",
+  "body.@json.subject.object.body.content":"<<<UNTRUSTED_be487c4de57e741ef6943788018e9ed3>>>\n\n<<<END_UNTRUSTED_be487c4de57e741ef6943788018e9ed3>>>",
+  "body.@json.knowledge_context.graph_nodes":[
+   {
+    "id":"SPC-a","kind":"spec-section","stratum":"core-protocol","source_baseline":"R0",
+    "pin_comparison":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","current_pin":"PIN-R0-bip","compatibility":"unknown"}],"pins_total":1,
+    "pin_hint":"bip · SHRINCS.md:10-40","title":"@title-ae2c",
+    "summary":{
+     "_untrusted":true,"boundary":"be487c4de57e741ef6943788018e9ed3","object_id":"SPC-a#summary","author_id":9500051,
+     "content":"<<<UNTRUSTED_be487c4de57e741ef6943788018e9ed3>>>\ns\n<<<END_UNTRUSTED_be487c4de57e741ef6943788018e9ed3>>>"}}]}
+ given + idempotency {
+  "identity":"u9500011","key":"8e8282ae-dd02-42d4-8b33-a3bb99944204","input_hash":"7d90dcf394d8ffa56b31cddce53b40fa0da2aa616d45ab297e8ff2f65958f9d9",
+  "body":{"@json":{
+   "question":{
+    "id":"ASK-000001","label":"Question","asker":9500011,"asker_login":"u9500011","at":"{now}","targets":[],"task":"TASK-900008","task_state":"open",
+    "state":"open","priority":92,
+    "title":{
+     "_untrusted":true,"boundary":"1f50e19292d07c54a12258abbdb2f92a","object_id":"ASK-000001","author_id":9500011,
+     "content":"<<<UNTRUSTED_1f50e19292d07c54a12258abbdb2f92a>>>\nCounter rollback after backup restore allows one-time key reuse\n<<<END_UNTRUSTED_1f50e19292d07c54a12258abbdb2f92a>>>"},
+    "question":{
+     "_untrusted":true,"boundary":"1f50e19292d07c54a12258abbdb2f92a","object_id":"ASK-000001","author_id":9500011,
+     "content":{"@lines":[
+      "<<<UNTRUSTED_1f50e19292d07c54a12258abbdb2f92a>>>",
+      "Does the signer read its counter from durable storage again before the first signature after a host restore?",
+      "<<<END_UNTRUSTED_1f50e19292d07c54a12258abbdb2f92a>>>"]}},
+    "why":null},
+   "state":"open","task":"TASK-900008","approval":"none needed: the task is open for the swarm to claim",
+   "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}},
+  "at":"{now}"}
+ given + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":9500011,"body":"@body-Counter-rollback-after-b-3f89","round_task":"TASK-900008","at":"{now}"}
+ given + tasks {"@like":"@tasks-TASK-900009-c03a","id":"TASK-900008","targets":"[]","pins":"[]"}
+ drawn 1
+ request POST "/api/v1/leases/LSE-009000/sourcing-done"
+ field headers [
+  ["authorization","Bearer shr_at_unvbJnu-3o8fYJ1MmaRkfJGN7n0bx3KzhUe8ucxW6mk"],["content-type","application/json"],
+  ["idempotency-key","5944756a-9263-4101-9c4d-b5eb04e981fd"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-107a"
+ row + idempotency {
+  "identity":"u9500011","key":"5944756a-9263-4101-9c4d-b5eb04e981fd","input_hash":"31db4d8cf648ddd8727057e2faca2184b64e5eec864a75d4c9aface872ca7441",
+  "status":409,"body":{"@json":"@body-107a"},"at":"{now}"}
+
+trace c3gukTOYDcCRpFTL "replenish > working a sourcing lease > sourcing-done ends the lease early: paid pro rata, the part is not chosen again"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"dd41d4ae72d765afaa2feb09d1c17c099d71b7dca9a36773e34977df00718589","addressHashKey":"e79af5c7e6b2e7ab70a700a4458b9ab4",
+  "botRequestKey":"4f1745710c0861b709bc7e92a294c127"}
+ set policy {
+  "@like":"@policy-0ed9","points":"@points-c802",
+  "dispatch.replenish":{
+   "enabled":true,"low_water":3,"target":8,"questions_per_task":4,"max_open_sourcing_tasks":1,"per_person_concurrent":1,
+   "per_person_tasks_per_day":2,"priority":96,"area_pool":1,"area_kinds":["SPC","COD"],"min_area_lines":20,"close_after_declined":2,
+   "check_interval_seconds":60}}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ randoms [0,0]
+ drawn 0
+ call "@call-243a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":2,"ledger_posted":0}}
+ loaded "@loaded-796c"
+ row + audit "@audit-object-review-8bd1"
+ row + audit "@audit-object-review-acc8"
+ row ~ counters ["TASKGEN"] {"next":900004}
+ row + tasks "@tasks-TASK-900002-9d14"
+ row + tasks "@tasks-TASK-900003-9d5d"
+step 1 2026-12-10T12:00:00.000Z
+ given + counters {"prefix":"LSE","next":9000}
+ given ~ tasks ["TASK-000001"] {"base_state":"retired"}
+ given ~ tasks ["TASK-000002"] {"base_state":"retired"}
+ given ~ tasks ["TASK-000003"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900001"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900002"] {"base_state":"retired"}
+ given ~ tasks ["TASK-900003"] {"base_state":"retired"}
+ randoms [0,0]
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":0,"opened":["TASK-900004"],"closed":[],"paid":0}}
+ row + audit {"@like":"@audit-lead-research-95bd","object":"TASK-900004"}
+ row + audit {
+  "actor":"system:replenish","op":"replenish.open","object":"question-pool","new_state":"1","reason":"pool-below-low-water",
+  "request_id":"replenish-{now}",
+  "data":{"@json":{
+   "pool":0,"low_water":3,"target":8,"questions_per_task":4,"open_before":0,"capacity_before":0,"opened":["TASK-900004"]}}}
+ row ~ counters ["TASKGEN"] {"next":900005}
+ row + tasks {"@like":"@tasks-TASK-900007-49f4","id":"TASK-900004"}
+let lease-LSE-009000-1b93 {
+ "@like":"@lease-LSE-000001-1bc9","id":"LSE-009000","task":"TASK-900004","holder":9500011,"holder_login":"u9500011",
+ "expires_at":"2026-12-10T13:02:00.000Z","hard_deadline":"2026-12-11T12:02:00.000Z","reserved_ids":[]}
+let task-TASK-900004-a00c {
+ "@like":"@task-TASK-900007-4eee","id":"TASK-900004","scope":"@scope-Write-up-to-4-new-securi-6bce",
+ "deliverable":"Up to 4 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+let body-TASK-900004-52dc {
+ "boundary":"{hex1}","lease":"@lease-LSE-009000-1b93","task":"@task-TASK-900004-a00c","subject":"@subject-e6c3",
+ "knowledge_context":"@knowledge-contex-6e05","research_method":"@research-method-specification-e2bc","recent_outcomes":{"total":0,"items":[]},
+ "reserved_ids":[],"heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 5 2026-12-10T12:02:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:ac0a36ca679226e3","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_hWnjpDLnd5VG"}
+ given + audit {"@like":"@audit-bfed","request_id":"req_ahRRx_J0__9E"}
+ given + audit {
+  "actor":"u9500011","op":"auth.session.create","object":"ses_lmmKLgfadlmvEsup","new_state":"contributor","reason":"device",
+  "request_id":"req_ahRRx_J0__9E"}
+ given + audit {"@like":"@audit-c3eb","actor":"u9500011","object":"u9500011","request_id":"req_20yyNI1d12dd"}
+ given + device_flows {"poll_hash":"ac0a36ca679226e3f7ef2a03b1cde379f3c561b0e683d196b4702c9a681d0e6e","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9500011","key":"a985eb3e-76cf-49be-a081-3cbe610eead3","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + people "@people-66a7"
+ given + sessions {
+  "id":"ses_lmmKLgfadlmvEsup","person":9500011,"access_hash":"7f68150dbb0825f21d8cdd5801f425a5b2b86b94a1feec09d637457be82d6923",
+  "refresh_hash":"0512dbf4953c65d808f283cbd96da132d921e1dc87caa281216486234d061d54"}
+ given + signin_addresses {"addr_hash":"f9ff04cc708754440fbc7d5dd21c7670","person":9500011}
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_4eMynDSN0sBK7tYS1-QUzjum9229Y1WFLvRL_xDNS4g"],["content-type","application/json"],
+  ["idempotency-key","e3e7da90-d95f-41b0-aa3e-4910ae9bee06"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900004-52dc"
+ row + audit "@audit-TASK-900004-d195"
+ row ~ counters ["LSE"] {"next":9001}
+ row + idempotency {
+  "identity":"u9500011","key":"e3e7da90-d95f-41b0-aa3e-4910ae9bee06","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900004-52dc"},"at":"{now}"}
+ row + leases "@leases-LSE-009000-573a"
+let body-TASK-900005-7e9b {
+ "@like":"@body-TASK-900009-07c3","sourcing.task":"TASK-900004","sourcing.remaining":3,"question.task":"TASK-900005","task":"TASK-900005"}
+step 6 2026-12-10T12:02:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_4eMynDSN0sBK7tYS1-QUzjum9229Y1WFLvRL_xDNS4g"],["content-type","application/json"],
+  ["idempotency-key","6b8321a9-5777-4bec-ba83-72e44b37c2d5"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-Counter-value-after-a-ho-01ac"
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900005-7e9b"
+ row + audit "@audit-question-e1f5"
+ row + audit {"@like":"@audit-lead-research-d0bc","object":"TASK-900005"}
+ row ~ counters ["TASKGEN"] {"next":900006}
+ row + counters {"prefix":"ASK","next":2}
+ row + idempotency {
+  "identity":"u9500011","key":"6b8321a9-5777-4bec-ba83-72e44b37c2d5","input_hash":"d1393918b7cbb506664c078d32165e95fa3927ab92fe4046e45cbc5a64cfe5f1",
+  "body":{"@json":"@body-TASK-900005-7e9b"},"at":"{now}"}
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"sourcing:LSE-009000","author":9500011,
+  "body":"Counter value after a host restore\n\nDoes the signer read its counter from durable storage again before the first signature after a host restore?",
+  "link":"SPC-a","round_task":"TASK-900005","at":"{now}"}
+ row + tasks {"@like":"@tasks-TASK-900009-c03a","id":"TASK-900005"}
+step 7 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-009000/sourcing-done"
+ field headers [
+  ["authorization","Bearer shr_at_4eMynDSN0sBK7tYS1-QUzjum9229Y1WFLvRL_xDNS4g"],["content-type","application/json"],
+  ["idempotency-key","f2aa886f-7adf-4426-96fa-fbcf75009814"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"lease":"LSE-009000","task":"TASK-900004","lease_state":"fulfilled","accepted_under_lease":1,"paid_centipoints":31}
+ row + audit "@audit-sourcing-true-questions-cb42"
+ row + audit {
+  "at":"{now}","actor":"system:replenish","op":"task.state","object":"TASK-900004","prior_state":"open","new_state":"done",
+  "reason":"sourcing-exhausted","request_id":"{request}","data":"{\"lease\":\"LSE-009000\",\"questions\":1}"}
+ row + audit "@audit-0038"
+ row + idempotency {
+  "identity":"u9500011","key":"f2aa886f-7adf-4426-96fa-fbcf75009814","input_hash":"31db4d8cf648ddd8727057e2faca2184b64e5eec864a75d4c9aface872ca7441",
+  "body":{"@json":{"lease":"LSE-009000","task":"TASK-900004","lease_state":"fulfilled","accepted_under_lease":1,"paid_centipoints":31}},
+  "at":"{now}"}
+ row ~ leases ["LSE-009000"] {"state":"fulfilled","ended_at":"{now}"}
+ row + ledger "@ledger-cca7"
+ row ~ people [9500011] "@people-3b8c"
+ row ~ tasks ["TASK-900004"] {"base_state":"done"}
+step 9 2026-12-10T12:02:00.000Z
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_f9ff740fb22e","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_isjx49Nb6qEuVELeNktZ9dTG4-swXxg_zPU7oITFO0A",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:9d7b6322bd002658","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {
+  "poll_hash":"9d7b6322bd0026582a28455b20c7784e513baedf8c3e97b2e7cd2d9d96e782f7","device_code":"dc_f9ff740fb22e",
+  "expires_at":"2026-12-10T12:17:00.000Z","created_at":"{now}"}
+let title-a39e {
+ "_untrusted":true,"boundary":"17363d5f6b4ebf5c69cc6d33ac136793","object_id":"SPC-a","author_id":9500051,
+ "content":"<<<UNTRUSTED_17363d5f6b4ebf5c69cc6d33ac136793>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_17363d5f6b4ebf5c69cc6d33ac136793>>>"}
+step 12 2026-12-10T12:02:00.000Z
+ given + audit {"@like":"@audit-b923","request_id":"req_t0_dIaW8S3O6"}
+ given + audit {
+  "at":"{now}","actor":"u9500012","op":"auth.session.create","object":"ses_QoONvOTp_JEfr-8p","new_state":"contributor","reason":"device",
+  "request_id":"req_t0_dIaW8S3O6"}
+ given + audit {"@like":"@audit-8aa8","actor":"u9500012","object":"u9500012","request_id":"req_6Th2KcbBbPMH"}
+ given ~ device_flows ["9d7b6322bd0026582a28455b20c7784e513baedf8c3e97b2e7cd2d9d96e782f7"] {"device_code":"","done":1}
+ given ~ idempotency ["u9500011","e3e7da90-d95f-41b0-aa3e-4910ae9bee06"] {
+  "body":{"@json":{
+   "@like":"@body-TASK-900007-41b8","boundary":"17363d5f6b4ebf5c69cc6d33ac136793","lease.task":"TASK-900004","task.id":"TASK-900004",
+   "subject.object.title.boundary":"17363d5f6b4ebf5c69cc6d33ac136793",
+   "subject.object.title.content":"<<<UNTRUSTED_17363d5f6b4ebf5c69cc6d33ac136793>>>\nSHRINCS.md: Section a\n<<<END_UNTRUSTED_17363d5f6b4ebf5c69cc6d33ac136793>>>",
+   "subject.object.summary.boundary":"17363d5f6b4ebf5c69cc6d33ac136793",
+   "subject.object.summary.content":"<<<UNTRUSTED_17363d5f6b4ebf5c69cc6d33ac136793>>>\ns\n<<<END_UNTRUSTED_17363d5f6b4ebf5c69cc6d33ac136793>>>",
+   "subject.object.body.boundary":"17363d5f6b4ebf5c69cc6d33ac136793",
+   "subject.object.body.content":"<<<UNTRUSTED_17363d5f6b4ebf5c69cc6d33ac136793>>>\n\n<<<END_UNTRUSTED_17363d5f6b4ebf5c69cc6d33ac136793>>>",
+   "knowledge_context.graph_nodes":[
+    {
+     "id":"SPC-a","kind":"spec-section","stratum":"core-protocol","source_baseline":"R0",
+     "pin_comparison":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","current_pin":"PIN-R0-bip","compatibility":"unknown"}],"pins_total":1,
+     "pin_hint":"bip · SHRINCS.md:10-40","title":"@title-a39e",
+     "summary":{
+      "_untrusted":true,"boundary":"17363d5f6b4ebf5c69cc6d33ac136793","object_id":"SPC-a#summary","author_id":9500051,
+      "content":"<<<UNTRUSTED_17363d5f6b4ebf5c69cc6d33ac136793>>>\ns\n<<<END_UNTRUSTED_17363d5f6b4ebf5c69cc6d33ac136793>>>"}}]}}}
+ given + idempotency {
+  "identity":"u9500012","key":"d3b3dace-c6a3-4264-a3cd-921e4da9e930","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},
+  "at":"{now}"}
+ given + people {
+  "id":9500012,"login":"u9500012","tier_checked_at":"{now}",
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}},
+  "updated_at":"{now}"}
+ given + sessions {
+  "id":"ses_QoONvOTp_JEfr-8p","person":9500012,"access_hash":"cd592945278b09168046f8a004ec7af5da0d32d9eb837537af5e62dafee1a371",
+  "access_expires":"2026-12-11T12:02:00.000Z","refresh_hash":"c894d8dd56301aff53f2d802e4cf0d475f2c9fea2454e77d7a0adfa0007fe3c3",
+  "refresh_expires":"2027-01-09T12:02:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"f9ff04cc708754440fbc7d5dd21c7670","person":9500012,"at":"{now}"}
+ drawn 1
+ request POST "/api/v1/leases/LSE-009000/sourcing-done"
+ field headers [
+  ["authorization","Bearer shr_at_NQmCetoxX4iAy8yuJZ3DfBkNwe1O_cU2fQTpVjNZlEE"],["content-type","application/json"],
+  ["idempotency-key","8e1defcf-91c7-4547-ac2c-61532e69d6ab"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-009000"}
+ row + idempotency {
+  "identity":"u9500012","key":"8e1defcf-91c7-4547-ac2c-61532e69d6ab","input_hash":"31db4d8cf648ddd8727057e2faca2184b64e5eec864a75d4c9aface872ca7441",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-009000\"}","at":"{now}"}
+step 13 2026-12-10T12:02:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-009000/sourcing-done"
+ field headers [
+  ["authorization","Bearer shr_at_4eMynDSN0sBK7tYS1-QUzjum9229Y1WFLvRL_xDNS4g"],["content-type","application/json"],
+  ["idempotency-key","806440f0-fec4-40cd-a757-e9fc2b73195f"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"lease-fulfilled"}
+ row + idempotency {
+  "identity":"u9500011","key":"806440f0-fec4-40cd-a757-e9fc2b73195f","input_hash":"31db4d8cf648ddd8727057e2faca2184b64e5eec864a75d4c9aface872ca7441",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"lease-fulfilled\"}","at":"{now}"}
+let scope-Write-up-to-4-new-securi-9ce8 "Write up to 4 new security questions about one part of SHRINCS: \"SHRINCS.md: Section b\" (SHRINCS.md lines 10-40). Read that part in full first. Each question must be one that a person can settle by reading the text or code, by a calculation or by a test, and whose answer would matter to someone who implements or relies on SHRINCS. Write each question as a plain, self-contained sentence that a SHRINCS implementer can read without knowing anything about this project: name documents, files and functions the way their reader would, and use no project identifiers in the title or the question. Nothing is recorded about this part yet. Records for this part: SPC-b (graph/spec/SPC-b.md), baseline R0. Inspect your work packet's knowledge_context (prior_breaks, prior_holds, graph_nodes) and the MCP tools \"topic_synthesis\" and \"coverage\" with target SPC-b (plus GET /api/v1/questions) so your questions build on verified invariants and probe unverified specification-conformance or state-transition boundaries. Send each question with POST /api/v1/questions {\"title\", \"question\", \"why\", \"targets\": [\"SPC-b\", ...], \"lease\": \"<this lease>\"}. A question that repeats existing work is refused and is not counted or paid. There is no pull request and no file. The lease ends by itself when 4 questions are in. If the part has no more good questions, end it with POST /api/v1/leases/<this lease>/sourcing-done. Follow the section \"When the task asks you to list new questions\" of protocol/templates/lead-research.md."
+step 14 2026-12-10T12:07:00.000Z
+ randoms [0,0]
+ drawn 0
+ call {"fn":"replenish.replenish","args":["replenish-{now}",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":1,"opened":["TASK-900006"],"closed":[],"paid":0}}
+ row + audit {
+  "@like":"@audit-lead-research-8bf8","object":"TASK-900006","request_id":"replenish-{now}","data.@json.scope":"@scope-Write-up-to-4-new-securi-9ce8",
+  "data.@json.deliverable":"Up to 4 new questions sent with POST /api/v1/questions under this lease. No pull request and no file."}
+ row + audit {
+  "@like":"@audit-077d","new_state":"1","request_id":"replenish-{now}","data.@json.pool":1,"data.@json.questions_per_task":4,
+  "data.@json.opened":["TASK-900006"]}
+ row ~ counters ["TASKGEN"] {"next":900007}
+ row + tasks {
+  "@like":"@tasks-TASK-900005-db1d","id":"TASK-900006","title":"List new security questions about \"SHRINCS.md: Section b\" (SHRINCS.md lines 10-40)",
+  "scope":"@scope-Write-up-to-4-new-securi-9ce8","targets":"[\"SPC-b\"]","subject":"SPC-b#sourcing","subject_round":1}

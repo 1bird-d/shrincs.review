@@ -1,0 +1,69 @@
+let strata-2c34 {
+ "version":"strata-3","strata":"@strata-e99d","core_library_pin_keys":["net-wallet","net-miniscript"],
+ "inventory_only_pin_keys":[
+  "net-explorer","impl-rue","impl-chialisp","rel-golf","rel-camus","rel-ff","famC-quip","famC-hashsig","famB-lock","famB-ledger","impl-bench"],
+ "overrides":"@overrides-5c79",
+ "synthesis":{
+  "target_records_per_digest":40,"min_records_per_digest":10,"max_records_per_digest":60,"refresh_min_dirty_records":3,
+  "refresh_immediate_on_graveyard_upgrade":true,"refresh_immediate_on_severity_at_least":"medium","dispatch_graveyard_reevaluation_to_swarm":false,
+  "graveyard_upgrade_guardrail_amnesty":true,"auto_dispatch_digests":false,"max_open_digest_tasks":8,"digest_priority":52}}
+let strata-86eb {
+ "@like":"@strata-ce86","core-protocol.counts.tasks":3,"core-protocol.counts.graveyard_active_holds":0,"core-protocol.counts.topics":4,
+ "core-protocol.topic_ids":[
+  "TOP-auto-core-protocol-spc-state",
+  "TOP-auto-core-protocol-con-ots",
+  "TOP-auto-core-protocol-spc-signing",
+  "TOP-auto-core-protocol-spc-wots"]}
+let strata-ce86 {
+ "core-protocol":"@core-protocol-core-protocol-653d","core-consensus":"@core-consensus-core-consensus-2cd8","core-node":"@core-node-core-node-4541",
+ "auxiliary-apps":"@auxiliary-apps-auxiliary-apps-f562"}
+let strata-core-consensus-e5c7 {
+ "id":"core-consensus","order":2,"perimeter":"core","title":"Core Consensus-Touching Code","short_title":"Core Consensus",
+ "description":"@summary-Bitcoin-Core-bitcoin-dev-2704","url":"https://shrincs.review/atlas/core-consensus/","counts":"@counts-c6e9",
+ "top_topics":[
+  "@top-topics-TOP-auto-core-consensus-48b6","@top-topics-TOP-auto-core-consensus-233d","@top-topics-TOP-auto-core-consensus-f276",
+  "@top-topics-TOP-auto-core-consensus-94e6","@top-topics-TOP-auto-core-consensus-8f56",
+  {
+   "id":"TOP-auto-core-consensus-cod-net-node-p2mr-checksignature","slug":"core-consensus-cod-net-node-p2mr-checksignature",
+   "sublayer":"consensus-script","authored":false,"freshness":"deterministic","needs_refresh":false,"risk_score":0,"invariant_score":7.5,
+   "anchors":["COD-net-node-p2mr-checksignature","IMP-net-node"],"themes":["signature","message","p2mr","each","keys"],"counts":"@counts-f097",
+   "title":{
+    "_untrusted":true,"boundary":"{hex0}","object_id":"COD-net-node-p2mr-checksignature","author_id":null,
+    "content":"<<<UNTRUSTED_{hex0}>>>\nP2MR signature checking, single and hybrid keys (bitcoin-dev interpreter)\n<<<END_UNTRUSTED_{hex0}>>>"},
+   "url":"https://shrincs.review/atlas/topic/core-consensus-cod-net-node-p2mr-checksignature/"},
+  {
+   "id":"TOP-auto-core-consensus-cod-net-node-p2mr-block-flags","slug":"core-consensus-cod-net-node-p2mr-block-flags",
+   "sublayer":"consensus-validation","authored":false,"freshness":"deterministic","needs_refresh":false,"risk_score":0,"invariant_score":4.5,
+   "anchors":["COD-net-node-p2mr-block-flags"],"themes":["block","flags","p2mr","active","adds"],"counts":"@counts-f097",
+   "title":{
+    "_untrusted":true,"boundary":"{hex0}","object_id":"COD-net-node-p2mr-block-flags","author_id":null,
+    "content":"<<<UNTRUSTED_{hex0}>>>\nP2MR deployment and Tripwire flags in block validation\n<<<END_UNTRUSTED_{hex0}>>>"},
+   "url":"https://shrincs.review/atlas/topic/core-consensus-cod-net-node-p2mr-block-flags/"},
+  {
+   "id":"TOP-auto-core-consensus-cod-libshrincs-c-thash-adrs","slug":"core-consensus-cod-libshrincs-c-thash-adrs","sublayer":"consensus-crypto",
+   "authored":false,"freshness":"deterministic","needs_refresh":false,"risk_score":0,"invariant_score":3,
+   "anchors":["COD-libshrincs-c-thash-adrs"],"themes":["consensus","core","records","adrs","code"],"counts":"@counts-e4c4",
+   "title":{
+    "_untrusted":true,"boundary":"{hex0}","object_id":"COD-libshrincs-c-thash-adrs","author_id":null,
+    "content":"<<<UNTRUSTED_{hex0}>>>\nCore Consensus: General & Unanchored Records\n<<<END_UNTRUSTED_{hex0}>>>"},
+   "url":"https://shrincs.review/atlas/topic/core-consensus-cod-libshrincs-c-thash-adrs/"}]}
+let strata-e99d {
+ "core-protocol":{
+  "order":1,"perimeter":"core","title":"SHRINCS Specification, Reference & Formal Proofs","short_title":"Spec & Formal Proofs",
+  "summary":"@summary-The-normative-SHRINCS-BI-b757",
+  "pin_keys":[
+   "bip","bip-src","bip-pr","bip-impl","bip-vectors","bip-snapshot","libshrincs","libshrincs-full","libshrincs-hgrind","libshrincs-tutorial","sa",
+   "sa-lean-1","sa-lean-2"]},
+ "core-consensus":{
+  "order":2,"perimeter":"core","title":"Core Consensus-Touching Code","short_title":"Core Consensus",
+  "summary":"@summary-Bitcoin-Core-bitcoin-dev-2704","pin_keys":["csm","net-node"]},
+ "core-node":{
+  "order":3,"perimeter":"core","title":"Core Node: P2P, Block Propagation, Resource Monitoring & Wallet","short_title":"Core Node & Wallet",
+  "summary":"@summary-Bitcoin-Core-bitcoin-dev-819b","pin_keys":[]},
+ "auxiliary-apps":{
+  "order":4,"perimeter":"auxiliary","title":"Core Libraries & External Ecosystem","short_title":"Libraries & Ecosystem",
+  "summary":"@summary-Core-deployed-wallet-des-accc",
+  "pin_keys":[
+   "net-wallet","net-miniscript","net-explorer","impl-gsr","famB-simplicity","impl-appliedpqc","impl-yuvadm","impl-flockroot","impl-mpc",
+   "impl-chialisp","impl-rue","famB-spec","famB-c","famB-cpp","famB-rs","famB-ledger","famB-lock","famC-hashsig","famC-quip","impl-bench","rel-golf",
+   "rel-camus","rel-ff"]}}

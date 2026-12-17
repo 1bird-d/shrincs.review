@@ -1,0 +1,875 @@
+trace wprXeK-C3kDTtehw "http-catalog-pagination > bounds cursor requests without limit to the default page size"
+let tasks-TASK-001001-7313 {
+ "id":"TASK-001001","kind":"lead-research","title":"Question","scope":"Scope","scope_by_maintainer":0,"targets":"[\"SPC-abstract\"]",
+ "baseline":"R1","pins":"[]","tools":"[\"none\"]","slots":1,"priority":56,"deliverable":"d","synthetic":0,
+ "available_at":"2026-12-01T00:00:00Z","imported_at":"2026-12-01T00:00:00Z"}
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d05b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + tasks "@tasks-TASK-001001-7313"
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001002","priority":57}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001003","priority":58}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001004","priority":59}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001005","priority":60}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001006","priority":61}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001007","priority":62}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001008","priority":63}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001009","priority":64}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001010","priority":55}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001011"}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001012","priority":57}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001013","priority":58}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001014","priority":59}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001015","priority":60}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001016","priority":61}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001017","priority":62}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001018","priority":63}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001019","priority":64}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001020","priority":55}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001021"}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001022","priority":57}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001023","priority":58}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001024","priority":59}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001025","priority":60}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001026","priority":61}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001027","priority":62}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001028","priority":63}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001029","priority":64}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001030","priority":55}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001031"}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001032","priority":57}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001033","priority":58}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001034","priority":59}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001035","priority":60}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001036","priority":61}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001037","priority":62}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001038","priority":63}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001039","priority":64}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001040","priority":55}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001041"}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001042","priority":57}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001043","priority":58}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001044","priority":59}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001045","priority":60}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001046","priority":61}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001047","priority":62}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001048","priority":63}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001049","priority":64}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001050","priority":55}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001051"}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001052","priority":57}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001053","priority":58}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001054","priority":59}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001055","priority":60}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001056","priority":61}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001057","priority":62}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001058","priority":63}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001059","priority":64}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001060","priority":55}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001061"}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001062","priority":57}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001063","priority":58}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001064","priority":59}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001065","priority":60}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001066","priority":61}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001067","priority":62}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001068","priority":63}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001069","priority":64}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001070","priority":55}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001071"}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001072","priority":57}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001073","priority":58}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001074","priority":59}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001075","priority":60}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001076","priority":61}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001077","priority":62}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001078","priority":63}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001079","priority":64}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001080","priority":55}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001081"}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001082","priority":57}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001083","priority":58}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001084","priority":59}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001085","priority":60}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001086","priority":61}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001087","priority":62}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001088","priority":63}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001089","priority":64}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001090","priority":55}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001091"}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001092","priority":57}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001093","priority":58}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001094","priority":59}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001095","priority":60}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001096","priority":61}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001097","priority":62}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001098","priority":63}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001099","priority":64}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001100","priority":55}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001101"}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001102","priority":57}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001103","priority":58}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001104","priority":59}
+ given + tasks {"@like":"@tasks-TASK-001001-7313","id":"TASK-001105","priority":60}
+ drawn 1
+ request GET "/api/v1/tasks?cursor=c0"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"a23a25ed0694b909f41fa25f6a0eace636665201a4e269d1c3effa971f601f72\""],["vary","Accept-Encoding"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}","total":110,"next_cursor":"c100",
+  "tasks":[
+   "@tasks-TASK-000001-bfd9","@tasks-TASK-000002-79fd","@tasks-TASK-000003-3a6b",
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001001","priority":56,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001002","priority":57,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001003","priority":58,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001004","priority":59,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001005","priority":60,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001006","priority":61,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001007","priority":62,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001008","priority":63,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001009","priority":64,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001010","priority":55,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001011","priority":56,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001012","priority":57,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001013","priority":58,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001014","priority":59,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001015","priority":60,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001016","priority":61,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001017","priority":62,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001018","priority":63,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001019","priority":64,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001020","priority":55,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001021","priority":56,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001022","priority":57,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001023","priority":58,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001024","priority":59,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001025","priority":60,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001026","priority":61,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001027","priority":62,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001028","priority":63,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001029","priority":64,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001030","priority":55,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001031","priority":56,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001032","priority":57,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001033","priority":58,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001034","priority":59,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001035","priority":60,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001036","priority":61,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001037","priority":62,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001038","priority":63,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001039","priority":64,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001040","priority":55,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001041","priority":56,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001042","priority":57,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001043","priority":58,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001044","priority":59,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001045","priority":60,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001046","priority":61,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001047","priority":62,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001048","priority":63,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001049","priority":64,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001050","priority":55,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001051","priority":56,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001052","priority":57,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001053","priority":58,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001054","priority":59,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001055","priority":60,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001056","priority":61,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001057","priority":62,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001058","priority":63,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001059","priority":64,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001060","priority":55,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001061","priority":56,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001062","priority":57,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001063","priority":58,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001064","priority":59,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001065","priority":60,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001066","priority":61,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001067","priority":62,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001068","priority":63,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001069","priority":64,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001070","priority":55,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001071","priority":56,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001072","priority":57,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001073","priority":58,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001074","priority":59,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001075","priority":60,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001076","priority":61,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001077","priority":62,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001078","priority":63,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001079","priority":64,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001080","priority":55,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001081","priority":56,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001082","priority":57,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001083","priority":58,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001084","priority":59,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001085","priority":60,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001086","priority":61,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001087","priority":62,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001088","priority":63,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001089","priority":64,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001090","priority":55,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001091","priority":56,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001092","priority":57,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001093","priority":58,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001094","priority":59,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001095","priority":60,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001096","priority":61,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001097","priority":62,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null}]}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?cursor=c100"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"74e52e3f491c7ce3f6866d6af1b7264f67c40744e1cea30eb422187bd7e9471f\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}","total":110,"next_cursor":null,
+  "tasks":[
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001098","priority":63,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001099","priority":64,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001100","priority":55,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001101","priority":56,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001102","priority":57,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001103","priority":58,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001104","priority":59,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   {
+    "@like":"@ok-TASK-010001-fc63","id":"TASK-001105","priority":60,"targets":["SPC-abstract"],"baseline":"R1",
+    "available_at":"2026-12-01T00:00:00Z","path":null},
+   "@tasks-TASK-900001-0fbf","@tasks-unsolicited-finding-7948"]}
+
+trace K-UzwmEqgTczCctW "http-catalog-pagination > filters before paging and reports filtered totals"
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks?claimable=true"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"a966d94d1e310541fc42c702049badd397b1fb8a13baccc567f9261fc39059c6\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"generated_at":"{now}","tasks":["@tasks-TASK-000001-bfd9","@tasks-TASK-000002-79fd","@tasks-TASK-000003-3a6b","@tasks-unsolicited-finding-7948"]}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?claimable=true&limit=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"ee83d77383b065a584c5316590426158e120ee690d4df55906b0ae24e4608176\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"generated_at":"{now}","total":4,"next_cursor":"c1","tasks":"@tasks-TASK-000001-0491"}
+
+trace JrW9afV_dD3X8GpY "http-catalog-pagination > filters by min_priority and campaign before paging, with a compact projection"
+let tasks-TASK-000002-bc2c [{"@like":"@ok-TASK-000002-2dd5","state":"open","active":0,"holders":[],"priority":55}]
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d036"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ tasks ["TASK-000001"] {"priority":10,"campaign":"bdk-hashcover"}
+ given ~ tasks ["TASK-000002"] {"priority":55,"campaign":"bdk-hashcover"}
+ given ~ tasks ["TASK-000003"] {"priority":95,"campaign":"other"}
+ drawn 1
+ request GET "/api/v1/tasks?campaign=bdk-hashcover&min_priority=50&limit=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"6fd971cc5465455341dfe7a17e13dff726a889f40d9da6009fdca103c27947d2\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"generated_at":"{now}","total":1,"next_cursor":null,"tasks":"@tasks-TASK-000002-bc2c"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?min_priority=50&campaign=bdk-hashcover"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"c8c9055089fb4793534774ed6284e065c3ed064034f68e0b0331c64038a3b9af\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"generated_at":"{now}","tasks":"@tasks-TASK-000002-bc2c"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?campaign=bdk-hashcover&fields=compact"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"0298e6fa5d0bee405abd7de78dfbdde7177fdefdc2253f03965384cfe0eee150\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}",
+  "tasks":[
+   {
+    "id":"TASK-000001","kind":"area-review","priority":10,"campaign":"bdk-hashcover","skill_track":"cryptography","slots":2,"active":0,
+    "fulfilled":0,"title":"Area review of the signing state machine"},
+   {
+    "id":"TASK-000002","kind":"graph-curation","priority":55,"campaign":"bdk-hashcover","skill_track":"general","slots":1,"active":0,
+    "fulfilled":0,"title":"Curate concept nodes for one-time signatures"}]}
+
+trace JaKMwYIdoqrhdXbd "http-catalog-pagination > keeps legacy text slots and priority in compact rows without a projection mismatch"
+let tasks-TASK-000002-6681 {
+ "id":"TASK-000002","kind":"graph-curation","priority":1,"campaign":null,"skill_track":"general","slots":1,"active":0,"fulfilled":0,
+ "title":"Curate concept nodes for one-time signatures"}
+let tasks-TASK-000003-134d {
+ "id":"TASK-000003","kind":"proof-new","priority":3,"campaign":null,"skill_track":"formal-methods","slots":1,"active":0,
+ "fulfilled":0,"title":"New Lean statement for WOTS checksum"}
+let tasks-TASK-900001-5a3b {
+ "id":"TASK-900001","kind":"finding-review","priority":60,"campaign":null,"skill_track":"general","slots":3,"active":0,"fulfilled":0,
+ "title":"Review FND-000001 (round 1)"}
+let tasks-unsolicited-finding-3247 {
+ "id":"unsolicited-finding","kind":"unsolicited-finding","priority":0,"campaign":null,"skill_track":"general","slots":0,"active":0,
+ "fulfilled":0,"title":"Unsolicited finding"}
+let body-1460 {
+ "generated_at":"{now}",
+ "tasks":[
+  {
+   "id":"TASK-000001","kind":"area-review","priority":"high","campaign":null,"skill_track":"cryptography","slots":"many","active":0,
+   "fulfilled":0,"title":"Area review of the signing state machine"},
+  "@tasks-TASK-000002-6681","@tasks-TASK-000003-134d","@tasks-TASK-900001-5a3b","@tasks-unsolicited-finding-3247"]}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8594"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ tasks ["TASK-000001"] {"slots":"many","priority":"high"}
+ drawn 1
+ request GET "/api/v1/tasks?fields=compact"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"4bb65570dc3f4efe709a2cee80dabfebf73033e4ec3f9e7dcf9487d0c08f9596\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-1460"
+
+trace Txw07hhXuLR8TSaT "http-catalog-pagination > keys the public cache on min_priority, campaign and fields"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-97c3"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks?min_priority=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"fc1d45302a728fd9271d8ffd52cc42c29e9a98657e71f2b89e2242aca6bf0193\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"generated_at":"{now}","tasks":["@tasks-TASK-000001-bfd9","@tasks-TASK-000002-79fd","@tasks-TASK-000003-3a6b","@tasks-TASK-900001-0fbf"]}
+step 1 2026-12-10T12:00:04.000Z
+ drawn 1
+ request GET "/api/v1/tasks?junk=1&min_priority=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=11"],["content-type","application/json"],
+  ["etag","W/\"fc1d45302a728fd9271d8ffd52cc42c29e9a98657e71f2b89e2242aca6bf0193\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"2026-12-10T12:00:00.000Z",
+  "tasks":["@tasks-TASK-000001-8b30","@tasks-TASK-000002-d5a7","@tasks-TASK-000003-8a4c","@tasks-TASK-900001-a2e3"]}
+step 2 2026-12-10T12:00:06.000Z
+ drawn 1
+ request GET "/api/v1/tasks?campaign=bdk-hashcover&min_priority=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-0b54"
+ body {"generated_at":"{now}","tasks":[]}
+step 3 2026-12-10T12:00:08.000Z
+ drawn 1
+ request GET "/api/v1/tasks?min_priority=1&fields=compact"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"48d1c193617e2f12d543347753197a7496fcb061f4b4fab6de0a751784e12a32\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}",
+  "tasks":[
+   {
+    "id":"TASK-000001","kind":"area-review","priority":5,"campaign":null,"skill_track":"cryptography","slots":2,"active":0,
+    "fulfilled":0,"title":"Area review of the signing state machine"},
+   "@tasks-TASK-000002-6681","@tasks-TASK-000003-134d","@tasks-TASK-900001-5a3b"]}
+
+trace 2O5XAx-6cZlYOWpy "http-catalog-pagination > publishes stable weak ETags for task pages and answers matching If-None-Match with 304"
+let headers-cache-control-24ef [
+ ["cache-control","public, max-age=15"],["content-type","application/json"],
+ ["etag","W/\"4f4409e2505e0fc86a6e7a7a54ea96977f01629e3a74b063fca180f3a813de4c\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d577"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks?fields=compact&junk=1"
+ field headers [["if-none-match","W/\"4f4409e2505e0fc86a6e7a7a54ea96977f01629e3a74b063fca180f3a813de4c\""],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 304
+ field headers "@headers-cache-control-24ef"
+ text ""
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?fields=compact"
+ field headers [["if-none-match","\"other\", W/\"4f4409e2505e0fc86a6e7a7a54ea96977f01629e3a74b063fca180f3a813de4c\""],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 304
+ field headers "@headers-cache-control-24ef"
+ text ""
+let headers-cache-control-6784 [
+ ["cache-control","public, max-age=15"],["content-type","application/json"],
+ ["etag","W/\"cf1489fcf86f42670a00766405f8ac459fb0d9531c5fffff67a014758c34dbca\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks/summary"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-6784"
+ body {
+  "generated_at":"{now}","total":5,
+  "by_kind":{"area-review":1,"finding-review":1,"graph-curation":1,"proof-new":1,"unsolicited-finding":1},
+  "by_campaign":{"uncampaigned":5},"by_priority_bucket":{"0":1,"1-49":3,"50-89":1}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks/summary"
+ field headers [["if-none-match","W/\"cf1489fcf86f42670a00766405f8ac459fb0d9531c5fffff67a014758c34dbca\""],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 304
+ field headers "@headers-cache-control-6784"
+ text ""
+step 6 2026-12-10T12:00:16.000Z
+ drawn 1
+ request GET "/api/v1/tasks?fields=compact"
+ field headers [["if-none-match","W/\"4f4409e2505e0fc86a6e7a7a54ea96977f01629e3a74b063fca180f3a813de4c\""],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 304
+ field headers "@headers-cache-control-24ef"
+ text ""
+step 8 2026-12-10T12:00:32.000Z
+ given ~ tasks ["TASK-000001"] {"priority":20,"campaign":"changed"}
+ drawn 1
+ request GET "/api/v1/tasks?fields=compact"
+ field headers [["if-none-match","W/\"4f4409e2505e0fc86a6e7a7a54ea96977f01629e3a74b063fca180f3a813de4c\""],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"ddbc6681868a396183d0795b70bb0580c77351d75589f7fc24a75ea8b885f8f6\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"@like":"@body-1460","tasks.0.priority":20,"tasks.0.campaign":"changed","tasks.0.slots":2}
+
+trace hZfQZl-DswAaxfFs "http-catalog-pagination > rejects invalid limit and cursor values with a declared 400"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks?limit=-1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"limit: integer 1..500"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?limit=1.5"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"limit: integer 1..500"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?limit=abc"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"limit: integer 1..500"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?cursor=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"cursor: c<offset> from next_cursor"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?cursor=abc"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"cursor: c<offset> from next_cursor"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?cursor=c"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"cursor: c<offset> from next_cursor"}
+
+trace Llesf3TvxM7PAd7- "http-catalog-pagination > rejects invalid min_priority and fields values with a declared 400"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1e15"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks?min_priority=abc"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"min_priority: finite number"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?min_priority=NaN"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"min_priority: finite number"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?min_priority=Infinity"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"min_priority: finite number"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?fields=full"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"fields: compact"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?fields=COMPACT"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"fields: compact"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?fields=id"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"fields: compact"}
+
+trace d_bwxyhLedW0ICtI "http-catalog-pagination > serves grouped task summary counts under the cached public route"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8482"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ tasks ["TASK-000001"] {"priority":10,"campaign":"bdk-hashcover"}
+ given ~ tasks ["TASK-000002"] {"priority":55,"campaign":"bdk-hashcover"}
+ given ~ tasks ["TASK-000003"] {"priority":95,"campaign":"other"}
+ drawn 1
+ request GET "/api/v1/tasks/summary"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"159af5d339ff3af8b65e3602cc5858d041bdaf31b14c54d7c9186b093e0c8d0c\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}","total":5,
+  "by_kind":{"area-review":1,"finding-review":1,"graph-curation":1,"proof-new":1,"unsolicited-finding":1},
+  "by_campaign":{"bdk-hashcover":2,"other":1,"uncampaigned":2},"by_priority_bucket":{"0":1,"1-49":1,"50-89":2,"90+":1}}
+step 2 2026-12-10T12:00:04.000Z
+ drawn 1
+ request GET "/api/v1/tasks/summary?junk=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=11"],["content-type","application/json"],
+  ["etag","W/\"159af5d339ff3af8b65e3602cc5858d041bdaf31b14c54d7c9186b093e0c8d0c\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"2026-12-10T12:00:00.000Z","total":5,
+  "by_kind":{"area-review":1,"finding-review":1,"graph-curation":1,"proof-new":1,"unsolicited-finding":1},
+  "by_campaign":{"bdk-hashcover":2,"other":1,"uncampaigned":2},"by_priority_bucket":{"0":1,"1-49":1,"50-89":2,"90+":1}}

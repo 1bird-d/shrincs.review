@@ -1,0 +1,13 @@
+trace -XdVqo4YQ7pdISoD "mcp-report-effect > maps preview throws and filing failures to the same invalid params, charging only signed-in calls"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"bugreport.previewBug","args":[{}]}
+ returns {"err":{"name":"Error","message":"invalid-input: title required","category":"invalid-input","reason":"title required","httpStatus":400}}

@@ -1,0 +1,261 @@
+trace ALZaPWREMWu-NSeq "http-catalog > declares 429 (with Retry-After) and 503 across all 6 HttpApi contracts and decodes them via HttpApiClient"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"tasks.singleAnswerKinds","args":[]}
+ returns {
+  "ok":["lead-research","proof-new","proof-recheck","crosstest-adapter","model-section","explainer-module","graph-curation","triage","baseline-update"]}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.withheldSets","args":[]}
+ returns {
+  "ok":{
+   "answered":{"$":"set","values":["TASK-000001"]},"inReview":{"$":"set","values":[]},"held":{"$":"set","values":[]},"reserved":{"$":"set","values":[]},
+   "reservedCounts":{"$":"map","entries":[]}}}
+
+trace hxOl2UqTSgiOKq_O "http-catalog > keeps backlog detail and filtered listings distinct from the cached active snapshot and queue"
+let body-TASK-000001-1a25 {
+ "@like":"@ok-TASK-010006-9130","id":"TASK-000001","title":"Area review of the signing state machine","slots":2,"skill_track":"cryptography",
+ "tools_needed":[],"priority":5,"targets":["SPC-signing"],"available_at":"{now}","path":"tasks/TASK-000001.md"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy {"@like":"@policy-887f","dispatch.active_window":{"enabled":true,"kinds":["lead-research"],"size":5,"refill_below":3}}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ tasks ["TASK-000001"] {"kind":"lead-research","backlog":1}
+ drawn 1
+ request GET "/api/v1/tasks/TASK-000001"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-TASK-000001-1a25"
+let headers-cache-control-938c [
+ ["cache-control","public, max-age=15"],["content-type","application/json"],
+ ["etag","W/\"6da511463d193c99899911752397281ae951e9058487af064987d0b0c88166cd\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+let body-51d9 {"generated_at":"{now}","tasks":["@body-TASK-000001-1a25"]}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?state=backlog"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-938c"
+ body "@body-51d9"
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?state=open"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-efcb"
+ body "@body-4229"
+let body-9f51 {
+ "@like":"@ok-58b6","open_slots":5,"active_leases":0,"kinds.0.kind":"finding-review","kinds.0.open_slots":3,"kinds.2.kind":"proof-new"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/queue"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-9f51"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"internal.queueSnapshot","args":[]}
+ returns {"ok":"@body-9f51"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 6
+ request GET "/api/v1/snapshot"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@ok-a469","status.task_window.size":5,"status.task_window.refill_below":3,"status.task_window.backlog":1,
+  "tasks":[
+   {"id":"TASK-000002","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+   {"id":"TASK-000003","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false},"@tasks-TASK-900001-fa7a",
+   "@tasks-unsolicited-finding-5909"],
+  "audit":"@audit-tasks-TASK-000001-md-b107","people":[],"intake":[]}
+step 8 2026-12-10T12:00:00.000Z
+ given ~ tasks ["TASK-000001"] {"backlog":0}
+ drawn 1
+ request GET "/api/v1/tasks?state=backlog"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-938c"
+ body "@body-51d9"
+step 9 2026-12-10T12:00:16.000Z
+ drawn 1
+ request GET "/api/v1/tasks?state=backlog"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-0b54"
+ body {"generated_at":"{now}","tasks":[]}
+step 10 2026-12-10T12:00:16.000Z
+ drawn 1
+ request GET "/api/v1/tasks/TASK-000001"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-TASK-000001-a3ad"
+
+trace NFXwbJqceW1_MEhH "http-catalog > matches single-task state for merged slots and counts active leases outside the available queue"
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases {
+  "id":"merged","task":"TASK-000001","holder":42,"kind":"review","agent":"{}","issued_at":"","last_heartbeat_at":"","expires_at":"",
+  "hard_deadline":"","state":"fulfilled","last_checkpoint_at":""}
+ given + leases {
+  "id":"outside","task":"T-removed","holder":42,"kind":"review","agent":"{}","issued_at":"","last_heartbeat_at":"","expires_at":"",
+  "hard_deadline":"","last_checkpoint_at":""}
+ given + prs {"pr":1,"author":42,"state":"merged"}
+ given + submissions {"lease":"merged","pr":1,"pr_url":"url","claim_hash":"","receipt_time":""}
+ given ~ tasks ["TASK-000001"] {"slots":1}
+ drawn 1
+ request GET "/api/v1/tasks?state=done"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"5d6eb60ca246c0402f658c15e9c26ae387817eabbbacaddd77490ff3a198ce59\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"generated_at":"{now}","tasks":[{"@like":"@tasks-TASK-000001-bfd9","state":"done","slots":1,"fulfilled":1}]}
+
+trace oWDzzxp40EwZC-Fa "http-catalog > retains policy extensions and stored citation key order in catalog JSON"
+let rates-2fa1 {
+ "extra":{"enabled":true},"version":"rates-13","public_reads_per_minute":120,"public_burst":30,"contributor_mutations_per_minute":30,
+ "next_task_min_interval_seconds":10,"heartbeat_min_interval_seconds":300,"signin_start_per_hour_per_address":30,
+ "signin_start_global_per_hour":300,"oauth_start_per_minute_per_address":10,"internal_per_minute_per_address":600,
+ "orchestrator_mutations_per_run":100,"idempotency_window_hours":24,
+ "backoff":{"first_seconds":30,"factor":2,"cap_seconds":900,"max_attempts":6,"jitter":true},"questions_per_day":100,
+ "pushes_per_hour":200,"job_quota_per_day":5,"public_body_limit_bytes":65536,"internal_body_limit_bytes":524288,
+ "follow_ups":{
+  "per_pr":3,"per_person_window":500,"window_days":7,"similarity":0.8,"min_tokens":3,"auto_task":false,
+  "auto_tasks_per_person_per_day":25,"auto_task_slots":3},
+ "implementer_focus":{"auto_task":true,"auto_tasks_per_person_per_day":100000,"auto_task_slots":3,"priority":95},
+ "mcp_calls_per_minute_per_address":60,"mcp_burst":20,"mcp_body_limit_bytes":131072,"questions":"@questions-f2b9"}
+let body-13a7 {
+ "@like":"@status-7d17","task_window.size":5000,"task_window.refill_below":500,"task_window.on_offer":0,"task_window.active":0,
+ "task_window.backlog":0,"limits.rates":"@rates-2fa1"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy {"@like":"@policy-16c7","rates":"@rates-2fa1","dispatch":"@dispatch-62b6"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-13a7"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"snapshot.statusObject","args":[]}
+ returns {"ok":"@body-13a7"}
+step 2 2026-12-10T12:00:00.000Z
+ given + designations {
+  "object":"FND-000001","kind":"finding","job":"job","content_hash":"hash","verdict":"invalid","confidence":0.75,
+  "citations":"[{\"check\":\"supports\",\"path\":\"file\",\"pin\":\"PIN-R1-bip\"}]","reasoning":"reason","model":"model","cost_micros":1,"at":"{now}",
+  "proof_related":1}
+ drawn 1
+ request GET "/api/v1/designations/FND-000001"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-finding-3b8d"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/designations"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"designations":["@body-finding-3b8d"]}
+
+trace G4WiUJ503SrUWEzw "http-catalog > serves /api/v1/status when policy YAML has null cooldown_release_reasons and omitted or fractional limits"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy {
+  "@like":"@policy-16c7","tiers.tiers.T1":{"leases":12,"open_prs":200},"tiers.tiers.T2.leases":2.5,
+  "leases.hoarding.cannot_assess_per_24h":2.5,"leases.hoarding.cooldown_release_reasons":null,"dispatch":"@dispatch-62b6"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@status-7d17","task_window.size":5000,"task_window.refill_below":500,"task_window.on_offer":0,"task_window.active":0,
+  "task_window.backlog":0,"limits.tiers.T1":{"leases":12,"open_prs":200},"limits.tiers.T2.leases":2.5,
+  "limits.leases.hoarding.cannot_assess_per_24h":2.5,"limits.leases.hoarding.cooldown_release_reasons":null}
+
+trace phmeFpo4MHuBRxDp "http-catalog > uses the first task filter even when empty, matching the snapshot cache key"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks?kind=area-review&kind=missing&state=&state=missing"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-83b7"
+ body "@body-da80"
+step 1 2026-12-10T12:00:02.000Z
+ drawn 1
+ request GET "/api/v1/tasks?state=&junk=1&kind=area-review"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=13"],["content-type","application/json"],
+  ["etag","W/\"96053a7e6ec5d664a3c8cccf4be6aebbfbc35455e5a4e10a22852ed406ae9877\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-4d02"

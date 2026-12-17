@@ -1,0 +1,994 @@
+trace ZNA8VmukUUosxx30 "issuefiler > BrokerIssueFiler > +1s an open duplicate (pull requests ignored) through the same token"
+let data-3b7f {"@json":{"login":"reporter2","inputs":"@inputs-2b51"}}
+let audit-703a {
+ "actor":"u601","op":"person.tier","object":"u601","new_state":"T1","reason":"sign-in","request_id":"req_K9ABQJa4T018","data":"@data-3b7f"}
+let ok-Bug-merge-queue-Merge-qu-240b {
+ "number":7,"url":"https://github.com/shrincsnet/shrincs.review/issues/7","title":"Bug: merge-queue: Merge queue stalls on a green record PR",
+ "labels":["bug","component:merge-queue"]}
+let body-e546 {
+ "status":"plus-one","report":"BUG-_nYzCbIujwo","filed":false,"duplicate_of":"https://github.com/shrincsnet/shrincs.review/issues/7",
+ "issue_number":7,"comment_url":"https://github.com/shrincsnet/shrincs.review/issues/7#issuecomment-1","comment_skipped":null,"redacted":[]}
+let idempotency-c005 {
+ "identity":"u601","key":"c3e31456-bd7c-48c7-9955-124aa3f1e4f6","input_hash":"d061c62cbe5d8c9d9fbe2939fbacbd151b58a1b45e382cfe48309c78175faa7a",
+ "body":{"@json":"@body-e546"}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-671b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1e60ef6805bca8b5","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_01mExBh8FX96"}
+ given + audit "@audit-703a"
+ given + audit {
+  "actor":"u601","op":"auth.session.create","object":"ses_o6lIbFgutPtT_iJu","new_state":"contributor","reason":"device",
+  "request_id":"req_K9ABQJa4T018"}
+ given + device_flows {"poll_hash":"1e60ef6805bca8b582b313a34e7657ef3f10cdb28790044e02061a8affda3b80","device_code":"","done":1}
+ given + people {"id":601,"login":"reporter2"}
+ given + sessions {
+  "id":"ses_o6lIbFgutPtT_iJu","person":601,"access_hash":"fd51b8f14e29a9c4845b38207f8dc1021717ef2e08728bb04fb1aa0b8fd88d5f",
+  "refresh_hash":"c98f07103dc765a3dc4c22f9506dbbcaa57a0a3564a6b6f44c4cc2e948715103"}
+ given + signin_addresses {"addr_hash":"d9759051a4aab5f72fcf8254d65e853c","person":601}
+ calls {"dep":"issueFiler","fn":"hasIssuesWriteEffect","args":[],"ok":true}
+ calls {"dep":"issueFiler","fn":"searchOpenBugsEffect","args":[],"ok":["@ok-Bug-merge-queue-Merge-qu-240b"]}
+ calls {
+  "dep":"issueFiler","fn":"commentEffect",
+  "args":[
+   7,
+   "+1 from `reporter2` (GitHub ID `601`) (major, frequency unknown).\n\n**Actual:** stuck\n\n<!-- shrincs-report-plus-one: v1 report=BUG-_nYzCbIujwo reporter_id=601 login=reporter2 -->"],
+  "ok":{"url":"https://github.com/shrincsnet/shrincs.review/issues/7#issuecomment-1"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_2W8eksuyCb1jSLkJNYuHptANJEKLaGC2ZwKJZIqgnu0"],["content-type","application/json"],
+  ["idempotency-key","c3e31456-bd7c-48c7-9955-124aa3f1e4f6"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Merge queue stalls on a green record PR","component":"merge-queue","severity":"major","steps":"1. open PR","expected":"merged",
+  "actual":"stuck"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-e546"
+ row + audit {
+  "actor":"u601","op":"report.bug.plus-one","object":"BUG-_nYzCbIujwo","new_state":"plus-one","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"merge-queue","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/7","redacted":0}}}
+ row + bug_reports {
+  "id":"BUG-_nYzCbIujwo","reporter":601,"component":"merge-queue","severity":"major",
+  "title":"bug: merge-queue: Merge queue stalls on a green record PR","outcome":"plus-one",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/7"}
+ row + idempotency "@idempotency-c005"
+
+trace vpiLMeHHgycXXvdF "issuefiler > BrokerIssueFiler > falls back to manual filing when the broker refuses or is unreachable"
+let operator-step-nothing-was-written-to-G-4b34 "nothing was written to GitHub; the reporter broker or GitHub did not answer. Retry this report (for REST, use a fresh Idempotency-Key: the original key replays this receipt and does not retry), or check https://github.com/shrincsnet/shrincs.review/issues?q=is%3Aissue+is%3Aopen+bug%3A+merge-queue%3A+Merge+queue+stalls+on+a+green+record+PR and file it by hand only if no matching open issue exists"
+let form-url-https-github-com-shrincs-b75e "https://github.com/shrincsnet/shrincs.review/issues/new?template=bug.yml&title=bug%3A+merge-queue%3A+Merge+queue+stalls+on+a+green+record+PR&labels=kind%3Aplatform%2Cbug%2Creported-via-api%2Ccomponent%3Amerge-queue&component=merge-queue&severity=major&steps=1.+open+PR&expected=merged&actual=stuck"
+let body-bug-merge-queue-Merge-qu-b686 {
+ "status":"manual","report":"BUG-s0tmUFy6sXM","filed":false,"reason":"issue-filer-unavailable",
+ "operator_step":"@operator-step-nothing-was-written-to-G-4b34","outcome_uncertain":false,"retryable":true,
+ "check_url":"https://github.com/shrincsnet/shrincs.review/issues?q=is%3Aissue+is%3Aopen+bug%3A+merge-queue%3A+Merge+queue+stalls+on+a+green+record+PR",
+ "title":"bug: merge-queue: Merge queue stalls on a green record PR",
+ "body":{"@lines":[
+  "**Reported by:** [`reporter2`](https://github.com/reporter2) (GitHub ID `601`) · report `BUG-s0tmUFy6sXM`","",
+  "**Component:** `merge-queue` · **Severity:** `major`","",
+  "### Steps to reproduce","1. open PR","","### Expected","merged","","### Actual","stuck","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `reporter2` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-s0tmUFy6sXM reporter_id=601 login=reporter2 kind=bug -->"]},
+ "redacted":[],"form_url":"@form-url-https-github-com-shrincs-b75e","labels":["kind:platform","bug","reported-via-api","component:merge-queue"],
+ "manual_selections":{"component":"merge-queue","severity":"major"},"truncated_fields":[],
+ "manual_note":"GitHub Issue Form dropdowns ignore URL query parameters; select the values in manual_selections by hand after opening form_url."}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:89223780c832285f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_q16b51dldJa1"}
+ given + audit {"@like":"@audit-703a","request_id":"req_ey79P7FInpUv"}
+ given + audit {
+  "actor":"u601","op":"auth.session.create","object":"ses_A0P2uSkb-EFwbXfn","new_state":"contributor","reason":"device",
+  "request_id":"req_ey79P7FInpUv"}
+ given + device_flows {"poll_hash":"89223780c832285f229fe5509b27da32e75b14c3d89e7fc71d80e1ced5ea8e6a","device_code":"","done":1}
+ given + people {"id":601,"login":"reporter2"}
+ given + sessions {
+  "id":"ses_A0P2uSkb-EFwbXfn","person":601,"access_hash":"b3feea99428bbd75692c18411b32ee3333cb2415c58eeb5ddf2a2137641cd083",
+  "refresh_hash":"f0c19a92604f365c112a7687b7aec6d93d6fa8ee17c004cc1b87a15f974059cc"}
+ given + signin_addresses {"addr_hash":"2e5b8423701c3ad76182f4d2008cf7fa","person":601}
+ calls {"dep":"issueFiler","fn":"hasIssuesWriteEffect","args":[],"err":{"name":"Error","message":"AccessDeniedException"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_pwujlKfckF6dMx_9k0SkP_WkkgSB5xbnt55bQucEnQA"],["content-type","application/json"],
+  ["idempotency-key","63d918b6-62e0-4093-bb94-b0b9279aed7a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Merge queue stalls on a green record PR","component":"merge-queue","severity":"major","steps":"1. open PR","expected":"merged",
+  "actual":"stuck"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-merge-queue-Merge-qu-b686"
+ row + audit {
+  "actor":"u601","op":"report.bug.manual","object":"BUG-s0tmUFy6sXM","new_state":"manual","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"merge-queue","severity":"major","issue":null,"redacted":0,"outcome_uncertain":false,"retryable":true}}}
+ row + bug_reports {
+  "id":"BUG-s0tmUFy6sXM","reporter":601,"component":"merge-queue","severity":"major",
+  "title":"bug: merge-queue: Merge queue stalls on a green record PR","outcome":"manual"}
+ row + idempotency {
+  "identity":"u601","key":"63d918b6-62e0-4093-bb94-b0b9279aed7a","input_hash":"d061c62cbe5d8c9d9fbe2939fbacbd151b58a1b45e382cfe48309c78175faa7a",
+  "body":{"@json":"@body-bug-merge-queue-Merge-qu-b686"}}
+
+trace xcXyWk1fH-bbY2S7 "issuefiler > BrokerIssueFiler > falls back when GitHub refuses, and when the token lacks issues: write"
+let body-bug-merge-queue-Merge-qu-2549 {
+ "status":"manual","report":"BUG-9MzvXanxUJU","filed":false,"reason":"github-app-lacks-issues-write",
+ "operator_step":"grant the shrincs.review GitHub App 'issues: write' on shrincsnet/shrincs.review; nothing was written to GitHub. Check https://github.com/shrincsnet/shrincs.review/issues?q=is%3Aissue+is%3Aopen+bug%3A+merge-queue%3A+Merge+queue+stalls+on+a+green+record+PR and file by hand only if no matching open issue exists",
+ "outcome_uncertain":false,"retryable":false,
+ "check_url":"https://github.com/shrincsnet/shrincs.review/issues?q=is%3Aissue+is%3Aopen+bug%3A+merge-queue%3A+Merge+queue+stalls+on+a+green+record+PR",
+ "title":"bug: merge-queue: Merge queue stalls on a green record PR",
+ "body":{"@lines":[
+  "**Reported by:** [`reporter2`](https://github.com/reporter2) (GitHub ID `601`) · report `BUG-9MzvXanxUJU`","",
+  "**Component:** `merge-queue` · **Severity:** `major`","",
+  "### Steps to reproduce","1. open PR","","### Expected","merged","","### Actual","stuck","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `reporter2` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-9MzvXanxUJU reporter_id=601 login=reporter2 kind=bug -->"]},
+ "redacted":[],"form_url":"@form-url-https-github-com-shrincs-b75e","labels":["kind:platform","bug","reported-via-api","component:merge-queue"],
+ "manual_selections":{"component":"merge-queue","severity":"major"},"truncated_fields":[],
+ "manual_note":"GitHub Issue Form dropdowns ignore URL query parameters; select the values in manual_selections by hand after opening form_url."}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8f2b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:dc825a29459b49f2","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_QN_dnDDg-gVJ"}
+ given + audit {"@like":"@audit-703a","request_id":"req_gYSAqwYVai-g"}
+ given + audit {
+  "actor":"u601","op":"auth.session.create","object":"ses_6CY4pwlq_VPMUzIh","new_state":"contributor","reason":"device",
+  "request_id":"req_gYSAqwYVai-g"}
+ given + device_flows {"poll_hash":"dc825a29459b49f2e5eb2a403abe4ebe6f7972278f6412e8c66779fccaf4f4ea","device_code":"","done":1}
+ given + people {"id":601,"login":"reporter2"}
+ given + sessions {
+  "id":"ses_6CY4pwlq_VPMUzIh","person":601,"access_hash":"0e16d972f9c117ec1ba05948dfd7c8fb90d74dc1d63ea4cb39fe0c983c840587",
+  "refresh_hash":"2c12ecb3bf27763616f2e918eaf4418973003f2c056d242976eab4e2239460b8"}
+ given + signin_addresses {"addr_hash":"061674bd0d1e53cdee84378b9ec33dde","person":601}
+ calls {"dep":"issueFiler","fn":"hasIssuesWriteEffect","args":[],"ok":false}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_1CVSXwdWpZ4UYKVdkqVqI-K2jbtPAMxriw1UW8-bAH4"],["content-type","application/json"],
+  ["idempotency-key","12cb4a92-94cb-4128-a83d-89a1f7f7a9b2"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Merge queue stalls on a green record PR","component":"merge-queue","severity":"major","steps":"1. open PR","expected":"merged",
+  "actual":"stuck"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-merge-queue-Merge-qu-2549"
+ row + audit {
+  "actor":"u601","op":"report.bug.manual","object":"BUG-9MzvXanxUJU","new_state":"manual","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"merge-queue","severity":"major","issue":null,"redacted":0,"outcome_uncertain":false,"retryable":false}}}
+ row + bug_reports {
+  "id":"BUG-9MzvXanxUJU","reporter":601,"component":"merge-queue","severity":"major",
+  "title":"bug: merge-queue: Merge queue stalls on a green record PR","outcome":"manual"}
+ row + idempotency {
+  "identity":"u601","key":"12cb4a92-94cb-4128-a83d-89a1f7f7a9b2","input_hash":"d061c62cbe5d8c9d9fbe2939fbacbd151b58a1b45e382cfe48309c78175faa7a",
+  "body":{"@json":"@body-bug-merge-queue-Merge-qu-2549"}}
+
+trace yALxVjK9QPwGR9Pa "issuefiler > BrokerIssueFiler > falls back when GitHub refuses, and when the token lacks issues: write"
+let body-bug-merge-queue-Merge-qu-084d {
+ "@like":"@body-bug-merge-queue-Merge-qu-b686","report":"BUG-n1ZTsDohO2s",
+ "body":{"@lines":[
+  "**Reported by:** [`reporter2`](https://github.com/reporter2) (GitHub ID `601`) · report `BUG-n1ZTsDohO2s`","",
+  "**Component:** `merge-queue` · **Severity:** `major`","",
+  "### Steps to reproduce","1. open PR","","### Expected","merged","","### Actual","stuck","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `reporter2` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-n1ZTsDohO2s reporter_id=601 login=reporter2 kind=bug -->"]}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-66db"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:02622bcead52b3dd","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_TwK7S2cKD1pC"}
+ given + audit {"@like":"@audit-703a","request_id":"req_BIX6h1GrojAk"}
+ given + audit {
+  "actor":"u601","op":"auth.session.create","object":"ses_IHiI2jVG77nG_S5j","new_state":"contributor","reason":"device",
+  "request_id":"req_BIX6h1GrojAk"}
+ given + device_flows {"poll_hash":"02622bcead52b3dd0223b6d657735ed5ab0a690d0cd2db39c18bd7a2919b7ee5","device_code":"","done":1}
+ given + people {"id":601,"login":"reporter2"}
+ given + sessions {
+  "id":"ses_IHiI2jVG77nG_S5j","person":601,"access_hash":"7c59f8cb686dfa47dc7ea5fb88f9d42ca139a989035cffb0e65ca9b348eeb10a",
+  "refresh_hash":"6b53c1dd2e26182ba9a34a58ddffae9e00e44d4bbe137715a3057d70496cc1b1"}
+ given + signin_addresses {"addr_hash":"20347815b55b7a79174fea88ac2d0224","person":601}
+ calls {"dep":"issueFiler","fn":"hasIssuesWriteEffect","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugsEffect","args":[],"err":{"name":"Error","message":"github: GET /repos/shrincsnet/shrincs.review/issues -> 403"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_F0ss4xlrxzvzYBEJ9CPhb9gIs-52LEjg6dpmhn7pfXg"],["content-type","application/json"],
+  ["idempotency-key","2d24340a-7a57-44ef-a8f4-d978f7449809"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Merge queue stalls on a green record PR","component":"merge-queue","severity":"major","steps":"1. open PR","expected":"merged",
+  "actual":"stuck"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-merge-queue-Merge-qu-084d"
+ row + audit {
+  "actor":"u601","op":"report.bug.manual","object":"BUG-n1ZTsDohO2s","new_state":"manual","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"merge-queue","severity":"major","issue":null,"redacted":0,"outcome_uncertain":false,"retryable":true}}}
+ row + bug_reports {
+  "id":"BUG-n1ZTsDohO2s","reporter":601,"component":"merge-queue","severity":"major",
+  "title":"bug: merge-queue: Merge queue stalls on a green record PR","outcome":"manual"}
+ row + idempotency {
+  "identity":"u601","key":"2d24340a-7a57-44ef-a8f4-d978f7449809","input_hash":"d061c62cbe5d8c9d9fbe2939fbacbd151b58a1b45e382cfe48309c78175faa7a",
+  "body":{"@json":"@body-bug-merge-queue-Merge-qu-084d"}}
+
+trace nCWNCrecleeerYHL "issuefiler > BrokerIssueFiler > files through the broker token: no scope sent, duplicate search then create with the labels"
+let body-bug-merge-queue-Merge-qu-2ffe {
+ "status":"filed","report":"BUG-MqfcC7Hi98Q","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/42","issue_number":42,
+ "title":"bug: merge-queue: Merge queue stalls on a green record PR","redacted":[]}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:25abf8fd2efc15d8","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_CYg2ud4DuQoI"}
+ given + audit {"@like":"@audit-703a","request_id":"req_JprTb3m-Iw2e"}
+ given + audit {
+  "actor":"u601","op":"auth.session.create","object":"ses_cMhlTaAlQnnRifg1","new_state":"contributor","reason":"device",
+  "request_id":"req_JprTb3m-Iw2e"}
+ given + device_flows {"poll_hash":"25abf8fd2efc15d8bb2a72d501c539ffa175d69f9d62cc72fcc56bd5e627f0f1","device_code":"","done":1}
+ given + people {"id":601,"login":"reporter2"}
+ given + sessions {
+  "id":"ses_cMhlTaAlQnnRifg1","person":601,"access_hash":"5d86338f851efdabca361a152199750f856978c7c0adcfb1567098ac9cc119bd",
+  "refresh_hash":"eb6a360999ff80d814862107da1d2c762130bb211c2333fb1a3a1c826ab05af8"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":601}
+ calls {"dep":"issueFiler","fn":"hasIssuesWriteEffect","args":[],"ok":true}
+ calls {"dep":"issueFiler","fn":"searchOpenBugsEffect","args":[],"ok":[]}
+ calls {
+  "dep":"issueFiler","fn":"createEffect",
+  "args":[
+   "bug: merge-queue: Merge queue stalls on a green record PR",
+   {"@lines":[
+    "**Reported by:** [`reporter2`](https://github.com/reporter2) (GitHub ID `601`) · report `BUG-MqfcC7Hi98Q`","",
+    "**Component:** `merge-queue` · **Severity:** `major`","",
+    "### Steps to reproduce","1. open PR","","### Expected","merged","","### Actual","stuck","","### Server record","| Field | Value |","|---|---|",
+    "| Reported at | {now} |",
+    "| Reporter | `reporter2` |",
+    "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+    "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+    "<!-- shrincs-report: v1 report=BUG-MqfcC7Hi98Q reporter_id=601 login=reporter2 kind=bug -->"]},
+   ["kind:platform","bug","reported-via-api","component:merge-queue"]],
+  "ok":{"number":42,"url":"https://github.com/shrincsnet/shrincs.review/issues/42"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_RwdwmytIysBH2D_88lafbFcop7QR5c5TnjePAYcV1hU"],["content-type","application/json"],
+  ["idempotency-key","85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Merge queue stalls on a green record PR","component":"merge-queue","severity":"major","steps":"1. open PR","expected":"merged",
+  "actual":"stuck"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-merge-queue-Merge-qu-2ffe"
+ row + audit {
+  "actor":"u601","op":"report.bug.filed","object":"BUG-MqfcC7Hi98Q","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"merge-queue","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/42","redacted":0}}}
+ row + bug_reports {
+  "id":"BUG-MqfcC7Hi98Q","reporter":601,"component":"merge-queue","severity":"major",
+  "title":"bug: merge-queue: Merge queue stalls on a green record PR","issue_url":"https://github.com/shrincsnet/shrincs.review/issues/42"}
+ row + idempotency {
+  "identity":"u601","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"d061c62cbe5d8c9d9fbe2939fbacbd151b58a1b45e382cfe48309c78175faa7a",
+  "body":{"@json":"@body-bug-merge-queue-Merge-qu-2ffe"}}
+
+trace b8eLrR6_lVsF6VPO "issuefiler > BrokerIssueFiler > finds an open duplicate on an older page of 150 open issues"
+let body-f877 {
+ "status":"plus-one","report":"BUG-PyjhTNIM6j0","filed":false,"duplicate_of":"https://github.com/shrincsnet/shrincs.review/issues/7",
+ "issue_number":7,"comment_url":"https://github.com/shrincsnet/shrincs.review/issues/7#issuecomment-1","comment_skipped":null,"redacted":[]}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-b1af"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:2816e3b447ca82f4","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_09y8npaz28-e"}
+ given + audit {"@like":"@audit-703a","request_id":"req_lwEUXbSEdh5I"}
+ given + audit {
+  "actor":"u601","op":"auth.session.create","object":"ses_Qr52BiSlX1X6j5if","new_state":"contributor","reason":"device",
+  "request_id":"req_lwEUXbSEdh5I"}
+ given + device_flows {"poll_hash":"2816e3b447ca82f4a819f233f6fb735f70c0a5ac506829f445ad047b30fb9f8a","device_code":"","done":1}
+ given + people {"id":601,"login":"reporter2"}
+ given + sessions {
+  "id":"ses_Qr52BiSlX1X6j5if","person":601,"access_hash":"cfca2b4ebfb4709a2bd14e34e681fffd15fca0ab0126c2c78e29c5badc16aa00",
+  "refresh_hash":"1f3d950c2503fb28e090dfd87938d70f844cd750def6649797175dfbfc079728"}
+ given + signin_addresses {"addr_hash":"d455aa8d170554c36889b2b9d87b93c8","person":601}
+ calls {"dep":"issueFiler","fn":"hasIssuesWriteEffect","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugsEffect","args":[],
+  "ok":[
+   {
+    "number":1000,"url":"https://github.com/shrincsnet/shrincs.review/issues/1000","title":"Bug: other: Filler issue 1000",
+    "labels":["bug","component:other"]},
+   {
+    "number":1001,"url":"https://github.com/shrincsnet/shrincs.review/issues/1001","title":"Bug: other: Filler issue 1001",
+    "labels":["bug","component:other"]},
+   {
+    "number":1002,"url":"https://github.com/shrincsnet/shrincs.review/issues/1002","title":"Bug: other: Filler issue 1002",
+    "labels":["bug","component:other"]},
+   {
+    "number":1003,"url":"https://github.com/shrincsnet/shrincs.review/issues/1003","title":"Bug: other: Filler issue 1003",
+    "labels":["bug","component:other"]},
+   {
+    "number":1004,"url":"https://github.com/shrincsnet/shrincs.review/issues/1004","title":"Bug: other: Filler issue 1004",
+    "labels":["bug","component:other"]},
+   {
+    "number":1005,"url":"https://github.com/shrincsnet/shrincs.review/issues/1005","title":"Bug: other: Filler issue 1005",
+    "labels":["bug","component:other"]},
+   {
+    "number":1006,"url":"https://github.com/shrincsnet/shrincs.review/issues/1006","title":"Bug: other: Filler issue 1006",
+    "labels":["bug","component:other"]},
+   {
+    "number":1007,"url":"https://github.com/shrincsnet/shrincs.review/issues/1007","title":"Bug: other: Filler issue 1007",
+    "labels":["bug","component:other"]},
+   {
+    "number":1008,"url":"https://github.com/shrincsnet/shrincs.review/issues/1008","title":"Bug: other: Filler issue 1008",
+    "labels":["bug","component:other"]},
+   {
+    "number":1009,"url":"https://github.com/shrincsnet/shrincs.review/issues/1009","title":"Bug: other: Filler issue 1009",
+    "labels":["bug","component:other"]},
+   {
+    "number":1010,"url":"https://github.com/shrincsnet/shrincs.review/issues/1010","title":"Bug: other: Filler issue 1010",
+    "labels":["bug","component:other"]},
+   {
+    "number":1011,"url":"https://github.com/shrincsnet/shrincs.review/issues/1011","title":"Bug: other: Filler issue 1011",
+    "labels":["bug","component:other"]},
+   {
+    "number":1012,"url":"https://github.com/shrincsnet/shrincs.review/issues/1012","title":"Bug: other: Filler issue 1012",
+    "labels":["bug","component:other"]},
+   {
+    "number":1013,"url":"https://github.com/shrincsnet/shrincs.review/issues/1013","title":"Bug: other: Filler issue 1013",
+    "labels":["bug","component:other"]},
+   {
+    "number":1014,"url":"https://github.com/shrincsnet/shrincs.review/issues/1014","title":"Bug: other: Filler issue 1014",
+    "labels":["bug","component:other"]},
+   {
+    "number":1015,"url":"https://github.com/shrincsnet/shrincs.review/issues/1015","title":"Bug: other: Filler issue 1015",
+    "labels":["bug","component:other"]},
+   {
+    "number":1016,"url":"https://github.com/shrincsnet/shrincs.review/issues/1016","title":"Bug: other: Filler issue 1016",
+    "labels":["bug","component:other"]},
+   {
+    "number":1017,"url":"https://github.com/shrincsnet/shrincs.review/issues/1017","title":"Bug: other: Filler issue 1017",
+    "labels":["bug","component:other"]},
+   {
+    "number":1018,"url":"https://github.com/shrincsnet/shrincs.review/issues/1018","title":"Bug: other: Filler issue 1018",
+    "labels":["bug","component:other"]},
+   {
+    "number":1019,"url":"https://github.com/shrincsnet/shrincs.review/issues/1019","title":"Bug: other: Filler issue 1019",
+    "labels":["bug","component:other"]},
+   {
+    "number":1020,"url":"https://github.com/shrincsnet/shrincs.review/issues/1020","title":"Bug: other: Filler issue 1020",
+    "labels":["bug","component:other"]},
+   {
+    "number":1021,"url":"https://github.com/shrincsnet/shrincs.review/issues/1021","title":"Bug: other: Filler issue 1021",
+    "labels":["bug","component:other"]},
+   {
+    "number":1022,"url":"https://github.com/shrincsnet/shrincs.review/issues/1022","title":"Bug: other: Filler issue 1022",
+    "labels":["bug","component:other"]},
+   {
+    "number":1023,"url":"https://github.com/shrincsnet/shrincs.review/issues/1023","title":"Bug: other: Filler issue 1023",
+    "labels":["bug","component:other"]},
+   {
+    "number":1024,"url":"https://github.com/shrincsnet/shrincs.review/issues/1024","title":"Bug: other: Filler issue 1024",
+    "labels":["bug","component:other"]},
+   {
+    "number":1025,"url":"https://github.com/shrincsnet/shrincs.review/issues/1025","title":"Bug: other: Filler issue 1025",
+    "labels":["bug","component:other"]},
+   {
+    "number":1026,"url":"https://github.com/shrincsnet/shrincs.review/issues/1026","title":"Bug: other: Filler issue 1026",
+    "labels":["bug","component:other"]},
+   {
+    "number":1027,"url":"https://github.com/shrincsnet/shrincs.review/issues/1027","title":"Bug: other: Filler issue 1027",
+    "labels":["bug","component:other"]},
+   {
+    "number":1028,"url":"https://github.com/shrincsnet/shrincs.review/issues/1028","title":"Bug: other: Filler issue 1028",
+    "labels":["bug","component:other"]},
+   {
+    "number":1029,"url":"https://github.com/shrincsnet/shrincs.review/issues/1029","title":"Bug: other: Filler issue 1029",
+    "labels":["bug","component:other"]},
+   {
+    "number":1030,"url":"https://github.com/shrincsnet/shrincs.review/issues/1030","title":"Bug: other: Filler issue 1030",
+    "labels":["bug","component:other"]},
+   {
+    "number":1031,"url":"https://github.com/shrincsnet/shrincs.review/issues/1031","title":"Bug: other: Filler issue 1031",
+    "labels":["bug","component:other"]},
+   {
+    "number":1032,"url":"https://github.com/shrincsnet/shrincs.review/issues/1032","title":"Bug: other: Filler issue 1032",
+    "labels":["bug","component:other"]},
+   {
+    "number":1033,"url":"https://github.com/shrincsnet/shrincs.review/issues/1033","title":"Bug: other: Filler issue 1033",
+    "labels":["bug","component:other"]},
+   {
+    "number":1034,"url":"https://github.com/shrincsnet/shrincs.review/issues/1034","title":"Bug: other: Filler issue 1034",
+    "labels":["bug","component:other"]},
+   {
+    "number":1035,"url":"https://github.com/shrincsnet/shrincs.review/issues/1035","title":"Bug: other: Filler issue 1035",
+    "labels":["bug","component:other"]},
+   {
+    "number":1036,"url":"https://github.com/shrincsnet/shrincs.review/issues/1036","title":"Bug: other: Filler issue 1036",
+    "labels":["bug","component:other"]},
+   {
+    "number":1037,"url":"https://github.com/shrincsnet/shrincs.review/issues/1037","title":"Bug: other: Filler issue 1037",
+    "labels":["bug","component:other"]},
+   {
+    "number":1038,"url":"https://github.com/shrincsnet/shrincs.review/issues/1038","title":"Bug: other: Filler issue 1038",
+    "labels":["bug","component:other"]},
+   {
+    "number":1039,"url":"https://github.com/shrincsnet/shrincs.review/issues/1039","title":"Bug: other: Filler issue 1039",
+    "labels":["bug","component:other"]},
+   {
+    "number":1040,"url":"https://github.com/shrincsnet/shrincs.review/issues/1040","title":"Bug: other: Filler issue 1040",
+    "labels":["bug","component:other"]},
+   {
+    "number":1041,"url":"https://github.com/shrincsnet/shrincs.review/issues/1041","title":"Bug: other: Filler issue 1041",
+    "labels":["bug","component:other"]},
+   {
+    "number":1042,"url":"https://github.com/shrincsnet/shrincs.review/issues/1042","title":"Bug: other: Filler issue 1042",
+    "labels":["bug","component:other"]},
+   {
+    "number":1043,"url":"https://github.com/shrincsnet/shrincs.review/issues/1043","title":"Bug: other: Filler issue 1043",
+    "labels":["bug","component:other"]},
+   {
+    "number":1044,"url":"https://github.com/shrincsnet/shrincs.review/issues/1044","title":"Bug: other: Filler issue 1044",
+    "labels":["bug","component:other"]},
+   {
+    "number":1045,"url":"https://github.com/shrincsnet/shrincs.review/issues/1045","title":"Bug: other: Filler issue 1045",
+    "labels":["bug","component:other"]},
+   {
+    "number":1046,"url":"https://github.com/shrincsnet/shrincs.review/issues/1046","title":"Bug: other: Filler issue 1046",
+    "labels":["bug","component:other"]},
+   {
+    "number":1047,"url":"https://github.com/shrincsnet/shrincs.review/issues/1047","title":"Bug: other: Filler issue 1047",
+    "labels":["bug","component:other"]},
+   {
+    "number":1048,"url":"https://github.com/shrincsnet/shrincs.review/issues/1048","title":"Bug: other: Filler issue 1048",
+    "labels":["bug","component:other"]},
+   {
+    "number":1049,"url":"https://github.com/shrincsnet/shrincs.review/issues/1049","title":"Bug: other: Filler issue 1049",
+    "labels":["bug","component:other"]},
+   {
+    "number":1050,"url":"https://github.com/shrincsnet/shrincs.review/issues/1050","title":"Bug: other: Filler issue 1050",
+    "labels":["bug","component:other"]},
+   {
+    "number":1051,"url":"https://github.com/shrincsnet/shrincs.review/issues/1051","title":"Bug: other: Filler issue 1051",
+    "labels":["bug","component:other"]},
+   {
+    "number":1052,"url":"https://github.com/shrincsnet/shrincs.review/issues/1052","title":"Bug: other: Filler issue 1052",
+    "labels":["bug","component:other"]},
+   {
+    "number":1053,"url":"https://github.com/shrincsnet/shrincs.review/issues/1053","title":"Bug: other: Filler issue 1053",
+    "labels":["bug","component:other"]},
+   {
+    "number":1054,"url":"https://github.com/shrincsnet/shrincs.review/issues/1054","title":"Bug: other: Filler issue 1054",
+    "labels":["bug","component:other"]},
+   {
+    "number":1055,"url":"https://github.com/shrincsnet/shrincs.review/issues/1055","title":"Bug: other: Filler issue 1055",
+    "labels":["bug","component:other"]},
+   {
+    "number":1056,"url":"https://github.com/shrincsnet/shrincs.review/issues/1056","title":"Bug: other: Filler issue 1056",
+    "labels":["bug","component:other"]},
+   {
+    "number":1057,"url":"https://github.com/shrincsnet/shrincs.review/issues/1057","title":"Bug: other: Filler issue 1057",
+    "labels":["bug","component:other"]},
+   {
+    "number":1058,"url":"https://github.com/shrincsnet/shrincs.review/issues/1058","title":"Bug: other: Filler issue 1058",
+    "labels":["bug","component:other"]},
+   {
+    "number":1059,"url":"https://github.com/shrincsnet/shrincs.review/issues/1059","title":"Bug: other: Filler issue 1059",
+    "labels":["bug","component:other"]},
+   {
+    "number":1060,"url":"https://github.com/shrincsnet/shrincs.review/issues/1060","title":"Bug: other: Filler issue 1060",
+    "labels":["bug","component:other"]},
+   {
+    "number":1061,"url":"https://github.com/shrincsnet/shrincs.review/issues/1061","title":"Bug: other: Filler issue 1061",
+    "labels":["bug","component:other"]},
+   {
+    "number":1062,"url":"https://github.com/shrincsnet/shrincs.review/issues/1062","title":"Bug: other: Filler issue 1062",
+    "labels":["bug","component:other"]},
+   {
+    "number":1063,"url":"https://github.com/shrincsnet/shrincs.review/issues/1063","title":"Bug: other: Filler issue 1063",
+    "labels":["bug","component:other"]},
+   {
+    "number":1064,"url":"https://github.com/shrincsnet/shrincs.review/issues/1064","title":"Bug: other: Filler issue 1064",
+    "labels":["bug","component:other"]},
+   {
+    "number":1065,"url":"https://github.com/shrincsnet/shrincs.review/issues/1065","title":"Bug: other: Filler issue 1065",
+    "labels":["bug","component:other"]},
+   {
+    "number":1066,"url":"https://github.com/shrincsnet/shrincs.review/issues/1066","title":"Bug: other: Filler issue 1066",
+    "labels":["bug","component:other"]},
+   {
+    "number":1067,"url":"https://github.com/shrincsnet/shrincs.review/issues/1067","title":"Bug: other: Filler issue 1067",
+    "labels":["bug","component:other"]},
+   {
+    "number":1068,"url":"https://github.com/shrincsnet/shrincs.review/issues/1068","title":"Bug: other: Filler issue 1068",
+    "labels":["bug","component:other"]},
+   {
+    "number":1069,"url":"https://github.com/shrincsnet/shrincs.review/issues/1069","title":"Bug: other: Filler issue 1069",
+    "labels":["bug","component:other"]},
+   {
+    "number":1070,"url":"https://github.com/shrincsnet/shrincs.review/issues/1070","title":"Bug: other: Filler issue 1070",
+    "labels":["bug","component:other"]},
+   {
+    "number":1071,"url":"https://github.com/shrincsnet/shrincs.review/issues/1071","title":"Bug: other: Filler issue 1071",
+    "labels":["bug","component:other"]},
+   {
+    "number":1072,"url":"https://github.com/shrincsnet/shrincs.review/issues/1072","title":"Bug: other: Filler issue 1072",
+    "labels":["bug","component:other"]},
+   {
+    "number":1073,"url":"https://github.com/shrincsnet/shrincs.review/issues/1073","title":"Bug: other: Filler issue 1073",
+    "labels":["bug","component:other"]},
+   {
+    "number":1074,"url":"https://github.com/shrincsnet/shrincs.review/issues/1074","title":"Bug: other: Filler issue 1074",
+    "labels":["bug","component:other"]},
+   {
+    "number":1075,"url":"https://github.com/shrincsnet/shrincs.review/issues/1075","title":"Bug: other: Filler issue 1075",
+    "labels":["bug","component:other"]},
+   {
+    "number":1076,"url":"https://github.com/shrincsnet/shrincs.review/issues/1076","title":"Bug: other: Filler issue 1076",
+    "labels":["bug","component:other"]},
+   {
+    "number":1077,"url":"https://github.com/shrincsnet/shrincs.review/issues/1077","title":"Bug: other: Filler issue 1077",
+    "labels":["bug","component:other"]},
+   {
+    "number":1078,"url":"https://github.com/shrincsnet/shrincs.review/issues/1078","title":"Bug: other: Filler issue 1078",
+    "labels":["bug","component:other"]},
+   {
+    "number":1079,"url":"https://github.com/shrincsnet/shrincs.review/issues/1079","title":"Bug: other: Filler issue 1079",
+    "labels":["bug","component:other"]},
+   {
+    "number":1080,"url":"https://github.com/shrincsnet/shrincs.review/issues/1080","title":"Bug: other: Filler issue 1080",
+    "labels":["bug","component:other"]},
+   {
+    "number":1081,"url":"https://github.com/shrincsnet/shrincs.review/issues/1081","title":"Bug: other: Filler issue 1081",
+    "labels":["bug","component:other"]},
+   {
+    "number":1082,"url":"https://github.com/shrincsnet/shrincs.review/issues/1082","title":"Bug: other: Filler issue 1082",
+    "labels":["bug","component:other"]},
+   {
+    "number":1083,"url":"https://github.com/shrincsnet/shrincs.review/issues/1083","title":"Bug: other: Filler issue 1083",
+    "labels":["bug","component:other"]},
+   {
+    "number":1084,"url":"https://github.com/shrincsnet/shrincs.review/issues/1084","title":"Bug: other: Filler issue 1084",
+    "labels":["bug","component:other"]},
+   {
+    "number":1085,"url":"https://github.com/shrincsnet/shrincs.review/issues/1085","title":"Bug: other: Filler issue 1085",
+    "labels":["bug","component:other"]},
+   {
+    "number":1086,"url":"https://github.com/shrincsnet/shrincs.review/issues/1086","title":"Bug: other: Filler issue 1086",
+    "labels":["bug","component:other"]},
+   {
+    "number":1087,"url":"https://github.com/shrincsnet/shrincs.review/issues/1087","title":"Bug: other: Filler issue 1087",
+    "labels":["bug","component:other"]},
+   {
+    "number":1088,"url":"https://github.com/shrincsnet/shrincs.review/issues/1088","title":"Bug: other: Filler issue 1088",
+    "labels":["bug","component:other"]},
+   {
+    "number":1089,"url":"https://github.com/shrincsnet/shrincs.review/issues/1089","title":"Bug: other: Filler issue 1089",
+    "labels":["bug","component:other"]},
+   {
+    "number":1090,"url":"https://github.com/shrincsnet/shrincs.review/issues/1090","title":"Bug: other: Filler issue 1090",
+    "labels":["bug","component:other"]},
+   {
+    "number":1091,"url":"https://github.com/shrincsnet/shrincs.review/issues/1091","title":"Bug: other: Filler issue 1091",
+    "labels":["bug","component:other"]},
+   {
+    "number":1092,"url":"https://github.com/shrincsnet/shrincs.review/issues/1092","title":"Bug: other: Filler issue 1092",
+    "labels":["bug","component:other"]},
+   {
+    "number":1093,"url":"https://github.com/shrincsnet/shrincs.review/issues/1093","title":"Bug: other: Filler issue 1093",
+    "labels":["bug","component:other"]},
+   {
+    "number":1094,"url":"https://github.com/shrincsnet/shrincs.review/issues/1094","title":"Bug: other: Filler issue 1094",
+    "labels":["bug","component:other"]},
+   {
+    "number":1095,"url":"https://github.com/shrincsnet/shrincs.review/issues/1095","title":"Bug: other: Filler issue 1095",
+    "labels":["bug","component:other"]},
+   {
+    "number":1096,"url":"https://github.com/shrincsnet/shrincs.review/issues/1096","title":"Bug: other: Filler issue 1096",
+    "labels":["bug","component:other"]},
+   {
+    "number":1097,"url":"https://github.com/shrincsnet/shrincs.review/issues/1097","title":"Bug: other: Filler issue 1097",
+    "labels":["bug","component:other"]},
+   {
+    "number":1098,"url":"https://github.com/shrincsnet/shrincs.review/issues/1098","title":"Bug: other: Filler issue 1098",
+    "labels":["bug","component:other"]},
+   {
+    "number":1099,"url":"https://github.com/shrincsnet/shrincs.review/issues/1099","title":"Bug: other: Filler issue 1099",
+    "labels":["bug","component:other"]},
+   "@ok-Bug-merge-queue-Merge-qu-240b",
+   {
+    "number":2000,"url":"https://github.com/shrincsnet/shrincs.review/issues/2000","title":"Bug: other: Filler issue 2000",
+    "labels":["bug","component:other"]},
+   {
+    "number":2001,"url":"https://github.com/shrincsnet/shrincs.review/issues/2001","title":"Bug: other: Filler issue 2001",
+    "labels":["bug","component:other"]},
+   {
+    "number":2002,"url":"https://github.com/shrincsnet/shrincs.review/issues/2002","title":"Bug: other: Filler issue 2002",
+    "labels":["bug","component:other"]},
+   {
+    "number":2003,"url":"https://github.com/shrincsnet/shrincs.review/issues/2003","title":"Bug: other: Filler issue 2003",
+    "labels":["bug","component:other"]},
+   {
+    "number":2004,"url":"https://github.com/shrincsnet/shrincs.review/issues/2004","title":"Bug: other: Filler issue 2004",
+    "labels":["bug","component:other"]},
+   {
+    "number":2005,"url":"https://github.com/shrincsnet/shrincs.review/issues/2005","title":"Bug: other: Filler issue 2005",
+    "labels":["bug","component:other"]},
+   {
+    "number":2006,"url":"https://github.com/shrincsnet/shrincs.review/issues/2006","title":"Bug: other: Filler issue 2006",
+    "labels":["bug","component:other"]},
+   {
+    "number":2007,"url":"https://github.com/shrincsnet/shrincs.review/issues/2007","title":"Bug: other: Filler issue 2007",
+    "labels":["bug","component:other"]},
+   {
+    "number":2008,"url":"https://github.com/shrincsnet/shrincs.review/issues/2008","title":"Bug: other: Filler issue 2008",
+    "labels":["bug","component:other"]},
+   {
+    "number":2009,"url":"https://github.com/shrincsnet/shrincs.review/issues/2009","title":"Bug: other: Filler issue 2009",
+    "labels":["bug","component:other"]},
+   {
+    "number":2010,"url":"https://github.com/shrincsnet/shrincs.review/issues/2010","title":"Bug: other: Filler issue 2010",
+    "labels":["bug","component:other"]},
+   {
+    "number":2011,"url":"https://github.com/shrincsnet/shrincs.review/issues/2011","title":"Bug: other: Filler issue 2011",
+    "labels":["bug","component:other"]},
+   {
+    "number":2012,"url":"https://github.com/shrincsnet/shrincs.review/issues/2012","title":"Bug: other: Filler issue 2012",
+    "labels":["bug","component:other"]},
+   {
+    "number":2013,"url":"https://github.com/shrincsnet/shrincs.review/issues/2013","title":"Bug: other: Filler issue 2013",
+    "labels":["bug","component:other"]},
+   {
+    "number":2014,"url":"https://github.com/shrincsnet/shrincs.review/issues/2014","title":"Bug: other: Filler issue 2014",
+    "labels":["bug","component:other"]},
+   {
+    "number":2015,"url":"https://github.com/shrincsnet/shrincs.review/issues/2015","title":"Bug: other: Filler issue 2015",
+    "labels":["bug","component:other"]},
+   {
+    "number":2016,"url":"https://github.com/shrincsnet/shrincs.review/issues/2016","title":"Bug: other: Filler issue 2016",
+    "labels":["bug","component:other"]},
+   {
+    "number":2017,"url":"https://github.com/shrincsnet/shrincs.review/issues/2017","title":"Bug: other: Filler issue 2017",
+    "labels":["bug","component:other"]},
+   {
+    "number":2018,"url":"https://github.com/shrincsnet/shrincs.review/issues/2018","title":"Bug: other: Filler issue 2018",
+    "labels":["bug","component:other"]},
+   {
+    "number":2019,"url":"https://github.com/shrincsnet/shrincs.review/issues/2019","title":"Bug: other: Filler issue 2019",
+    "labels":["bug","component:other"]},
+   {
+    "number":2020,"url":"https://github.com/shrincsnet/shrincs.review/issues/2020","title":"Bug: other: Filler issue 2020",
+    "labels":["bug","component:other"]},
+   {
+    "number":2021,"url":"https://github.com/shrincsnet/shrincs.review/issues/2021","title":"Bug: other: Filler issue 2021",
+    "labels":["bug","component:other"]},
+   {
+    "number":2022,"url":"https://github.com/shrincsnet/shrincs.review/issues/2022","title":"Bug: other: Filler issue 2022",
+    "labels":["bug","component:other"]},
+   {
+    "number":2023,"url":"https://github.com/shrincsnet/shrincs.review/issues/2023","title":"Bug: other: Filler issue 2023",
+    "labels":["bug","component:other"]},
+   {
+    "number":2024,"url":"https://github.com/shrincsnet/shrincs.review/issues/2024","title":"Bug: other: Filler issue 2024",
+    "labels":["bug","component:other"]},
+   {
+    "number":2025,"url":"https://github.com/shrincsnet/shrincs.review/issues/2025","title":"Bug: other: Filler issue 2025",
+    "labels":["bug","component:other"]},
+   {
+    "number":2026,"url":"https://github.com/shrincsnet/shrincs.review/issues/2026","title":"Bug: other: Filler issue 2026",
+    "labels":["bug","component:other"]},
+   {
+    "number":2027,"url":"https://github.com/shrincsnet/shrincs.review/issues/2027","title":"Bug: other: Filler issue 2027",
+    "labels":["bug","component:other"]},
+   {
+    "number":2028,"url":"https://github.com/shrincsnet/shrincs.review/issues/2028","title":"Bug: other: Filler issue 2028",
+    "labels":["bug","component:other"]},
+   {
+    "number":2029,"url":"https://github.com/shrincsnet/shrincs.review/issues/2029","title":"Bug: other: Filler issue 2029",
+    "labels":["bug","component:other"]},
+   {
+    "number":2030,"url":"https://github.com/shrincsnet/shrincs.review/issues/2030","title":"Bug: other: Filler issue 2030",
+    "labels":["bug","component:other"]},
+   {
+    "number":2031,"url":"https://github.com/shrincsnet/shrincs.review/issues/2031","title":"Bug: other: Filler issue 2031",
+    "labels":["bug","component:other"]},
+   {
+    "number":2032,"url":"https://github.com/shrincsnet/shrincs.review/issues/2032","title":"Bug: other: Filler issue 2032",
+    "labels":["bug","component:other"]},
+   {
+    "number":2033,"url":"https://github.com/shrincsnet/shrincs.review/issues/2033","title":"Bug: other: Filler issue 2033",
+    "labels":["bug","component:other"]},
+   {
+    "number":2034,"url":"https://github.com/shrincsnet/shrincs.review/issues/2034","title":"Bug: other: Filler issue 2034",
+    "labels":["bug","component:other"]},
+   {
+    "number":2035,"url":"https://github.com/shrincsnet/shrincs.review/issues/2035","title":"Bug: other: Filler issue 2035",
+    "labels":["bug","component:other"]},
+   {
+    "number":2036,"url":"https://github.com/shrincsnet/shrincs.review/issues/2036","title":"Bug: other: Filler issue 2036",
+    "labels":["bug","component:other"]},
+   {
+    "number":2037,"url":"https://github.com/shrincsnet/shrincs.review/issues/2037","title":"Bug: other: Filler issue 2037",
+    "labels":["bug","component:other"]},
+   {
+    "number":2038,"url":"https://github.com/shrincsnet/shrincs.review/issues/2038","title":"Bug: other: Filler issue 2038",
+    "labels":["bug","component:other"]},
+   {
+    "number":2039,"url":"https://github.com/shrincsnet/shrincs.review/issues/2039","title":"Bug: other: Filler issue 2039",
+    "labels":["bug","component:other"]},
+   {
+    "number":2040,"url":"https://github.com/shrincsnet/shrincs.review/issues/2040","title":"Bug: other: Filler issue 2040",
+    "labels":["bug","component:other"]},
+   {
+    "number":2041,"url":"https://github.com/shrincsnet/shrincs.review/issues/2041","title":"Bug: other: Filler issue 2041",
+    "labels":["bug","component:other"]},
+   {
+    "number":2042,"url":"https://github.com/shrincsnet/shrincs.review/issues/2042","title":"Bug: other: Filler issue 2042",
+    "labels":["bug","component:other"]},
+   {
+    "number":2043,"url":"https://github.com/shrincsnet/shrincs.review/issues/2043","title":"Bug: other: Filler issue 2043",
+    "labels":["bug","component:other"]},
+   {
+    "number":2044,"url":"https://github.com/shrincsnet/shrincs.review/issues/2044","title":"Bug: other: Filler issue 2044",
+    "labels":["bug","component:other"]},
+   {
+    "number":2045,"url":"https://github.com/shrincsnet/shrincs.review/issues/2045","title":"Bug: other: Filler issue 2045",
+    "labels":["bug","component:other"]},
+   {
+    "number":2046,"url":"https://github.com/shrincsnet/shrincs.review/issues/2046","title":"Bug: other: Filler issue 2046",
+    "labels":["bug","component:other"]},
+   {
+    "number":2047,"url":"https://github.com/shrincsnet/shrincs.review/issues/2047","title":"Bug: other: Filler issue 2047",
+    "labels":["bug","component:other"]},
+   {
+    "number":2048,"url":"https://github.com/shrincsnet/shrincs.review/issues/2048","title":"Bug: other: Filler issue 2048",
+    "labels":["bug","component:other"]}]}
+ calls {
+  "dep":"issueFiler","fn":"commentEffect",
+  "args":[
+   7,
+   "+1 from `reporter2` (GitHub ID `601`) (major, frequency unknown).\n\n**Actual:** stuck\n\n<!-- shrincs-report-plus-one: v1 report=BUG-PyjhTNIM6j0 reporter_id=601 login=reporter2 -->"],
+  "ok":{"url":"https://github.com/shrincsnet/shrincs.review/issues/7#issuecomment-1"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_KC_C1aUWxIy8Ifm4_TEhi29Hykfe2DCCwXe78uY7x6Y"],["content-type","application/json"],
+  ["idempotency-key","f3008fdb-15df-4057-a2a6-1b2885cf074f"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Merge queue stalls on a green record PR","component":"merge-queue","severity":"major","steps":"1. open PR","expected":"merged",
+  "actual":"stuck"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-f877"
+ row + audit {
+  "actor":"u601","op":"report.bug.plus-one","object":"BUG-PyjhTNIM6j0","new_state":"plus-one","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"merge-queue","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/7","redacted":0}}}
+ row + bug_reports {
+  "id":"BUG-PyjhTNIM6j0","reporter":601,"component":"merge-queue","severity":"major",
+  "title":"bug: merge-queue: Merge queue stalls on a green record PR","outcome":"plus-one",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/7"}
+ row + idempotency {"@like":"@idempotency-c005","key":"f3008fdb-15df-4057-a2a6-1b2885cf074f","body.@json.report":"BUG-PyjhTNIM6j0"}
+
+trace SYSO9HVdf1RTcBzA "issuefiler > session 20: the filing path is bounded, proxied and says why it did not file > ISSUE_FILER=0 says issue-filer-disabled; no broker says issue-filer-unconfigured"
+let data-f34d {"@json":{"login":"reporter3","inputs":"@inputs-2b51"}}
+let audit-6c66 {
+ "actor":"u602","op":"person.tier","object":"u602","new_state":"T1","reason":"sign-in","request_id":"req_UWQrUAMLOfE9","data":"@data-f34d"}
+let body-bug-merge-queue-Merge-qu-757c {
+ "@like":"@body-bug-merge-queue-Merge-qu-2549","report":"BUG-SHKliJVvEBo","reason":"issue-filer-disabled",
+ "operator_step":"the operator turned the issue filer off (ISSUE_FILER=0); nothing was written to GitHub. Check https://github.com/shrincsnet/shrincs.review/issues?q=is%3Aissue+is%3Aopen+bug%3A+merge-queue%3A+Merge+queue+stalls+on+a+green+record+PR and file by hand only if no matching open issue exists",
+ "body":{"@lines":[
+  "**Reported by:** [`reporter3`](https://github.com/reporter3) (GitHub ID `602`) · report `BUG-SHKliJVvEBo`","",
+  "**Component:** `merge-queue` · **Severity:** `major`","",
+  "### Steps to reproduce","1. open PR","","### Expected","merged","","### Actual","stuck","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `reporter3` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-SHKliJVvEBo reporter_id=602 login=reporter3 kind=bug -->"]}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c8e1"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"issueFilerAbsence":"disabled","contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:dea3c7527bb6f35a","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_bwAUAMQq3Yn6"}
+ given + audit "@audit-6c66"
+ given + audit {
+  "actor":"u602","op":"auth.session.create","object":"ses_6A1gT3lxM6ypzoy5","new_state":"contributor","reason":"device",
+  "request_id":"req_UWQrUAMLOfE9"}
+ given + device_flows {"poll_hash":"dea3c7527bb6f35a55b14af492a3191cd66f9eb32d10a54e82ac26ccdf60ca2c","device_code":"","done":1}
+ given + people {"id":602,"login":"reporter3"}
+ given + sessions {
+  "id":"ses_6A1gT3lxM6ypzoy5","person":602,"access_hash":"2069a88a8f65d8731f426e664d78cc94e39075b5ad86964b1baef7a8758ad32a",
+  "refresh_hash":"a54f1cc289ec4d31a062bb0afb17238996f99da72a94f7ea2e37956523192583"}
+ given + signin_addresses {"addr_hash":"e74751715df6c985491a7078d8911b0c","person":602}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_j6ZBQKBs8jOiqO5pntYqsOvW90SyX35Y2zh8HnLv_Uw"],["content-type","application/json"],
+  ["idempotency-key","6767dffc-72ab-45fa-997c-30a813a00c7d"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Merge queue stalls on a green record PR","component":"merge-queue","severity":"major","steps":"1. open PR","expected":"merged",
+  "actual":"stuck"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-merge-queue-Merge-qu-757c"
+ row + audit {
+  "actor":"u602","op":"report.bug.manual","object":"BUG-SHKliJVvEBo","new_state":"manual","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"merge-queue","severity":"major","issue":null,"redacted":0,"outcome_uncertain":false,"retryable":false}}}
+ row + bug_reports {
+  "id":"BUG-SHKliJVvEBo","reporter":602,"component":"merge-queue","severity":"major",
+  "title":"bug: merge-queue: Merge queue stalls on a green record PR","outcome":"manual"}
+ row + idempotency {
+  "identity":"u602","key":"6767dffc-72ab-45fa-997c-30a813a00c7d","input_hash":"d061c62cbe5d8c9d9fbe2939fbacbd151b58a1b45e382cfe48309c78175faa7a",
+  "body":{"@json":"@body-bug-merge-queue-Merge-qu-757c"}}
+
+trace Xo6RHVmw6XC3m78Y "issuefiler > session 20: the filing path is bounded, proxied and says why it did not file > a broker invoke that never resolves falls back within the budget and still records the row and audit entry"
+let body-bug-merge-queue-Merge-qu-8c41 {
+ "@like":"@body-bug-merge-queue-Merge-qu-b686","report":"BUG-Wi2XC9b0VIc",
+ "body":{"@lines":[
+  "**Reported by:** [`reporter3`](https://github.com/reporter3) (GitHub ID `602`) · report `BUG-Wi2XC9b0VIc`","",
+  "**Component:** `merge-queue` · **Severity:** `major`","",
+  "### Steps to reproduce","1. open PR","","### Expected","merged","","### Actual","stuck","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `reporter3` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-Wi2XC9b0VIc reporter_id=602 login=reporter3 kind=bug -->"]}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8482"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:8f9148eec78c38b7","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_OuKYze70kuDL"}
+ given + audit {"@like":"@audit-6c66","request_id":"req_PqG39lGeNjDA"}
+ given + audit {
+  "actor":"u602","op":"auth.session.create","object":"ses_-HY8y1e-L9tEdiAN","new_state":"contributor","reason":"device",
+  "request_id":"req_PqG39lGeNjDA"}
+ given + device_flows {"poll_hash":"8f9148eec78c38b70e1afc6b296c77dc7b8bd2ec20df0f58577d125a07bc8899","device_code":"","done":1}
+ given + people {"id":602,"login":"reporter3"}
+ given + sessions {
+  "id":"ses_-HY8y1e-L9tEdiAN","person":602,"access_hash":"b63799e232e80cda85a7ed6645978de651da0d1075d1dded98ac8da56e996c83",
+  "refresh_hash":"7f0431eb53c53b9d07f1d6433fcd50193ff438b6d4aa3a1fb541b117d74ac52f"}
+ given + signin_addresses {"addr_hash":"ff105752533fd1a3f19a6f4783e9f91b","person":602}
+ calls {"dep":"issueFiler","fn":"hasIssuesWriteEffect","args":[]}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_rGdwZbOsESoCmd0wSTY7DOHmUM708XjRdPlCqsIoomM"],["content-type","application/json"],
+  ["idempotency-key","daa78ca7-a46d-4081-878a-012c31c7106e"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Merge queue stalls on a green record PR","component":"merge-queue","severity":"major","steps":"1. open PR","expected":"merged",
+  "actual":"stuck"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-merge-queue-Merge-qu-8c41"
+ row + audit {
+  "actor":"u602","op":"report.bug.manual","object":"BUG-Wi2XC9b0VIc","new_state":"manual","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"merge-queue","severity":"major","issue":null,"redacted":0,"outcome_uncertain":false,"retryable":true}}}
+ row + bug_reports {
+  "id":"BUG-Wi2XC9b0VIc","reporter":602,"component":"merge-queue","severity":"major",
+  "title":"bug: merge-queue: Merge queue stalls on a green record PR","outcome":"manual"}
+ row + idempotency {
+  "identity":"u602","key":"daa78ca7-a46d-4081-878a-012c31c7106e","input_hash":"d061c62cbe5d8c9d9fbe2939fbacbd151b58a1b45e382cfe48309c78175faa7a",
+  "body":{"@json":"@body-bug-merge-queue-Merge-qu-8c41"}}
+
+trace zeDCJXlCeXXi0t_c "issuefiler > session 20: the filing path is bounded, proxied and says why it did not file > aborts the actual GitHub POST at the shared budget, before the fetch timeout"
+let args-Reported-by-reporter3-ht-a5db {"@lines":[
+ "**Reported by:** [`reporter3`](https://github.com/reporter3) (GitHub ID `602`) · report `BUG-IBnsPYohys0`","",
+ "**Component:** `merge-queue` · **Severity:** `major`","",
+ "### Steps to reproduce","1. open PR","","### Expected","merged","","### Actual","stuck","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `reporter3` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-IBnsPYohys0 reporter_id=602 login=reporter3 kind=bug -->"]}
+let body-bug-merge-queue-Merge-qu-21f0 {
+ "@like":"@body-bug-merge-queue-Merge-qu-b686","report":"BUG-IBnsPYohys0",
+ "operator_step":"the bot request to GitHub was dispatched before failing or timing out and may have already succeeded; check https://github.com/shrincsnet/shrincs.review/issues?q=is%3Aissue+is%3Aopen+bug%3A+merge-queue%3A+Merge+queue+stalls+on+a+green+record+PR before retrying or filing by hand to avoid duplicates",
+ "outcome_uncertain":true,"retryable":false,"body":"@args-Reported-by-reporter3-ht-a5db"}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-0359"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:e652a6b2afcf2906","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_AMjL2ubuGg6E"}
+ given + audit {"@like":"@audit-6c66","request_id":"req_3kWN2ux5Pe4n"}
+ given + audit {
+  "actor":"u602","op":"auth.session.create","object":"ses_TGw4CDnt_TK3paj-","new_state":"contributor","reason":"device",
+  "request_id":"req_3kWN2ux5Pe4n"}
+ given + device_flows {"poll_hash":"e652a6b2afcf2906a377931135a907ee19d7397e0640bb17e3662a69b512da98","device_code":"","done":1}
+ given + people {"id":602,"login":"reporter3"}
+ given + sessions {
+  "id":"ses_TGw4CDnt_TK3paj-","person":602,"access_hash":"249259713c8aec77501f3ed40440790a21e78d1f3399f13e7bd6c9925969b574",
+  "refresh_hash":"efed538777a22a8f0448f1f92a68adb0646909c27cdb0cf89806e17592eafbcf"}
+ given + signin_addresses {"addr_hash":"7450eaed9fbe72b74b848fc8f1a67a31","person":602}
+ calls {"dep":"issueFiler","fn":"hasIssuesWriteEffect","args":[],"ok":true}
+ calls {"dep":"issueFiler","fn":"searchOpenBugsEffect","args":[],"ok":[]}
+ calls {
+  "dep":"issueFiler","fn":"createEffect",
+  "args":[
+   "bug: merge-queue: Merge queue stalls on a green record PR","@args-Reported-by-reporter3-ht-a5db",
+   ["kind:platform","bug","reported-via-api","component:merge-queue"]]}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_bUSHqD2llgK1oydmmc0YHaDfkq7KCmaoQhGrbRmWz6s"],["content-type","application/json"],
+  ["idempotency-key","7ea39ca0-84e8-41ec-b068-beec864d81be"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "title":"Merge queue stalls on a green record PR","component":"merge-queue","severity":"major","steps":"1. open PR","expected":"merged",
+  "actual":"stuck"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-merge-queue-Merge-qu-21f0"
+ row + audit {
+  "actor":"u602","op":"report.bug.manual","object":"BUG-IBnsPYohys0","new_state":"manual","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"merge-queue","severity":"major","issue":null,"redacted":0,"outcome_uncertain":true,"retryable":false}}}
+ row + bug_reports {
+  "id":"BUG-IBnsPYohys0","reporter":602,"component":"merge-queue","severity":"major",
+  "title":"bug: merge-queue: Merge queue stalls on a green record PR","outcome":"manual"}
+ row + idempotency {
+  "identity":"u602","key":"7ea39ca0-84e8-41ec-b068-beec864d81be","input_hash":"d061c62cbe5d8c9d9fbe2939fbacbd151b58a1b45e382cfe48309c78175faa7a",
+  "body":{"@json":"@body-bug-merge-queue-Merge-qu-21f0"}}

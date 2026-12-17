@@ -1,0 +1,17 @@
+let review-b643 {
+ "route":"POST /api/v1/admin/questions/review","auth":"a maintainer's fresh browser session (Origin and CSRF token) and an Idempotency-Key header",
+ "operator":"on the API host: hostctl control with {\"action\": \"question-review\", \"maintainer\": <maintainer id>, \"reason\": \"...\", \"decisions\": [...]} (ADR 0030)",
+ "body":{
+  "decisions":"up to 100 of {\"id\": \"ASK-...\", \"decision\": \"approve\" | \"reject\", \"reason\": one of not-sensible | duplicate | spam | off-topic | abuse (reject only), \"note\": optional, at most 300 characters, \"force\": true to approve a near-duplicate}"},
+ "check":[
+  "minimally sensible: a question about SHRINCS, its specification, proofs, implementations or deployment that someone could answer with evidence",
+  "new: not already asked or answered (duplicate_check)",
+  "not spam, abuse or a flood from one account"],
+ "not_checked":"whether the question is important or well worded: the swarm decides that by working it"}
+let review-debt-75d5 {
+ "free_findings":3,"reviews_per_finding":2,"applies_to_tiers":["T1","T2","T3","T4","T5"],"window_days":14,
+ "tier_since":{"T4":"2026-12-16T15:00:00Z","T5":"2026-12-16T15:00:00Z"}}
+let review-subject-4f46 {
+ "type":"string",
+ "description":"Independent first pass. Set to the same subject ID as target or id for the subject and its sources only. Omit for comparison after your own check.",
+ "pattern":"^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"}

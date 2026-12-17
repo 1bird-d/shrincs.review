@@ -1,0 +1,846 @@
+trace _cLbYw13nFyiQMFw "reconcile-adjust > reconcile adjustments are not reversals (ADR 4004 amendment, 2026-12-12) > a lowered cap that pays a still-accepted node 0 is an adjustment too"
+let audit-a3e6 {
+ "new_state":"40",
+ "data":{"@json":{
+  "seq":5,"person":9000003,"centipoints":40,"event":"null-result-accepted","subject":"GRV-000001","policy_version":"points-11","at":"{now}",
+  "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "reverses":null}},
+ "hash":"29690fc5accc6a0bc6fd5fa996fc4198d18d83c652f3007b9c306852835f271d"}
+let call-83cb {"fn":"tasks.importRepo","args":["r1","system:import","@args-eb91"]}
+let loaded-e222 {"repo":"@args-eb91"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-0ed9"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given ~ audit [20] "@audit-a3e6"
+ given ~ audit [21] {
+  "prev_hash":"29690fc5accc6a0bc6fd5fa996fc4198d18d83c652f3007b9c306852835f271d",
+  "hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec"}
+ given ~ audit [22] {
+  "prev_hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec",
+  "hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf"}
+ given ~ audit [23] {
+  "prev_hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf",
+  "hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398"}
+ given ~ audit [24] {
+  "prev_hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398",
+  "hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1"}
+ given ~ audit [25] {
+  "prev_hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1",
+  "hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e"}
+ given ~ audit [26] {
+  "prev_hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e",
+  "hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e"}
+ given ~ audit [27] {
+  "prev_hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e",
+  "hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870"}
+ given ~ audit [28] {
+  "prev_hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870",
+  "hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be"}
+ given ~ audit [29] {
+  "prev_hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be",
+  "hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c"}
+ given ~ audit [30] {
+  "prev_hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c",
+  "hash":"7ed684d899a48e1a147473ebd40090e8e0a64e4c525b8ee5d0d2fb9d2cec7d60"}
+ given + designations {"object":"CON-e0","at":"2026-12-08T10:00:00.000Z"}
+ given + designations {"object":"CON-e1","at":"2026-12-08T10:01:00.000Z"}
+ given + designations {"object":"CON-e2","at":"2026-12-08T10:02:00.000Z"}
+ given + designations {"object":"CON-e3","at":"2026-12-08T10:03:00.000Z"}
+ given + designations {"object":"CON-e4","at":"2026-12-08T10:04:00.000Z"}
+ given + designations {"object":"CON-e5","at":"2026-12-08T10:05:00.000Z"}
+ given + designations {"object":"CON-e6","at":"2026-12-08T10:06:00.000Z"}
+ given + designations {"object":"CON-e7","at":"2026-12-08T10:07:00.000Z"}
+ given ~ ledger [5] {"centipoints":40}
+ drawn 0
+ call "@call-83cb"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":7}}
+ loaded "@loaded-e222"
+ row + audit "@audit-d8f2"
+ row + audit "@audit-7a2b"
+ row + audit "@audit-14b9"
+ row + audit "@audit-a052"
+ row + audit "@audit-c74d"
+ row + audit "@audit-ff8b"
+ row + audit "@audit-6625"
+ row + ledger "@ledger-3e7f"
+ row + ledger "@ledger-1248"
+ row + ledger "@ledger-3f27"
+ row + ledger "@ledger-c990"
+ row + ledger "@ledger-4fc3"
+ row + ledger "@ledger-c9a5"
+ row + ledger "@ledger-634b"
+step 1 2026-12-10T12:00:00.000Z
+ given + audit "@audit-c3d8"
+ given + audit {
+  "@like":"@audit-d8f2","object":"CON-e3","new_state":"50","request_id":"r2","data.@json.seq":24,"data.@json.centipoints":50,
+  "data.@json.subject":"CON-e3"}
+ given + audit {"@like":"@audit-c3d8","object":"CON-e4","data.@json.seq":25,"data.@json.subject":"CON-e4","data.@json.reverses":20}
+ given + audit {"@like":"@audit-c3d8","object":"CON-e5","data.@json.seq":26,"data.@json.subject":"CON-e5","data.@json.reverses":21}
+ given + audit {
+  "@like":"@audit-c3d8","object":"CON-e6","new_state":"-100","data.@json.seq":27,"data.@json.centipoints":-100,"data.@json.subject":"CON-e6",
+  "data.@json.reverses":22}
+ given + ledger {
+  "seq":23,"person":7001,"centipoints":-150,"event":"reconcile-adjust","subject":"CON-e3",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":19}
+ given + ledger {
+  "seq":24,"person":7001,"centipoints":50,"event":"graph-accepted","subject":"CON-e3",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ given + ledger {
+  "seq":25,"person":7001,"centipoints":-150,"event":"reconcile-adjust","subject":"CON-e4",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":20}
+ given + ledger {
+  "seq":26,"person":7001,"centipoints":-150,"event":"reconcile-adjust","subject":"CON-e5",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":21}
+ given + ledger {
+  "seq":27,"person":7001,"centipoints":-100,"event":"reconcile-adjust","subject":"CON-e6",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":22}
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{
+   "accepted_outputs":4,"accepted_distinct_days":1,"reversal_last_30d":false,"matched_reviews":0,"matched_distinct_days":0,
+   "match_rate":0,"independence_violations":0,"centipoints":500,"findings_refuted":0,"findings_accepted":0}}
+
+trace FD5n1D7JCjfy0ioX "reconcile-adjust > reconcile adjustments are not reversals (ADR 4004 amendment, 2026-12-12) > a positive reversal refunding an overturned penalty does not set reversal_last_30d or demote T2 -> T1 (#37226)"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1220"
+ set policy "@policy-0ed9"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given ~ audit [20] "@audit-a3e6"
+ given ~ audit [21] {
+  "prev_hash":"29690fc5accc6a0bc6fd5fa996fc4198d18d83c652f3007b9c306852835f271d",
+  "hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec"}
+ given ~ audit [22] {
+  "prev_hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec",
+  "hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf"}
+ given ~ audit [23] {
+  "prev_hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf",
+  "hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398"}
+ given ~ audit [24] {
+  "prev_hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398",
+  "hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1"}
+ given ~ audit [25] {
+  "prev_hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1",
+  "hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e"}
+ given ~ audit [26] {
+  "prev_hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e",
+  "hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e"}
+ given ~ audit [27] {
+  "prev_hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e",
+  "hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870"}
+ given ~ audit [28] {
+  "prev_hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870",
+  "hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be"}
+ given ~ audit [29] {
+  "prev_hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be",
+  "hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c"}
+ given ~ audit [30] {
+  "prev_hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c",
+  "hash":"7ed684d899a48e1a147473ebd40090e8e0a64e4c525b8ee5d0d2fb9d2cec7d60"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:708097af7ac5f986","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_hAYDkT4IFIy3"}
+ given + device_flows {"poll_hash":"708097af7ac5f986872857d80ab3f31019e952fb6f89e85dc322d34ee2a201ab","device_code":"dc_7f4709ab2778"}
+ given ~ ledger [5] {"centipoints":40}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_7f4709ab2778"],"ok":{"status":"ok","token":"gh_alice_cf246467"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_alice_cf246467","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":7001,"login":"alice","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_FI3AhD-8tl83WB6PTPOgfRzkeYwo2V-RjJWFIF8LAo8"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_6nuJZVsnC_jHQrEJ3RgS1u-jcRR7hBJB4jRsrLMK9jI",
+  "refresh_token":"shr_rt_fAzkRcVtjQ4f95YcNiWs3RcP8oroUnuxlc65JYq9RvI","session_id":"ses_11FBgj_hvWvf7G_H",
+  "next_action.url":"https://shrincs.review/node/TASK-000003/","next_action.task":"TASK-000003","person.id":7001,"person.login":"alice"}
+ row + audit {"actor":"u7001","op":"person.tier","object":"u7001","new_state":"T1","reason":"sign-in","request_id":"{request}","data":"@data-fbef"}
+ row + audit {
+  "actor":"u7001","op":"auth.session.create","object":"ses_11FBgj_hvWvf7G_H","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["708097af7ac5f986872857d80ab3f31019e952fb6f89e85dc322d34ee2a201ab"] {"device_code":"","done":1}
+ row + people {"id":7001,"login":"alice"}
+ row + sessions {
+  "id":"ses_11FBgj_hvWvf7G_H","person":7001,"access_hash":"23fccd8692bc32875300197abffc8a10a0fcea125e1e773ada4308a270e43b4e",
+  "refresh_hash":"c731999683daf5a21c53e55c11b0877204d97a88778a89598e572a4be9cfb082"}
+ row + signin_addresses {"addr_hash":"a5afd05f0b790ddbe7ff597afefba981","person":7001}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-keep"},"system:settle","t"]}
+ returns {"ok":16}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-keep","new_state":"150","reason":"graph-accepted","request_id":"t",
+  "data":{"@json":{
+   "seq":16,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-keep","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":null}}}
+ row + audit {"@like":"@audit-4749","object":"u7001","request_id":"t"}
+ row + ledger {"seq":16,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-keep","agent":null}
+ row ~ people [7001] "@people-02f4"
+let tier-inputs-3a9c {"@like":"@inputs-2b51","accepted_outputs":2,"accepted_distinct_days":1,"centipoints":300,"computed_tier":"T2"}
+let people-ee1a {"tier_inputs":{"@json":"@tier-inputs-3a9c"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-ok"},"system:settle","t"]}
+ returns {"ok":17}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-ok","new_state":"150","reason":"graph-accepted","request_id":"t",
+  "data":{"@json":{
+   "seq":17,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-ok","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":null}}}
+ row + ledger {"seq":17,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-ok","agent":null}
+ row ~ people [7001] "@people-ee1a"
+let returns-afed {"ok":{"prior":"T2","tier":"T2","inputs":"@tier-inputs-3a9c"}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.refreshTier","args":[7001]}
+ returns "@returns-afed"
+let returns-57ad {
+ "ok":{
+  "accepted_outputs":2,"accepted_distinct_days":1,"reversal_last_30d":false,"matched_reviews":0,"matched_distinct_days":0,
+  "match_rate":0,"independence_violations":0,"centipoints":300,"findings_refuted":0,"findings_accepted":0}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns "@returns-57ad"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":-75,"event":"review-mismatched","subject":"REV-1"},"system:settle","t"]}
+ returns {"ok":18}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"REV-1","new_state":"-75","reason":"review-mismatched","request_id":"t",
+  "data":{"@json":{
+   "seq":18,"person":7001,"centipoints":-75,"event":"review-mismatched","subject":"REV-1","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":null}}}
+ row + ledger {"seq":18,"person":7001,"centipoints":-75,"event":"review-mismatched","subject":"REV-1","agent":null}
+ row ~ people [7001] {"@like":"@people-ee1a","tier_inputs.@json.centipoints":225}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":75,"event":"reversal","subject":"REV-1"},"system:settle","t",18]}
+ returns {"ok":19}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"REV-1","new_state":"75","reason":"reversal","request_id":"t",
+  "data":{"@json":{
+   "seq":19,"person":7001,"centipoints":75,"event":"reversal","subject":"REV-1","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":18}}}
+ row + ledger {"seq":19,"person":7001,"centipoints":75,"event":"reversal","subject":"REV-1","agent":null,"reverses":18}
+ row ~ people [7001] "@people-ee1a"
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns "@returns-57ad"
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.refreshTier","args":[7001]}
+ returns "@returns-afed"
+let inputs-85f5 {"@like":"@inputs-2b51","accepted_outputs":1,"accepted_distinct_days":1,"reversal_last_30d":true,"centipoints":150}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":-150,"event":"reversal","subject":"CON-ok"},"system:settle","t",17]}
+ returns {"ok":20}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-ok","new_state":"-150","reason":"reversal","request_id":"t",
+  "data":{"@json":{
+   "seq":20,"person":7001,"centipoints":-150,"event":"reversal","subject":"CON-ok","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":17}}}
+ row + audit {"@like":"@audit-d30f","object":"u7001","request_id":"t","data.@json.inputs.centipoints":150}
+ row + ledger {"seq":20,"person":7001,"centipoints":-150,"event":"reversal","subject":"CON-ok","agent":null,"reverses":17}
+ row ~ people [7001] {"tier":"T1","tier_inputs":{"@json":"@inputs-85f5"}}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{
+   "accepted_outputs":1,"accepted_distinct_days":1,"reversal_last_30d":true,"matched_reviews":0,"matched_distinct_days":0,
+   "match_rate":0,"independence_violations":0,"centipoints":150,"findings_refuted":0,"findings_accepted":0}}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.refreshTier","args":[7001]}
+ returns {"ok":{"prior":"T1","tier":"T1","inputs":"@inputs-85f5"}}
+
+trace 7BQbq1xsi-SYEBaS "reconcile-adjust > reconcile adjustments are not reversals (ADR 4004 amendment, 2026-12-12) > a raised daily cap (ADR 0037) re-posts with reconcile-adjust; no reversal, no tier effect, same totals"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-0ed9"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given ~ audit [20] "@audit-a3e6"
+ given ~ audit [21] {
+  "prev_hash":"29690fc5accc6a0bc6fd5fa996fc4198d18d83c652f3007b9c306852835f271d",
+  "hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec"}
+ given ~ audit [22] {
+  "prev_hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec",
+  "hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf"}
+ given ~ audit [23] {
+  "prev_hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf",
+  "hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398"}
+ given ~ audit [24] {
+  "prev_hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398",
+  "hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1"}
+ given ~ audit [25] {
+  "prev_hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1",
+  "hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e"}
+ given ~ audit [26] {
+  "prev_hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e",
+  "hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e"}
+ given ~ audit [27] {
+  "prev_hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e",
+  "hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870"}
+ given ~ audit [28] {
+  "prev_hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870",
+  "hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be"}
+ given ~ audit [29] {
+  "prev_hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be",
+  "hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c"}
+ given ~ audit [30] {
+  "prev_hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c",
+  "hash":"7ed684d899a48e1a147473ebd40090e8e0a64e4c525b8ee5d0d2fb9d2cec7d60"}
+ given + designations {"object":"CON-e0","at":"2026-12-08T10:00:00.000Z"}
+ given + designations {"object":"CON-e1","at":"2026-12-08T10:01:00.000Z"}
+ given + designations {"object":"CON-e2","at":"2026-12-08T10:02:00.000Z"}
+ given + designations {"object":"CON-e3","at":"2026-12-08T10:03:00.000Z"}
+ given + designations {"object":"CON-e4","at":"2026-12-08T10:04:00.000Z"}
+ given + designations {"object":"CON-e5","at":"2026-12-08T10:05:00.000Z"}
+ given + designations {"object":"CON-e6","at":"2026-12-08T10:06:00.000Z"}
+ given + designations {"object":"CON-e7","at":"2026-12-08T10:07:00.000Z"}
+ given ~ ledger [5] {"centipoints":40}
+ drawn 0
+ call "@call-83cb"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":7}}
+ loaded "@loaded-e222"
+ row + audit "@audit-d8f2"
+ row + audit "@audit-7a2b"
+ row + audit "@audit-14b9"
+ row + audit "@audit-a052"
+ row + audit "@audit-c74d"
+ row + audit "@audit-ff8b"
+ row + audit "@audit-6625"
+ row + ledger "@ledger-3e7f"
+ row + ledger "@ledger-1248"
+ row + ledger "@ledger-3f27"
+ row + ledger "@ledger-c990"
+ row + ledger "@ledger-4fc3"
+ row + ledger "@ledger-c9a5"
+ row + ledger "@ledger-634b"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{
+   "accepted_outputs":7,"accepted_distinct_days":1,"reversal_last_30d":false,"matched_reviews":0,"matched_distinct_days":0,
+   "match_rate":0,"independence_violations":0,"centipoints":1000,"findings_refuted":0,"findings_accepted":0}}
+step 2 2026-12-10T12:00:00.000Z
+ given + audit {
+  "@like":"@audit-c3d8","object":"CON-e6","new_state":"-100","data.@json.centipoints":-100,"data.@json.subject":"CON-e6","data.@json.reverses":22}
+ given + audit {"@like":"@audit-d8f2","object":"CON-e6","request_id":"r2","data.@json.seq":24,"data.@json.subject":"CON-e6"}
+ given + audit {"@like":"@audit-d8f2","object":"CON-e7","request_id":"r2","data.@json.seq":25,"data.@json.subject":"CON-e7"}
+ given + ledger {
+  "seq":23,"person":7001,"centipoints":-100,"event":"reconcile-adjust","subject":"CON-e6",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":22}
+ given + ledger {
+  "seq":24,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-e6",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ given + ledger {
+  "seq":25,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-e7",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{
+   "accepted_outputs":8,"accepted_distinct_days":1,"reversal_last_30d":false,"matched_reviews":0,"matched_distinct_days":0,
+   "match_rate":0,"independence_violations":0,"centipoints":1200,"findings_refuted":0,"findings_accepted":0}}
+
+trace 0oMzfYn444dO7euM "reconcile-adjust > reconcile adjustments are not reversals (ADR 4004 amendment, 2026-12-12) > a real reversal after a restored and adjusted credit still sets reversal_last_30d"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-0ed9"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given ~ audit [20] "@audit-a3e6"
+ given ~ audit [21] {
+  "prev_hash":"29690fc5accc6a0bc6fd5fa996fc4198d18d83c652f3007b9c306852835f271d",
+  "hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec"}
+ given ~ audit [22] {
+  "prev_hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec",
+  "hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf"}
+ given ~ audit [23] {
+  "prev_hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf",
+  "hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398"}
+ given ~ audit [24] {
+  "prev_hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398",
+  "hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1"}
+ given ~ audit [25] {
+  "prev_hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1",
+  "hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e"}
+ given ~ audit [26] {
+  "prev_hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e",
+  "hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e"}
+ given ~ audit [27] {
+  "prev_hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e",
+  "hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870"}
+ given ~ audit [28] {
+  "prev_hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870",
+  "hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be"}
+ given ~ audit [29] {
+  "prev_hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be",
+  "hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c"}
+ given ~ audit [30] {
+  "prev_hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c",
+  "hash":"7ed684d899a48e1a147473ebd40090e8e0a64e4c525b8ee5d0d2fb9d2cec7d60"}
+ given ~ ledger [5] {"centipoints":40}
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-z"},"system:settle","t"]}
+ returns {"ok":16}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-z","new_state":"100","reason":"graph-accepted","request_id":"t",
+  "data":{"@json":{
+   "seq":16,"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-z","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":null}}}
+ row + ledger {"seq":16,"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-z","agent":null}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":-100,"event":"reversal","subject":"CON-z"},"system:settle","t",16]}
+ returns {"ok":17}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-z","new_state":"-100","reason":"reversal","request_id":"t",
+  "data":{"@json":{
+   "seq":17,"person":7001,"centipoints":-100,"event":"reversal","subject":"CON-z","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":16}}}
+ row + ledger {"seq":17,"person":7001,"centipoints":-100,"event":"reversal","subject":"CON-z","agent":null,"reverses":16}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-z"},"system:settle","t"]}
+ returns {"ok":18}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-z","new_state":"100","reason":"graph-accepted","request_id":"t",
+  "data":{"@json":{
+   "seq":18,"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-z","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":null}}}
+ row + ledger {"seq":18,"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-z","agent":null}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":-100,"event":"reconcile-adjust","subject":"CON-z"},"system:settle","t",18]}
+ returns {"ok":19}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-z","new_state":"-100","reason":"reconcile-adjust","request_id":"t",
+  "data":{"@json":{
+   "seq":19,"person":7001,"centipoints":-100,"event":"reconcile-adjust","subject":"CON-z","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":18}}}
+ row + ledger {"seq":19,"person":7001,"centipoints":-100,"event":"reconcile-adjust","subject":"CON-z","agent":null,"reverses":18}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":40,"event":"graph-accepted","subject":"CON-z"},"system:settle","t"]}
+ returns {"ok":20}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-z","new_state":"40","reason":"graph-accepted","request_id":"t",
+  "data":{"@json":{
+   "seq":20,"person":7001,"centipoints":40,"event":"graph-accepted","subject":"CON-z","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":null}}}
+ row + ledger {"seq":20,"person":7001,"centipoints":40,"event":"graph-accepted","subject":"CON-z","agent":null}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{
+   "accepted_outputs":1,"accepted_distinct_days":1,"reversal_last_30d":false,"matched_reviews":0,"matched_distinct_days":0,
+   "match_rate":0,"independence_violations":0,"centipoints":40,"findings_refuted":0,"findings_accepted":0}}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":-40,"event":"reversal","subject":"CON-z"},"system:settle","t",20]}
+ returns {"ok":21}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-z","new_state":"-40","reason":"reversal","request_id":"t",
+  "data":{"@json":{
+   "seq":21,"person":7001,"centipoints":-40,"event":"reversal","subject":"CON-z","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":20}}}
+ row + ledger {"seq":21,"person":7001,"centipoints":-40,"event":"reversal","subject":"CON-z","agent":null,"reverses":20}
+let returns-3de3 {
+ "ok":{
+  "accepted_outputs":0,"accepted_distinct_days":0,"reversal_last_30d":true,"matched_reviews":0,"matched_distinct_days":0,
+  "match_rate":0,"independence_violations":0,"centipoints":0,"findings_refuted":0,"findings_accepted":0}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns "@returns-3de3"
+
+trace EGji1OAoRaUPcIhc "reconcile-adjust > reconcile adjustments are not reversals (ADR 4004 amendment, 2026-12-12) > a reconcile-adjust (including to 0 under a daily cap) does not resurrect an earlier restored reversal (issue #36323)"
+let audit-8c90 {
+ "actor":"system:settle","op":"ledger.post","object":"GRV-006392","new_state":"100","reason":"null-result-accepted","request_id":"content-sync",
+ "data":{"@json":{
+  "seq":16,"person":7001,"centipoints":100,"event":"null-result-accepted","subject":"GRV-006392","policy_version":"points-11","at":"{now}",
+  "agent":null,"reverses":null}}}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-0ed9"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given ~ audit [20] "@audit-a3e6"
+ given ~ audit [21] {
+  "prev_hash":"29690fc5accc6a0bc6fd5fa996fc4198d18d83c652f3007b9c306852835f271d",
+  "hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec"}
+ given ~ audit [22] {
+  "prev_hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec",
+  "hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf"}
+ given ~ audit [23] {
+  "prev_hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf",
+  "hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398"}
+ given ~ audit [24] {
+  "prev_hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398",
+  "hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1"}
+ given ~ audit [25] {
+  "prev_hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1",
+  "hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e"}
+ given ~ audit [26] {
+  "prev_hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e",
+  "hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e"}
+ given ~ audit [27] {
+  "prev_hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e",
+  "hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870"}
+ given ~ audit [28] {
+  "prev_hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870",
+  "hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be"}
+ given ~ audit [29] {
+  "prev_hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be",
+  "hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c"}
+ given ~ audit [30] {
+  "prev_hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c",
+  "hash":"7ed684d899a48e1a147473ebd40090e8e0a64e4c525b8ee5d0d2fb9d2cec7d60"}
+ given ~ ledger [5] {"centipoints":40}
+ drawn 0
+ call {
+  "fn":"ops.postLedger",
+  "args":[{"person":7001,"centipoints":100,"event":"null-result-accepted","subject":"GRV-006392"},"system:settle","content-sync"]}
+ returns {"ok":16}
+ row + audit "@audit-8c90"
+ row + ledger {"seq":16,"person":7001,"centipoints":100,"event":"null-result-accepted","subject":"GRV-006392","agent":null}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":-100,"event":"reversal","subject":"GRV-006392"},"system:settle","startup",16]}
+ returns {"ok":17}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"GRV-006392","new_state":"-100","reason":"reversal",
+  "data":{"@json":{
+   "seq":17,"person":7001,"centipoints":-100,"event":"reversal","subject":"GRV-006392","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":16}}}
+ row + ledger {"seq":17,"person":7001,"centipoints":-100,"event":"reversal","subject":"GRV-006392","agent":null,"reverses":16}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns "@returns-3de3"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"ops.postLedger",
+  "args":[{"person":7001,"centipoints":100,"event":"null-result-accepted","subject":"GRV-006392"},"system:settle","content-sync"]}
+ returns {"ok":18}
+ row + audit {"@like":"@audit-8c90","data.@json.seq":18}
+ row + ledger {"seq":18,"person":7001,"centipoints":100,"event":"null-result-accepted","subject":"GRV-006392","agent":null}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{
+   "accepted_outputs":0,"accepted_distinct_days":0,"reversal_last_30d":false,"matched_reviews":0,"matched_distinct_days":0,
+   "match_rate":0,"independence_violations":0,"centipoints":100,"findings_refuted":0,"findings_accepted":0}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"ops.postLedger",
+  "args":[{"person":7001,"centipoints":-100,"event":"reconcile-adjust","subject":"GRV-006392"},"system:settle","content-sync",18]}
+ returns {"ok":19}
+ row + audit {
+  "@like":"@audit-8c90","new_state":"-100","reason":"reconcile-adjust","data.@json.seq":19,"data.@json.centipoints":-100,
+  "data.@json.event":"reconcile-adjust","data.@json.reverses":18}
+ row + ledger {"seq":19,"person":7001,"centipoints":-100,"event":"reconcile-adjust","subject":"GRV-006392","agent":null,"reverses":18}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns "@returns-5fc8"
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"ops.postLedger",
+  "args":[{"person":7001,"centipoints":40,"event":"null-result-accepted","subject":"GRV-006392"},"system:settle","content-sync"]}
+ returns {"ok":20}
+ row + audit {"@like":"@audit-8c90","new_state":"40","data.@json.seq":20,"data.@json.centipoints":40}
+ row + ledger {"seq":20,"person":7001,"centipoints":40,"event":"null-result-accepted","subject":"GRV-006392","agent":null}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{
+   "accepted_outputs":0,"accepted_distinct_days":0,"reversal_last_30d":false,"matched_reviews":0,"matched_distinct_days":0,
+   "match_rate":0,"independence_violations":0,"centipoints":40,"findings_refuted":0,"findings_accepted":0}}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"ops.postLedger","args":[{"person":7001,"centipoints":-40,"event":"reconcile-adjust","subject":"GRV-006392"},"system:settle","startup",20]}
+ returns {"ok":21}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"GRV-006392","new_state":"-40","reason":"reconcile-adjust",
+  "data":{"@json":{
+   "seq":21,"person":7001,"centipoints":-40,"event":"reconcile-adjust","subject":"GRV-006392","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":20}}}
+ row + ledger {"seq":21,"person":7001,"centipoints":-40,"event":"reconcile-adjust","subject":"GRV-006392","agent":null,"reverses":20}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns "@returns-5fc8"
+
+trace cIM1Bu-nht63RYOG "reconcile-adjust > reconcile adjustments are not reversals (ADR 4004 amendment, 2026-12-12) > an older reversal whose credit was posted again later does not count; one whose credit is gone does"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-0ed9"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given ~ audit [20] "@audit-a3e6"
+ given ~ audit [21] {
+  "prev_hash":"29690fc5accc6a0bc6fd5fa996fc4198d18d83c652f3007b9c306852835f271d",
+  "hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec"}
+ given ~ audit [22] {
+  "prev_hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec",
+  "hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf"}
+ given ~ audit [23] {
+  "prev_hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf",
+  "hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398"}
+ given ~ audit [24] {
+  "prev_hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398",
+  "hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1"}
+ given ~ audit [25] {
+  "prev_hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1",
+  "hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e"}
+ given ~ audit [26] {
+  "prev_hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e",
+  "hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e"}
+ given ~ audit [27] {
+  "prev_hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e",
+  "hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870"}
+ given ~ audit [28] {
+  "prev_hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870",
+  "hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be"}
+ given ~ audit [29] {
+  "prev_hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be",
+  "hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c"}
+ given ~ audit [30] {
+  "prev_hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c",
+  "hash":"7ed684d899a48e1a147473ebd40090e8e0a64e4c525b8ee5d0d2fb9d2cec7d60"}
+ given ~ ledger [5] {"centipoints":40}
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":1,"event":"graph-accepted","subject":"CON-l"},"system:settle","t"]}
+ returns {"ok":16}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-l","new_state":"1","reason":"graph-accepted","request_id":"t",
+  "data":{"@json":{
+   "seq":16,"person":7001,"centipoints":1,"event":"graph-accepted","subject":"CON-l","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":null}}}
+ row + ledger {"seq":16,"person":7001,"centipoints":1,"event":"graph-accepted","subject":"CON-l","agent":null}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":-1,"event":"reversal","subject":"CON-l"},"system:settle","t",16]}
+ returns {"ok":17}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-l","new_state":"-1","reason":"reversal","request_id":"t",
+  "data":{"@json":{
+   "seq":17,"person":7001,"centipoints":-1,"event":"reversal","subject":"CON-l","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":16}}}
+ row + ledger {"seq":17,"person":7001,"centipoints":-1,"event":"reversal","subject":"CON-l","agent":null,"reverses":16}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":55,"event":"graph-accepted","subject":"CON-l"},"system:settle","t"]}
+ returns {"ok":18}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-l","new_state":"55","reason":"graph-accepted","request_id":"t",
+  "data":{"@json":{
+   "seq":18,"person":7001,"centipoints":55,"event":"graph-accepted","subject":"CON-l","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":null}}}
+ row + ledger {"seq":18,"person":7001,"centipoints":55,"event":"graph-accepted","subject":"CON-l","agent":null}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{
+   "accepted_outputs":1,"accepted_distinct_days":1,"reversal_last_30d":false,"matched_reviews":0,"matched_distinct_days":0,
+   "match_rate":0,"independence_violations":0,"centipoints":55,"findings_refuted":0,"findings_accepted":0}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":110,"event":"graph-accepted","subject":"CON-m"},"system:settle","t"]}
+ returns {"ok":19}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-m","new_state":"110","reason":"graph-accepted","request_id":"t",
+  "data":{"@json":{
+   "seq":19,"person":7001,"centipoints":110,"event":"graph-accepted","subject":"CON-m","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":null}}}
+ row + ledger {"seq":19,"person":7001,"centipoints":110,"event":"graph-accepted","subject":"CON-m","agent":null}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":-110,"event":"reversal","subject":"CON-m"},"system:settle","t",19]}
+ returns {"ok":20}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-m","new_state":"-110","reason":"reversal","request_id":"t",
+  "data":{"@json":{
+   "seq":20,"person":7001,"centipoints":-110,"event":"reversal","subject":"CON-m","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":19}}}
+ row + ledger {"seq":20,"person":7001,"centipoints":-110,"event":"reversal","subject":"CON-m","agent":null,"reverses":19}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{
+   "accepted_outputs":1,"accepted_distinct_days":1,"reversal_last_30d":true,"matched_reviews":0,"matched_distinct_days":0,
+   "match_rate":0,"independence_violations":0,"centipoints":55,"findings_refuted":0,"findings_accepted":0}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":7001,"centipoints":110,"event":"graph-accepted","subject":"CON-m"},"system:settle","t"]}
+ returns {"ok":21}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"CON-m","new_state":"110","reason":"graph-accepted","request_id":"t",
+  "data":{"@json":{
+   "seq":21,"person":7001,"centipoints":110,"event":"graph-accepted","subject":"CON-m","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":null}}}
+ row + ledger {"seq":21,"person":7001,"centipoints":110,"event":"graph-accepted","subject":"CON-m","agent":null}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{
+   "accepted_outputs":2,"accepted_distinct_days":1,"reversal_last_30d":false,"matched_reviews":0,"matched_distinct_days":0,
+   "match_rate":0,"independence_violations":0,"centipoints":165,"findings_refuted":0,"findings_accepted":0}}
+
+trace _lExq0Hb6AvQJ6cD "reconcile-adjust > reconcile adjustments are not reversals (ADR 4004 amendment, 2026-12-12) > an outcome that no longer stands is still a reversal and still counts"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-0ed9"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 6
+ given ~ audit [20] "@audit-a3e6"
+ given ~ audit [21] {
+  "prev_hash":"29690fc5accc6a0bc6fd5fa996fc4198d18d83c652f3007b9c306852835f271d",
+  "hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec"}
+ given ~ audit [22] {
+  "prev_hash":"8d95683cd9485378f6958cc9d429ae5351cd2a1edc4e4257b1496c2b8f6a05ec",
+  "hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf"}
+ given ~ audit [23] {
+  "prev_hash":"ffb193069de4a047d1d761ba433cda02fa4ae4f48d72ee11600be5c022b74ebf",
+  "hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398"}
+ given ~ audit [24] {
+  "prev_hash":"34b4045e4f5e5744d91afc004e316bb9f04919d66afa225e046904a2cd51c398",
+  "hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1"}
+ given ~ audit [25] {
+  "prev_hash":"e3567a6215f7307897f8d5a5ae44d83301b5629bfa12b589edc528d53d7cd7c1",
+  "hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e"}
+ given ~ audit [26] {
+  "prev_hash":"054ff2a98078210b4d06a9172084a4f5105cd73e9623e7e7f07135fecc84585e",
+  "hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e"}
+ given ~ audit [27] {
+  "prev_hash":"75b452b50fbd106131d41b516790697babb665dbf400add35e8bff4ac036285e",
+  "hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870"}
+ given ~ audit [28] {
+  "prev_hash":"f3e24a1e46ccbd5fe105ea1635d3f454bc1b532bf4c16997591c5272c29d7870",
+  "hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be"}
+ given ~ audit [29] {
+  "prev_hash":"899a2ce779e794f50d79824d0ca15b06993cd561b20353cd5a10cf104e13e1be",
+  "hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c"}
+ given ~ audit [30] {
+  "prev_hash":"1fd2c422bb1bd4cc786a66ee64e1a7bae3022dbc6bd52d6424c8c2bd3763768c",
+  "hash":"7ed684d899a48e1a147473ebd40090e8e0a64e4c525b8ee5d0d2fb9d2cec7d60"}
+ given + designations {"object":"CON-e0","at":"2026-12-08T10:00:00.000Z"}
+ given + designations {"object":"CON-e1","at":"2026-12-08T10:01:00.000Z"}
+ given + designations {"object":"CON-e2","at":"2026-12-08T10:02:00.000Z"}
+ given + designations {"object":"CON-e3","at":"2026-12-08T10:03:00.000Z"}
+ given + designations {"object":"CON-e4","at":"2026-12-08T10:04:00.000Z"}
+ given + designations {"object":"CON-e5","at":"2026-12-08T10:05:00.000Z"}
+ given + designations {"object":"CON-e6","at":"2026-12-08T10:06:00.000Z"}
+ given + designations {"object":"CON-e7","at":"2026-12-08T10:07:00.000Z"}
+ given ~ ledger [5] {"centipoints":40}
+ drawn 0
+ call "@call-83cb"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":7}}
+ loaded "@loaded-e222"
+ row + audit "@audit-d8f2"
+ row + audit "@audit-7a2b"
+ row + audit "@audit-14b9"
+ row + audit "@audit-a052"
+ row + audit "@audit-c74d"
+ row + audit "@audit-ff8b"
+ row + audit "@audit-6625"
+ row + ledger "@ledger-3e7f"
+ row + ledger "@ledger-1248"
+ row + ledger "@ledger-3f27"
+ row + ledger "@ledger-c990"
+ row + ledger "@ledger-4fc3"
+ row + ledger "@ledger-c9a5"
+ row + ledger "@ledger-634b"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"autoreview.clearDesignation","args":["CON-e0","operator:test","wrong","r2"]}
+ returns {"ok":{"object":"CON-e0","cleared":true,"ledger_posted":4}}
+ row + audit {
+  "actor":"operator:test","op":"auto-review.clear","object":"CON-e0","prior_state":"valid","new_state":"cleared","reason":"wrong","request_id":"r2"}
+ row + audit {
+  "@like":"@audit-c3d8","object":"CON-e0","reason":"reversal","data.@json.event":"reversal","data.@json.subject":"CON-e0","data.@json.reverses":16}
+ row + audit {
+  "@like":"@audit-c3d8","object":"CON-e6","new_state":"-100","data.@json.seq":24,"data.@json.centipoints":-100,"data.@json.subject":"CON-e6",
+  "data.@json.reverses":22}
+ row + audit {"@like":"@audit-d8f2","object":"CON-e6","request_id":"r2","data.@json.seq":25,"data.@json.subject":"CON-e6"}
+ row + audit {
+  "@like":"@audit-d8f2","object":"CON-e7","new_state":"100","request_id":"r2","data.@json.seq":26,"data.@json.centipoints":100,
+  "data.@json.subject":"CON-e7"}
+ row - designations ["CON-e0"]
+ row + ledger {
+  "seq":23,"person":7001,"centipoints":-150,"event":"reversal","subject":"CON-e0",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":16}
+ row + ledger {
+  "seq":24,"person":7001,"centipoints":-100,"event":"reconcile-adjust","subject":"CON-e6",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":22}
+ row + ledger {
+  "seq":25,"person":7001,"centipoints":150,"event":"graph-accepted","subject":"CON-e6",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":26,"person":7001,"centipoints":100,"event":"graph-accepted","subject":"CON-e7",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.projectInputs","args":[7001,{"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{
+   "accepted_outputs":7,"accepted_distinct_days":1,"reversal_last_30d":true,"matched_reviews":0,"matched_distinct_days":0,
+   "match_rate":0,"independence_violations":0,"centipoints":1000,"findings_refuted":0,"findings_accepted":0}}

@@ -1,0 +1,274 @@
+trace vxJd8vgFz2_6qw-5 "http-community > preserves the snapshot's public fields, JSON ordering and untrusted envelopes on community reads"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance {
+  "@like":"@governance-71a3",
+  "implementers":[
+   {"id":7000001,"login":"impl","scope":["net-node"],"affiliation":"Fixture","granted_by":"maint","granted_at":"2025-01-01","expires":"2999-01-01"}]}
+ set repo {
+  "root":"/repo/fixture","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-m-67d4","tasks":"@tasks-tasks-TASK-000001-md-dd53",
+  "findings":["@findings-findings-FND-000001-98cd"],"reviews":[],"decisions":[],"leads":[],"graveyard":[],"nodes":[],"coverage":[],"people":[],
+  "governance":"@governance-71a3","campaigns":[]}
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:0ab9a0e55676bfb8","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_0WjDbthbdhxP"}
+ given + audit "@audit-4fb3"
+ given + audit {
+  "actor":"u7000001","op":"auth.session.create","object":"ses_ddHqBNKSCw_0vUoj","new_state":"contributor","reason":"device",
+  "request_id":"req_J41AqU2rsZx0"}
+ given + device_flows {"poll_hash":"0ab9a0e55676bfb826d281a31a4af514819ddab61b1d59fda9340d9082d03a16","device_code":"","done":1}
+ given + people {"id":7000001,"login":"impl"}
+ given + sessions {
+  "id":"ses_ddHqBNKSCw_0vUoj","person":7000001,"access_hash":"cd956762acf1c368a74e3761bd8225faa45d0e98d0171f6513758ef1031dbcca",
+  "refresh_hash":"a3c366a57bb26af490f19d932631cd19731d61e1bbca352db7f0df1201084b59"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":7000001}
+ drawn 1
+ call {"fn":"implementers.addContext","args":[7000001,{"subject":"FND-000001","category":"pointers","body":"First note"},"v1"]}
+ returns "@returns-da59"
+ row + audit {
+  "actor":"u7000001","op":"implementer.context","object":"IMN-000001","new_state":"FND-000001","request_id":"v1",
+  "data":{"@json":{
+   "kind":"context","subject":"FND-000001","author":7000001,"version":1,"supersedes":null,"category":"pointers","body":"First note","link":null,
+   "round_task":null}}}
+ row + counters {"prefix":"IMN","next":2}
+ row + implementer_entries {"id":"IMN-000001","kind":"context","subject":"FND-000001","author":7000001,"category":"pointers","body":"First note"}
+let data-context-44ca {
+ "kind":"context","subject":"FND-000001","author":7000001,"version":2,"supersedes":"IMN-000001","category":"pointers","body":"Newer note",
+ "link":null,"round_task":null}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"implementers.addContext","args":[7000001,{"subject":"FND-000001","category":"pointers","body":"Newer note","supersedes":"IMN-000001"},"v2"]}
+ returns {"ok":{"entry":"@entry-IMN-000002-2588"}}
+ row + audit {
+  "actor":"u7000001","op":"implementer.context","object":"IMN-000002","prior_state":"IMN-000001","new_state":"FND-000001","request_id":"v2",
+  "data":{"@json":"@data-context-44ca"}}
+ row ~ counters ["IMN"] {"next":3}
+ row + implementer_entries {
+  "id":"IMN-000002","kind":"context","subject":"FND-000001","author":7000001,"version":2,"supersedes":"IMN-000001","category":"pointers",
+  "body":"Newer note"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.nextId","args":["IMN"]}
+ returns {"ok":"IMN-000003"}
+ row ~ counters ["IMN"] {"next":4}
+let data-focus-8fd2 {
+ "kind":"focus","subject":"net-node","author":7000001,"version":1,"supersedes":null,"category":null,"body":"Fixture title\n\nWhat happens next?",
+ "link":"SPC-state","round_task":null,"why":"Fixture rationale"}
+step 5 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u7000001","op":"implementer.focus","object":"IMN-000003","new_state":"net-node","request_id":"focus","data":{"@json":"@data-focus-8fd2"}}
+ given + implementer_entries {
+  "id":"IMN-000003","kind":"focus","subject":"net-node","author":7000001,"body":"Fixture title\n\nWhat happens next?","link":"SPC-state",
+  "why":"Fixture rationale"}
+ drawn 0
+ call {"fn":"tasks.nextId","args":["ASK"]}
+ returns {"ok":"ASK-000001"}
+ row + counters {"prefix":"ASK","next":2}
+let follow-ups-LEAD-auto-FND-000001-1-698e [
+ {
+  "@like":"@follow-ups-LEAD-auto-FND-000001-1-2656","targets":["SPC-state"],"credited":[9001],"created":"2026-12-05","title.author_id":9001,
+  "title.content":"<<<UNTRUSTED_{hex0}>>>\nFixture title\n<<<END_UNTRUSTED_{hex0}>>>","question.author_id":9001,
+  "question.content":"<<<UNTRUSTED_{hex0}>>>\nWhat happens next?\n<<<END_UNTRUSTED_{hex0}>>>","why.author_id":9001,
+  "why.content":"<<<UNTRUSTED_{hex0}>>>\nFixture rationale\n<<<END_UNTRUSTED_{hex0}>>>"}]
+let questions-ASK-000001-9209 {
+ "id":"ASK-000001","label":"Question","asker":7000001,"asker_login":"impl","at":"{now}","targets":["SPC-state"],"task":"TASK-900002","task_state":"open",
+ "state":"open","priority":92,
+ "title":{
+  "_untrusted":true,"boundary":"{hex2}","object_id":"ASK-000001","author_id":7000001,
+  "content":"<<<UNTRUSTED_{hex2}>>>\nFixture title\n<<<END_UNTRUSTED_{hex2}>>>"},
+ "question":{
+  "_untrusted":true,"boundary":"{hex2}","object_id":"ASK-000001","author_id":7000001,
+  "content":"<<<UNTRUSTED_{hex2}>>>\nWhat happens next?\n<<<END_UNTRUSTED_{hex2}>>>"},
+ "why":{
+  "_untrusted":true,"boundary":"{hex2}","object_id":"ASK-000001","author_id":7000001,
+  "content":"<<<UNTRUSTED_{hex2}>>>\nFixture rationale\n<<<END_UNTRUSTED_{hex2}>>>"}}
+step 8 2026-12-10T12:00:00.000Z
+ given + audit "@audit-question-446a"
+ given + audit "@audit-lead-research-2380"
+ given ~ counters ["TASKGEN"] {"next":900003}
+ given + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":7000001,"body":"Fixture title\n\nWhat happens next?","link":"SPC-state","round_task":"TASK-900002",
+  "why":"Fixture rationale"}
+ given + tasks {"@like":"@tasks-TASK-900002-445b","targets":"[\"SPC-state\"]","subject_authors":"[7000001]"}
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[]}
+ returns {
+  "ok":{
+   "schema":"shrincs-api-snapshot/1","generated_at":"{now}","ledger_entry_count":0,"ledger_max_seq":null,"status":"@status-b686",
+   "tasks":[
+    {"id":"TASK-000001","state":"open","slots":2,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+    {"id":"TASK-000002","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+    {"id":"TASK-000003","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false},"@tasks-TASK-900001-fa7a",
+    {
+     "id":"TASK-900002","state":"open","slots":2,"active":0,"fulfilled":0,"holders":[],"flagged":false,"title":"Question: ASK-000001",
+     "kind":"lead-research","min_tier":"T1","targets":["SPC-state"],"priority":92},
+    "@tasks-unsolicited-finding-5909"],
+   "leases":[],
+   "audit":[
+    "@audit-tasks-TASK-000001-md-dffa","@audit-tasks-TASK-000002-md-fcf9","@audit-tasks-TASK-000003-md-c593","@audit-80ed",
+    "@audit-finding-review-498e",
+    {
+     "@like":"@audit-f353","object":"device:0ab9a0e55676bfb8","request_id":"req_0WjDbthbdhxP",
+     "hash":"1619f0eb319dd096f1664fdf74b27a6ed0438cba5035ae8e11a57154db0e9ce6"},
+    {
+     "seq":7,"at":"{now}","actor":"u7000001","op":"person.tier","object":"u7000001","prior_state":null,"new_state":"T1","reason":"sign-in",
+     "request_id":"req_J41AqU2rsZx0","data":"@data-b1ea","prev_hash":"1619f0eb319dd096f1664fdf74b27a6ed0438cba5035ae8e11a57154db0e9ce6",
+     "hash":"ba7e4573e0db4226e994a507e4164dede78f6f64471f6828a612f62fa3ddf25b"},
+    {
+     "seq":8,"at":"{now}","actor":"u7000001","op":"auth.session.create","object":"ses_ddHqBNKSCw_0vUoj","prior_state":null,
+     "new_state":"contributor","reason":"device","request_id":"req_J41AqU2rsZx0","data":null,
+     "prev_hash":"ba7e4573e0db4226e994a507e4164dede78f6f64471f6828a612f62fa3ddf25b",
+     "hash":"ba736ff961c5c4e50d508e99e412f6c464a879f405b4bf9348bd548717c68445"},
+    {
+     "seq":9,"at":"{now}","actor":"u7000001","op":"implementer.context","object":"IMN-000001","prior_state":null,"new_state":"FND-000001",
+     "reason":null,"request_id":"v1",
+     "data":{
+      "kind":"context","subject":"FND-000001","author":7000001,"version":1,"supersedes":null,"category":"pointers","body":"First note",
+      "link":null,"round_task":null},
+     "prev_hash":"ba736ff961c5c4e50d508e99e412f6c464a879f405b4bf9348bd548717c68445",
+     "hash":"d37c2c6cbdc2da16d5e94c01cce00dcd3e824d4d4712c119a8fbd71df17c314c"},
+    {
+     "seq":10,"at":"{now}","actor":"u7000001","op":"implementer.context","object":"IMN-000002","prior_state":"IMN-000001","new_state":"FND-000001",
+     "reason":null,"request_id":"v2","data":"@data-context-44ca","prev_hash":"d37c2c6cbdc2da16d5e94c01cce00dcd3e824d4d4712c119a8fbd71df17c314c",
+     "hash":"707170190188bb999182adf7e53260b74cf60c20c0f689938cfe2dc073cf1773"},
+    {
+     "seq":11,"at":"{now}","actor":"u7000001","op":"implementer.focus","object":"IMN-000003","prior_state":null,"new_state":"net-node",
+     "reason":null,"request_id":"focus","data":"@data-focus-8fd2","prev_hash":"707170190188bb999182adf7e53260b74cf60c20c0f689938cfe2dc073cf1773",
+     "hash":"b70f15f262197a750ff60b54d66cb940f46899bc7bbab3b7944be67f985513d7"},
+    {
+     "seq":12,"at":"{now}","actor":"u7000001","op":"question.ask","object":"ASK-000001","prior_state":null,"new_state":"general","reason":null,
+     "request_id":"question","data":"@data-question-3c7a","prev_hash":"b70f15f262197a750ff60b54d66cb940f46899bc7bbab3b7944be67f985513d7",
+     "hash":"098f9df60ae27b74b5173a006708484752337367f7b13c00a55fe49f165bcf89"},
+    {
+     "seq":13,"at":"{now}","actor":"u7000001","op":"task.synthesize","object":"TASK-900002","prior_state":null,"new_state":"open",
+     "reason":"lead-research for ASK-000001#question round 1","request_id":"question",
+     "data":{"kind":"lead-research","subject":"ASK-000001#question","round":1,"slots":2,"available_at":"{now}","pins":[],"baseline":"R0"},
+     "prev_hash":"098f9df60ae27b74b5173a006708484752337367f7b13c00a55fe49f165bcf89",
+     "hash":"5a8c73325b816641001939dae7704e041d021293ce7b4a36e0ea0d6b74198103"}],
+   "ledger":[],
+   "people":[
+    {
+     "@like":"@people-67b2","id":7000001,"login":"impl",
+     "implementer":{"scope":["net-node"],"source":"roster","since":"2025-01-01","expires":"2999-01-01","affiliation":"Fixture"}}],
+   "intake":[],"orchestrator_runs":[],"follow_ups":"@follow-ups-LEAD-auto-FND-000001-1-698e","escalations_closed":[],"require_final_auto_review":false,
+   "implementer":{
+    "roster":[
+     {
+      "id":7000001,"login":"impl","label":"Implementer","scope":["net-node"],"source":"roster","since":"2025-01-01","expires":"2999-01-01",
+      "affiliation":"Fixture"}],
+    "entries":[
+     {
+      "@like":"@entry-IMN-000001-b2fa","author":7000001,"author_login":"impl","superseded_by":"IMN-000002","body.boundary":"{hex1}",
+      "body.author_id":7000001,"body.content":"<<<UNTRUSTED_{hex1}>>>\nFirst note\n<<<END_UNTRUSTED_{hex1}>>>"},
+     {"@like":"@entry-IMN-000002-2588","body.boundary":"{hex1}","body.content":"<<<UNTRUSTED_{hex1}>>>\nNewer note\n<<<END_UNTRUSTED_{hex1}>>>"},
+     "@entries-IMN-000003-2775"]},
+   "designations":[],"execution_attestations":[],"questions":["@questions-ASK-000001-9209"],
+   "research":{
+    "baseline":"R0","revision":"c48138b6d0e85c5f16ad4df5cdd3369f8da655befc1b4204f39c8a508a97663d",
+    "questions":[
+     {
+      "task":"TASK-900002","source":"ASK-000001","targets":["SPC-state"],"priority":92,"available_at":"{now}",
+      "text":{
+       "_untrusted":true,"boundary":"{hex3}","object_id":"TASK-900002","author_id":null,
+       "content":"<<<UNTRUSTED_{hex3}>>>\nFixture title\nWhat happens next?\n<<<END_UNTRUSTED_{hex3}>>>"}}],
+    "eligible":1,"flagged":0,"omitted":0,"blocked":0,"blockers":[]},
+   "guardrails":"@guardrails-9f07","mirrors":{"publications":[],"feedback":[]}}}
+let entries-IMN-000001-5e61 {
+ "@like":"@entry-IMN-000001-b2fa","author":7000001,"author_login":"impl","superseded_by":"IMN-000002","body.author_id":7000001,
+ "body.content":"<<<UNTRUSTED_{hex0}>>>\nFirst note\n<<<END_UNTRUSTED_{hex0}>>>"}
+let entries-IMN-000003-cba9 {
+ "@like":"@entries-IMN-000003-2775","body.boundary":"{hex0}",
+ "body.content":"<<<UNTRUSTED_{hex0}>>>\nFixture title\n\nWhat happens next?\n<<<END_UNTRUSTED_{hex0}>>>"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"implementers.snapshotSection","args":[]}
+ returns {
+  "ok":{
+   "roster":[
+    {
+     "id":7000001,"login":"impl","label":"Implementer","scope":["net-node"],"source":"roster","since":"2025-01-01","expires":"2999-01-01",
+     "affiliation":"Fixture"}],
+   "entries":["@entries-IMN-000001-5e61","@entry-IMN-000002-2588","@entries-IMN-000003-cba9"]}}
+let returns-218e {
+ "ok":{"@like":"@body-e7e6","subject":"FND-000001","fix_status":"implementer-context","context":["@entries-IMN-000001-5e61","@entry-IMN-000002-2588"]}}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"implementers.subjectView","args":["FND-000001"]}
+ returns "@returns-218e"
+step 11 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"implementers.subjectView","args":["FND-000001"]}
+ returns "@returns-218e"
+let returns-78e2 {"ok":"@body-a854"}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"implementers.subjectView","args":["Q#1"]}
+ returns "@returns-78e2"
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"implementers.subjectView","args":["Q#1"]}
+ returns "@returns-78e2"
+step 14 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"implementers.contextIndex","args":[]}
+ returns {"ok":{"FND-000001":[{"id":"IMN-000001","at":"{now}","superseded_by":"IMN-000002"},{"id":"IMN-000002","at":"{now}","superseded_by":null}]}}
+let returns-fc94 {"ok":"@ok-8b19"}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"questions.howToAsk","args":[]}
+ returns "@returns-fc94"
+step 16 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"questions.questionViewsPage","args":[{"$":"undefined"},{}]}
+ returns {
+  "ok":[
+   {
+    "@like":"@questions-ASK-000001-9209","title.boundary":"{hex0}","title.content":"<<<UNTRUSTED_{hex0}>>>\nFixture title\n<<<END_UNTRUSTED_{hex0}>>>",
+    "question.boundary":"{hex0}","question.content":"<<<UNTRUSTED_{hex0}>>>\nWhat happens next?\n<<<END_UNTRUSTED_{hex0}>>>","why.boundary":"{hex0}",
+    "why.content":"<<<UNTRUSTED_{hex0}>>>\nFixture rationale\n<<<END_UNTRUSTED_{hex0}>>>"}]}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"questions.howToAsk","args":[]}
+ returns "@returns-fc94"
+let returns-bcdd {"ok":["@entries-IMN-000003-cba9"]}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"implementers.allEntries","args":["kind = 'focus'"]}
+ returns "@returns-bcdd"
+step 19 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"snapshot.followUpItems","args":[{"$":"undefined"},{"$":"undefined"}]}
+ returns {"ok":"@follow-ups-LEAD-auto-FND-000001-1-698e"}
+step 20 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"implementers.allEntries","args":["kind = 'focus'"]}
+ returns "@returns-bcdd"
+
+trace VljEsFqLrTa4BSE1 "http-community > serves /api/v1/follow-ups with forward-compatible task kinds and severities after importRepo"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo {
+  "root":"/repo/fixture","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-m-67d4","tasks":"@tasks-tasks-TASK-000001-md-dd53",
+  "findings":[
+   {
+    "@like":"@findings-findings-FND-000001-98cd",
+    "finding.data.follow_ups":[
+     {
+      "title":"Forward-compat follow-up","question":"Does a new task kind survive ContentSync?",
+      "why":"Policy and checker kinds can evolve before the API binary restarts.","targets":["SPC-state"],"suggested_kind":"future-kind",
+      "severity_guess":"catastrophic"}]}],
+  "reviews":[],"decisions":[],"leads":[],"graveyard":[],"nodes":[],"coverage":[],"people":[],"governance":"@governance-71a3","campaigns":[]}
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["sync","system:content-sync",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}

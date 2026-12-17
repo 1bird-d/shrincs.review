@@ -1,0 +1,176 @@
+trace zxbQN_WKMnVHmzhO "operator-controls > HTTP admin control routes (ADR 0030) > are off by default: the normal 404 route-not-found, even without auth"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-5099"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request POST "/api/v1/admin/control"
+ field headers [["content-type","application/json"],["idempotency-key","8b6e9046-d4ed-4d50-b031-e72137aae189"],["x-forwarded-for","203.0.113.7"]]
+ body {"action":"pause","reason":"test pause"}
+ answer 404
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"not-found: route"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/admin/controls"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers "@headers-cache-control-9a47"
+ body {"error":"invalid-input","reason":"not-found: route"}
+
+trace 1xZlSwbhZ_4RJTLT "operator-controls > HTTP admin control routes (ADR 0030) > other admin routes stay as they were"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-5099"
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request POST "/api/v1/admin/leases/LSE-1/revoke"
+ field headers [["content-type","application/json"],["idempotency-key","ec0881f0-5657-404f-9be5-e5366279e0e0"],["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"x"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated"}
+
+trace GuauOr2JRfYvUUUx "operator-controls > operator path > refuses a malformed actor, and verify-fixed needs a maintainer on the operator path"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-9454"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"ops.operatorControl","args":["u1",{"action":"mode","mode":"normal","reason":"xyz"},"r"]}
+ returns {
+  "err":{
+   "name":"Error","message":"invalid-input: actor: operator:<name>","category":"invalid-input","reason":"actor: operator:<name>","httpStatus":400}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.operatorControl","args":["operator:ssm",{"action":"verify-fixed","finding":"FND-000001","reason":"fixed upstream"},"r"]}
+ returns "@returns-99fb"
+ row + operator_audit "@operator-audit-bda0"
+
+trace x4X93-QDYtPfc7f0 "operator-controls > operator path > runs the same validation and writes an operator_audit row with the operator actor and reason"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-5099"
+ set secrets "@secrets-1ae0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"ops.operatorControl","args":["operator:ssm",{"action":"pause","scope":"global","reason":"emergency pause"},"r1"]}
+ returns {"ok":{"action":"pause","scope":"global"}}
+ row + audit {
+  "actor":"operator:ssm","op":"control.pause","object":"global","prior_state":"running","new_state":"paused","reason":"emergency pause",
+  "request_id":"r1"}
+ row + controls {"scope":"pause:global","value":"{\"paused\":true}","reason":"emergency pause","by":"operator:ssm"}
+ row + operator_audit {
+  "seq":1,"actor":"operator:ssm","op":"operator.control.pause","object":"global","reason":"emergency pause",
+  "data":"{\"params\":{\"scope\":\"global\"},\"outcome\":\"ok\"}","request_id":"r1"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@status-7d17","task_window.size":5000,"task_window.refill_below":500,"task_window.on_offer":0,"task_window.active":0,
+  "task_window.backlog":0,"components.0.state":"paused","components.1.state":"paused","mode":"paused",
+  "pauses":[{"scope":"global","reason":"emergency pause","since":"{now}"}]}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.operatorControl","args":["operator:ssm",{"action":"pause","scope":"everything","reason":"bad scope"},"r2"]}
+ returns {
+  "err":{
+   "name":"Error","message":"invalid-input: scope: global | kind:<kind> | task:<id>","category":"invalid-input",
+   "reason":"scope: global | kind:<kind> | task:<id>","httpStatus":400}}
+ row + operator_audit {
+  "seq":2,"actor":"operator:ssm","op":"operator.control.pause","object":"pause","reason":"bad scope",
+  "data":{"@json":{
+   "params":{"scope":"everything"},"outcome":"refused","error":"invalid-input","detail":"invalid-input: scope: global | kind:<kind> | task:<id>"}},
+  "request_id":"r2"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.operatorControl","args":["operator:ssm",{"action":"pause"},"r2"]}
+ returns {
+  "err":{
+   "name":"Error","message":"invalid-input: reason string required","category":"invalid-input","reason":"reason string required","httpStatus":400}}
+ row + operator_audit {
+  "seq":3,"actor":"operator:ssm","op":"operator.control.pause","object":"pause",
+  "data":{"@json":{"params":{},"outcome":"refused","error":"invalid-input","detail":"invalid-input: reason string required"}},"request_id":"r2"}
+let returns-b0ab {
+ "err":{
+  "name":"Error",
+  "message":"invalid-input: action must be one of pause,resume,mode,cap,uncap,redact,flag-cluster,unflag-cluster,suspend,unsuspend,reimport,throughput,clear-lease-penalty,implementer-reserve,verify-fixed,question-review",
+  "category":"invalid-input","reason":"@reason-action-must-be-one-of-pa-46ab","httpStatus":400}}
+let detail-invalid-input-action-mus-5b66 "invalid-input: action must be one of pause,resume,mode,cap,uncap,redact,flag-cluster,unflag-cluster,suspend,unsuspend,reimport,throughput,clear-lease-penalty,implementer-reserve,verify-fixed,question-"
+let data-d946 {"params":{},"outcome":"refused","error":"invalid-input","detail":"@detail-invalid-input-action-mus-5b66"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.operatorControl","args":["operator:ssm",{"action":"nuke","reason":"nope nope"},"r2"]}
+ returns "@returns-b0ab"
+ row + operator_audit {
+  "seq":4,"actor":"operator:ssm","op":"operator.control.nuke","object":"nuke","reason":"nope nope","data":{"@json":"@data-d946"},"request_id":"r2"}
+let data-f30b {"params":{"person":4,"tier":"T2"},"outcome":"refused","error":"invalid-input","detail":"@detail-invalid-input-action-mus-5b66"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.operatorControl","args":["operator:ssm",{"action":"tier-override","person":4,"tier":"T2","reason":"known"},"r2"]}
+ returns "@returns-b0ab"
+ row + operator_audit {
+  "seq":5,"actor":"operator:ssm","op":"operator.control.tier-override","object":"tier-override","reason":"known","data":{"@json":"@data-f30b"},
+  "request_id":"r2"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.operatorControl","args":["operator:ssm",{"action":"resume","scope":"global","reason":"all clear"},"r3"]}
+ returns {"ok":{"action":"resume","scope":"global"}}
+ row + audit {
+  "actor":"operator:ssm","op":"control.resume","object":"global","prior_state":"paused","new_state":"running","reason":"all clear","request_id":"r3"}
+ row - controls ["pause:global"]
+ row + operator_audit {
+  "seq":6,"actor":"operator:ssm","op":"operator.control.resume","object":"global","reason":"all clear",
+  "data":"{\"params\":{\"scope\":\"global\"},\"outcome\":\"ok\"}","request_id":"r3"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.listControls","args":[]}
+ returns {
+  "ok":{
+   "controls":[],"implementer_reservations":[],"implementer_roster_pending":[],
+   "operator_audit":[
+    {
+     "seq":1,"at":"{now}","actor":"operator:ssm","op":"operator.control.pause","object":"global","reason":"emergency pause",
+     "data":{"params":{"scope":"global"},"outcome":"ok"},"request_id":"r1"},
+    {
+     "seq":2,"at":"{now}","actor":"operator:ssm","op":"operator.control.pause","object":"pause","reason":"bad scope",
+     "data":{
+      "params":{"scope":"everything"},"outcome":"refused","error":"invalid-input","detail":"invalid-input: scope: global | kind:<kind> | task:<id>"},
+     "request_id":"r2"},
+    {
+     "seq":3,"at":"{now}","actor":"operator:ssm","op":"operator.control.pause","object":"pause","reason":null,
+     "data":{"params":{},"outcome":"refused","error":"invalid-input","detail":"invalid-input: reason string required"},"request_id":"r2"},
+    {
+     "seq":4,"at":"{now}","actor":"operator:ssm","op":"operator.control.nuke","object":"nuke","reason":"nope nope","data":"@data-d946",
+     "request_id":"r2"},
+    {
+     "seq":5,"at":"{now}","actor":"operator:ssm","op":"operator.control.tier-override","object":"tier-override","reason":"known",
+     "data":"@data-f30b","request_id":"r2"},
+    {
+     "seq":6,"at":"{now}","actor":"operator:ssm","op":"operator.control.resume","object":"global","reason":"all clear",
+     "data":{"params":{"scope":"global"},"outcome":"ok"},"request_id":"r3"}]}}

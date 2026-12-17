@@ -1,0 +1,68 @@
+trace 2Oqp4SXufvdrxUtD "delivery-retry > retries a failed /internal/events delivery and rejects duplicates after success"
+let headers-content-type-6411 [
+ ["content-type","application/json"],["x-shrincs-delivery","reverse-first-entry"],
+ ["x-shrincs-signature-256","sha256=c2f91e67d861b5741ba0b9704cfe900c08f1f896531cf641a17d333475f3ab84"],
+ ["x-shrincs-signature-v2-256","sha256=ed6ba7290a969fe748f9ffe80611bfe55b4ca4db584ed93b0b1bf01c4a404411"],["x-shrincs-timestamp","1796904000"]]
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request POST "/internal/events"
+ field headers "@headers-content-type-6411"
+ body {"type":"ledger.reverse","seq":1}
+ answer 404
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"not-found: ledger entry"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","8b6e9046-d4ed-4d50-b031-e72137aae189"],
+  ["x-shrincs-signature-256","sha256=8aedf4e2a11730667cb401152809afb101ef8b079391d6201af5fb5f3f98de5b"],
+  ["x-shrincs-signature-v2-256","sha256=7c38167c4b053c404526c3b3b8fbf1918b1933ac174d007183f8d5e70699e61d"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"ledger.post","person":430,"centipoints":300,"event":"graph-accepted","subject":"CON-x"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"8b6e9046-d4ed-4d50-b031-e72137aae189","result":{"seq":1}}
+ row + audit {
+  "actor":"internal:outcome","op":"ledger.post","object":"CON-x","new_state":"300","reason":"graph-accepted",
+  "request_id":"delivery:8b6e9046-d4ed-4d50-b031-e72137aae189","data":"@data-f288"}
+ row + deliveries {"id":"8b6e9046-d4ed-4d50-b031-e72137aae189"}
+ row + ledger {"seq":1,"person":430,"centipoints":300,"event":"graph-accepted","subject":"CON-x","agent":null}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers "@headers-content-type-6411"
+ body {"type":"ledger.reverse","seq":1}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"reverse-first-entry","result":{"seq":2}}
+ row + audit {
+  "actor":"internal:outcome","op":"ledger.post","object":"CON-x","new_state":"-300","reason":"reversal","request_id":"delivery:reverse-first-entry",
+  "data":{"@json":{
+   "seq":2,"person":430,"centipoints":-300,"event":"reversal","subject":"CON-x","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":1}}}
+ row + deliveries {"id":"reverse-first-entry"}
+ row + ledger {"seq":2,"person":430,"centipoints":-300,"event":"reversal","subject":"CON-x","agent":null,"reverses":1}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers "@headers-content-type-6411"
+ body {"type":"ledger.reverse","seq":1}
+ answer 409
+ field headers "@headers-cache-control-e43e"
+ body {"error":"idempotency-conflict","reason":"duplicate-delivery"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers "@headers-content-type-6411"
+ body {"type":"ledger.reverse","seq":1}
+ answer 409
+ field headers "@headers-cache-control-e43e"
+ body {"error":"idempotency-conflict","reason":"duplicate-delivery"}

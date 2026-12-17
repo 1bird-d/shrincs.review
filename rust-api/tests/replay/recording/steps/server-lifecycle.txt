@@ -1,0 +1,48 @@
+trace GxqmjsvmCuRjMI-H "server-lifecycle > serveApi lifecycle and production wiring > wires autoReview hooks, broker, contentSync, exportData, ignores duplicate SIGTERM during non-idle drain, and releases resources cleanly"
+step 1 2026-12-16T21:56:58.937Z
+ set config "@config-3c1e"
+ set secrets {"internalHmacKey":"test-hmac","addressHashKey":"test-address","botRequestKey":"test-bot"}
+ set policy "@policy-c7d4"
+ set governance "@governance-71a3"
+ set repo {"@like":"@repo-8ab0","root":"/tmp/shrincs-lifecycle-vh2Svn/content"}
+ set repoRoot "/tmp/shrincs-lifecycle-vh2Svn/content"
+ set flags {
+  "autoReview":{"functionName":"shrincs-auto-reviewer","model":"test-model","maxInFlight":20},"contentSync":true,"pullReader":true,
+  "issueFiler":true,"startedAt":"2026-12-16T21:56:58.600Z"}
+ start 1
+ given ~ audit [1] {"at":"2026-12-16T21:56:58.605Z","hash":"e6d6d141067be4c7d94eddc4fc24d2eeab7e7726d3df474661201c5c9c387ac9"}
+ given ~ audit [2] {
+  "at":"2026-12-16T21:56:58.605Z","prev_hash":"e6d6d141067be4c7d94eddc4fc24d2eeab7e7726d3df474661201c5c9c387ac9",
+  "hash":"492aa9fae26a4817e90d4f87c83de8a7fea115693b2a402e300b3be58ece54ca"}
+ given ~ audit [3] {
+  "at":"2026-12-16T21:56:58.605Z","prev_hash":"492aa9fae26a4817e90d4f87c83de8a7fea115693b2a402e300b3be58ece54ca",
+  "hash":"6c41645f865e6974a9cf94437e9314b28ed8f494d66cf847080d05420efc2c2d"}
+ given ~ audit [4] {
+  "at":"2026-12-16T21:56:58.605Z","prev_hash":"6c41645f865e6974a9cf94437e9314b28ed8f494d66cf847080d05420efc2c2d",
+  "hash":"1ab9aa8c4b732af77979cc65db63e74693593b5eadb7471b3f7528ff4ff49a1d"}
+ given ~ audit [5] {
+  "at":"2026-12-16T21:56:58.609Z",
+  "data":{"@json":{"kind":"finding-review","subject":"FND-000001","round":1,"slots":3,"available_at":"2026-12-16T21:57:03.233Z"}},
+  "prev_hash":"1ab9aa8c4b732af77979cc65db63e74693593b5eadb7471b3f7528ff4ff49a1d",
+  "hash":"1a97084b47548fd4f14ec51e4b55a228cf348f8bf8604c700164262afa43723c"}
+ given + meta {"key":"worker_sweep_at","value":"2026-12-16T21:56:58.836Z"}
+ given ~ tasks ["TASK-000001"] {"available_at":"2026-12-16T21:56:58.605Z","imported_at":"2026-12-16T21:56:58.605Z"}
+ given ~ tasks ["TASK-000002"] {"available_at":"2026-12-16T21:56:58.605Z","imported_at":"2026-12-16T21:56:58.605Z"}
+ given ~ tasks ["TASK-000003"] {"available_at":"2026-12-16T21:56:58.605Z","imported_at":"2026-12-16T21:56:58.605Z"}
+ given ~ tasks ["unsolicited-finding"] {"available_at":"2026-12-16T21:56:58.605Z","imported_at":"2026-12-16T21:56:58.605Z"}
+ given ~ tasks ["TASK-900001"] {"available_at":"2026-12-16T21:57:03.233Z","imported_at":"2026-12-16T21:56:58.609Z"}
+ drawn 0
+ call {
+  "fn":"tasks.liveState",
+  "args":[
+   {"id":"TASK-000001","base_state":"open","slots":2},
+   {"id":"TASK-000001","base_state":"open","slots":2,"active":0,"fulfilled":0,"merged":0,"logins":[]}]}
+ returns {"ok":"open"}
+step 2 2026-12-16T21:56:58.942Z
+ drawn 0
+ call {
+  "fn":"tasks.liveState",
+  "args":[
+   {"id":"TASK-000002","base_state":"open","slots":1},
+   {"id":"TASK-000002","base_state":"open","slots":1,"active":0,"fulfilled":0,"merged":0,"logins":[]}]}
+ returns {"ok":"open"}

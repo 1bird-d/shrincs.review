@@ -1,0 +1,262 @@
+trace 8_p1Y_cObFuRpUcg "swarm-knowledge-guardrails > Closed-loop Knowledge Web digest synthesis tasks (replenishDigests) > exposes finding_web via MCP with guardrail-sanitized envelopes and omits it from lease recommended_mcp_calls (#41579)"
+let nodes-graph-spec-SPC-state-md-56f1 {
+ "path":"graph/spec/SPC-state.md",
+ "data":{
+  "id":"SPC-state","type":"spec-section","title":"SHRINCS.md: State handling","summary":"Durable counter persistence rules.","authors":[7001],
+  "agent":{
+   "tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.6",
+   "guardrail_encountered":false},
+  "created":"2026-12-04","updated":"2026-12-04","license":"MIT","baseline":"R0","pins":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","lines":"1-20"}],
+  "links":[{"type":"part-of","target":"PIN-R0-bip"}]},
+ "body":"State section."}
+let nodes-graph-spec-SPC-state-md-cce8 ["@nodes-graph-spec-SPC-state-md-56f1"]
+let args-9cf1 {
+ "root":"/repo/fixture","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-m-67d4","tasks":"@tasks-tasks-TASK-000001-md-dd53",
+ "findings":[
+  {
+   "@like":"@findings-findings-FND-000001-f232","finding.data.title":"Vulnerability where attacker exploits state rollback",
+   "finding.data.summary":"Attacker exploits vulnerability to steal funds.",
+   "decisions":[
+    {
+     "path":"findings/FND-000001/decisions/DEC-000901.md",
+     "data":{
+      "id":"DEC-000901","type":"decision","title":"Accept finding","summary":"Accepted.","authors":[1],
+      "agent":{
+       "tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.7",
+       "guardrail_encountered":false},
+      "created":"2026-12-12","updated":"2026-12-12","license":"MIT","subject":"FND-000001","kind":"acceptance","outcome":"accepted",
+      "verified_severity":"high","reason":"Confirmed."},
+     "body":"Confirmed."}]}],
+ "reviews":[],"decisions":[],"leads":[],"graveyard":[],"nodes":"@nodes-graph-spec-SPC-state-md-cce8","coverage":[],"people":[],"governance":"@governance-71a3",
+ "campaigns":[]}
+let tasks-TASK-900002-d734 {"@like":"@tasks-TASK-900002-d10c","subject_authors":"[7001]"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["imp-fw","system:import","@args-9cf1"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":1}}
+ loaded {"repo":"@args-9cf1"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900001","prior_state":"open","new_state":"done","reason":"subject-decided",
+  "request_id":"imp-fw"}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900002","new_state":"open","reason":"object-review for SPC-state round 1",
+  "request_id":"imp-fw","data":{"@json":{"kind":"object-review","subject":"SPC-state","round":1,"slots":3,"available_at":"{now}"}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"7500","reason":"finding-accepted","request_id":"imp-fw",
+  "data":"@data-1678"}
+ row ~ counters ["TASKGEN"] {"next":900003}
+ row + counters {"prefix":"DEC","next":902}
+ row + ledger "@ledger-ba91"
+ row ~ tasks ["TASK-900001"] {"base_state":"done"}
+ row + tasks "@tasks-TASK-900002-d734"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["finding_web",{"target":"SPC-state"}]}
+ returns {
+  "ok":{"@json":{
+   "baseline":"R0",
+   "scope":{
+    "target":"SPC-state","stratum":"core-protocol","sublayer":"spec-normative","depth":1,"include_in_review":false,"min_severity":"informational",
+    "anchors":["SPC-state"],"excluded_broad_hubs":["PIN-R0-bip"],"atlas_url":"https://shrincs.review/atlas/core-protocol/"},
+   "totals":{
+    "matching_findings":1,"accepted_findings":1,"in_review_findings":0,"returned_findings":1,"truncated":false,
+    "severity_breakdown":{"critical":0,"high":1,"medium":0,"low":0,"informational":0},"edges":0,"connected_components":1,
+    "adjacent_invariants_total":0,"open_questions_total":0},
+   "context_budget":"@context-budget-b9df",
+   "findings":[
+    {
+     "id":"FND-000001","state":"accepted","severity":"high","finding_type":"sec","stratum":"core-protocol","sublayer":"spec-normative",
+     "reproduction":"not-attempted","conflicting_verdicts":false,"path":"findings/FND-000001/finding.md","targets":["SPC-state"],"degree":0,
+     "component":0,
+     "title":{
+      "_untrusted":true,"boundary":"{hex0}","object_id":"FND-000001","author_id":9001,
+      "content":"<<<UNTRUSTED_{hex0}>>>\nSpecification discrepancy where arbitrary-input caller triggers state rollback\n<<<END_UNTRUSTED_{hex0}>>>"},
+     "summary":{
+      "_untrusted":true,"boundary":"{hex0}","object_id":"FND-000001#summary","author_id":9001,
+      "content":"<<<UNTRUSTED_{hex0}>>>\nArbitrary-input caller triggers specification discrepancy to cause an unauthorized spend.\n<<<END_UNTRUSTED_{hex0}>>>"},
+     "assumptions":[
+      {
+       "_untrusted":true,"boundary":"{hex0}","object_id":"FND-000001#assumption-0","author_id":9001,
+       "content":"<<<UNTRUSTED_{hex0}>>>\nwallet restores from backup\n<<<END_UNTRUSTED_{hex0}>>>"}]}],
+   "edges":[],
+   "clusters":{
+    "components":[
+     {
+      "component_id":0,"size":1,"highest_severity":"high","cross_stratum":false,"strata":["core-protocol"],"anchors":["SPC-state"],"pin_paths":[],
+      "themes":["attacker","exploits","vulnerability","funds","rollback"],"finding_ids":["FND-000001"]}],
+    "by_anchor":[],"by_pin_path":[]},
+   "inspiration_signals":{"boundary_invariants":[],"unprobed_neighbors":[],"cross_stratum_bridges":[],"shared_themes":[],"open_questions_on_anchors":[]}}}}
+
+trace nm_TXh5ucC_XGKo4 "swarm-knowledge-guardrails > Closed-loop Knowledge Web digest synthesis tasks (replenishDigests) > opens graph-curation digest tasks for unsynthesized shards, closes them when fresh, and replays from audit"
+let graveyard-graveyard-GRV-000801-md-d745 [
+ {
+  "path":"graveyard/GRV-000801.md",
+  "data":{
+   "id":"GRV-000801","type":"graveyard","title":"Counter monotonic on single thread","summary":"Single-thread counter increments monotonically.",
+   "authors":[7001],
+   "agent":{
+    "tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.6",
+    "guardrail_encountered":false},
+   "created":"2026-12-10","updated":"2026-12-10","license":"MIT","kind":"null-result","subject":"SPC-state","reason_code":"claim-survived",
+   "what_was_tried":"Sequential signing loop","where_it_broke":"Held"},
+  "body":"Held."}]
+let scope-Write-the-Knowledge-Web-ef1b "Write the Knowledge Web digest web/digests/DIG-core-protocol-0001.md (type: \"web-digest\", stratum: \"core-protocol\", inputs_merkle_root: \"7b5ae35fc2d5cefb26ab7c8f032e340bf5c3e77469166108f2f035a1e18b727c\") covering 2 merged swarm records. Member records: FND-000001, GRV-000801. Digest input tuples for inputs_merkle_root (id|sha256|state|severity; blank severity means none): FND-000001|ef2a27cc2a2c1df95b18ca5e43a84f84a3865193925b96ea62fb5671a25a5e73|in-review|medium; GRV-000801|d19e9db973b4c0fab8815282dbb2e63d1ebac01826a591039edb45e73924cbf6|accepted|. Inspect each member record in your clone or via MCP (`get`, `topic_synthesis`), then synthesize them in neutral specification-conformance and invariant-verification language (avoid offensive terms like 'vulnerability' or 'exploit'). Include sections `## Scope`, `## Confirmed discrepancies` (every bullet citing `[FND-...]`), `## Verified invariants` (every bullet citing `[GRV-...]` or `[COV-...]`, stating the exact assumptions under which the invariant held), and `## Unverified boundaries` (open edge conditions for future leases). Follow protocol/templates/graph-curation.md."
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-4358"
+ set governance "@governance-71a3"
+ set repo {"@like":"@repo-8ab0","graveyard":"@graveyard-graveyard-GRV-000801-md-d745","nodes":"@nodes-graph-spec-SPC-state-md-cce8"}
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900002","new_state":"open","reason":"object-review for SPC-state round 1",
+  "request_id":"imp-1","data":{"@json":{"kind":"object-review","subject":"SPC-state","round":1,"slots":3,"available_at":"{now}"}}}
+ given + audit {
+  "actor":"system:settle","op":"ledger.post","object":"GRV-000801","new_state":"60","reason":"null-result-accepted","request_id":"imp-1",
+  "data":{"@json":{
+   "@like":"@data-6d7c","person":7001,"subject":"GRV-000801","agent.tool":"claude-code","agent.model":"claude-opus-5-5",
+   "agent.protocol_version":"0.3.6"}}}
+ given ~ counters ["TASKGEN"] {"next":900003}
+ given + counters {"prefix":"GRV","next":802}
+ given + graveyard_mission_items {"grv_id":"GRV-000801","grv_num":801,"subject":"SPC-state","authors":"[7001]","original_model":"claude-opus-5-5"}
+ given + ledger {
+  "seq":1,"person":7001,"centipoints":60,"event":"null-result-accepted","subject":"GRV-000801",
+  "agent":{"@json":{
+   "tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.6",
+   "guardrail_encountered":false}}}
+ given + tasks "@tasks-TASK-900002-d734"
+ randoms [0]
+ drawn 0
+ call {"fn":"replenish.replenishDigests","args":["rep-dig-1"]}
+ returns {"ok":{"opened":["TASK-900003"],"closed":[]}}
+ row + audit {
+  "actor":"system:replenish","op":"task.synthesize","object":"TASK-900003","new_state":"open",
+  "reason":"graph-curation for DIG-core-protocol-0001#digest round 1","request_id":"rep-dig-1",
+  "data":{"@json":{
+   "@like":"@data-graph-curation-8202","scope":"@scope-Write-the-Knowledge-Web-ef1b","record_ids.0":"FND-000001","record_ids.1":"GRV-000801",
+   "inputs_merkle_root":"7b5ae35fc2d5cefb26ab7c8f032e340bf5c3e77469166108f2f035a1e18b727c"}}}
+ row ~ counters ["TASKGEN"] {"next":900004}
+ row + tasks {"@like":"@tasks-TASK-900003-23de","scope":"@scope-Write-the-Knowledge-Web-ef1b"}
+let args-7db7 {
+ "root":"/repo/fixture","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-m-67d4","tasks":"@tasks-tasks-TASK-000001-md-dd53",
+ "findings":"@findings-findings-FND-000001-4719","reviews":[],"decisions":[],"leads":[],"graveyard":"@graveyard-graveyard-GRV-000801-md-d745",
+ "nodes":[
+  "@nodes-graph-spec-SPC-state-md-56f1",
+  {
+   "path":"web/digests/DIG-core-protocol-0001.md",
+   "data":{
+    "id":"DIG-core-protocol-0001","type":"web-digest","title":"State management conformance digest",
+    "summary":"Synthesizes state counter discrepancies and single-thread invariants.","authors":[7001],
+    "agent":{
+     "tool":"claude-code","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.7",
+     "guardrail_encountered":false},
+    "created":"2026-12-15","updated":"2026-12-15","license":"MIT","stratum":"core-protocol","targets":["SPC-state"],"themes":["state-counter"],
+    "inputs_merkle_root":"7b5ae35fc2d5cefb26ab7c8f032e340bf5c3e77469166108f2f035a1e18b727c",
+    "records":[
+     {"id":"FND-000001","sha256":"ef2a27cc2a2c1df95b18ca5e43a84f84a3865193925b96ea62fb5671a25a5e73","state":"in-review","severity":"medium"},
+     {"id":"GRV-000801","sha256":"d19e9db973b4c0fab8815282dbb2e63d1ebac01826a591039edb45e73924cbf6","state":"accepted"}],
+    "links":[{"type":"about","target":"SPC-state"}]},
+   "body":{"@lines":[
+    "## Scope",
+    "State counter persistence and concurrency checks.","",
+    "## Confirmed discrepancies",
+    "- Rollback state reuse on un-synced restore [FND-000001].","",
+    "## Verified invariants",
+    "- Single-thread sequential signing preserves monotonic counter order [GRV-000801].","",
+    "## Unverified boundaries",
+    "- Multi-process lock contention across NFS mounts."]}}],
+ "coverage":[],"people":[],"governance":"@governance-71a3","campaigns":[]}
+step 2 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["imp-2","system:import","@args-7db7"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded {"repo":"@args-7db7"}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900004","new_state":"open",
+  "reason":"object-review for DIG-core-protocol-0001 round 1","request_id":"imp-2",
+  "data":{"@json":{"kind":"object-review","subject":"DIG-core-protocol-0001","round":1,"slots":3,"available_at":"{now}"}}}
+ row ~ counters ["TASKGEN"] {"next":900005}
+ row + tasks {"@like":"@tasks-TASK-900004-5d51","pins":"[]","subject_authors":"[7001]"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.replenishDigests","args":["rep-dig-2"]}
+ returns {"ok":{"opened":[],"closed":["TASK-900003"]}}
+ row + audit {
+  "actor":"system:replenish","op":"task.state","object":"TASK-900003","prior_state":"open","new_state":"done","reason":"digest-fresh",
+  "request_id":"rep-dig-2","data":"{\"shard_id\":\"DIG-core-protocol-0001\"}"}
+ row ~ tasks ["TASK-900003"] {"base_state":"done"}
+
+trace hKEK_6SKuN3kiIId "swarm-knowledge-guardrails > Mandatory prior-work citation on populated targets (protocol >= 0.3.7) > requires 0.3.7 findings and graveyard records on populated targets to cite prior work, while exempting 0.3.6 and unpopulated targets"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ call {
+  "fn":"mcp/tools.callTool",
+  "args":[
+   "validate_draft",
+   {
+    "path":"findings/FND-000555/finding.md",
+    "content":{"@lines":[
+     "---","id: \"FND-000555\"","type: \"finding\"",
+     "title: \"Concurrent state reads reuse the same counter slot\"",
+     "summary: \"Two threads read the same counter before flush.\"","authors: [7001]","agent:",
+     "  tool: \"claude-code\"",
+     "  model: \"claude-opus-5-5\"",
+     "  autonomy: \"supervised\"",
+     "  operator_reviewed: true",
+     "  protocol_version: \"0.3.7\"",
+     "  guardrail_encountered: false",
+     "created: \"2026-12-15\"",
+     "updated: \"2026-12-15\"","license: \"MIT\"","baseline: \"R0\"","task: \"TASK-000001\"","lease: \"LSE-000099\"","finding_type: \"sec\"",
+     "claimed_severity: \"medium\"",
+     "severity_argument: \"Matches medium row of policy/severity.yaml: concurrent misuse hazard.\"",
+     "claim: \"Concurrent calls read the same state counter.\"",
+     "targets: [\"SPC-state\"]",
+     "assumptions: [\"Two threads share one state file.\"]",
+     "evidence: \"Static inspection of SHRINCS.md lines 10-25.\"",
+     "finder_confidence: 0.9",
+     "prior_art: \"None checked.\"","pins:",
+     "  - pin: \"PIN-R0-bip\"",
+     "    path: \"SHRINCS.md\"",
+     "    blob: \"undefined\"","    lines: \"1-10\"","links:","  - type: \"about\"",
+     "    target: \"SPC-state\"","---","",
+     "## What the text says",
+     "In SHRINCS.md lines 10 to 25, the signer increments the state counter in memory and writes the updated state buffer before returning a stateful signature.",
+     "","## The issue",
+     "When two signing threads load the state buffer before either write completes, both threads read the same counter index and sign distinct messages under one leaf.",
+     "","## Does it matter",
+     "Signing two distinct messages with the same one-time counter index reveals enough chain preimages for a third party to construct another valid signature.",
+     "","## What would fix it",
+     "Acquire an exclusive file lock around the combined counter read, increment, and durable flush before computing any stateful signature.","",
+     "## Words I introduce","None.","","## Detailed analysis",
+     "Static inspection of the reference state handling path."]}}]}
+ returns {
+  "ok":{"@json":{
+   "kind":"finding","path":"findings/FND-000555/finding.md","side_effects":"none: nothing was stored, sent or logged","ok":false,"errors":3,
+   "issues":[
+    {"level":"error","rule":"schema.format","message":"pins[0].blob: must be a full 40- or 64-hex object ID (REQ-1104)"},
+    {"level":"error","rule":"pin.path-unknown","message":"pins[0] (PIN-R0-bip): PIN-R0-bip lists no paths, so blob undefined cannot be verified"},
+    "@issues-bd6b","@issues-bd6b",
+    {
+     "level":"error","rule":"prior-work.citation-required",
+     "message":"target SPC-state already has prior swarm records (FND-000001); cite at least one in front-matter links (type cites or refines) or prior_art and state how your check extends or differs from it (keep project IDs out of a finding's first four plain-writing sections)"}],
+   "note":"@note-Single-record-checks-onl-c972"}}}

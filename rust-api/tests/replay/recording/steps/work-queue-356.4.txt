@@ -1,0 +1,957 @@
+trace 5YWiC9FnbpS89hMk "work-queue-356 > the stuck rule and the notes cap (issue 356, item 1) > a 48 h lease with its four extensions runs to its 144 h deadline on progress notes alone"
+let body-f7cf {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-16T04:40:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":58}
+let idempotency-6ae2 {
+ "identity":"u3561","key":"be3f12bd-8f23-4e11-b040-584de1df9bf2","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-f7cf"},"at":"{now}"}
+step 900 2026-12-16T03:40:00.000Z
+ given + audit {
+  "at":"2026-12-16T03:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_ydTq_6I-EySq",
+  "data":{"@json":{"expires_at":"2026-12-16T04:00:00.000Z","last_heartbeat_at":"2026-12-16T03:00:00.000Z","hb_seq":405}}}
+ given + audit {
+  "at":"2026-12-16T03:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_1YHiaufBGrXP",
+  "data":{"@json":{"expires_at":"2026-12-16T04:20:00.000Z","last_heartbeat_at":"2026-12-16T03:20:00.000Z","hb_seq":406}}}
+ given + audit {
+  "at":"2026-12-16T03:20:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_MqsMLPxYdwkW",
+  "data":{"@json":{"seq":58,"task":"TASK-000002","type":"progress","content":"Checked part 57.","flags":[]}}}
+ given - idempotency ["u3561","83665a76-bc95-4762-bb79-e5c2d1b36a6c"]
+ given - idempotency ["u3561","91519c54-5f1e-48df-a48c-dce2902691be"]
+ given - idempotency ["u3561","5ce2d9fb-3366-43cd-80ad-9d9b25cc74de"]
+ given + idempotency {
+  "@like":"@idempotency-2975","key":"1e1b2894-2295-4c75-89d2-8a760cfb47b2","body.@json.boundary":"2efd319bfe7ad0023ac00285bcd5677d",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T03:00:00.000Z","body.@json.lease.expires_at":"2026-12-16T04:00:00.000Z",
+  "at":"2026-12-16T03:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-2975","key":"7a802a13-1599-4de2-ab46-6f8eba8b2dfe","body.@json.boundary":"d6da320e64193f23d94e00f0a15be5f3",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T03:20:00.000Z","body.@json.lease.expires_at":"2026-12-16T04:20:00.000Z",
+  "at":"2026-12-16T03:20:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"a47f1534-b917-4d05-a6e3-7503b0cd0066","input_hash":"e270d4c6f3244204e13e2c04ff8ccad2deab2eba21417c12fcfe539468b3f122",
+  "body":{"@json":{
+   "boundary":"88d4a65e56176852991b57daf9c8df2e","seq":58,"type":"progress","at":"2026-12-16T03:20:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"88d4a65e56176852991b57daf9c8df2e","object_id":"LSE-000001#note-58","author_id":3561,
+    "content":"<<<UNTRUSTED_88d4a65e56176852991b57daf9c8df2e>>>\nChecked part 57.\n<<<END_UNTRUSTED_88d4a65e56176852991b57daf9c8df2e>>>"}}},
+  "at":"2026-12-16T03:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-16T03:20:00.000Z","expires_at":"2026-12-16T04:20:00.000Z","hb_seq":406,
+  "last_checkpoint_at":"2026-12-16T03:20:00.000Z"}
+ given + notes {"seq":58,"task":"TASK-000002","author":3561,"content":"Checked part 57.","at":"2026-12-16T03:20:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","be3f12bd-8f23-4e11-b040-584de1df9bf2"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-f7cf"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T04:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":407}}}
+ row + idempotency "@idempotency-6ae2"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T04:40:00.000Z","hb_seq":407,"last_checkpoint_at":"{now}"}
+step 905 2026-12-16T04:20:00.000Z
+ given + audit {
+  "at":"2026-12-16T04:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_-y4foNFsSzmM",
+  "data":{"@json":{"expires_at":"2026-12-16T05:00:00.000Z","last_heartbeat_at":"2026-12-16T04:00:00.000Z","hb_seq":408}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_jslg4XV39iSd","data":{"@json":{"expires_at":"2026-12-16T05:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":409}}}
+ given - idempotency ["u3561","412e6a01-0200-480f-bfbd-0b06e57423be"]
+ given - idempotency ["u3561","f9c80352-e323-4ee8-827e-4bf8041fbe03"]
+ given + idempotency {
+  "@like":"@idempotency-6ae2","key":"febf580f-958a-4b75-a158-587901c8caee","body.@json.boundary":"94e7fc3b496f2262c1fdfd0666c89d02",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T04:00:00.000Z","body.@json.lease.expires_at":"2026-12-16T05:00:00.000Z",
+  "at":"2026-12-16T04:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-6ae2","key":"a8d8614c-f4d6-4b48-bad0-1278d9218738","body.@json.boundary":"8031994a4f35f1a73245b60d0c68a5f5",
+  "body.@json.lease.expires_at":"2026-12-16T05:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T05:20:00.000Z","hb_seq":409,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797394800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","a1588a79-19e0-4d3f-92a7-66ac2d12fc8d"]
+ row - idempotency ["u3561","d4d5e7d7-50bc-4531-8910-70885b6e3db5"]
+step 907 2026-12-16T04:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_fi-vAGFgGgIh","data":{"@json":{"expires_at":"2026-12-16T05:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":410}}}
+ given + idempotency {
+  "@like":"@idempotency-6ae2","key":"f8466baa-2796-4ddc-81bf-0d9bf3577a52","body.@json.boundary":"2dccaed7a5e9f6154a9b1db5588ac969",
+  "body.@json.lease.expires_at":"2026-12-16T05:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T05:40:00.000Z","hb_seq":410,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797396000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","8c5c812d-5707-4391-a3dc-915c73d6a724"]
+let body-1066 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-16T06:00:00.000Z","cursor":58,"lease_warning.since":"2026-12-16T04:20:00.000Z",
+ "lease_warning.release_at":"2026-12-16T05:50:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-16T05:50:00.000Z (then released as no-progress)"}
+let idempotency-4b7a {
+ "identity":"u3561","key":"1f49a832-ff25-41d4-b163-a6ef5a4a69d0","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-1066"},"at":"{now}"}
+step 908 2026-12-16T05:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","1f49a832-ff25-41d4-b163-a6ef5a4a69d0"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-1066"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T06:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":411}}}
+ row + idempotency "@idempotency-4b7a"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T06:00:00.000Z","hb_seq":411,"last_checkpoint_at":"{now}"}
+let body-f674 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-16T07:00:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":59}
+let idempotency-f315 {
+ "identity":"u3561","key":"5e749682-08a3-4d14-868a-49a8b769fd37","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-f674"},"at":"{now}"}
+step 915 2026-12-16T06:00:00.000Z
+ given + audit {
+  "at":"2026-12-16T05:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_uunBDVSs6uWF",
+  "data":{"@json":{"expires_at":"2026-12-16T06:20:00.000Z","last_heartbeat_at":"2026-12-16T05:20:00.000Z","hb_seq":412}}}
+ given + audit {
+  "at":"2026-12-16T05:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_r4Ivvi64ilz4",
+  "data":{"@json":{"expires_at":"2026-12-16T06:40:00.000Z","last_heartbeat_at":"2026-12-16T05:40:00.000Z","hb_seq":413}}}
+ given + audit {
+  "at":"2026-12-16T05:40:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_O9tlLnzqJQdm",
+  "data":{"@json":{"seq":59,"task":"TASK-000002","type":"progress","content":"Checked part 58.","flags":[]}}}
+ given - idempotency ["u3561","73b5a298-ef8e-4111-bd18-4350078dc75f"]
+ given - idempotency ["u3561","1ab0828a-abdf-439b-91b3-abb93f0c86a5"]
+ given - idempotency ["u3561","df6f608e-cb7e-416a-856d-37cd99aea1af"]
+ given + idempotency {
+  "@like":"@idempotency-4b7a","key":"b6d07b44-ab39-4983-a216-da0a058cc070","body.@json.boundary":"d902e1819570cfcb71177e645486dac2",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T05:20:00.000Z","body.@json.lease.expires_at":"2026-12-16T06:20:00.000Z",
+  "at":"2026-12-16T05:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-4b7a","key":"9f030096-bef2-4af4-83f8-6a947a0224a8","body.@json.boundary":"af14b1b97b08e1d6a7825a3fe836d80d",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T05:40:00.000Z","body.@json.lease.expires_at":"2026-12-16T06:40:00.000Z",
+  "at":"2026-12-16T05:40:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"cd923757-d315-4949-8f27-ff0141a8740b","input_hash":"7ecae8778e03408198ac95709a0ee486c95cdd6b2601ba670835a8754e1e8393",
+  "body":{"@json":{
+   "boundary":"03501129393949e139b6f5d12bdb91c5","seq":59,"type":"progress","at":"2026-12-16T05:40:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"03501129393949e139b6f5d12bdb91c5","object_id":"LSE-000001#note-59","author_id":3561,
+    "content":"<<<UNTRUSTED_03501129393949e139b6f5d12bdb91c5>>>\nChecked part 58.\n<<<END_UNTRUSTED_03501129393949e139b6f5d12bdb91c5>>>"}}},
+  "at":"2026-12-16T05:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-16T05:40:00.000Z","expires_at":"2026-12-16T06:40:00.000Z","hb_seq":413,
+  "last_checkpoint_at":"2026-12-16T05:40:00.000Z"}
+ given + notes {"seq":59,"task":"TASK-000002","author":3561,"content":"Checked part 58.","at":"2026-12-16T05:40:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","5e749682-08a3-4d14-868a-49a8b769fd37"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-f674"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T07:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":414}}}
+ row + idempotency "@idempotency-f315"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T07:00:00.000Z","hb_seq":414,"last_checkpoint_at":"{now}"}
+step 920 2026-12-16T06:40:00.000Z
+ given + audit {
+  "at":"2026-12-16T06:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_pgo-EVNwQhGx",
+  "data":{"@json":{"expires_at":"2026-12-16T07:20:00.000Z","last_heartbeat_at":"2026-12-16T06:20:00.000Z","hb_seq":415}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_Z6MEmKVOoKQG","data":{"@json":{"expires_at":"2026-12-16T07:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":416}}}
+ given - idempotency ["u3561","acc04115-b85b-4198-a7fc-41ecfb49ab72"]
+ given - idempotency ["u3561","74f0d806-3da1-4cb0-9008-9a363bf22e70"]
+ given + idempotency {
+  "@like":"@idempotency-f315","key":"a4b70582-508f-4e57-9b1e-f6a74185d473","body.@json.boundary":"c30f3adaa864701318ce8e0656ef656f",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T06:20:00.000Z","body.@json.lease.expires_at":"2026-12-16T07:20:00.000Z",
+  "at":"2026-12-16T06:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-f315","key":"b7b503b2-5bd7-438f-9371-ffde53d16aa9","body.@json.boundary":"7dbc4ed06a24cc65420d3bc5379b9672",
+  "body.@json.lease.expires_at":"2026-12-16T07:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T07:40:00.000Z","hb_seq":416,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797403200000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","e558504b-ca98-44a3-8177-be20844d8b00"]
+ row - idempotency ["u3561","d79f4016-28a4-4e23-9c2c-5e4bcbcaab85"]
+step 922 2026-12-16T07:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_dkk-bnioU4gj","data":{"@json":{"expires_at":"2026-12-16T08:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":417}}}
+ given + idempotency {
+  "@like":"@idempotency-f315","key":"d2bf12c1-31cd-4156-865e-a69df4fe5b92","body.@json.boundary":"7c856f07b3851d81c910f38f303816e7",
+  "body.@json.lease.expires_at":"2026-12-16T08:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T08:00:00.000Z","hb_seq":417,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797404400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","ef0ef052-205b-49c2-ac2a-6702f683e003"]
+let body-d146 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-16T08:20:00.000Z","cursor":59,"lease_warning.since":"2026-12-16T06:40:00.000Z",
+ "lease_warning.release_at":"2026-12-16T08:10:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-16T08:10:00.000Z (then released as no-progress)"}
+let idempotency-d4b9 {
+ "identity":"u3561","key":"87369f0e-b350-4457-981d-4e3d521db94e","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-d146"},"at":"{now}"}
+step 923 2026-12-16T07:20:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","87369f0e-b350-4457-981d-4e3d521db94e"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-d146"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T08:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":418}}}
+ row + idempotency "@idempotency-d4b9"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T08:20:00.000Z","hb_seq":418,"last_checkpoint_at":"{now}"}
+let body-cbe7 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-16T09:20:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":60}
+let idempotency-bf8e {
+ "identity":"u3561","key":"df7a3ae3-d949-416e-8889-d975450e8cf9","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-cbe7"},"at":"{now}"}
+step 930 2026-12-16T08:20:00.000Z
+ given + audit {
+  "at":"2026-12-16T07:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_e8lxhTk4GShB",
+  "data":{"@json":{"expires_at":"2026-12-16T08:40:00.000Z","last_heartbeat_at":"2026-12-16T07:40:00.000Z","hb_seq":419}}}
+ given + audit {
+  "at":"2026-12-16T08:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_NzoDHlBITlzu",
+  "data":{"@json":{"expires_at":"2026-12-16T09:00:00.000Z","last_heartbeat_at":"2026-12-16T08:00:00.000Z","hb_seq":420}}}
+ given + audit {
+  "at":"2026-12-16T08:00:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_w7e9l-wIOp78",
+  "data":{"@json":{"seq":60,"task":"TASK-000002","type":"progress","content":"Checked part 59.","flags":[]}}}
+ given - idempotency ["u3561","e70649c6-1c28-4b78-884a-214daacabc6c"]
+ given - idempotency ["u3561","45527d08-1736-480d-abdc-05a05156567d"]
+ given - idempotency ["u3561","b5c24006-5418-4e9b-a32b-2fff1ff3386c"]
+ given + idempotency {
+  "@like":"@idempotency-d4b9","key":"a1325601-812e-44cb-a5d1-9cb40938a40f","body.@json.boundary":"f966455bd724e879e6fc054a6279a116",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T07:40:00.000Z","body.@json.lease.expires_at":"2026-12-16T08:40:00.000Z",
+  "at":"2026-12-16T07:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-d4b9","key":"a6a12594-a15c-4f76-baf3-a9d8d9a281ce","body.@json.boundary":"6d0b446f82cb33fecfd45709e149de0b",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T08:00:00.000Z","body.@json.lease.expires_at":"2026-12-16T09:00:00.000Z",
+  "at":"2026-12-16T08:00:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"7d113e11-8312-4b5f-af29-05445c540ae1","input_hash":"3826f4a414fd629ef031837d25331ca37c49b50b88f68f719b798e5d62f9ae0b",
+  "body":{"@json":{
+   "boundary":"30b82b5ccfd72be7a3018a55c920ec83","seq":60,"type":"progress","at":"2026-12-16T08:00:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"30b82b5ccfd72be7a3018a55c920ec83","object_id":"LSE-000001#note-60","author_id":3561,
+    "content":"<<<UNTRUSTED_30b82b5ccfd72be7a3018a55c920ec83>>>\nChecked part 59.\n<<<END_UNTRUSTED_30b82b5ccfd72be7a3018a55c920ec83>>>"}}},
+  "at":"2026-12-16T08:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-16T08:00:00.000Z","expires_at":"2026-12-16T09:00:00.000Z","hb_seq":420,
+  "last_checkpoint_at":"2026-12-16T08:00:00.000Z"}
+ given + notes {"seq":60,"task":"TASK-000002","author":3561,"content":"Checked part 59.","at":"2026-12-16T08:00:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","df7a3ae3-d949-416e-8889-d975450e8cf9"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-cbe7"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T09:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":421}}}
+ row + idempotency "@idempotency-bf8e"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T09:20:00.000Z","hb_seq":421,"last_checkpoint_at":"{now}"}
+step 933 2026-12-16T08:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_TXJYuVsh1-dT","data":{"@json":{"expires_at":"2026-12-16T09:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":422}}}
+ given - idempotency ["u3561","414827a3-3a48-4499-884d-7cf51b50160c"]
+ given + idempotency {
+  "@like":"@idempotency-bf8e","key":"92ddb1c3-7d50-4716-b382-c09c63b03038","body.@json.boundary":"cc12e1f429de37cab5cf6965a6c4b207",
+  "body.@json.lease.expires_at":"2026-12-16T09:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T09:40:00.000Z","hb_seq":422,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797410400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","cdfc4eab-4ba8-4cb2-922b-0ee5bd40a8b6"]
+step 935 2026-12-16T09:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_Vztn4k5kxLa-","data":{"@json":{"expires_at":"2026-12-16T10:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":423}}}
+ given + idempotency {
+  "@like":"@idempotency-bf8e","key":"25b9ad9e-08ea-4611-ba5b-cc3aa57820d7","body.@json.boundary":"8ab0af6b7df3db6bfac676cd5c443dd5",
+  "body.@json.lease.expires_at":"2026-12-16T10:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T10:00:00.000Z","hb_seq":423,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797411600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","2f6019c0-0360-47a0-8398-7fb3989342b5"]
+ row - idempotency ["u3561","dc67fcf4-c6aa-43b4-9bda-9546628ce020"]
+step 937 2026-12-16T09:20:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_fg0eo4UKEV2q","data":{"@json":{"expires_at":"2026-12-16T10:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":424}}}
+ given + idempotency {
+  "@like":"@idempotency-bf8e","key":"77fcb5db-ec04-4779-8946-581fe006b0ef","body.@json.boundary":"d7e3c3ee5bb2ff02f38384257e199b5a",
+  "body.@json.lease.expires_at":"2026-12-16T10:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T10:20:00.000Z","hb_seq":424,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797412800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","a8d17431-2aa0-42cb-a430-a01a446de831"]
+let body-eadd {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-16T10:40:00.000Z","cursor":60,"lease_warning.since":"2026-12-16T09:00:00.000Z",
+ "lease_warning.release_at":"2026-12-16T10:30:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-16T10:30:00.000Z (then released as no-progress)"}
+let idempotency-5ded {
+ "identity":"u3561","key":"21a498dd-0d7b-476e-8afe-ab854ac9c556","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-eadd"},"at":"{now}"}
+step 938 2026-12-16T09:40:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","21a498dd-0d7b-476e-8afe-ab854ac9c556"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-eadd"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T10:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":425}}}
+ row + idempotency "@idempotency-5ded"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T10:40:00.000Z","hb_seq":425,"last_checkpoint_at":"{now}"}
+let body-2113 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-16T11:40:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":61}
+step 945 2026-12-16T10:40:00.000Z
+ given + audit {
+  "at":"2026-12-16T10:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_sI8EfUDcns7V",
+  "data":{"@json":{"expires_at":"2026-12-16T11:00:00.000Z","last_heartbeat_at":"2026-12-16T10:00:00.000Z","hb_seq":426}}}
+ given + audit {
+  "at":"2026-12-16T10:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_DpJxMwKewSKn",
+  "data":{"@json":{"expires_at":"2026-12-16T11:20:00.000Z","last_heartbeat_at":"2026-12-16T10:20:00.000Z","hb_seq":427}}}
+ given + audit {
+  "at":"2026-12-16T10:20:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_vn-5PsydOQEq",
+  "data":{"@json":{"seq":61,"task":"TASK-000002","type":"progress","content":"Checked part 60.","flags":[]}}}
+ given - idempotency ["u3561","2f5bf1ce-d7c6-40a6-aeaf-ec94deef1786"]
+ given - idempotency ["u3561","e5d52f80-4f6b-470e-93e5-c198c22551d0"]
+ given - idempotency ["u3561","4684fc96-89c2-4f57-974d-a3663a349441"]
+ given + idempotency {
+  "@like":"@idempotency-5ded","key":"8342f511-acb1-49ed-80f0-93f9890e643d","body.@json.boundary":"8482a0fe6f146e186dc23c46941d775f",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T10:00:00.000Z","body.@json.lease.expires_at":"2026-12-16T11:00:00.000Z",
+  "at":"2026-12-16T10:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-5ded","key":"ddd73016-ed59-4799-8186-63dc76e32ead","body.@json.boundary":"c7433b9693434ac24084776373eb6a41",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T10:20:00.000Z","body.@json.lease.expires_at":"2026-12-16T11:20:00.000Z",
+  "at":"2026-12-16T10:20:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"719e4609-6246-4b37-8c60-4d4fb9f56df1","input_hash":"ccac43b17649063f97b6b24253a5f852e84198d55a7a17982f3a2cee999a2674",
+  "body":{"@json":{
+   "boundary":"f287a20af1488b32178173b7cd0a0837","seq":61,"type":"progress","at":"2026-12-16T10:20:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"f287a20af1488b32178173b7cd0a0837","object_id":"LSE-000001#note-61","author_id":3561,
+    "content":"<<<UNTRUSTED_f287a20af1488b32178173b7cd0a0837>>>\nChecked part 60.\n<<<END_UNTRUSTED_f287a20af1488b32178173b7cd0a0837>>>"}}},
+  "at":"2026-12-16T10:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-16T10:20:00.000Z","expires_at":"2026-12-16T11:20:00.000Z","hb_seq":427,
+  "last_checkpoint_at":"2026-12-16T10:20:00.000Z"}
+ given + notes {"seq":61,"task":"TASK-000002","author":3561,"content":"Checked part 60.","at":"2026-12-16T10:20:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","ec227d25-5f28-4199-977d-573302fa79da"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-2113"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T11:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":428}}}
+ row + idempotency {
+  "identity":"u3561","key":"ec227d25-5f28-4199-977d-573302fa79da","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+  "body":{"@json":"@body-2113"},"at":"{now}"}
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T11:40:00.000Z","hb_seq":428,"last_checkpoint_at":"{now}"}
+step 946 2026-12-16T10:40:00.000Z
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797417600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","99ddb0e0-0f76-4dd2-85f7-faccc553ca5e"]
+let body-187b {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-16T12:00:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":61}
+step 947 2026-12-16T11:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","ac4c7f98-5240-49a2-aa4c-5e54a6290780"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-187b"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T12:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":429}}}
+ row + idempotency {
+  "identity":"u3561","key":"ac4c7f98-5240-49a2-aa4c-5e54a6290780","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+  "body":{"@json":"@body-187b"},"at":"{now}"}
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T12:00:00.000Z","hb_seq":429,"last_checkpoint_at":"{now}"}
+step 948 2026-12-16T11:00:00.000Z
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797418800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","d8cda1e4-4b7b-4b98-9166-936ffebdb0d7"]
+let body-0b09 {
+ "boundary":"{hex1}","seq":62,"type":"approach","at":"{now}","flags":[],
+ "content":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"LSE-000001#note-62","author_id":3561,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nPlan 0.\n<<<END_UNTRUSTED_{hex1}>>>"}}
+step 949 2026-12-16T11:00:03.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","0b74205d-19c5-4e52-8bfb-51af49119469"],["x-forwarded-for","203.0.113.7"]]
+ body {"type":"approach","content":"Plan 0."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-0b09"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"{request}",
+  "data":{"@json":{"seq":62,"task":"TASK-000002","type":"approach","content":"Plan 0.","flags":[]}}}
+ row + idempotency {
+  "identity":"u3561","key":"0b74205d-19c5-4e52-8bfb-51af49119469","input_hash":"c85a0ace459ea53a05d7ef13ac4b624837734217106ca71e0d9f52bb23a5125e",
+  "body":{"@json":"@body-0b09"},"at":"{now}"}
+ row + notes {"seq":62,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 0.","at":"{now}"}
+let body-80ef {
+ "boundary":"{hex1}","seq":99,"type":"approach","at":"{now}","flags":[],
+ "content":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"LSE-000001#note-99","author_id":3561,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nPlan 37.\n<<<END_UNTRUSTED_{hex1}>>>"}}
+step 986 2026-12-16T11:01:54.000Z
+ given + audit {
+  "at":"2026-12-16T11:00:06.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_XlGLhsCgd2-u",
+  "data":{"@json":{"seq":63,"task":"TASK-000002","type":"approach","content":"Plan 1.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:09.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_I9_JhqeKiUkG",
+  "data":{"@json":{"seq":64,"task":"TASK-000002","type":"approach","content":"Plan 2.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:12.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_WWY4Xo0RgGvq",
+  "data":{"@json":{"seq":65,"task":"TASK-000002","type":"approach","content":"Plan 3.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:15.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_7bsS8wTJhj85",
+  "data":{"@json":{"seq":66,"task":"TASK-000002","type":"approach","content":"Plan 4.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:18.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_ucBPArDAWNlZ",
+  "data":{"@json":{"seq":67,"task":"TASK-000002","type":"approach","content":"Plan 5.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:21.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_XiKAns3yBWrX",
+  "data":{"@json":{"seq":68,"task":"TASK-000002","type":"approach","content":"Plan 6.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:24.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_HjomVkbOD_OG",
+  "data":{"@json":{"seq":69,"task":"TASK-000002","type":"approach","content":"Plan 7.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:27.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_kEvtOsQaH2sM",
+  "data":{"@json":{"seq":70,"task":"TASK-000002","type":"approach","content":"Plan 8.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:30.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_GLS46yUQ7hRv",
+  "data":{"@json":{"seq":71,"task":"TASK-000002","type":"approach","content":"Plan 9.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:33.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_D2YrUGK4VSEN",
+  "data":{"@json":{"seq":72,"task":"TASK-000002","type":"approach","content":"Plan 10.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:36.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_8F2uv21UC3SV",
+  "data":{"@json":{"seq":73,"task":"TASK-000002","type":"approach","content":"Plan 11.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:39.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_ik8kvKziRFK-",
+  "data":{"@json":{"seq":74,"task":"TASK-000002","type":"approach","content":"Plan 12.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:42.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_oQFUP2voaVsJ",
+  "data":{"@json":{"seq":75,"task":"TASK-000002","type":"approach","content":"Plan 13.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:45.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_9LkgpnQQbpvD",
+  "data":{"@json":{"seq":76,"task":"TASK-000002","type":"approach","content":"Plan 14.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:48.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_NgoiXmJ2_nA_",
+  "data":{"@json":{"seq":77,"task":"TASK-000002","type":"approach","content":"Plan 15.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:51.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_j7TF7_WrjJgt",
+  "data":{"@json":{"seq":78,"task":"TASK-000002","type":"approach","content":"Plan 16.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:54.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_XA07_UappHk9",
+  "data":{"@json":{"seq":79,"task":"TASK-000002","type":"approach","content":"Plan 17.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:00:57.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_v8IltK_FjROq",
+  "data":{"@json":{"seq":80,"task":"TASK-000002","type":"approach","content":"Plan 18.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_w_0hxRYIGDqM",
+  "data":{"@json":{"seq":81,"task":"TASK-000002","type":"approach","content":"Plan 19.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:03.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_sS2297C_A1m2",
+  "data":{"@json":{"seq":82,"task":"TASK-000002","type":"approach","content":"Plan 20.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:06.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_y_OYCXmu0CX2",
+  "data":{"@json":{"seq":83,"task":"TASK-000002","type":"approach","content":"Plan 21.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:09.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req__ECpbH_zrT78",
+  "data":{"@json":{"seq":84,"task":"TASK-000002","type":"approach","content":"Plan 22.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:12.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_NIWQvAV_-_uJ",
+  "data":{"@json":{"seq":85,"task":"TASK-000002","type":"approach","content":"Plan 23.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:15.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_CxpEESJSuRl0",
+  "data":{"@json":{"seq":86,"task":"TASK-000002","type":"approach","content":"Plan 24.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:18.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_C_tlOHx712E_",
+  "data":{"@json":{"seq":87,"task":"TASK-000002","type":"approach","content":"Plan 25.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:21.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_tl-2B3Gj-i0Y",
+  "data":{"@json":{"seq":88,"task":"TASK-000002","type":"approach","content":"Plan 26.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:24.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_vsw0Q-ihzL8_",
+  "data":{"@json":{"seq":89,"task":"TASK-000002","type":"approach","content":"Plan 27.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:27.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_oBXlQyrE56c4",
+  "data":{"@json":{"seq":90,"task":"TASK-000002","type":"approach","content":"Plan 28.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:30.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_RKMcl8BO14-R",
+  "data":{"@json":{"seq":91,"task":"TASK-000002","type":"approach","content":"Plan 29.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:33.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_DNSnR07325fw",
+  "data":{"@json":{"seq":92,"task":"TASK-000002","type":"approach","content":"Plan 30.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:36.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_etZ-GaXPqBPj",
+  "data":{"@json":{"seq":93,"task":"TASK-000002","type":"approach","content":"Plan 31.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:39.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_7gMEmeHnWCa3",
+  "data":{"@json":{"seq":94,"task":"TASK-000002","type":"approach","content":"Plan 32.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:42.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_rhvABd5HW7Fi",
+  "data":{"@json":{"seq":95,"task":"TASK-000002","type":"approach","content":"Plan 33.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:45.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_pxrLNtVgbvaA",
+  "data":{"@json":{"seq":96,"task":"TASK-000002","type":"approach","content":"Plan 34.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:48.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_6TJ6-Lndsu8X",
+  "data":{"@json":{"seq":97,"task":"TASK-000002","type":"approach","content":"Plan 35.","flags":[]}}}
+ given + audit {
+  "at":"2026-12-16T11:01:51.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"req_IP_xzvy9yhVN",
+  "data":{"@json":{"seq":98,"task":"TASK-000002","type":"approach","content":"Plan 36.","flags":[]}}}
+ given + idempotency {
+  "identity":"u3561","key":"20200236-dcac-4b42-b1f8-bf9baf396e9e","input_hash":"be4453713d2e098205499cf48804f467f01f5ec1b94c82c0a44be47e08df1270",
+  "body":{"@json":{
+   "boundary":"a9dc819eb70767cbb50b9f90bbfa4933","seq":63,"type":"approach","at":"2026-12-16T11:00:06.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"a9dc819eb70767cbb50b9f90bbfa4933","object_id":"LSE-000001#note-63","author_id":3561,
+    "content":"<<<UNTRUSTED_a9dc819eb70767cbb50b9f90bbfa4933>>>\nPlan 1.\n<<<END_UNTRUSTED_a9dc819eb70767cbb50b9f90bbfa4933>>>"}}},
+  "at":"2026-12-16T11:00:06.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"2a3d9317-ca40-4cbc-b1c5-1b22160f1c84","input_hash":"2e4aabc2fb417b9dd5ec047f91636da91816827c9099c8a74b4ede417206470f",
+  "body":{"@json":{
+   "boundary":"8037ffa1b0f68e4ab00e7c6456e8a498","seq":64,"type":"approach","at":"2026-12-16T11:00:09.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"8037ffa1b0f68e4ab00e7c6456e8a498","object_id":"LSE-000001#note-64","author_id":3561,
+    "content":"<<<UNTRUSTED_8037ffa1b0f68e4ab00e7c6456e8a498>>>\nPlan 2.\n<<<END_UNTRUSTED_8037ffa1b0f68e4ab00e7c6456e8a498>>>"}}},
+  "at":"2026-12-16T11:00:09.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"9294f5d4-f562-434c-b181-f104295a3fb8","input_hash":"6f1775610be2a63d92736d31fb01ded38bed278ee05b15d984ffafea1cdde889",
+  "body":{"@json":{
+   "boundary":"a76db0c7e4311b8debd3ae95463b9b98","seq":65,"type":"approach","at":"2026-12-16T11:00:12.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"a76db0c7e4311b8debd3ae95463b9b98","object_id":"LSE-000001#note-65","author_id":3561,
+    "content":"<<<UNTRUSTED_a76db0c7e4311b8debd3ae95463b9b98>>>\nPlan 3.\n<<<END_UNTRUSTED_a76db0c7e4311b8debd3ae95463b9b98>>>"}}},
+  "at":"2026-12-16T11:00:12.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"3a4232ae-43f0-4617-882a-98687dc180de","input_hash":"d85d8c48d114f95ce099e9984e65598ed5401e305c5fd06c3fb014e22656270f",
+  "body":{"@json":{
+   "boundary":"d703f5a67fcaba712c0a2f18b280ddb1","seq":66,"type":"approach","at":"2026-12-16T11:00:15.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"d703f5a67fcaba712c0a2f18b280ddb1","object_id":"LSE-000001#note-66","author_id":3561,
+    "content":"<<<UNTRUSTED_d703f5a67fcaba712c0a2f18b280ddb1>>>\nPlan 4.\n<<<END_UNTRUSTED_d703f5a67fcaba712c0a2f18b280ddb1>>>"}}},
+  "at":"2026-12-16T11:00:15.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"5266a54a-d5db-4779-adbf-9fcd84f0b73d","input_hash":"269bda7c8d1bd7263ab8a6974d4134f5a6383f3d456c4f957a674c21c7f65607",
+  "body":{"@json":{
+   "boundary":"40d09c483b884260b0cba4c3f8cc9e85","seq":67,"type":"approach","at":"2026-12-16T11:00:18.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"40d09c483b884260b0cba4c3f8cc9e85","object_id":"LSE-000001#note-67","author_id":3561,
+    "content":"<<<UNTRUSTED_40d09c483b884260b0cba4c3f8cc9e85>>>\nPlan 5.\n<<<END_UNTRUSTED_40d09c483b884260b0cba4c3f8cc9e85>>>"}}},
+  "at":"2026-12-16T11:00:18.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"5d508c3a-e965-4e1e-bbe7-434a5859b0ea","input_hash":"df9906629307f9947d6aa15fad95f5c055bc15c5bbe51420994a5b0a2bd71899",
+  "body":{"@json":{
+   "boundary":"913677f7a127e7783e34db1a3086b24c","seq":68,"type":"approach","at":"2026-12-16T11:00:21.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"913677f7a127e7783e34db1a3086b24c","object_id":"LSE-000001#note-68","author_id":3561,
+    "content":"<<<UNTRUSTED_913677f7a127e7783e34db1a3086b24c>>>\nPlan 6.\n<<<END_UNTRUSTED_913677f7a127e7783e34db1a3086b24c>>>"}}},
+  "at":"2026-12-16T11:00:21.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"20596d2e-6563-488b-a2b8-2941fb0fb912","input_hash":"04cc7c546a3310bb98df83a5504b2647c4e221db4e9d9d150ef60839c0a072b5",
+  "body":{"@json":{
+   "boundary":"070616413e9de1defde5bf01e624c0cd","seq":69,"type":"approach","at":"2026-12-16T11:00:24.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"070616413e9de1defde5bf01e624c0cd","object_id":"LSE-000001#note-69","author_id":3561,
+    "content":"<<<UNTRUSTED_070616413e9de1defde5bf01e624c0cd>>>\nPlan 7.\n<<<END_UNTRUSTED_070616413e9de1defde5bf01e624c0cd>>>"}}},
+  "at":"2026-12-16T11:00:24.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"98ae167a-5bca-4012-a390-185f9aacdd8b","input_hash":"f5f0ba7443edb1c23efb43db2178cdd73140f46772c04a66d4077d96841a1a3c",
+  "body":{"@json":{
+   "boundary":"45aac0b5f929df3647c732fe43267c78","seq":70,"type":"approach","at":"2026-12-16T11:00:27.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"45aac0b5f929df3647c732fe43267c78","object_id":"LSE-000001#note-70","author_id":3561,
+    "content":"<<<UNTRUSTED_45aac0b5f929df3647c732fe43267c78>>>\nPlan 8.\n<<<END_UNTRUSTED_45aac0b5f929df3647c732fe43267c78>>>"}}},
+  "at":"2026-12-16T11:00:27.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"2c083f98-a9f0-485a-b667-c2cb248efb07","input_hash":"cc8bdc0d07d8313355b28a949cb322adf945e9906a59b07507fe938d22a55843",
+  "body":{"@json":{
+   "boundary":"e4af12d0f5292478909913838fb5b1e9","seq":71,"type":"approach","at":"2026-12-16T11:00:30.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"e4af12d0f5292478909913838fb5b1e9","object_id":"LSE-000001#note-71","author_id":3561,
+    "content":"<<<UNTRUSTED_e4af12d0f5292478909913838fb5b1e9>>>\nPlan 9.\n<<<END_UNTRUSTED_e4af12d0f5292478909913838fb5b1e9>>>"}}},
+  "at":"2026-12-16T11:00:30.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"2c59218a-b981-49d1-856e-647786e7a7e3","input_hash":"c54339f22a0444fb1a2edbdc155c4caab7f666239d00e48a4a3688b7b219a2d1",
+  "body":{"@json":{
+   "boundary":"e69b12f90dae1c0d48ed278d8a1ddc6c","seq":72,"type":"approach","at":"2026-12-16T11:00:33.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"e69b12f90dae1c0d48ed278d8a1ddc6c","object_id":"LSE-000001#note-72","author_id":3561,
+    "content":"<<<UNTRUSTED_e69b12f90dae1c0d48ed278d8a1ddc6c>>>\nPlan 10.\n<<<END_UNTRUSTED_e69b12f90dae1c0d48ed278d8a1ddc6c>>>"}}},
+  "at":"2026-12-16T11:00:33.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"0eed88f0-055e-4d42-8f69-6dcee3aed7c1","input_hash":"2738d42ca7520e3ee4c5eb75c13644ffe2b401e6207636fa429f97f093fea419",
+  "body":{"@json":{
+   "boundary":"f05687136d0353e33746707fd96e6f5c","seq":73,"type":"approach","at":"2026-12-16T11:00:36.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"f05687136d0353e33746707fd96e6f5c","object_id":"LSE-000001#note-73","author_id":3561,
+    "content":"<<<UNTRUSTED_f05687136d0353e33746707fd96e6f5c>>>\nPlan 11.\n<<<END_UNTRUSTED_f05687136d0353e33746707fd96e6f5c>>>"}}},
+  "at":"2026-12-16T11:00:36.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"d468b2cc-fb7f-45b7-9138-c91dc3c2a052","input_hash":"f415973636338ed11e32a311b8d89610d0ae39cf1292438aeda5e90397bcc006",
+  "body":{"@json":{
+   "boundary":"a43aeed9afb3d3a426f14bbd65404c29","seq":74,"type":"approach","at":"2026-12-16T11:00:39.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"a43aeed9afb3d3a426f14bbd65404c29","object_id":"LSE-000001#note-74","author_id":3561,
+    "content":"<<<UNTRUSTED_a43aeed9afb3d3a426f14bbd65404c29>>>\nPlan 12.\n<<<END_UNTRUSTED_a43aeed9afb3d3a426f14bbd65404c29>>>"}}},
+  "at":"2026-12-16T11:00:39.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"753a0e06-7fee-4457-b8db-f9d144231ab7","input_hash":"32e0eddc0802c6088326197cfbd4e46a9965800dd7c69f25f90284a8c714a028",
+  "body":{"@json":{
+   "boundary":"6d3b8d7cad57af65a8ccf48cd77ba580","seq":75,"type":"approach","at":"2026-12-16T11:00:42.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"6d3b8d7cad57af65a8ccf48cd77ba580","object_id":"LSE-000001#note-75","author_id":3561,
+    "content":"<<<UNTRUSTED_6d3b8d7cad57af65a8ccf48cd77ba580>>>\nPlan 13.\n<<<END_UNTRUSTED_6d3b8d7cad57af65a8ccf48cd77ba580>>>"}}},
+  "at":"2026-12-16T11:00:42.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"13807aea-8d03-4a3c-a8c6-8c0148edee91","input_hash":"2334126836240fe51f2b8eb27654517c3e11a2f827c9b59d3a5006e160bee8f9",
+  "body":{"@json":{
+   "boundary":"742a6ac00b0a076719265fe5f0bf3a7f","seq":76,"type":"approach","at":"2026-12-16T11:00:45.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"742a6ac00b0a076719265fe5f0bf3a7f","object_id":"LSE-000001#note-76","author_id":3561,
+    "content":"<<<UNTRUSTED_742a6ac00b0a076719265fe5f0bf3a7f>>>\nPlan 14.\n<<<END_UNTRUSTED_742a6ac00b0a076719265fe5f0bf3a7f>>>"}}},
+  "at":"2026-12-16T11:00:45.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"4beb74b3-454c-480c-a950-7ac2d2168305","input_hash":"e1550dc1de8eb36bba098babe4ce101f133237d6930c199c8cce5deca6f256d1",
+  "body":{"@json":{
+   "boundary":"488c4d4abf0b12d9001952573cb93206","seq":77,"type":"approach","at":"2026-12-16T11:00:48.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"488c4d4abf0b12d9001952573cb93206","object_id":"LSE-000001#note-77","author_id":3561,
+    "content":"<<<UNTRUSTED_488c4d4abf0b12d9001952573cb93206>>>\nPlan 15.\n<<<END_UNTRUSTED_488c4d4abf0b12d9001952573cb93206>>>"}}},
+  "at":"2026-12-16T11:00:48.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"7e444bb2-c5ae-4671-9fd8-1700f86b4004","input_hash":"dd7f26aaddce2231c687cd37a5447c9cf1f2e73b297e171096a0990abe4e2fef",
+  "body":{"@json":{
+   "boundary":"557830152ec54daddc41649845b40029","seq":78,"type":"approach","at":"2026-12-16T11:00:51.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"557830152ec54daddc41649845b40029","object_id":"LSE-000001#note-78","author_id":3561,
+    "content":"<<<UNTRUSTED_557830152ec54daddc41649845b40029>>>\nPlan 16.\n<<<END_UNTRUSTED_557830152ec54daddc41649845b40029>>>"}}},
+  "at":"2026-12-16T11:00:51.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"b630140b-2963-4fa3-86c1-2b65f45d49f6","input_hash":"0319728dd6f0f188ac494e1ef86a21d793f39d5398d75b4d73a0c04854a526be",
+  "body":{"@json":{
+   "boundary":"81616e0b9fb8dd1f22ed4e5276ecb5be","seq":79,"type":"approach","at":"2026-12-16T11:00:54.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"81616e0b9fb8dd1f22ed4e5276ecb5be","object_id":"LSE-000001#note-79","author_id":3561,
+    "content":"<<<UNTRUSTED_81616e0b9fb8dd1f22ed4e5276ecb5be>>>\nPlan 17.\n<<<END_UNTRUSTED_81616e0b9fb8dd1f22ed4e5276ecb5be>>>"}}},
+  "at":"2026-12-16T11:00:54.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"9b11fbe9-85fc-4b05-ad85-9d0d9b417b70","input_hash":"f9409bd79db59ac2441c10b63b3fd40a276612fd130c1ff337f4f485161138e8",
+  "body":{"@json":{
+   "boundary":"bba3d49b375cacfd2af43e07523c075e","seq":80,"type":"approach","at":"2026-12-16T11:00:57.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"bba3d49b375cacfd2af43e07523c075e","object_id":"LSE-000001#note-80","author_id":3561,
+    "content":"<<<UNTRUSTED_bba3d49b375cacfd2af43e07523c075e>>>\nPlan 18.\n<<<END_UNTRUSTED_bba3d49b375cacfd2af43e07523c075e>>>"}}},
+  "at":"2026-12-16T11:00:57.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"7122c5fc-2e71-49d2-9403-fb094eade25d","input_hash":"0bc2d0ec6c28c86a7547d0c89c8647b5c97675f63f0aa90af0e0fa508f4d424a",
+  "body":{"@json":{
+   "boundary":"a10f2f070d88fb212976f19062fc7392","seq":81,"type":"approach","at":"2026-12-16T11:01:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"a10f2f070d88fb212976f19062fc7392","object_id":"LSE-000001#note-81","author_id":3561,
+    "content":"<<<UNTRUSTED_a10f2f070d88fb212976f19062fc7392>>>\nPlan 19.\n<<<END_UNTRUSTED_a10f2f070d88fb212976f19062fc7392>>>"}}},
+  "at":"2026-12-16T11:01:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"b110919a-46da-4ddd-b390-5e1f36194693","input_hash":"980c775de8367c8a31e416f214008f432e0dc97080064ec8b7afa8a42b3847d5",
+  "body":{"@json":{
+   "boundary":"aef8e69fb1d370be58c7c8bf9b6e0f19","seq":82,"type":"approach","at":"2026-12-16T11:01:03.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"aef8e69fb1d370be58c7c8bf9b6e0f19","object_id":"LSE-000001#note-82","author_id":3561,
+    "content":"<<<UNTRUSTED_aef8e69fb1d370be58c7c8bf9b6e0f19>>>\nPlan 20.\n<<<END_UNTRUSTED_aef8e69fb1d370be58c7c8bf9b6e0f19>>>"}}},
+  "at":"2026-12-16T11:01:03.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"fa5bd409-d790-48e0-adf3-e4587904d322","input_hash":"60680360e743580dae9e2ee506597a9ff1f22ef5173dd1448f6e615b462db28a",
+  "body":{"@json":{
+   "boundary":"fb8ed3c0a575f40bbb2282a751b49933","seq":83,"type":"approach","at":"2026-12-16T11:01:06.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"fb8ed3c0a575f40bbb2282a751b49933","object_id":"LSE-000001#note-83","author_id":3561,
+    "content":"<<<UNTRUSTED_fb8ed3c0a575f40bbb2282a751b49933>>>\nPlan 21.\n<<<END_UNTRUSTED_fb8ed3c0a575f40bbb2282a751b49933>>>"}}},
+  "at":"2026-12-16T11:01:06.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"8b0bc446-6cac-4536-91d5-1246c3d5ec5e","input_hash":"331e41d1f8a944f0d7d9a3c28f6bb041e430c6371925e24b9f0003c46fb2abef",
+  "body":{"@json":{
+   "boundary":"5af660d9eb4eb1b574a9a452ecbb50a9","seq":84,"type":"approach","at":"2026-12-16T11:01:09.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"5af660d9eb4eb1b574a9a452ecbb50a9","object_id":"LSE-000001#note-84","author_id":3561,
+    "content":"<<<UNTRUSTED_5af660d9eb4eb1b574a9a452ecbb50a9>>>\nPlan 22.\n<<<END_UNTRUSTED_5af660d9eb4eb1b574a9a452ecbb50a9>>>"}}},
+  "at":"2026-12-16T11:01:09.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"dc2b552c-f5c6-44bb-b0e7-0b43a00c54bc","input_hash":"339ae429e2256441966a98fc40cc53e792e52541324fa87d6592b97bb6c8f3f6",
+  "body":{"@json":{
+   "boundary":"18939ff795487a69851fe8b27c5b7d3a","seq":85,"type":"approach","at":"2026-12-16T11:01:12.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"18939ff795487a69851fe8b27c5b7d3a","object_id":"LSE-000001#note-85","author_id":3561,
+    "content":"<<<UNTRUSTED_18939ff795487a69851fe8b27c5b7d3a>>>\nPlan 23.\n<<<END_UNTRUSTED_18939ff795487a69851fe8b27c5b7d3a>>>"}}},
+  "at":"2026-12-16T11:01:12.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"1688bb09-393f-4224-a108-ce67a04632aa","input_hash":"3194fd6047c9f691a6668c4cc3df76b194c5a3d4acd683b37d17a09417e8a145",
+  "body":{"@json":{
+   "boundary":"087d78897c115e373838053c7600c5f8","seq":86,"type":"approach","at":"2026-12-16T11:01:15.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"087d78897c115e373838053c7600c5f8","object_id":"LSE-000001#note-86","author_id":3561,
+    "content":"<<<UNTRUSTED_087d78897c115e373838053c7600c5f8>>>\nPlan 24.\n<<<END_UNTRUSTED_087d78897c115e373838053c7600c5f8>>>"}}},
+  "at":"2026-12-16T11:01:15.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"435aa2f2-6722-423f-853c-6fa8b9ba04e9","input_hash":"7de4ea87ebbe4a958565498c1404e7a9c18cff8e9941a09fa47b300b447599be",
+  "body":{"@json":{
+   "boundary":"234c6b3530129d0425c56a12d18fcd84","seq":87,"type":"approach","at":"2026-12-16T11:01:18.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"234c6b3530129d0425c56a12d18fcd84","object_id":"LSE-000001#note-87","author_id":3561,
+    "content":"<<<UNTRUSTED_234c6b3530129d0425c56a12d18fcd84>>>\nPlan 25.\n<<<END_UNTRUSTED_234c6b3530129d0425c56a12d18fcd84>>>"}}},
+  "at":"2026-12-16T11:01:18.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"a798a315-caee-4f3e-843a-f1187381bd25","input_hash":"e7e30e66ff079be1a0c31d9bbc7e9ef42db5c9eb1074fa6ed88d2658dcaacd3a",
+  "body":{"@json":{
+   "boundary":"828b90d786b38eb4f1680dc538ff409b","seq":88,"type":"approach","at":"2026-12-16T11:01:21.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"828b90d786b38eb4f1680dc538ff409b","object_id":"LSE-000001#note-88","author_id":3561,
+    "content":"<<<UNTRUSTED_828b90d786b38eb4f1680dc538ff409b>>>\nPlan 26.\n<<<END_UNTRUSTED_828b90d786b38eb4f1680dc538ff409b>>>"}}},
+  "at":"2026-12-16T11:01:21.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"317fde25-bc91-412c-81eb-ee29636fb542","input_hash":"c2aa9844058f7e93f182c93dbef06b128e0f4b1b3627a9b8ff015e30091e828e",
+  "body":{"@json":{
+   "boundary":"142cea28724a04538d05d45c9963b33f","seq":89,"type":"approach","at":"2026-12-16T11:01:24.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"142cea28724a04538d05d45c9963b33f","object_id":"LSE-000001#note-89","author_id":3561,
+    "content":"<<<UNTRUSTED_142cea28724a04538d05d45c9963b33f>>>\nPlan 27.\n<<<END_UNTRUSTED_142cea28724a04538d05d45c9963b33f>>>"}}},
+  "at":"2026-12-16T11:01:24.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"0ed3b411-d7bb-4354-ba17-b490548f3dec","input_hash":"e5d404faeb60d86c34630e73e81060b0f72f62c9c55006296622b112651debc4",
+  "body":{"@json":{
+   "boundary":"61f7953a923101cbe782d657f8d21ba6","seq":90,"type":"approach","at":"2026-12-16T11:01:27.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"61f7953a923101cbe782d657f8d21ba6","object_id":"LSE-000001#note-90","author_id":3561,
+    "content":"<<<UNTRUSTED_61f7953a923101cbe782d657f8d21ba6>>>\nPlan 28.\n<<<END_UNTRUSTED_61f7953a923101cbe782d657f8d21ba6>>>"}}},
+  "at":"2026-12-16T11:01:27.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"5aa2fd9e-a179-4172-a6d2-0f0a760ff67f","input_hash":"cf1422485a33b0e9542ffcc07f7ac6c48c2da5282a19bdad51fca6a0f3daae37",
+  "body":{"@json":{
+   "boundary":"7fd616bcb39914a8b01bbf54cc45d30a","seq":91,"type":"approach","at":"2026-12-16T11:01:30.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"7fd616bcb39914a8b01bbf54cc45d30a","object_id":"LSE-000001#note-91","author_id":3561,
+    "content":"<<<UNTRUSTED_7fd616bcb39914a8b01bbf54cc45d30a>>>\nPlan 29.\n<<<END_UNTRUSTED_7fd616bcb39914a8b01bbf54cc45d30a>>>"}}},
+  "at":"2026-12-16T11:01:30.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"8f51ea0f-2f92-4c78-86d7-a71dafe0e4e8","input_hash":"ffc76182153ed7bb949ae7ab8c7c193f34e7d963f4f0c1e9b71cf27148471b7c",
+  "body":{"@json":{
+   "boundary":"50b7051f0a8945adc8679fa17b2804eb","seq":92,"type":"approach","at":"2026-12-16T11:01:33.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"50b7051f0a8945adc8679fa17b2804eb","object_id":"LSE-000001#note-92","author_id":3561,
+    "content":"<<<UNTRUSTED_50b7051f0a8945adc8679fa17b2804eb>>>\nPlan 30.\n<<<END_UNTRUSTED_50b7051f0a8945adc8679fa17b2804eb>>>"}}},
+  "at":"2026-12-16T11:01:33.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"f8a99a01-46fe-49cd-baa4-07f3d302536f","input_hash":"1e3c9a574c0cb870eed3b00cedf044253b290a34171e73d97ed6e8f68993c321",
+  "body":{"@json":{
+   "boundary":"a47e76ddc8f8ebd6dec09d15c0d6becf","seq":93,"type":"approach","at":"2026-12-16T11:01:36.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"a47e76ddc8f8ebd6dec09d15c0d6becf","object_id":"LSE-000001#note-93","author_id":3561,
+    "content":"<<<UNTRUSTED_a47e76ddc8f8ebd6dec09d15c0d6becf>>>\nPlan 31.\n<<<END_UNTRUSTED_a47e76ddc8f8ebd6dec09d15c0d6becf>>>"}}},
+  "at":"2026-12-16T11:01:36.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"ca5accc9-b61c-4db5-bfde-c08912aa8df1","input_hash":"05f626dd69be42825d492bc1933d0d2441d20cde66e7fe78bad31328b9199b33",
+  "body":{"@json":{
+   "boundary":"bd391ed7a2ee98ff7cd40f2b1db510f8","seq":94,"type":"approach","at":"2026-12-16T11:01:39.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"bd391ed7a2ee98ff7cd40f2b1db510f8","object_id":"LSE-000001#note-94","author_id":3561,
+    "content":"<<<UNTRUSTED_bd391ed7a2ee98ff7cd40f2b1db510f8>>>\nPlan 32.\n<<<END_UNTRUSTED_bd391ed7a2ee98ff7cd40f2b1db510f8>>>"}}},
+  "at":"2026-12-16T11:01:39.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"15f1a772-202b-419c-9fa4-0e27fd2e8735","input_hash":"71c8f573b434cda89faaf46e986048b38ed29d812599a8aca6a94bccf7632bdc",
+  "body":{"@json":{
+   "boundary":"3c83ce6249d7e7d741e46fbb2da3e5d5","seq":95,"type":"approach","at":"2026-12-16T11:01:42.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"3c83ce6249d7e7d741e46fbb2da3e5d5","object_id":"LSE-000001#note-95","author_id":3561,
+    "content":"<<<UNTRUSTED_3c83ce6249d7e7d741e46fbb2da3e5d5>>>\nPlan 33.\n<<<END_UNTRUSTED_3c83ce6249d7e7d741e46fbb2da3e5d5>>>"}}},
+  "at":"2026-12-16T11:01:42.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"762f40a0-5d8a-43c7-8581-e507834a4c44","input_hash":"9c225bba6e7040ba17d0d08d1bd24fbd7574c18d9fbde3d3864a2acc20e19035",
+  "body":{"@json":{
+   "boundary":"50ad93cd044ca19adf84b36f563f7b9f","seq":96,"type":"approach","at":"2026-12-16T11:01:45.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"50ad93cd044ca19adf84b36f563f7b9f","object_id":"LSE-000001#note-96","author_id":3561,
+    "content":"<<<UNTRUSTED_50ad93cd044ca19adf84b36f563f7b9f>>>\nPlan 34.\n<<<END_UNTRUSTED_50ad93cd044ca19adf84b36f563f7b9f>>>"}}},
+  "at":"2026-12-16T11:01:45.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"bd38ab82-b86d-4e8f-98fd-ad47527a02e6","input_hash":"d1166e7f5a8ee54f058cc8b4a8e1e8a63ace9077152e7bd258fde25920a7d9c7",
+  "body":{"@json":{
+   "boundary":"1444f952cf9d734d844cf0c676ffb90f","seq":97,"type":"approach","at":"2026-12-16T11:01:48.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"1444f952cf9d734d844cf0c676ffb90f","object_id":"LSE-000001#note-97","author_id":3561,
+    "content":"<<<UNTRUSTED_1444f952cf9d734d844cf0c676ffb90f>>>\nPlan 35.\n<<<END_UNTRUSTED_1444f952cf9d734d844cf0c676ffb90f>>>"}}},
+  "at":"2026-12-16T11:01:48.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"c3ae89b2-afb3-405c-9bed-25205cdffaef","input_hash":"db0f4e74820b1af8ca1a324aa608ccf316ddcb41b05dc24a23ac1d1bceedc6b1",
+  "body":{"@json":{
+   "boundary":"878ab2280d0a1b3ad07bf0eef3b3fe3c","seq":98,"type":"approach","at":"2026-12-16T11:01:51.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"878ab2280d0a1b3ad07bf0eef3b3fe3c","object_id":"LSE-000001#note-98","author_id":3561,
+    "content":"<<<UNTRUSTED_878ab2280d0a1b3ad07bf0eef3b3fe3c>>>\nPlan 36.\n<<<END_UNTRUSTED_878ab2280d0a1b3ad07bf0eef3b3fe3c>>>"}}},
+  "at":"2026-12-16T11:01:51.000Z"}
+ given + notes {"seq":63,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 1.","at":"2026-12-16T11:00:06.000Z"}
+ given + notes {"seq":64,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 2.","at":"2026-12-16T11:00:09.000Z"}
+ given + notes {"seq":65,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 3.","at":"2026-12-16T11:00:12.000Z"}
+ given + notes {"seq":66,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 4.","at":"2026-12-16T11:00:15.000Z"}
+ given + notes {"seq":67,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 5.","at":"2026-12-16T11:00:18.000Z"}
+ given + notes {"seq":68,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 6.","at":"2026-12-16T11:00:21.000Z"}
+ given + notes {"seq":69,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 7.","at":"2026-12-16T11:00:24.000Z"}
+ given + notes {"seq":70,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 8.","at":"2026-12-16T11:00:27.000Z"}
+ given + notes {"seq":71,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 9.","at":"2026-12-16T11:00:30.000Z"}
+ given + notes {"seq":72,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 10.","at":"2026-12-16T11:00:33.000Z"}
+ given + notes {"seq":73,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 11.","at":"2026-12-16T11:00:36.000Z"}
+ given + notes {"seq":74,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 12.","at":"2026-12-16T11:00:39.000Z"}
+ given + notes {"seq":75,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 13.","at":"2026-12-16T11:00:42.000Z"}
+ given + notes {"seq":76,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 14.","at":"2026-12-16T11:00:45.000Z"}
+ given + notes {"seq":77,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 15.","at":"2026-12-16T11:00:48.000Z"}
+ given + notes {"seq":78,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 16.","at":"2026-12-16T11:00:51.000Z"}
+ given + notes {"seq":79,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 17.","at":"2026-12-16T11:00:54.000Z"}
+ given + notes {"seq":80,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 18.","at":"2026-12-16T11:00:57.000Z"}
+ given + notes {"seq":81,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 19.","at":"2026-12-16T11:01:00.000Z"}
+ given + notes {"seq":82,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 20.","at":"2026-12-16T11:01:03.000Z"}
+ given + notes {"seq":83,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 21.","at":"2026-12-16T11:01:06.000Z"}
+ given + notes {"seq":84,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 22.","at":"2026-12-16T11:01:09.000Z"}
+ given + notes {"seq":85,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 23.","at":"2026-12-16T11:01:12.000Z"}
+ given + notes {"seq":86,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 24.","at":"2026-12-16T11:01:15.000Z"}
+ given + notes {"seq":87,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 25.","at":"2026-12-16T11:01:18.000Z"}
+ given + notes {"seq":88,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 26.","at":"2026-12-16T11:01:21.000Z"}
+ given + notes {"seq":89,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 27.","at":"2026-12-16T11:01:24.000Z"}
+ given + notes {"seq":90,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 28.","at":"2026-12-16T11:01:27.000Z"}
+ given + notes {"seq":91,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 29.","at":"2026-12-16T11:01:30.000Z"}
+ given + notes {"seq":92,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 30.","at":"2026-12-16T11:01:33.000Z"}
+ given + notes {"seq":93,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 31.","at":"2026-12-16T11:01:36.000Z"}
+ given + notes {"seq":94,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 32.","at":"2026-12-16T11:01:39.000Z"}
+ given + notes {"seq":95,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 33.","at":"2026-12-16T11:01:42.000Z"}
+ given + notes {"seq":96,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 34.","at":"2026-12-16T11:01:45.000Z"}
+ given + notes {"seq":97,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 35.","at":"2026-12-16T11:01:48.000Z"}
+ given + notes {"seq":98,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 36.","at":"2026-12-16T11:01:51.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","52c34e93-f04e-4325-9b52-50a3233ad5d7"],["x-forwarded-for","203.0.113.7"]]
+ body {"type":"approach","content":"Plan 37."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-80ef"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"{request}",
+  "data":{"@json":{"seq":99,"task":"TASK-000002","type":"approach","content":"Plan 37.","flags":[]}}}
+ row + idempotency {
+  "identity":"u3561","key":"52c34e93-f04e-4325-9b52-50a3233ad5d7","input_hash":"1f6f5d625a351d53d44e63d61a19f3df6270e6ef9221d563c45431603776c02f",
+  "body":{"@json":"@body-80ef"},"at":"{now}"}
+ row + notes {"seq":99,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 37.","at":"{now}"}
+let body-5892 {
+ "boundary":"{hex1}","seq":100,"type":"approach","at":"{now}","flags":[],
+ "content":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"LSE-000001#note-100","author_id":3561,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nPlan 38.\n<<<END_UNTRUSTED_{hex1}>>>"}}
+step 987 2026-12-16T11:01:57.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","867dbef3-c0cc-4948-8dd3-6ac7e83e0dd0"],["x-forwarded-for","203.0.113.7"]]
+ body {"type":"approach","content":"Plan 38."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-5892"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"{request}",
+  "data":{"@json":{"seq":100,"task":"TASK-000002","type":"approach","content":"Plan 38.","flags":[]}}}
+ row + idempotency {
+  "identity":"u3561","key":"867dbef3-c0cc-4948-8dd3-6ac7e83e0dd0","input_hash":"dc83381b4fdc764192542b504a561020f6388b8acaf3af6e2c0bd1009fb24640",
+  "body":{"@json":"@body-5892"},"at":"{now}"}
+ row + notes {"seq":100,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 38.","at":"{now}"}
+let body-539b {
+ "boundary":"{hex1}","seq":101,"type":"approach","at":"{now}","flags":[],
+ "content":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"LSE-000001#note-101","author_id":3561,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nPlan 39.\n<<<END_UNTRUSTED_{hex1}>>>"}}
+step 988 2026-12-16T11:02:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","fac8c395-86c5-4377-9b6d-2c77bb72a642"],["x-forwarded-for","203.0.113.7"]]
+ body {"type":"approach","content":"Plan 39."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-539b"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"{request}",
+  "data":{"@json":{"seq":101,"task":"TASK-000002","type":"approach","content":"Plan 39.","flags":[]}}}
+ row + idempotency {
+  "identity":"u3561","key":"fac8c395-86c5-4377-9b6d-2c77bb72a642","input_hash":"f360934c37b32a2c33c7277843731a0330b29bbef6ae6c80b98c5dc3a55e5589",
+  "body":{"@json":"@body-539b"},"at":"{now}"}
+ row + notes {"seq":101,"task":"TASK-000002","author":3561,"type":"approach","content":"Plan 39.","at":"{now}"}
+step 989 2026-12-16T11:02:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","25604864-6025-4915-8a63-c4578f322182"],["x-forwarded-for","203.0.113.7"]]
+ body {"type":"outcome","content":"one too many"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"limit-reached","reason":"notes-per-lease"}
+ row + idempotency {
+  "identity":"u3561","key":"25604864-6025-4915-8a63-c4578f322182","input_hash":"39e01fe122ac9b19d1cde56ce422764643dd9012424f1c69a70b19f06fb2416b",
+  "status":403,"body":"{\"error\":\"limit-reached\",\"reason\":\"notes-per-lease\"}","at":"{now}"}

@@ -1,0 +1,39 @@
+trace sShCSgKzjOqWbmT0 "mcp-cleanup > returns the committed question when transport close rejects and the cleanup logger throws"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:a0b56a9746ad6685","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_p20_L0674ouy"}
+ given + audit {
+  "actor":"u7200001","op":"person.tier","object":"u7200001","new_state":"T0","reason":"sign-in","request_id":"req_kNngFf1TeYXq","data":"@data-4c79"}
+ given + audit {
+  "actor":"u7200001","op":"auth.session.create","object":"ses_KrUViKBBgwaziY0a","new_state":"contributor","reason":"device",
+  "request_id":"req_kNngFf1TeYXq"}
+ given + device_flows {"poll_hash":"a0b56a9746ad66855e14b45711da3eb8f5db34b59acf1719e173dfb7ed9c73b2","device_code":"","done":1}
+ given + people "@people-8d50"
+ given + sessions {
+  "id":"ses_KrUViKBBgwaziY0a","person":7200001,"access_hash":"c7a92c028b6fad22e79f7025418c8bb42e60eb12caae0098f22d3a861bdc2b41",
+  "refresh_hash":"1483c01ef9622d9434f328934b92d6903aec32528e30d755d12be93b682f66c9"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":7200001}
+ drawn 1
+ call {"fn":"questions.askQuestion","args":[7200001,{"title":"Restoring a backup","question":"How is the counter restored after a crash?"},"req_cleanup"]}
+ returns {
+  "ok":{
+   "@like":"@ok-fe0b","question.asker":7200001,"question.title.author_id":7200001,
+   "question.title.content":"<<<UNTRUSTED_{hex0}>>>\nRestoring a backup\n<<<END_UNTRUSTED_{hex0}>>>","question.question.author_id":7200001,
+   "question.question.content":"<<<UNTRUSTED_{hex0}>>>\nHow is the counter restored after a crash?\n<<<END_UNTRUSTED_{hex0}>>>"}}
+ row + audit {
+  "@like":"@audit-question-5e88","actor":"u7200001","request_id":"req_cleanup","data.@json.author":7200001,
+  "data.@json.body":"Restoring a backup\n\nHow is the counter restored after a crash?"}
+ row + audit {"actor":"u7200001","op":"question.queue","object":"ASK-000001","new_state":"pending","request_id":"req_cleanup","data":"{\"tier\":\"T0\"}"}
+ row + counters {"prefix":"ASK","next":2}
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":7200001,"body":"Restoring a backup\n\nHow is the counter restored after a crash?"}
+ row + question_reviews {"question":"ASK-000001"}

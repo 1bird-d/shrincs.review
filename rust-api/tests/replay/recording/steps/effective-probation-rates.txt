@@ -1,0 +1,2630 @@
+trace 4rSICZGySuEV63a8 "effective-probation-rates > badge auto-climb uses effective tier (#40967) > ranks a T3 badge holder (limits key E) as T3 and climbs to earned-hyper like a non-badge T3"
+let tier-inputs-af12 {"@json":{
+ "accepted_outputs":100,"accepted_distinct_days":2,"matched_reviews":60,"matched_distinct_days":2,"match_rate":0.95,
+ "reversal_last_30d":false,"independence_violations":0,"centipoints":3000,"findings_accepted":0,"findings_refuted":0}}
+let people-7560 {
+ "id":9600010,"login":"badge-t3","created_at":"2020-01-01T00:00:00Z","tier":"T3","tier_inputs":"@tier-inputs-af12","tier_checked_at":null,
+ "updated_at":"2026-12-10T00:00:00Z"}
+let ok-df1f {
+ "id":9600010,"login":"badge-t3","created_at":"2020-01-01T00:00:00Z","tier":"T3","tier_inputs":"@tier-inputs-af12","tier_checked_at":null,
+ "capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"2026-12-10T00:00:00Z"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c8e1"
+ set policy "@policy-00ee"
+ set governance {
+  "@like":"@governance-71a3",
+  "badges":[
+   {"id":2,"login":"expert","path":4,"reason":"fixture","granted_by":"maint","date":"2026-12-01"},
+   {"id":9600010,"login":"badge-t3","path":4,"reason":"crypto","granted_by":"maint","date":"2026-12-01"}]}
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + people "@people-7560"
+ given + people {"@like":"@people-7560","id":9600011,"login":"plain-t3"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600010]}
+ returns {"ok":"@ok-df1f"}
+let args-12e9 ["@ok-df1f"]
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limitsKey","args":"@args-12e9"}
+ returns {"ok":"E"}
+let returns-cd25 {
+ "ok":{
+  "leases":192,"max_picked_leases":96,"open_prs":3000,"submissions_per_day":3200,"lease_penalty":false,
+  "throughput":{"profile":{"name":"earned-hyper","expires":"2026-12-11T12:00:00.000Z","source":"earned"},"limits":"@earned-hyper-08a4"}}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":"@args-12e9"}
+ returns "@returns-cd25"
+let ok-6fd7 {"@like":"@ok-df1f","id":9600011,"login":"plain-t3"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600011]}
+ returns {"ok":"@ok-6fd7"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-6fd7"]}
+ returns "@returns-cd25"
+
+trace Vg4QEe4mveS42tZq "effective-probation-rates > effective probation state (#40960) > computes effective state on read paths without mutating probation history"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8f2b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1a5a5925d1554a9d","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_t-9Ja5PHqqWH"}
+ given + audit {
+  "actor":"u9600104","op":"person.tier","object":"u9600104","new_state":"T1","reason":"sign-in","request_id":"req_osJnBq2r1_Z3",
+  "data":{"@json":{"login":"read-pure","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9600104","op":"auth.session.create","object":"ses_4HY_kgzZHHIDsh-Z","new_state":"contributor","reason":"device",
+  "request_id":"req_osJnBq2r1_Z3"}
+ given + device_flows {"poll_hash":"1a5a5925d1554a9de7ce4c4ee420d15601e1c18484dff195bbc3e77de08dd3e2","device_code":"","done":1}
+ given + ledger {"seq":1,"person":9600104,"centipoints":-100000,"event":"finding-refuted","subject":"FND-PURE-1","policy_version":"test","agent":null}
+ given + people {"id":9600104,"login":"read-pure"}
+ given + sessions {
+  "id":"ses_4HY_kgzZHHIDsh-Z","person":9600104,"access_hash":"bff71ba0e120c02f54465650a947787a38134870fe4ae46a93ebfebc394884fe",
+  "refresh_hash":"12770d626f9fe79085e52c7a610186d01b23bf06701a028cafebeb711aa46460"}
+ given + signin_addresses {"addr_hash":"061674bd0d1e53cdee84378b9ec33dde","person":9600104}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_6NkKbicmK1UQ6T2KGZI6JToQYBBNiFrgbf5w34SWF8s"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"@like":"@body-882e","id":9600104,"login":"read-pure","probation":true}
+let ok-55be {"@like":"@ok-fbc3","id":9600104,"login":"read-pure"}
+let returns-e176 {"ok":"@ok-55be"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600104]}
+ returns "@returns-e176"
+let args-39d9 ["@ok-55be"]
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":"@args-39d9"}
+ returns "@returns-50f3"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600104]}
+ returns "@returns-e176"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.onProbation","args":"@args-39d9"}
+ returns {"ok":true}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600104]}
+ returns "@returns-e176"
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.probation","args":"@args-39d9"}
+ returns {"ok":{"on":true,"until":"2026-12-17T12:00:00.000Z"}}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600104]}
+ returns "@returns-e176"
+
+trace rRITel83L_fIybRb "effective-probation-rates > effective probation state (#40960) > counts a guardrail release by an account whose probation ended toward holding the task"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c9a0"
+ set policy "@policy-e70a"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases {"@like":"@leases-LSE-9700010-c4bb","id":"LSE-9600010","task":"TASK-960001","holder":9600003}
+ given + people {
+  "id":9600003,"login":"guardrail-ended","created_at":"2020-01-01T00:00:00Z","tier_inputs":"{}","tier_checked_at":null,
+  "probation_started":"2026-12-01T00:00:00Z","updated_at":"2026-12-10T00:00:00Z"}
+ given + tasks {
+  "id":"TASK-960001","kind":"lead-research","title":"t","scope":"s","targets":"[]","pins":"[]","slots":6,"priority":90,"deliverable":"",
+  "subject":"ASK-960001#question","subject_round":1,"available_at":"2026-01-01T00:00:00Z","imported_at":"2026-01-01T00:00:00Z"}
+ drawn 0
+ call {"fn":"guardrail.isGuardrailHeld","args":["TASK-960001"]}
+ returns {"ok":true}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"guardrail.guardrailHeldTaskIds","args":[]}
+ returns {"ok":{"$":"set","values":["TASK-960001"]}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600003]}
+ returns {
+  "ok":{
+   "id":9600003,"login":"guardrail-ended","created_at":"2020-01-01T00:00:00Z","tier":"T1","tier_inputs":"{}","tier_checked_at":null,"capability":"{}",
+   "cooldown_until":null,"probation_started":"2026-12-01T00:00:00Z","suspended_reason":null,"updated_at":"2026-12-10T00:00:00Z"}}
+
+trace BcMOI2980auDRXzM "effective-probation-rates > effective probation state (#40960) > derives a stable first start from history when the marker is null, across failed claims and day-eight eligibility"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-4015"
+ set policy {
+  "@like":"@policy-16c7",
+  "leases.finding_producing_kinds":[
+   "area-review","lead-research","refute-attempt","unsolicited-finding","graph-curation","proof-new","finding-review","object-review",
+   "statement-check"],
+  "dispatch":"@dispatch-62b6"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:3bda8c65b333c05b","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_vJkn_rUTG3xk"}
+ given + audit {
+  "actor":"u9600105","op":"person.tier","object":"u9600105","new_state":"T1","reason":"sign-in","request_id":"req_smTOLxc4bzoW",
+  "data":{"@json":{"login":"null-marker-day-eight","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9600105","op":"auth.session.create","object":"ses_uDibKVr2DI4eZPhD","new_state":"contributor","reason":"device",
+  "request_id":"req_smTOLxc4bzoW"}
+ given + device_flows {"poll_hash":"3bda8c65b333c05b49d215cd9ea355c7f34b3d7b844114a376d22b922d1bf955","device_code":"","done":1}
+ given + people {"id":9600105,"login":"null-marker-day-eight"}
+ given + sessions {
+  "id":"ses_uDibKVr2DI4eZPhD","person":9600105,"access_hash":"4537bd007df40d1b249ea1390a9596cd3b12ebfd760a3b6d6c108388b1017ac5",
+  "refresh_hash":"1a6588ea47889a1a17fc14f6e8aabeb585ab330690756fa6f620f24ae2ad13f9"}
+ given + signin_addresses {"addr_hash":"a0a78b8986e34a1b0ed311843cf2d077","person":9600105}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_ytnFRbmRogNDHYNzOs3KDWKhLBnQVI2pgcbbRjL9zUY"],["content-type","application/json"],
+  ["idempotency-key","1463985f-7c0a-4c92-b6d0-edf03f73abc5"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-6dd6","actor":"u9600105","object":"u9600105","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u9600105","key":"1463985f-7c0a-4c92-b6d0-edf03f73abc5","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [9600105] {
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let ok-0823 {
+ "@like":"@ok-fbc3","id":9600105,"login":"null-marker-day-eight",
+ "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let returns-801e {"ok":"@ok-0823"}
+step 3 2026-12-10T12:00:00.000Z
+ given + ledger {"seq":1,"person":9600105,"centipoints":-100000,"event":"finding-refuted","subject":"FND-NULL-1","policy_version":"test","agent":null}
+ given + tasks {
+  "id":"TASK-960105","kind":"lead-research","title":"Question","scope":"s","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]","slots":1,
+  "priority":90,"deliverable":"d","subject":"ASK-960105#question","subject_round":1,"available_at":"2026-01-01T00:00:00Z",
+  "imported_at":"2026-01-01T00:00:00Z"}
+ given + tasks {
+  "id":"TASK-960106","kind":"lead-research","title":"Question","scope":"s","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]","slots":1,
+  "priority":90,"deliverable":"d","subject":"ASK-960106#question","subject_round":1,"available_at":"2026-01-01T00:00:00Z",
+  "imported_at":"2026-01-01T00:00:00Z"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600105]}
+ returns "@returns-801e"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_ytnFRbmRogNDHYNzOs3KDWKhLBnQVI2pgcbbRjL9zUY"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {
+  "@like":"@body-882e","id":9600105,"login":"null-marker-day-eight","next_action":{"code":"next-task","url":"https://shrincs.review/board/"},
+  "probation":true,"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]},
+  "eligible_tracks":["general","cryptography","engineering"]}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600105]}
+ returns "@returns-801e"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.probation","args":["@ok-0823"]}
+ returns {"ok":{"on":true,"until":"2026-12-17T12:00:00.000Z"}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_ytnFRbmRogNDHYNzOs3KDWKhLBnQVI2pgcbbRjL9zUY"],["content-type","application/json"],
+  ["idempotency-key","daa78ca7-a46d-4081-878a-012c31c7106e"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-960105"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"not-eligible","reason":"probation"}
+ row + idempotency {
+  "identity":"u9600105","key":"daa78ca7-a46d-4081-878a-012c31c7106e","input_hash":"db39b755ab482ab5036b1e1526a568c9d8cc46f6276b3acf69ee2188d75c3eda",
+  "status":403,"body":"{\"error\":\"not-eligible\",\"reason\":\"probation\"}"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600105]}
+ returns "@returns-801e"
+step 9 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/map"
+ field headers [["authorization","Bearer shr_at_ytnFRbmRogNDHYNzOs3KDWKhLBnQVI2pgcbbRjL9zUY"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body "@body-babb"
+step 10 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_ytnFRbmRogNDHYNzOs3KDWKhLBnQVI2pgcbbRjL9zUY"],["content-type","application/json"],
+  ["idempotency-key","dcca4df6-9a3e-4ce1-b8c2-cd01b16be431"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"no-work","reason":"no eligible task (most common exclusion: probation)"}
+ row + idempotency {
+  "identity":"u9600105","key":"dcca4df6-9a3e-4ce1-b8c2-cd01b16be431","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "status":404,"body":{"@json":{"error":"no-work","reason":"no eligible task (most common exclusion: probation)"}}}
+let returns-c511 {"ok":"@ok-4aba"}
+step 11 2026-12-10T12:00:11.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600105]}
+ returns "@returns-c511"
+step 12 2026-12-10T12:00:11.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600105]}
+ returns "@returns-c511"
+let call-91b5 {"fn":"people.onProbation","args":["@ok-4aba"]}
+step 13 2026-12-10T12:00:11.000Z
+ drawn 0
+ call "@call-91b5"
+ returns {"ok":true}
+step 14 2026-12-10T12:00:11.000Z
+ drawn 2
+ request GET "/api/v1/tasks/map"
+ field headers [["authorization","Bearer shr_at_ytnFRbmRogNDHYNzOs3KDWKhLBnQVI2pgcbbRjL9zUY"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body "@body-babb"
+step 15 2026-12-10T12:00:11.000Z
+ drawn 1
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_ytnFRbmRogNDHYNzOs3KDWKhLBnQVI2pgcbbRjL9zUY"],["content-type","application/json"],
+  ["idempotency-key","baccb5cc-a350-4879-a43a-81ec61fb9867"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"no-work","reason":"no eligible task (most common exclusion: probation)"}
+ row + idempotency {
+  "identity":"u9600105","key":"baccb5cc-a350-4879-a43a-81ec61fb9867","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "status":404,"body":{"@json":{"error":"no-work","reason":"no eligible task (most common exclusion: probation)"}},"at":"{now}"}
+step 16 2026-12-10T12:00:22.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600105]}
+ returns "@returns-c511"
+step 17 2026-12-10T12:00:22.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600105]}
+ returns "@returns-c511"
+step 18 2026-12-10T12:00:22.000Z
+ drawn 0
+ call "@call-91b5"
+ returns {"ok":true}
+let tier-inputs-33c3 {"@like":"@inputs-2b51","account_age_days":408,"centipoints":-100000,"findings_refuted":1}
+let tier-inputs-3dac {"@json":"@tier-inputs-33c3"}
+step 20 2026-12-18T12:00:22.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:7fc35f1eb48fb815","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_5XbN12eRqEcS"}
+ given + device_flows {
+  "poll_hash":"7fc35f1eb48fb815dca4852369ea214792b53e61ad17e92bc1b978c6927b7972","device_code":"dc_972b4c5de9e7",
+  "expires_at":"2026-12-18T12:15:22.000Z","created_at":"{now}"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_972b4c5de9e7"],"ok":{"status":"ok","token":"gh_null-marker-day-eight_b53f0982"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_null-marker-day-eight_b53f0982","2025-12-18T12:00:22.000Z","{now}"],
+  "ok":{
+   "databaseId":9600105,"login":"null-marker-day-eight","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_96o4PtmHsPy1sT7qJR4Y7aMXAlCZwx91dkqozia-9-Y"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_eysnejZ7WSl7vdpPL0a4gOk4NDZe39Ra5ARU_jbaG0s",
+  "refresh_token":"shr_rt_kjVxQWtggQ8gQ_HR2_cHk6lWJJfxVMSj6b3i2HccJ0Y","access_expires_at":"2026-12-19T12:00:22.000Z",
+  "refresh_expires_at":"2027-01-17T12:00:22.000Z","session_id":"ses_dDsC9I19FmZnt6YN","person.id":9600105,"person.login":"null-marker-day-eight"}
+ row + audit {
+  "at":"{now}","actor":"u9600105","op":"auth.session.create","object":"ses_dDsC9I19FmZnt6YN","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row ~ device_flows ["7fc35f1eb48fb815dca4852369ea214792b53e61ad17e92bc1b978c6927b7972"] {"device_code":"","done":1}
+ row ~ people [9600105] {"tier_inputs":"@tier-inputs-3dac","tier_checked_at":"{now}","updated_at":"{now}"}
+ row + sessions {
+  "id":"ses_dDsC9I19FmZnt6YN","person":9600105,"access_hash":"832b83feb592e3293ba0f176541596492e0ada09dd3a709ab3650a0bd99d8114",
+  "access_expires":"2026-12-19T12:00:22.000Z","refresh_hash":"a755d9fccb0a6595623a9aac7761726500c26f9288a9f30a6f1e35f64576479a",
+  "refresh_expires":"2027-01-17T12:00:22.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"a0a78b8986e34a1b0ed311843cf2d077","person":9600105,"at":"{now}"}
+step 21 2026-12-18T12:00:22.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_eysnejZ7WSl7vdpPL0a4gOk4NDZe39Ra5ARU_jbaG0s"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {
+  "@like":"@body-882e","id":9600105,"login":"null-marker-day-eight","tier_inputs.account_age_days":408,"tier_inputs.centipoints":-100000,
+  "tier_inputs.findings_refuted":1,"quota_state.sourcing_tasks.resets_at":"2026-12-19T00:00:00.000Z",
+  "capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]},
+  "eligible_tracks":["general","cryptography","engineering"]}
+let body-TASK-960105-3d62 {
+ "@like":"@body-TASK-010099-85ad","lease.task":"TASK-960105","lease.holder":9600105,"lease.holder_login":"null-marker-day-eight",
+ "lease.expires_at":"2026-12-18T13:00:22.000Z","lease.hard_deadline":"2026-12-19T12:00:22.000Z",
+ "task":{
+  "@like":"@task-TASK-009801-6f46","id":"TASK-960105","title":"Question: ASK-960105","targets":["SPC-a"],"deliverable":"d",
+  "subject":"ASK-960105#question"},
+ "subject":{"implementer_context":[]}}
+step 22 2026-12-18T12:00:22.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_eysnejZ7WSl7vdpPL0a4gOk4NDZe39Ra5ARU_jbaG0s"],["content-type","application/json"],
+  ["idempotency-key","ceb0953c-9f69-485d-a731-c2adbce26892"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-960105"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-960105-3d62"
+ row + audit {
+  "@like":"@audit-TASK-009898-f5aa","actor":"u9600105","object":"LSE-000001","data.@json.task":"TASK-960105","data.@json.holder":9600105,
+  "data.@json.expires_at":"2026-12-18T13:00:22.000Z","data.@json.hard_deadline":"2026-12-19T12:00:22.000Z","data.@json.reserved_ids":["FND-000002"]}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row - device_flows ["3bda8c65b333c05b49d215cd9ea355c7f34b3d7b844114a376d22b922d1bf955"]
+ row - idempotency ["u9600105","1463985f-7c0a-4c92-b6d0-edf03f73abc5"]
+ row - idempotency ["u9600105","daa78ca7-a46d-4081-878a-012c31c7106e"]
+ row - idempotency ["u9600105","dcca4df6-9a3e-4ce1-b8c2-cd01b16be431"]
+ row - idempotency ["u9600105","baccb5cc-a350-4879-a43a-81ec61fb9867"]
+ row + idempotency {
+  "identity":"u9600105","key":"ceb0953c-9f69-485d-a731-c2adbce26892","input_hash":"db39b755ab482ab5036b1e1526a568c9d8cc46f6276b3acf69ee2188d75c3eda",
+  "body":{"@json":"@body-TASK-960105-3d62"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":9600105,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-960105","holder":9600105,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-18T13:00:22.000Z","hard_deadline":"2026-12-19T12:00:22.000Z","last_checkpoint_at":"{now}","exclusive":1,"picked":1}
+let body-TASK-960106-2207 {
+ "@like":"@body-TASK-010099-85ad","lease.id":"LSE-000002","lease.task":"TASK-960106","lease.holder":9600105,
+ "lease.holder_login":"null-marker-day-eight","lease.expires_at":"2026-12-18T13:00:22.000Z","lease.hard_deadline":"2026-12-19T12:00:22.000Z",
+ "lease.reserved_ids":["FND-000003"],
+ "task":{
+  "@like":"@task-TASK-009801-6f46","id":"TASK-960106","title":"Question: ASK-960106","targets":["SPC-a"],"deliverable":"d",
+  "subject":"ASK-960106#question"},
+ "subject":{"implementer_context":[]},"reserved_ids":["FND-000003"]}
+step 23 2026-12-18T12:00:22.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_eysnejZ7WSl7vdpPL0a4gOk4NDZe39Ra5ARU_jbaG0s"],["content-type","application/json"],
+  ["idempotency-key","7ea39ca0-84e8-41ec-b068-beec864d81be"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-960106"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-960106-2207"
+ row + audit {
+  "@like":"@audit-TASK-009898-f5aa","actor":"u9600105","object":"LSE-000002","data.@json.task":"TASK-960106","data.@json.holder":9600105,
+  "data.@json.expires_at":"2026-12-18T13:00:22.000Z","data.@json.hard_deadline":"2026-12-19T12:00:22.000Z","data.@json.reserved_ids":["FND-000003"]}
+ row ~ counters ["FND"] {"next":4}
+ row ~ counters ["LSE"] {"next":3}
+ row + idempotency {
+  "identity":"u9600105","key":"7ea39ca0-84e8-41ec-b068-beec864d81be","input_hash":"6159bd6d8102c8bbf8bc818b01363555194bdbeddaa106cee00640861cd1148b",
+  "body":{"@json":"@body-TASK-960106-2207"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000003","lease":"LSE-000002","person":9600105,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000002","task":"TASK-960106","holder":9600105,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-18T13:00:22.000Z","hard_deadline":"2026-12-19T12:00:22.000Z","last_checkpoint_at":"{now}","exclusive":1,"picked":1}
+step 24 2026-12-18T12:00:22.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600105]}
+ returns {
+  "@like":"@returns-801e","ok.tier_inputs.@json.account_age_days":408,"ok.tier_inputs.@json.centipoints":-100000,
+  "ok.tier_inputs.@json.findings_refuted":1}
+
+trace ZX1p4OxjGeFNGCuo "effective-probation-rates > effective probation state (#40960) > does not restart or mutate on successive reads and claims under the original adverse inputs"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-b1af"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:abb64487d4e291b1","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_4UbbrJsLyZoQ"}
+ given + audit {
+  "actor":"u9600101","op":"person.tier","object":"u9600101","new_state":"T1","reason":"sign-in","request_id":"req_HX8qsZquSuOs",
+  "data":{"@json":{"login":"ended-adverse","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9600101","op":"auth.session.create","object":"ses_152Jyp1Iy0FoVawo","new_state":"contributor","reason":"device",
+  "request_id":"req_HX8qsZquSuOs"}
+ given + device_flows {"poll_hash":"abb64487d4e291b1f4532166793a024a169ba1c09fb301d5f5794e61a211c925","device_code":"","done":1}
+ given + ledger {
+  "seq":1,"person":9600101,"centipoints":-100000,"event":"finding-refuted","subject":"FND-OLD-1","policy_version":"test",
+  "at":"2026-11-30T00:00:00.000Z","agent":null}
+ given + people {"id":9600101,"login":"ended-adverse","probation_started":"2026-12-01T00:00:00Z"}
+ given + sessions {
+  "id":"ses_152Jyp1Iy0FoVawo","person":9600101,"access_hash":"781479849704f9f08459a0ddf35fd71c5ef660b9fd8a0de47af5770d4c6be197",
+  "refresh_hash":"c47d69c79016ebf3263bb077d623a91093d710e87f0fe0566f0110c29193eca5"}
+ given + signin_addresses {"addr_hash":"d455aa8d170554c36889b2b9d87b93c8","person":9600101}
+ given + tasks {
+  "id":"TASK-960101","kind":"lead-research","title":"Question","scope":"s","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]","slots":1,
+  "priority":90,"deliverable":"d","subject":"ASK-960101#question","subject_round":1,"available_at":"2026-01-01T00:00:00Z",
+  "imported_at":"2026-01-01T00:00:00Z"}
+ given + tasks {
+  "id":"TASK-960102","kind":"lead-research","title":"Question","scope":"s","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]","slots":1,
+  "priority":90,"deliverable":"d","subject":"ASK-960102#question","subject_round":1,"available_at":"2026-01-01T00:00:00Z",
+  "imported_at":"2026-01-01T00:00:00Z"}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_nRILG2YWr29rM7c57zwY9cHhJHIhgi91BVuxEq1RL7g"],["content-type","application/json"],
+  ["idempotency-key","f3008fdb-15df-4057-a2a6-1b2885cf074f"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-6dd6","actor":"u9600101","object":"u9600101","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u9600101","key":"f3008fdb-15df-4057-a2a6-1b2885cf074f","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [9600101] {
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-cf51 {
+ "@like":"@body-882e","id":9600101,"login":"ended-adverse",
+ "capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]},
+ "eligible_tracks":["general","cryptography","engineering"]}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_nRILG2YWr29rM7c57zwY9cHhJHIhgi91BVuxEq1RL7g"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@body-cf51"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_nRILG2YWr29rM7c57zwY9cHhJHIhgi91BVuxEq1RL7g"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@body-cf51"
+let ok-f5d4 {
+ "@like":"@ok-4aba","id":9600101,"login":"ended-adverse","tier_checked_at":"{now}","probation_started":"2026-12-01T00:00:00Z","updated_at":"{now}"}
+let returns-5c0e {"ok":"@ok-f5d4"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600101]}
+ returns "@returns-5c0e"
+let args-310c ["@ok-f5d4"]
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.onProbation","args":"@args-310c"}
+ returns {"ok":false}
+let call-a6ae {"fn":"people.probation","args":"@args-310c"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-a6ae"
+ returns {"ok":{"on":false,"until":null}}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600101]}
+ returns "@returns-5c0e"
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-a6ae"
+ returns {"ok":{"on":false,"until":null}}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600101]}
+ returns "@returns-5c0e"
+let body-TASK-960101-9350 {
+ "@like":"@body-TASK-010099-85ad","lease.task":"TASK-960101","lease.holder":9600101,"lease.holder_login":"ended-adverse",
+ "lease.expires_at":"2026-12-10T13:00:11.000Z","lease.hard_deadline":"2026-12-11T12:00:11.000Z",
+ "task":{
+  "@like":"@task-TASK-009801-6f46","id":"TASK-960101","title":"Question: ASK-960101","targets":["SPC-a"],"deliverable":"d",
+  "subject":"ASK-960101#question"},
+ "subject":{"implementer_context":[]}}
+step 11 2026-12-10T12:00:11.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_nRILG2YWr29rM7c57zwY9cHhJHIhgi91BVuxEq1RL7g"],["content-type","application/json"],
+  ["idempotency-key","7b9b6aec-4f3f-40a9-9c03-70963202e46a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-960101"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-960101-9350"
+ row + audit {
+  "@like":"@audit-TASK-009898-f5aa","actor":"u9600101","object":"LSE-000001","data.@json.task":"TASK-960101","data.@json.holder":9600101,
+  "data.@json.expires_at":"2026-12-10T13:00:11.000Z","data.@json.hard_deadline":"2026-12-11T12:00:11.000Z","data.@json.reserved_ids":["FND-000002"]}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u9600101","key":"7b9b6aec-4f3f-40a9-9c03-70963202e46a","input_hash":"1c9c084e97da142fa3ba8bb3856313d096272aef4b90cbbbfa45c4c1888a25e5",
+  "body":{"@json":"@body-TASK-960101-9350"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":9600101,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-960101","holder":9600101,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:00:11.000Z","hard_deadline":"2026-12-11T12:00:11.000Z","last_checkpoint_at":"{now}","exclusive":1,"picked":1}
+let body-TASK-960102-2285 {
+ "@like":"@body-TASK-010099-85ad","lease.id":"LSE-000002","lease.task":"TASK-960102","lease.holder":9600101,"lease.holder_login":"ended-adverse",
+ "lease.expires_at":"2026-12-10T13:00:22.000Z","lease.hard_deadline":"2026-12-11T12:00:22.000Z","lease.reserved_ids":["FND-000003"],
+ "task":{
+  "@like":"@task-TASK-009801-6f46","id":"TASK-960102","title":"Question: ASK-960102","targets":["SPC-a"],"deliverable":"d",
+  "subject":"ASK-960102#question"},
+ "subject":{"implementer_context":[]},"knowledge_context.snapshot.built_at":"2026-12-10T12:00:11.000Z","reserved_ids":["FND-000003"]}
+step 12 2026-12-10T12:00:22.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_nRILG2YWr29rM7c57zwY9cHhJHIhgi91BVuxEq1RL7g"],["content-type","application/json"],
+  ["idempotency-key","dd70cb0a-2903-4e35-b718-07f38c9f002a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-960102"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-960102-2285"
+ row + audit {
+  "@like":"@audit-TASK-009898-f5aa","actor":"u9600101","object":"LSE-000002","data.@json.task":"TASK-960102","data.@json.holder":9600101,
+  "data.@json.expires_at":"2026-12-10T13:00:22.000Z","data.@json.hard_deadline":"2026-12-11T12:00:22.000Z","data.@json.reserved_ids":["FND-000003"]}
+ row ~ counters ["FND"] {"next":4}
+ row ~ counters ["LSE"] {"next":3}
+ row + idempotency {
+  "identity":"u9600101","key":"dd70cb0a-2903-4e35-b718-07f38c9f002a","input_hash":"98e538fbd8b971604f2deaa99bbb30d9e2f267d3e9f38e913abdf944dc569f0c",
+  "body":{"@json":"@body-TASK-960102-2285"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000003","lease":"LSE-000002","person":9600101,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000002","task":"TASK-960102","holder":9600101,"kind":"lead-research","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:00:22.000Z","hard_deadline":"2026-12-11T12:00:22.000Z","last_checkpoint_at":"{now}","exclusive":1,"picked":1}
+step 13 2026-12-10T12:00:22.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600101]}
+ returns {"@like":"@returns-c511","ok.id":9600101,"ok.login":"ended-adverse","ok.probation_started":"2026-12-01T00:00:00Z"}
+
+trace pXFxqjsn8H6IYqiZ "effective-probation-rates > effective probation state (#40960) > ends a pause early after four matched reviews without restarting it"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8c89"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:2cbfb264cf07109c","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_bXH0pLmROdJ9"}
+ given + audit {
+  "actor":"u9600102","op":"person.tier","object":"u9600102","new_state":"T1","reason":"sign-in","request_id":"req_wujYx-Fzrv_2",
+  "data":{"@json":{"login":"early-complete","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9600102","op":"auth.session.create","object":"ses_VqKvDXbWSKG5CB_u","new_state":"contributor","reason":"device",
+  "request_id":"req_wujYx-Fzrv_2"}
+ given + device_flows {"poll_hash":"2cbfb264cf07109c398ba1d9cfc628c26f5039be3df860b2e8f325925d57e8a5","device_code":"","done":1}
+ given + ledger {
+  "seq":1,"person":9600102,"centipoints":-100000,"event":"finding-refuted","subject":"FND-OLD-2","policy_version":"test",
+  "at":"2026-12-09T12:00:00.000Z","agent":null}
+ given + people {"id":9600102,"login":"early-complete","probation_started":"2026-12-10T00:00:00Z"}
+ given + review_history {"reviewer":9600102,"author":9600201,"subject":"REV-EARLY-1","at":"2026-12-10T01:00:00.000Z","source":"test"}
+ given + review_history {"reviewer":9600102,"author":9600202,"subject":"REV-EARLY-2","at":"2026-12-10T02:00:00.000Z","source":"test"}
+ given + review_history {"reviewer":9600102,"author":9600203,"subject":"REV-EARLY-3","at":"2026-12-10T03:00:00.000Z","source":"test"}
+ given + review_history {"reviewer":9600102,"author":9600204,"subject":"REV-EARLY-4","at":"2026-12-10T04:00:00.000Z","source":"test"}
+ given + sessions {
+  "id":"ses_VqKvDXbWSKG5CB_u","person":9600102,"access_hash":"b9795491dd01e834978c35810a80b42152fc35e28edb504b69847dd0e508503c",
+  "refresh_hash":"a9cc03dba0b8678aeaee9d0004b02200b3fae6fb9288fdd8d3f25e9627e009a1"}
+ given + signin_addresses {"addr_hash":"8588a9afbb8491e16b96b9ee32921c98","person":9600102}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_utU-ZCEFj5dVYgWMSqpFa4p9Cq25cbclq2j-cNVyHlU"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"@like":"@body-882e","id":9600102,"login":"early-complete"}
+let ok-abda {"@like":"@ok-fbc3","id":9600102,"login":"early-complete","probation_started":"2026-12-10T00:00:00Z"}
+let returns-c747 {"ok":"@ok-abda"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600102]}
+ returns "@returns-c747"
+let call-f09f {"fn":"people.probation","args":["@ok-abda"]}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-f09f"
+ returns {"ok":{"on":false,"until":null}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600102]}
+ returns "@returns-c747"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-f09f"
+ returns {"ok":{"on":false,"until":null}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600102]}
+ returns "@returns-c747"
+
+trace Rmm92klsjF4shVAE "effective-probation-rates > effective probation state (#40960) > lets an account whose probation ended climb the earned throughput rungs"
+let tier-inputs-942f {"@json":{
+ "accepted_outputs":10,"accepted_distinct_days":2,"matched_reviews":10,"matched_distinct_days":2,"match_rate":0.9,
+ "reversal_last_30d":false,"independence_violations":0,"centipoints":3000,"findings_accepted":0,"findings_refuted":0}}
+let ok-825b {
+ "id":9600002,"login":"ended-t3","created_at":"2020-01-01T00:00:00Z","tier":"T3","tier_inputs":"@tier-inputs-942f","tier_checked_at":null,
+ "capability":"{}","cooldown_until":null,"probation_started":"2026-12-01T00:00:00Z","suspended_reason":null,"updated_at":"2026-12-10T00:00:00Z"}
+let returns-c7eb {"ok":"@ok-825b"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + people {
+  "id":9600002,"login":"ended-t3","created_at":"2020-01-01T00:00:00Z","tier":"T3","tier_inputs":"@tier-inputs-942f","tier_checked_at":null,
+  "probation_started":"2026-12-01T00:00:00Z","updated_at":"2026-12-10T00:00:00Z"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600002]}
+ returns "@returns-c7eb"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-825b"]}
+ returns {"ok":"@ok-e2fd"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600002]}
+ returns "@returns-c7eb"
+
+trace yoF9vSbZP6AjiATH "effective-probation-rates > effective probation state (#40960) > reports /me probation false after the pause ends and preserves the stored history"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:fb27b6c3e7aa8c9e","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_jHgTuVcO7Dzu"}
+ given + audit {
+  "actor":"u9600001","op":"person.tier","object":"u9600001","new_state":"T1","reason":"sign-in","request_id":"req_4m6fMn8owwYv",
+  "data":{"@json":{"login":"ended-prob","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9600001","op":"auth.session.create","object":"ses_5QSzc2-kAjQlGfRM","new_state":"contributor","reason":"device",
+  "request_id":"req_4m6fMn8owwYv"}
+ given + device_flows {"poll_hash":"fb27b6c3e7aa8c9e35a96818bf2058b49fa3f773ab82a4c8d392cac3e5710e9e","device_code":"","done":1}
+ given + people {"id":9600001,"login":"ended-prob","probation_started":"2026-12-01T00:00:00Z"}
+ given + sessions {
+  "id":"ses_5QSzc2-kAjQlGfRM","person":9600001,"access_hash":"cb524b6def309088c1e8f8d84b31778870ed7556190bd3a338dd5e18f783b323",
+  "refresh_hash":"40ae965236a4634b268e50777e7991dd80ad4e3ca93eff0625aa6e5a40c79e8c"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":9600001}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_k_IXEEcFHSphkfWf-s2A4sR_VE8MMgolGwxb91V35e8"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"@like":"@body-882e","id":9600001,"login":"ended-prob"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600001]}
+ returns {"@like":"@returns-5c0e","ok.id":9600001,"ok.login":"ended-prob","ok.capability":"{}"}
+
+trace wfko8J0TlvXZQvkH "effective-probation-rates > effective probation state (#40960) > starts a new pause only for a genuine refutation after the served boundary"
+let ok-8711 {"@like":"@ok-fbc3","id":9600103,"login":"new-refutation","probation_started":"2026-12-01T00:00:00Z"}
+let returns-eb49 {"ok":"@ok-8711"}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d05b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:ba91544cbbd8dad5","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_vWG6PYwPVBIa"}
+ given + audit {
+  "actor":"u9600103","op":"person.tier","object":"u9600103","new_state":"T1","reason":"sign-in","request_id":"req_YsaEU1p9e6xK",
+  "data":{"@json":{"login":"new-refutation","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9600103","op":"auth.session.create","object":"ses_Fltq9rcjy73dVGg1","new_state":"contributor","reason":"device",
+  "request_id":"req_YsaEU1p9e6xK"}
+ given + device_flows {"poll_hash":"ba91544cbbd8dad5916dc34ee38dfeb6aecb002e6a0cb7988f8ee5324b3c77e5","device_code":"","done":1}
+ given + ledger {
+  "seq":1,"person":9600103,"centipoints":-100000,"event":"finding-refuted","subject":"FND-OLD-3","policy_version":"test",
+  "at":"2026-11-30T00:00:00.000Z","agent":null}
+ given + people {"id":9600103,"login":"new-refutation","probation_started":"2026-12-01T00:00:00Z"}
+ given + sessions {
+  "id":"ses_Fltq9rcjy73dVGg1","person":9600103,"access_hash":"f3e203cef11aaa8cda26700d91a75e319a1f71517aee1a639c1ad2aa5605fb77",
+  "refresh_hash":"c3229381bab3d4ed4f0c9c7c0e53bb0e8ae123dc953f3a6d34178d629a8327c0"}
+ given + signin_addresses {"addr_hash":"0387039b0a6f586a6de9a112d39fcee3","person":9600103}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600103]}
+ returns "@returns-eb49"
+let args-5837 ["@ok-8711"]
+let call-c413 {"fn":"people.onProbation","args":"@args-5837"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-c413"
+ returns {"ok":false}
+step 4 2026-12-10T12:00:00.000Z
+ given + ledger {"seq":2,"person":9600103,"centipoints":-1,"event":"finding-refuted","subject":"FND-NEW-3","policy_version":"test","agent":null}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600103]}
+ returns "@returns-eb49"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-c413"
+ returns {"ok":true}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600103]}
+ returns "@returns-eb49"
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.probation","args":"@args-5837"}
+ returns {"ok":{"on":true,"until":"2026-12-17T12:00:00.000Z"}}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600103]}
+ returns "@returns-eb49"
+let ok-c6db {"@like":"@ok-4aba","id":9600103,"login":"new-refutation","capability":"{}","probation_started":"2026-12-01T00:00:00Z"}
+let returns-feb0 {"ok":"@ok-c6db"}
+step 9 2026-12-18T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600103]}
+ returns "@returns-feb0"
+let args-1ddf ["@ok-c6db"]
+step 10 2026-12-18T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.onProbation","args":"@args-1ddf"}
+ returns {"ok":false}
+step 11 2026-12-18T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600103]}
+ returns "@returns-feb0"
+step 12 2026-12-18T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.probation","args":"@args-1ddf"}
+ returns {"ok":{"on":false,"until":null}}
+
+trace ogB3orPrI0s_sFS6 "effective-probation-rates > profile-less T4 heartbeat rate (#40971) > shortens the heartbeat interval to the T4 tier rate without a throughput profile"
+let tier-inputs-082d {"@json":{
+ "accepted_outputs":10,"accepted_distinct_days":2,"matched_reviews":10,"matched_distinct_days":2,"match_rate":0.9,
+ "reversal_last_30d":true,"independence_violations":0,"centipoints":3000,"findings_accepted":0,"findings_refuted":0}}
+let people-b140 {"id":9600030,"login":"plain-t4-heartbeat","tier":"T4","tier_inputs":"@tier-inputs-082d","tier_checked_at":"{now}","updated_at":"{now}"}
+let body-fa92 {
+ "@like":"@body-f6cf","lease.id":"LSE-9600300","lease.task":"TASK-960030","lease.holder":9600030,"lease.holder_login":"plain-t4-heartbeat",
+ "lease.kind":"lead-research","lease.issued_at":"2026-12-10T12:11:00.000Z","lease.expires_at":"2026-12-10T13:16:00.000Z",
+ "lease.hard_deadline":"2026-12-10T14:16:00.000Z","lease.points_locked":null}
+step 2 2026-12-10T12:16:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8860"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:e5c58039e08d961f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_tc4ItYNyzTtN"}
+ given + audit {
+  "at":"{now}","actor":"u9600030","op":"person.tier","object":"u9600030","new_state":"T1","reason":"sign-in","request_id":"req_fbHrNuEuHVoi",
+  "data":{"@json":{"login":"plain-t4-heartbeat","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "at":"{now}","actor":"u9600030","op":"auth.session.create","object":"ses_XizN51Th8LJ0pQqe","new_state":"contributor","reason":"device",
+  "request_id":"req_fbHrNuEuHVoi"}
+ given + device_flows {
+  "poll_hash":"e5c58039e08d961f8dfd976fc807398b9ad593395e19888ccfe4ba87f193a451","device_code":"","expires_at":"2026-12-10T12:31:00.000Z",
+  "created_at":"{now}","done":1}
+ given + leases {
+  "id":"LSE-9600300","task":"TASK-960030","holder":9600030,"kind":"lead-research","issued_at":"2026-12-10T12:11:00.000Z",
+  "last_heartbeat_at":"2026-12-10T12:14:30.000Z","expires_at":"2026-12-10T12:46:00.000Z","hard_deadline":"2026-12-10T14:16:00.000Z","hb_seq":1,
+  "last_checkpoint_at":"2026-12-10T12:11:00.000Z"}
+ given + people "@people-b140"
+ given + sessions {
+  "id":"ses_XizN51Th8LJ0pQqe","person":9600030,"access_hash":"a9cfa816edd15c623a92e7a0c14f47925e9ce9ddcab869eda0ed024253fc4c4c",
+  "access_expires":"2026-12-11T12:16:00.000Z","refresh_hash":"76589eec4551050f34d5147ea3375d020bde758f64e1c454f20242c0f8677491",
+  "refresh_expires":"2027-01-09T12:16:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"5fb0943d29d85a43ea882b7280ff9447","person":9600030,"at":"{now}"}
+ given + tasks {
+  "id":"TASK-960030","kind":"lead-research","title":"Question","scope":"s","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]","slots":1,
+  "priority":90,"deliverable":"d","subject":"ASK-960030#question","subject_round":1,"available_at":"2026-01-01T00:00:00Z",
+  "imported_at":"2026-01-01T00:00:00Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-9600300/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_S-OglXPGa16xiCKZl8EPSypmpEjshoh4HQoPiL0LEtE"],["content-type","application/json"],
+  ["idempotency-key","bdc17923-4117-42c6-83f1-a64482f43fe9"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-fa92"
+ row + idempotency {
+  "identity":"u9600030","key":"bdc17923-4117-42c6-83f1-a64482f43fe9","input_hash":"65f0673f34121b55faabb538dfb3af041e45073e8a3dd6d5ce9d9eb2860532b1",
+  "body":{"@json":"@body-fa92"},"at":"{now}"}
+ row ~ leases ["LSE-9600300"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-10T13:16:00.000Z","hb_seq":2}
+
+trace IxCyByyj7b2IKrN6 "effective-probation-rates > profile-less T4/T5/M rates (#40971) > resolves tier_rates without a named profile and enforces mutation, next-task and job limits"
+let ok-7056 {
+ "id":9600020,"login":"plain-t4","created_at":"2025-11-05T00:00:00.000Z","tier":"T4","tier_inputs":"@tier-inputs-082d","tier_checked_at":"{now}",
+ "capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"}
+step 6 2026-12-10T12:16:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-3356"
+ set policy "@policy-00ee"
+ set governance {
+  "@like":"@governance-71a3",
+  "maintainers":[
+   {"id":1,"login":"maint","since":"2026-12-01","reason":"owner","granted_by":"owner"},
+   {"id":9600022,"login":"plain-m","since":"2026-12-01","reason":"test","granted_by":"test"}]}
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:a3eabc1fbc0fe62c","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_jA5uzGcq3nAs"}
+ given + audit {
+  "at":"{now}","actor":"u9600020","op":"person.tier","object":"u9600020","new_state":"T1","reason":"sign-in","request_id":"req_V6xpBdaX47KA",
+  "data":{"@json":{"login":"plain-t4","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "at":"{now}","actor":"u9600020","op":"auth.session.create","object":"ses_UySDhHhCGc30LWa6","new_state":"contributor","reason":"device",
+  "request_id":"req_V6xpBdaX47KA"}
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:40268ea0d6602905","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_FxFHu4qeujBV"}
+ given + audit {
+  "at":"{now}","actor":"u9600021","op":"person.tier","object":"u9600021","new_state":"T1","reason":"sign-in","request_id":"req_QQkVTYl1rodm",
+  "data":{"@json":{"login":"plain-t5","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "at":"{now}","actor":"u9600021","op":"auth.session.create","object":"ses_ctMhn8g-UaFWe9gI","new_state":"contributor","reason":"device",
+  "request_id":"req_QQkVTYl1rodm"}
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:ed3f60897638d465","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req__oTx5AeJ0WxB"}
+ given + audit {
+  "at":"{now}","actor":"u9600022","op":"person.tier","object":"u9600022","new_state":"T1","reason":"sign-in","request_id":"req_xeQcuNoFeDav",
+  "data":{"@json":{"login":"plain-m","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "at":"{now}","actor":"u9600022","op":"auth.session.create","object":"ses_pIk2TkNpUH5jFgP1","new_state":"contributor","reason":"device",
+  "request_id":"req_xeQcuNoFeDav"}
+ given + device_flows {
+  "poll_hash":"a3eabc1fbc0fe62c5fe82af5627c0fcdf71772e623b0de17ae6707d3e3a3a422","device_code":"","expires_at":"2026-12-10T12:31:00.000Z",
+  "created_at":"{now}","done":1}
+ given + device_flows {
+  "poll_hash":"40268ea0d6602905d9d5b53459469124725b13f577ed3ba3019bc62ebcf4f22e","device_code":"","expires_at":"2026-12-10T12:31:00.000Z",
+  "created_at":"{now}","done":1}
+ given + device_flows {
+  "poll_hash":"ed3f60897638d465998b1443ae6c649363a3c507bb307b2068dddf22c732111c","device_code":"","expires_at":"2026-12-10T12:31:00.000Z",
+  "created_at":"{now}","done":1}
+ given + people {"@like":"@people-b140","id":9600020,"login":"plain-t4"}
+ given + people {"@like":"@people-b140","id":9600021,"login":"plain-t5","tier":"T5"}
+ given + people {"id":9600022,"login":"plain-m","tier_checked_at":"{now}","updated_at":"{now}"}
+ given + sessions {
+  "id":"ses_UySDhHhCGc30LWa6","person":9600020,"access_hash":"7f5a0d3295ce63e8f71b9f52c342e119cadf87a4d8b4c47165ac597dfab5546f",
+  "access_expires":"2026-12-11T12:16:00.000Z","refresh_hash":"b5ee7b56d03ce43023c026f2d0c2ebeaaa5a5019614e9e6ca36e39a1a0651226",
+  "refresh_expires":"2027-01-09T12:16:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + sessions {
+  "id":"ses_ctMhn8g-UaFWe9gI","person":9600021,"access_hash":"75f3657738b3b082eea15a2eeb821393e8db5160bc2cc6913609570eb12ba717",
+  "access_expires":"2026-12-11T12:16:00.000Z","refresh_hash":"7fc4fcc99a73fa29f53dd1885c4dd781832faefb69cc3210d0923e68c5b19a05",
+  "refresh_expires":"2027-01-09T12:16:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + sessions {
+  "id":"ses_pIk2TkNpUH5jFgP1","person":9600022,"access_hash":"4f46bc4565474a5d73a726414ccaf759e076e9198ff086a4eb05d3fefa2a631f",
+  "access_expires":"2026-12-11T12:16:00.000Z","refresh_hash":"2bb78f0a2ea7802e540de001feb1b24a654e75fd11e71dc1fb8d0aafad8725c4",
+  "refresh_expires":"2027-01-09T12:16:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"12957a7a2be1686cf4dee636d3cb86c3","person":9600020,"at":"{now}"}
+ given + signin_addresses {"addr_hash":"12957a7a2be1686cf4dee636d3cb86c3","person":9600021,"at":"{now}"}
+ given + signin_addresses {"addr_hash":"12957a7a2be1686cf4dee636d3cb86c3","person":9600022,"at":"{now}"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600020]}
+ returns {"ok":"@ok-7056"}
+step 7 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-7056"]}
+ returns "@returns-7116"
+let ok-18de {"@like":"@ok-7056","id":9600021,"login":"plain-t5","tier":"T5"}
+step 8 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600021]}
+ returns {"ok":"@ok-18de"}
+step 9 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-18de"]}
+ returns "@returns-4107"
+let ok-d502 {"@like":"@ok-fbc3","id":9600022,"login":"plain-m"}
+step 10 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9600022]}
+ returns {"ok":"@ok-d502"}
+step 11 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-d502"]}
+ returns "@returns-8284"
+step 12 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","815bb6da-5aac-4ef5-9843-25b132aa0668"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"815bb6da-5aac-4ef5-9843-25b132aa0668","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 13 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","d305e33b-5ea4-4756-8779-6e3b532c2f2e"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"d305e33b-5ea4-4756-8779-6e3b532c2f2e","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 14 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","040a2037-0526-49b1-93d0-3daa3893e44f"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"040a2037-0526-49b1-93d0-3daa3893e44f","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 15 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","e3b11d32-ee6b-4c6d-97ad-b82f07f15463"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"e3b11d32-ee6b-4c6d-97ad-b82f07f15463","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 16 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","3f08f7ca-c11d-4525-b47c-9a96087bf21d"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"3f08f7ca-c11d-4525-b47c-9a96087bf21d","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 17 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","b812ad8f-0e80-4a55-9dc4-d42ceccedcf2"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"b812ad8f-0e80-4a55-9dc4-d42ceccedcf2","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 18 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","978fa055-f6f6-4807-800a-3f8bba1761f0"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"978fa055-f6f6-4807-800a-3f8bba1761f0","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 19 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","5618ace5-be44-4c1a-a24f-ff5154c3ee97"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"5618ace5-be44-4c1a-a24f-ff5154c3ee97","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 20 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","4fc19af4-16e1-49e0-9bcf-5b84daa4c326"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"4fc19af4-16e1-49e0-9bcf-5b84daa4c326","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 21 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","0df681cf-0444-4606-ad2e-caf53d38cea1"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"0df681cf-0444-4606-ad2e-caf53d38cea1","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 22 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","bdebb9ff-6b3e-4ea3-9c6b-f44f8793d72b"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"bdebb9ff-6b3e-4ea3-9c6b-f44f8793d72b","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 23 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","98318ace-5c4c-4175-8ae1-9db39d584aee"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"98318ace-5c4c-4175-8ae1-9db39d584aee","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 24 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","e14bd1b5-4820-406a-90e4-fcdc1eaff31a"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"e14bd1b5-4820-406a-90e4-fcdc1eaff31a","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 25 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","ab3759e4-a8cc-4da4-aec0-86b818a66cf6"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"ab3759e4-a8cc-4da4-aec0-86b818a66cf6","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 26 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","0b194144-f6fa-4fcf-ae99-d4759879f594"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"0b194144-f6fa-4fcf-ae99-d4759879f594","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 27 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","75afceb3-d067-495e-a51a-03c1a1e2383e"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"75afceb3-d067-495e-a51a-03c1a1e2383e","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 28 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","75838489-f49a-45fe-8d8b-dd6b28db4bda"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"75838489-f49a-45fe-8d8b-dd6b28db4bda","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 29 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","b599b68f-fb0a-452a-8844-3a2806c7bedd"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"b599b68f-fb0a-452a-8844-3a2806c7bedd","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 30 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","4590ae23-a840-45e1-a869-db2aae19e3e4"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"4590ae23-a840-45e1-a869-db2aae19e3e4","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 31 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","9ccbaf5f-e191-49d2-afe8-e5681407e206"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"9ccbaf5f-e191-49d2-afe8-e5681407e206","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 32 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","ebb41ddf-691e-44fe-9f0c-07f4107d5c00"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"ebb41ddf-691e-44fe-9f0c-07f4107d5c00","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 33 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","7cf41719-ec79-44bd-a6b2-64d0029daf2e"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"7cf41719-ec79-44bd-a6b2-64d0029daf2e","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 34 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","8a6d24de-fffc-4a66-97f8-349cca00403f"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"8a6d24de-fffc-4a66-97f8-349cca00403f","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 35 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","1a023ecb-d716-4d2f-8ef3-212e58fdee2a"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"1a023ecb-d716-4d2f-8ef3-212e58fdee2a","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 36 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","914cc69e-4928-45e1-b341-0f013743fddb"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"914cc69e-4928-45e1-b341-0f013743fddb","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 37 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","f28fb7f4-d797-4d08-9944-9a52d8bec47b"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"f28fb7f4-d797-4d08-9944-9a52d8bec47b","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 38 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","dc6fbf5a-136f-400f-8174-47d48fba964f"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"dc6fbf5a-136f-400f-8174-47d48fba964f","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 39 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","ea9a79b3-d21f-48e5-b5e4-4f00d3f61a26"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"ea9a79b3-d21f-48e5-b5e4-4f00d3f61a26","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 40 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","96beb81d-b220-470c-92bb-8335375e41f3"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"96beb81d-b220-470c-92bb-8335375e41f3","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 41 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","35d51da7-9d41-4f25-8ffb-5b589dc3dc7a"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"35d51da7-9d41-4f25-8ffb-5b589dc3dc7a","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 42 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","7c25b971-691f-427c-9f6b-20014de38ebe"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"7c25b971-691f-427c-9f6b-20014de38ebe","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 43 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","90a6842d-9f27-4e98-b709-a3507f469453"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"90a6842d-9f27-4e98-b709-a3507f469453","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 44 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","2064a777-8bba-49c5-be5e-6a8eed437cda"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"2064a777-8bba-49c5-be5e-6a8eed437cda","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 45 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","034d188b-4140-4cea-bbaf-4dd9b0230b06"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"034d188b-4140-4cea-bbaf-4dd9b0230b06","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 46 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","8a7292e8-2abd-4a69-b484-1aaac87cf829"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600020","key":"8a7292e8-2abd-4a69-b484-1aaac87cf829","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 47 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","b5be6d18-1797-4600-b153-45b3724e03f5"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"b5be6d18-1797-4600-b153-45b3724e03f5","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 48 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","95390866-4c28-4a61-bd91-e0075d555f33"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"95390866-4c28-4a61-bd91-e0075d555f33","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 49 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","e7380418-0992-46cf-a9cc-734719a3ef29"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"e7380418-0992-46cf-a9cc-734719a3ef29","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 50 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","753a6f37-7182-49b2-970d-2f51d71a650d"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"753a6f37-7182-49b2-970d-2f51d71a650d","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 51 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","8e8282ae-dd02-42d4-8b33-a3bb99944204"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"8e8282ae-dd02-42d4-8b33-a3bb99944204","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 52 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","5944756a-9263-4101-9c4d-b5eb04e981fd"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"5944756a-9263-4101-9c4d-b5eb04e981fd","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 53 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","e8f41380-ff61-4552-a6d7-31150eb111fe"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"e8f41380-ff61-4552-a6d7-31150eb111fe","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 54 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","562221da-cc8b-4e6e-a648-1d7afc4b11ee"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"562221da-cc8b-4e6e-a648-1d7afc4b11ee","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 55 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","0b37d66d-ba31-4ce6-95b5-bdf790a30e69"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"0b37d66d-ba31-4ce6-95b5-bdf790a30e69","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 56 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","9d241291-e666-4358-8856-77745ecf568c"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"9d241291-e666-4358-8856-77745ecf568c","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 57 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","c8f275e7-7151-4bfd-8ced-456502c5cd40"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"c8f275e7-7151-4bfd-8ced-456502c5cd40","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 58 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","ec7032f4-9a85-4bbe-8566-fce5cca9196a"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"ec7032f4-9a85-4bbe-8566-fce5cca9196a","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 59 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","205ed288-81f5-439a-8307-1233fbc2bbef"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"205ed288-81f5-439a-8307-1233fbc2bbef","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 60 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","1b6bfdc4-385b-434d-8303-752c3b97b745"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"1b6bfdc4-385b-434d-8303-752c3b97b745","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 61 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","7296f065-7c8f-454e-8955-254d2844a290"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"7296f065-7c8f-454e-8955-254d2844a290","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 62 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","a6f5bc53-4612-4810-8a18-90f69cde0b6b"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"a6f5bc53-4612-4810-8a18-90f69cde0b6b","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 63 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","5b747206-d17c-4669-bf10-7e3db94d4026"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"5b747206-d17c-4669-bf10-7e3db94d4026","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 64 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","6e791d7d-be17-423c-92b0-fccb727c28d3"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"6e791d7d-be17-423c-92b0-fccb727c28d3","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 65 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","b5e7a0a6-084c-4eca-9a33-7c609dc6afe2"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"b5e7a0a6-084c-4eca-9a33-7c609dc6afe2","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 66 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","c836caa1-5f81-4afb-b30c-903b8a2abf60"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"c836caa1-5f81-4afb-b30c-903b8a2abf60","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 67 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","335618c6-71eb-4c7b-be57-f04244e594ea"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"335618c6-71eb-4c7b-be57-f04244e594ea","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 68 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","e1f8b31f-c2cf-494a-8aa7-ffd0924d3597"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"e1f8b31f-c2cf-494a-8aa7-ffd0924d3597","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 69 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","997684a9-99d4-4d8b-81c0-a2355ed83d7a"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"997684a9-99d4-4d8b-81c0-a2355ed83d7a","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 70 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","02d701d9-7415-4268-8972-b90d81c194b8"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"02d701d9-7415-4268-8972-b90d81c194b8","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 71 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","03458f84-02e2-407d-a3ea-fb1191db734b"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"03458f84-02e2-407d-a3ea-fb1191db734b","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 72 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","b95bb908-d9f8-4972-ae54-0722f72f1caa"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"b95bb908-d9f8-4972-ae54-0722f72f1caa","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 73 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","44f35fd8-4bb5-4341-a643-bd9c0b0d66af"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"44f35fd8-4bb5-4341-a643-bd9c0b0d66af","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 74 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","c484b48f-1268-47d6-beaa-5c41fc1b831d"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"c484b48f-1268-47d6-beaa-5c41fc1b831d","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 75 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","79996331-e591-4840-a37a-2d299e30bf35"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"79996331-e591-4840-a37a-2d299e30bf35","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 76 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","c7dc8cf4-4f7e-4a96-8f9d-64b8e881b010"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"c7dc8cf4-4f7e-4a96-8f9d-64b8e881b010","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 77 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","0a61d5c1-9d08-4836-b2d6-09a3cfeb98c3"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"0a61d5c1-9d08-4836-b2d6-09a3cfeb98c3","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 78 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","dd41d4ae-72d7-45af-aa2f-eb09d1c17c09"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"dd41d4ae-72d7-45af-aa2f-eb09d1c17c09","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 79 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","e79af5c7-e6b2-47ab-b0a7-00a4458b9ab4"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"e79af5c7-e6b2-47ab-b0a7-00a4458b9ab4","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 80 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","4f174571-0c08-41b7-89bc-7e92a294c127"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"4f174571-0c08-41b7-89bc-7e92a294c127","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 81 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","d13eb823-8351-4a3e-8d53-146040d1e990"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600021","key":"d13eb823-8351-4a3e-8d53-146040d1e990","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 82 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","a985eb3e-76cf-49be-a081-3cbe610eead3"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"a985eb3e-76cf-49be-a081-3cbe610eead3","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 83 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","e3e7da90-d95f-41b0-aa3e-4910ae9bee06"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"e3e7da90-d95f-41b0-aa3e-4910ae9bee06","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 84 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","6b8321a9-5777-4bec-ba83-72e44b37c2d5"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"6b8321a9-5777-4bec-ba83-72e44b37c2d5","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 85 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","f2aa886f-7adf-4426-96fa-fbcf75009814"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"f2aa886f-7adf-4426-96fa-fbcf75009814","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 86 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","e9a2ce66-1564-48b7-a562-fd5d1029b35a"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"e9a2ce66-1564-48b7-a562-fd5d1029b35a","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 87 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","d3b3dace-c6a3-4264-a3cd-921e4da9e930"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"d3b3dace-c6a3-4264-a3cd-921e4da9e930","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 88 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","8e1defcf-91c7-4547-ac2c-61532e69d6ab"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"8e1defcf-91c7-4547-ac2c-61532e69d6ab","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 89 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","806440f0-fec4-40cd-a757-e9fc2b73195f"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"806440f0-fec4-40cd-a757-e9fc2b73195f","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 90 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","a07a0a89-9743-4050-9b24-fa78a5c703c1"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"a07a0a89-9743-4050-9b24-fa78a5c703c1","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 91 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","256ee65e-a8e7-475b-bab3-3ac0257801f8"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"256ee65e-a8e7-475b-bab3-3ac0257801f8","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 92 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","7fb18061-e115-41cf-964a-1e3a2fed7e91"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"7fb18061-e115-41cf-964a-1e3a2fed7e91","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 93 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","6da545a5-f375-4d24-a453-fd8b365f2dd5"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"6da545a5-f375-4d24-a453-fd8b365f2dd5","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 94 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","470c436a-31e1-45d5-8744-27b0e85c9aaa"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"470c436a-31e1-45d5-8744-27b0e85c9aaa","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 95 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","b89bf516-a140-4d72-aaa0-b1044129f625"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"b89bf516-a140-4d72-aaa0-b1044129f625","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 96 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","11469205-c839-44b7-9176-4f6e9c929d5f"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"11469205-c839-44b7-9176-4f6e9c929d5f","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 97 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","27892543-46d9-4f86-b9a7-f1ae2d94a59c"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"27892543-46d9-4f86-b9a7-f1ae2d94a59c","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 98 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","091ae303-5234-4eb3-8ae9-6c0892227a48"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"091ae303-5234-4eb3-8ae9-6c0892227a48","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 99 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","4a04e8de-842f-4a13-9ef3-d053dd39c22a"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"4a04e8de-842f-4a13-9ef3-d053dd39c22a","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 100 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","2438c9c9-3e96-4d57-87da-68b273c5f3a9"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"2438c9c9-3e96-4d57-87da-68b273c5f3a9","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 101 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","b0b914cb-e34c-4779-afb9-7b0965ac70b7"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"b0b914cb-e34c-4779-afb9-7b0965ac70b7","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 102 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","6d7283b1-fbf3-46ce-9e5d-47f4000aa4ee"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"6d7283b1-fbf3-46ce-9e5d-47f4000aa4ee","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 103 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","4715dec4-5d08-4db0-b133-5b72224f7a0f"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"4715dec4-5d08-4db0-b133-5b72224f7a0f","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 104 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","4a9262b8-6396-4e70-ac3d-13d968823883"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"4a9262b8-6396-4e70-ac3d-13d968823883","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 105 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","1ec019e4-5242-4f31-949c-175f5ed34331"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"1ec019e4-5242-4f31-949c-175f5ed34331","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 106 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","3db2dfb2-73f1-4ad4-8b66-89a90c00b5c1"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"3db2dfb2-73f1-4ad4-8b66-89a90c00b5c1","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 107 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","88fb8ab2-e099-438c-b8db-02abc71ef060"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"88fb8ab2-e099-438c-b8db-02abc71ef060","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 108 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","6089dfdd-121b-48ed-850f-e24d50f9e492"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"6089dfdd-121b-48ed-850f-e24d50f9e492","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 109 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","76db6380-eb36-4208-a1e4-a39b1ccca37e"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"76db6380-eb36-4208-a1e4-a39b1ccca37e","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 110 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","a956f24f-7364-4ae5-918e-dc5309451d22"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"a956f24f-7364-4ae5-918e-dc5309451d22","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 111 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","8c894ee5-6464-41d4-8560-c67f43f51316"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"8c894ee5-6464-41d4-8560-c67f43f51316","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 112 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","3b30223c-58ec-444f-b816-75d268bb9765"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"3b30223c-58ec-444f-b816-75d268bb9765","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 113 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","533643f6-0534-43ad-95e8-547b0fc75541"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"533643f6-0534-43ad-95e8-547b0fc75541","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 114 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","6d166a8b-78d2-4491-9ff5-2336f48b6976"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"6d166a8b-78d2-4491-9ff5-2336f48b6976","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 115 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","1c8d5f23-71c0-40ed-bd95-59a7be835c83"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"1c8d5f23-71c0-40ed-bd95-59a7be835c83","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 116 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-999999/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","c67387b6-5399-4265-8491-a1686fb97cff"],["x-forwarded-for","203.0.113.8"]]
+ body {}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: LSE-999999"}
+ row + idempotency {
+  "identity":"u9600022","key":"c67387b6-5399-4265-8491-a1686fb97cff","input_hash":"b2e58b2d752f0a7eaa4b52b15f02fa859f310f1613a7b618233349acc58fe3dd",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: LSE-999999\"}","at":"{now}"}
+step 117 2026-12-10T12:16:00.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","eb0c0f07-59f2-4c8b-93a5-fd9c23df35fc"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit "@audit-945ec"
+ row + idempotency {
+  "identity":"u9600020","key":"eb0c0f07-59f2-4c8b-93a5-fd9c23df35fc","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},
+  "at":"{now}"}
+ row ~ people [9600020] {
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-900001-5aa6 {
+ "@like":"@body-TASK-900001-d9a3","lease.holder":9600020,"lease.holder_login":"plain-t4","lease.expires_at":"2026-12-10T13:16:00.000Z",
+ "lease.hard_deadline":"2026-12-11T12:16:00.000Z"}
+step 118 2026-12-10T12:16:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","23fe1bed-51c6-49cd-ab96-7dad7a7bd3b7"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900001-5aa6"
+ row + audit {
+  "@like":"@audit-TASK-009650-316f","actor":"u9600020","data.@json.task":"TASK-900001","data.@json.holder":9600020,
+  "data.@json.expires_at":"2026-12-10T13:16:00.000Z","data.@json.hard_deadline":"2026-12-11T12:16:00.000Z"}
+ row + counters {"prefix":"LSE","next":2}
+ row + counters {"prefix":"REV","next":2}
+ row + idempotency {
+  "identity":"u9600020","key":"23fe1bed-51c6-49cd-ab96-7dad7a7bd3b7","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900001-5aa6"},"at":"{now}"}
+ row + lease_ids {"id":"REV-000001","lease":"LSE-000001","prefix":"REV","person":9600020,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-900001","holder":9600020,"kind":"finding-review","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:16:00.000Z","hard_deadline":"2026-12-11T12:16:00.000Z","last_checkpoint_at":"{now}"}
+let body-TASK-000002-5748 {
+ "@like":"@body-TASK-000002-49b7","lease.id":"LSE-000002","lease.holder":9600020,"lease.holder_login":"plain-t4",
+ "lease.expires_at":"2026-12-10T13:16:03.000Z","lease.hard_deadline":"2026-12-10T18:16:03.000Z",
+ "knowledge_context.snapshot.built_at":"2026-12-10T12:16:00.000Z"}
+step 119 2026-12-10T12:16:03.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_GwfFbW8WJn5tT8AdaWWUd0ohHZA-tgnKm7AKLq6r3l0"],["content-type","application/json"],
+  ["idempotency-key","bb86630e-48c5-4c99-b2b5-df50570bb964"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000002-5748"
+ row + audit "@audit-TASK-000002-2a6b"
+ row ~ counters ["LSE"] {"next":3}
+ row + idempotency {
+  "identity":"u9600020","key":"bb86630e-48c5-4c99-b2b5-df50570bb964","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-000002-5748"},"at":"{now}"}
+ row + leases {
+  "id":"LSE-000002","task":"TASK-000002","holder":9600020,"kind":"graph-curation","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:16:03.000Z","hard_deadline":"2026-12-10T18:16:03.000Z","points_locked":300,"last_checkpoint_at":"{now}",
+  "exclusive":1}
+step 120 2026-12-10T12:32:03.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","e81b146e-8f78-4455-8a16-93395abd9f2b"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-945ec","actor":"u9600021","object":"u9600021"}
+ row + idempotency {
+  "identity":"u9600021","key":"e81b146e-8f78-4455-8a16-93395abd9f2b","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},
+  "at":"{now}"}
+ row ~ people [9600021] {
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}},
+  "updated_at":"{now}"}
+let body-TASK-900001-7531 {
+ "@like":"@body-TASK-900001-d9a3","lease.id":"LSE-000003","lease.slot":2,"lease.holder":9600021,"lease.holder_login":"plain-t5",
+ "lease.expires_at":"2026-12-10T13:32:03.000Z","lease.hard_deadline":"2026-12-11T12:32:03.000Z","lease.reserved_ids":["REV-000002"],
+ "knowledge_context.snapshot.built_at":"2026-12-10T12:16:00.000Z","reserved_ids":["REV-000002"]}
+step 121 2026-12-10T12:32:03.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","93fe8719-53a0-4f6e-9e38-0eb862c34a1d"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900001-7531"
+ row + audit {
+  "@like":"@audit-TASK-009650-316f","actor":"u9600021","object":"LSE-000003","data.@json.task":"TASK-900001","data.@json.slot":2,
+  "data.@json.holder":9600021,"data.@json.expires_at":"2026-12-10T13:32:03.000Z","data.@json.hard_deadline":"2026-12-11T12:32:03.000Z",
+  "data.@json.reserved_ids":["REV-000002"]}
+ row ~ counters ["LSE"] {"next":4}
+ row ~ counters ["REV"] {"next":3}
+ row + idempotency {
+  "identity":"u9600021","key":"93fe8719-53a0-4f6e-9e38-0eb862c34a1d","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900001-7531"},"at":"{now}"}
+ row + lease_ids {"id":"REV-000002","lease":"LSE-000003","prefix":"REV","person":9600021,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000003","task":"TASK-900001","slot":2,"holder":9600021,"kind":"finding-review","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:32:03.000Z","hard_deadline":"2026-12-11T12:32:03.000Z","last_checkpoint_at":"{now}"}
+let body-TASK-000001-f9a5 {
+ "@like":"@body-TASK-000001-daa9","lease.id":"LSE-000004","lease.holder":9600021,"lease.holder_login":"plain-t5",
+ "lease.expires_at":"2026-12-10T13:32:06.000Z","lease.hard_deadline":"2026-12-11T12:32:06.000Z",
+ "knowledge_context.snapshot.built_at":"2026-12-10T12:16:00.000Z"}
+step 122 2026-12-10T12:32:06.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_RWBaOpKfxkJ6gvqbsjEee0h-otHVG3DtBEVSqyfVIM4"],["content-type","application/json"],
+  ["idempotency-key","014a48fb-369c-4a6f-af68-bcf26db8db98"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000001-f9a5"
+ row + audit "@audit-TASK-000001-8d5c"
+ row ~ counters ["FND"] {"next":3}
+ row ~ counters ["LSE"] {"next":5}
+ row + idempotency {
+  "identity":"u9600021","key":"014a48fb-369c-4a6f-af68-bcf26db8db98","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-000001-f9a5"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000004","person":9600021,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000004","task":"TASK-000001","holder":9600021,"kind":"area-review","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:32:06.000Z","hard_deadline":"2026-12-11T12:32:06.000Z","last_checkpoint_at":"{now}"}
+step 123 2026-12-10T12:48:06.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","7b8bf449-e454-46ff-afa4-5e00141bf944"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-945ec","actor":"u9600022","object":"u9600022"}
+ row + idempotency {
+  "identity":"u9600022","key":"7b8bf449-e454-46ff-afa4-5e00141bf944","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},
+  "at":"{now}"}
+ row ~ people [9600022] {
+  "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}},
+  "updated_at":"{now}"}
+let body-TASK-900001-d87f {
+ "@like":"@body-TASK-900001-d9a3","lease.id":"LSE-000005","lease.slot":3,"lease.holder":9600022,"lease.holder_login":"plain-m",
+ "lease.expires_at":"2026-12-10T13:48:06.000Z","lease.hard_deadline":"2026-12-11T12:48:06.000Z","lease.reserved_ids":["REV-000003"],
+ "knowledge_context.snapshot.built_at":"2026-12-10T12:16:00.000Z","reserved_ids":["REV-000003"]}
+step 124 2026-12-10T12:48:06.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","6f80825e-bd27-4915-bfa1-9bca25c97248"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900001-d87f"
+ row + audit {
+  "@like":"@audit-TASK-009600-0313","actor":"u9600022","data.@json.task":"TASK-900001","data.@json.slot":3,"data.@json.holder":9600022,
+  "data.@json.kind":"finding-review","data.@json.expires_at":"2026-12-10T13:48:06.000Z","data.@json.hard_deadline":"2026-12-11T12:48:06.000Z"}
+ row ~ counters ["LSE"] {"next":6}
+ row ~ counters ["REV"] {"next":4}
+ row + idempotency {
+  "identity":"u9600022","key":"6f80825e-bd27-4915-bfa1-9bca25c97248","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900001-d87f"},"at":"{now}"}
+ row + lease_ids {"id":"REV-000003","lease":"LSE-000005","prefix":"REV","person":9600022,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000005","task":"TASK-900001","slot":3,"holder":9600022,"kind":"finding-review","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:48:06.000Z","hard_deadline":"2026-12-11T12:48:06.000Z","last_checkpoint_at":"{now}"}
+let body-TASK-000001-4eb3 {
+ "@like":"@body-TASK-000001-daa9","lease.id":"LSE-000006","lease.slot":2,"lease.holder":9600022,"lease.holder_login":"plain-m",
+ "lease.expires_at":"2026-12-10T13:48:09.000Z","lease.hard_deadline":"2026-12-11T12:48:09.000Z","lease.reserved_ids":["FND-000003"],
+ "knowledge_context.snapshot.built_at":"2026-12-10T12:16:00.000Z","reserved_ids":["FND-000003"]}
+step 125 2026-12-10T12:48:09.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_rBnU3Dv5xQreuFePUT99p-mN56JA_-bZiQaWpA6Pwi0"],["content-type","application/json"],
+  ["idempotency-key","185be041-ff13-4a26-bf20-8de91ccf662b"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000001-4eb3"
+ row + audit {
+  "@like":"@audit-unsolicited-finding-e9c0","actor":"u9600022","object":"LSE-000006","data.@json.task":"TASK-000001","data.@json.holder":9600022,
+  "data.@json.kind":"area-review","data.@json.expires_at":"2026-12-10T13:48:09.000Z","data.@json.hard_deadline":"2026-12-11T12:48:09.000Z"}
+ row ~ counters ["FND"] {"next":4}
+ row ~ counters ["LSE"] {"next":7}
+ row + idempotency {
+  "identity":"u9600022","key":"185be041-ff13-4a26-bf20-8de91ccf662b","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-000001-4eb3"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000003","lease":"LSE-000006","person":9600022,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000006","task":"TASK-000001","slot":2,"holder":9600022,"kind":"area-review","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:48:09.000Z","hard_deadline":"2026-12-11T12:48:09.000Z","last_checkpoint_at":"{now}"}
+step 126 2026-12-10T13:04:09.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"t4-quota-0","person":9600020},"r0"]}
+ returns {"ok":{"job_id":"t4-quota-0","allowed":true,"reason":"ok","remaining":24}}
+ row + audit {
+  "at":"{now}","actor":"internal:dispatcher","op":"quota.consume","object":"job:t4-quota-0","new_state":"allowed","reason":"ok","request_id":"r0",
+  "data":"{\"person\":9600020,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"t4-quota-0","person":9600020,"at":"{now}"}
+step 127 2026-12-10T13:04:09.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"t4-quota-1","person":9600020},"r1"]}
+ returns {"ok":{"job_id":"t4-quota-1","allowed":true,"reason":"ok","remaining":23}}
+ row + audit {
+  "at":"{now}","actor":"internal:dispatcher","op":"quota.consume","object":"job:t4-quota-1","new_state":"allowed","reason":"ok","request_id":"r1",
+  "data":"{\"person\":9600020,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"t4-quota-1","person":9600020,"at":"{now}"}
+step 128 2026-12-10T13:04:09.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"t4-quota-2","person":9600020},"r2"]}
+ returns {"ok":{"job_id":"t4-quota-2","allowed":true,"reason":"ok","remaining":22}}
+ row + audit {
+  "at":"{now}","actor":"internal:dispatcher","op":"quota.consume","object":"job:t4-quota-2","new_state":"allowed","reason":"ok","request_id":"r2",
+  "data":"{\"person\":9600020,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"t4-quota-2","person":9600020,"at":"{now}"}
+step 129 2026-12-10T13:04:09.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"t4-quota-3","person":9600020},"r3"]}
+ returns {"ok":{"job_id":"t4-quota-3","allowed":true,"reason":"ok","remaining":21}}
+ row + audit {
+  "at":"{now}","actor":"internal:dispatcher","op":"quota.consume","object":"job:t4-quota-3","new_state":"allowed","reason":"ok","request_id":"r3",
+  "data":"{\"person\":9600020,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"t4-quota-3","person":9600020,"at":"{now}"}
+step 130 2026-12-10T13:04:09.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"t4-quota-4","person":9600020},"r4"]}
+ returns {"ok":{"job_id":"t4-quota-4","allowed":true,"reason":"ok","remaining":20}}
+ row + audit {
+  "at":"{now}","actor":"internal:dispatcher","op":"quota.consume","object":"job:t4-quota-4","new_state":"allowed","reason":"ok","request_id":"r4",
+  "data":"{\"person\":9600020,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"t4-quota-4","person":9600020,"at":"{now}"}
+step 131 2026-12-10T13:04:09.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"t4-quota-5","person":9600020},"r5"]}
+ returns {"ok":{"job_id":"t4-quota-5","allowed":true,"reason":"ok","remaining":19}}
+ row + audit {
+  "at":"{now}","actor":"internal:dispatcher","op":"quota.consume","object":"job:t4-quota-5","new_state":"allowed","reason":"ok","request_id":"r5",
+  "data":"{\"person\":9600020,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"t4-quota-5","person":9600020,"at":"{now}"}
+step 132 2026-12-10T13:04:09.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"t4-quota-6","person":9600020},"r6"]}
+ returns {"ok":{"job_id":"t4-quota-6","allowed":true,"reason":"ok","remaining":18}}
+ row + audit {
+  "at":"{now}","actor":"internal:dispatcher","op":"quota.consume","object":"job:t4-quota-6","new_state":"allowed","reason":"ok","request_id":"r6",
+  "data":"{\"person\":9600020,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"t4-quota-6","person":9600020,"at":"{now}"}
+step 133 2026-12-10T13:04:09.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"t4-quota-7","person":9600020},"r7"]}
+ returns {"ok":{"job_id":"t4-quota-7","allowed":true,"reason":"ok","remaining":17}}
+ row + audit {
+  "at":"{now}","actor":"internal:dispatcher","op":"quota.consume","object":"job:t4-quota-7","new_state":"allowed","reason":"ok","request_id":"r7",
+  "data":"{\"person\":9600020,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"t4-quota-7","person":9600020,"at":"{now}"}
+step 134 2026-12-10T13:04:09.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"t4-quota-8","person":9600020},"r8"]}
+ returns {"ok":{"job_id":"t4-quota-8","allowed":true,"reason":"ok","remaining":16}}
+ row + audit {
+  "at":"{now}","actor":"internal:dispatcher","op":"quota.consume","object":"job:t4-quota-8","new_state":"allowed","reason":"ok","request_id":"r8",
+  "data":"{\"person\":9600020,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"t4-quota-8","person":9600020,"at":"{now}"}
+step 135 2026-12-10T13:04:09.000Z
+ drawn 0
+ call {"fn":"ops.consumeQuota","args":[{"job_id":"t4-quota-9","person":9600020},"r9"]}
+ returns {"ok":{"job_id":"t4-quota-9","allowed":true,"reason":"ok","remaining":15}}
+ row + audit {
+  "at":"{now}","actor":"internal:dispatcher","op":"quota.consume","object":"job:t4-quota-9","new_state":"allowed","reason":"ok","request_id":"r9",
+  "data":"{\"person\":9600020,\"job_type\":\"harness-untrusted\"}"}
+ row + quota_jobs {"job_id":"t4-quota-9","person":9600020,"at":"{now}"}

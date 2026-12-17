@@ -1,0 +1,227 @@
+trace zXTo1qAw2ifJ96T9 "audit-redaction > keeps intake redacted through pr.synchronized and pr.closed"
+let body-FND-000091-3c00 {
+ "type":"pr.opened","pr":91,"author":460,
+ "finding":{"id":"FND-000091","title":"Sample","claim":"Private claim","body":"Private body","finding_type":"docs","claimed_severity":"low"},
+ "submission_gate":"passed"}
+let intake-FND-000091-9c37 {
+ "id":"FND-000091","pr":91,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/91","title":"Sample","claim":"Private claim",
+ "body":"Private body","finding_type":"docs","author":460,"author_login":""}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit "@audit-4e6e"
+ given + audit {
+  "actor":"u1","op":"auth.session.create","object":"ses_L_HEZ4XCZFKG-KGJ","new_state":"maintainer","reason":"browser","request_id":"req_Uuw6oCXtqGpr"}
+ given + people {"id":1,"login":"maint"}
+ given + sessions {
+  "id":"ses_L_HEZ4XCZFKG-KGJ","person":1,"role":"maintainer","channel":"browser",
+  "access_hash":"c745cd1aa00e0298cd78d5e25767d59f81b27a0c0b5be2437b4874becc887166",
+  "refresh_hash":"d34f6dc74a7074dffd8b56b1f593ec466bf42c9615dd08374ca415e390331c46",
+  "csrf_hash":"7eff826645fba41b119ad4f000097fabb7589c57f717a6bb1bd284587be17d63"}
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","ec0881f0-5657-404f-9be5-e5366279e0e0"],
+  ["x-shrincs-signature-256","sha256=cab67d413bf618674c0fdb09ce472a6b892fc659320ce20a0acef15fb630e4b4"],
+  ["x-shrincs-signature-v2-256","sha256=cd4054f1618e9d5c6099c5c786c36d06688bc1ce0fd194e6f4e8811944897158"],["x-shrincs-timestamp","1796904000"]]
+ body "@body-FND-000091-3c00"
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"ec0881f0-5657-404f-9be5-e5366279e0e0","result":{"pr":91,"recorded":true,"intake":"FND-000091"}}
+ row + audit {
+  "actor":"internal:webhook","op":"intake.record","object":"FND-000091","new_state":"intake",
+  "request_id":"delivery:ec0881f0-5657-404f-9be5-e5366279e0e0","data":"{\"pr\":91}"}
+ row + deliveries {"id":"ec0881f0-5657-404f-9be5-e5366279e0e0"}
+ row + intake "@intake-FND-000091-9c37"
+ row + prs {"pr":91,"author":460}
+let audit-03ae {
+ "actor":"u1","op":"control.redact","object":"FND-000091","prior_state":"intake","new_state":"redacted","reason":"Contains personal data",
+ "request_id":"{request}","data":{"@json":{"category":"pii","content_sha256":"51eb690563406efda932e552bfea3d10dfa9e724701b6b9830f5e0e5baffa880"}}}
+let intake-redacted-d100 {
+ "title":"[redacted]","claim":"","body":"","state":"redacted",
+ "redaction":{"@json":{
+  "category":"pii","content_sha256":"51eb690563406efda932e552bfea3d10dfa9e724701b6b9830f5e0e5baffa880","reason":"Contains personal data","at":"{now}"}}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/control"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_M104cYdg4FeCOrjRQgbz1fI3uZFRJE09F7aSa08-yNM"],
+  ["idempotency-key","92c106e2-79ce-4531-a3f0-84f492123c40"],["origin","https://shrincs.review"],["x-csrf-token","REHgP_YGSQA8FbiOQNYoPVzGSp3E9uQs"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"action":"redact","object":"FND-000091","category":"pii","reason":"Contains personal data"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"action":"redact","object":"FND-000091","category":"pii","content_sha256":"51eb690563406efda932e552bfea3d10dfa9e724701b6b9830f5e0e5baffa880"}
+ row + audit "@audit-03ae"
+ row + idempotency {
+  "identity":"u1","key":"92c106e2-79ce-4531-a3f0-84f492123c40","input_hash":"c215bf535dc309ec6aafe12e1eb0ae4032e0ec4c5629ed23213f3657ee50077c",
+  "body":{"@json":{
+   "action":"redact","object":"FND-000091","category":"pii","content_sha256":"51eb690563406efda932e552bfea3d10dfa9e724701b6b9830f5e0e5baffa880"}}}
+ row ~ intake ["FND-000091"] "@intake-redacted-d100"
+let body-FND-000091-78a7 {
+ "type":"pr.synchronized","pr":91,"author":460,
+ "finding":{"id":"FND-000091","title":"Sample","claim":"Private claim","body":"Private body","finding_type":"docs","claimed_severity":"low"},
+ "submission_gate":"passed"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","c3e31456-bd7c-48c7-9955-124aa3f1e4f6"],
+  ["x-shrincs-signature-256","sha256=d0fc0c237c30c7f1a8d650c3905f59e0138e34d1231791ad711644b6c1ace6c1"],
+  ["x-shrincs-signature-v2-256","sha256=8e4e903fdd2794d1a7c8b84074a8998f28d0262a482d8909380b81f69f59ae6c"],["x-shrincs-timestamp","1796904000"]]
+ body "@body-FND-000091-78a7"
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"c3e31456-bd7c-48c7-9955-124aa3f1e4f6","result":{"pr":91,"recorded":true}}
+ row + deliveries {"id":"c3e31456-bd7c-48c7-9955-124aa3f1e4f6"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","116de8ce-85f7-4d47-877b-522157c3307b"],
+  ["x-shrincs-signature-256","sha256=98c223bbe362b75dfd7d9ade8c1d2c48ef4934efb110d5e549f2312de76b2093"],
+  ["x-shrincs-signature-v2-256","sha256=732aaee8fd3cc617728b73665c6a4c612a8091f36dc77794394a1c542f04f56f"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.closed","pr":91}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"116de8ce-85f7-4d47-877b-522157c3307b","result":{"pr":91,"state":"closed"}}
+ row + deliveries {"id":"116de8ce-85f7-4d47-877b-522157c3307b"}
+ row ~ prs [91] {"state":"closed"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/findings/FND-000091"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-87fe"
+ text {"@lines":[
+  "<!doctype html>",
+  "<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+  "<meta name=\"color-scheme\" content=\"light dark\"><meta name=\"robots\" content=\"noindex, nofollow\"><title>FND-000091 (redacted) · shrincs.review</title>",
+  "<link rel=\"canonical\" href=\"https://shrincs.review/findings/FND-000091/\">",
+  "<meta property=\"og:type\" content=\"website\">",
+  "<meta property=\"og:site_name\" content=\"shrincs.review\">",
+  "<meta property=\"og:title\" content=\"FND-000091 (redacted) · shrincs.review\">",
+  "<meta property=\"og:description\" content=\"Unmerged finding intake on shrincs.review, an open security review of SHRINCS. Not reviewed.\">",
+  "<meta property=\"og:url\" content=\"https://shrincs.review/findings/FND-000091/\">",
+  "<meta property=\"og:image\" content=\"https://shrincs.review/og.png\">",
+  "<meta property=\"og:image:type\" content=\"image/png\">",
+  "<meta property=\"og:image:width\" content=\"1200\">",
+  "<meta property=\"og:image:height\" content=\"630\">",
+  "<meta property=\"og:image:alt\" content=\"shrincs.review: Open security review of SHRINCS\">",
+  "<meta name=\"twitter:card\" content=\"summary_large_image\">",
+  "<meta name=\"twitter:title\" content=\"FND-000091 (redacted) · shrincs.review\">",
+  "<meta name=\"twitter:description\" content=\"Unmerged finding intake on shrincs.review, an open security review of SHRINCS. Not reviewed.\">",
+  "<meta name=\"twitter:image\" content=\"https://shrincs.review/og.png\">",
+  "<meta name=\"twitter:image:alt\" content=\"shrincs.review: Open security review of SHRINCS\">",
+  "<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">",
+  "<link rel=\"icon\" href=\"/favicon-32.png\" type=\"image/png\" sizes=\"32x32\">",
+  "<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\" sizes=\"180x180\"></head>",
+  "<body><header><a href=\"/\">shrincs.review</a> · <a href=\"/findings\">Findings</a></header><main><h1>FND-000091: redacted</h1><p>Category: pii</p><p>Content SHA-256: <code>51eb690563406efda932e552bfea3d10dfa9e724701b6b9830f5e0e5baffa880</code></p><p>Reason: Contains personal data</p></main>",
+  "<footer><p>Contributor content is untrusted data. Licensed MIT.</p></footer></body></html>"]}
+
+trace qI81ddzqufmYyC3N "audit-redaction > keeps intake redacted through pr.synchronized and pr.merged"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-9454"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {"@like":"@audit-4e6e","request_id":"req_715KxkaPe-X0"}
+ given + audit {
+  "actor":"u1","op":"auth.session.create","object":"ses_ff26a7y3fl73_kYP","new_state":"maintainer","reason":"browser","request_id":"req_715KxkaPe-X0"}
+ given + people {"id":1,"login":"maint"}
+ given + sessions {
+  "id":"ses_ff26a7y3fl73_kYP","person":1,"role":"maintainer","channel":"browser",
+  "access_hash":"ad85ce31eeccc23a359b3efd00faf168ad15f365bbcff84efdfbc53e1e572997",
+  "refresh_hash":"efc7cf93fe77d9b308ba0c0b546e218bbbb8486de75cd00d36f9125e9cf7c4fc",
+  "csrf_hash":"dc6b024f51cff6d240ebfbf61a4566de82f8cb228f0e0057d7f4f93897b8209c"}
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","7b9b6aec-4f3f-40a9-9c03-70963202e46a"],
+  ["x-shrincs-signature-256","sha256=a2f36dca71ab98cc6c89b9926514132d331b1ea0f4e3c93d75a5a39537e5e158"],
+  ["x-shrincs-signature-v2-256","sha256=3cfb3c03ee71f6786fbd0bee6b2a086c91627bbfff87edff74911ba32e409c1f"],["x-shrincs-timestamp","1796904000"]]
+ body "@body-FND-000091-3c00"
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"7b9b6aec-4f3f-40a9-9c03-70963202e46a","result":{"pr":91,"recorded":true,"intake":"FND-000091"}}
+ row + audit {
+  "actor":"internal:webhook","op":"intake.record","object":"FND-000091","new_state":"intake",
+  "request_id":"delivery:7b9b6aec-4f3f-40a9-9c03-70963202e46a","data":"{\"pr\":91}"}
+ row + deliveries {"id":"7b9b6aec-4f3f-40a9-9c03-70963202e46a"}
+ row + intake "@intake-FND-000091-9c37"
+ row + prs {"pr":91,"author":460}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/control"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_b_x3RtgxZ7TvvVT0u_2uv1JSrbjGPd_J6iGX0kYVDkM"],
+  ["idempotency-key","dd70cb0a-2903-4e35-b718-07f38c9f002a"],["origin","https://shrincs.review"],["x-csrf-token","TgduaVGOgeh7yTmonX7wRzgo9e0HGwpy"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"action":"redact","object":"FND-000091","category":"pii","reason":"Contains personal data"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"action":"redact","object":"FND-000091","category":"pii","content_sha256":"51eb690563406efda932e552bfea3d10dfa9e724701b6b9830f5e0e5baffa880"}
+ row + audit "@audit-03ae"
+ row + idempotency {
+  "identity":"u1","key":"dd70cb0a-2903-4e35-b718-07f38c9f002a","input_hash":"c215bf535dc309ec6aafe12e1eb0ae4032e0ec4c5629ed23213f3657ee50077c",
+  "body":{"@json":{
+   "action":"redact","object":"FND-000091","category":"pii","content_sha256":"51eb690563406efda932e552bfea3d10dfa9e724701b6b9830f5e0e5baffa880"}}}
+ row ~ intake ["FND-000091"] "@intake-redacted-d100"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","dd2d0eb2-da18-4e03-bcd3-7cd76257e165"],
+  ["x-shrincs-signature-256","sha256=25013792b2f4c92bf92fd5dea469993fae6a2223e80ccdbd55de6535ed2d76f1"],
+  ["x-shrincs-signature-v2-256","sha256=cf07a0c3db47716d9538d549793cec8304310f5a1b947d69cd1a021c87a1dfd0"],["x-shrincs-timestamp","1796904000"]]
+ body "@body-FND-000091-78a7"
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"dd2d0eb2-da18-4e03-bcd3-7cd76257e165","result":{"pr":91,"recorded":true}}
+ row + deliveries {"id":"dd2d0eb2-da18-4e03-bcd3-7cd76257e165"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","0a11e105-8d42-456c-b591-7902db5a2143"],
+  ["x-shrincs-signature-256","sha256=11689bc77fe7ee04158b968b51ebf425b4ee50bf71c75bd199a7b69152139813"],
+  ["x-shrincs-signature-v2-256","sha256=5b94f398798a73c3839e7545267dcf8802330b26067f402861385bd2218c8fa1"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.merged","pr":91}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"0a11e105-8d42-456c-b591-7902db5a2143","result":{"pr":91,"state":"merged"}}
+ row + deliveries {"id":"0a11e105-8d42-456c-b591-7902db5a2143"}
+ row + merges {"subject":"FND-000091","merged_at":"{now}"}
+ row ~ prs [91] {"state":"merged"}
+
+trace O2VC2ivFcI9rnxKK "audit-redaction > scrubs nested audit data before storage and exposes the verified head at GET /api/v1/audit/verify"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"test.scrub","object":"batch","request_id":"audit-test","data":"{\"items\":[{\"id\":1,\"details\":{\"active\":false}},null]}"}
+ drawn 1
+ request GET "/api/v1/audit/verify"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"ok":true,"bad_seq":null,"head":"3fd9144ca4d7cdea190023b71ab9c447af7b89a220ad29088656bbc72356dd02"}

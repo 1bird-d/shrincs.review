@@ -54,6 +54,27 @@ fn a_refresh_token_works_once() {
     assert_eq!(refresh(&second["refresh_token"]).0, 401);
 }
 
+/// The answer to a poll may get lost, so the same poll gives the same session again. Not when that session has ended.
+#[test]
+fn a_poll_token_gives_one_session() {
+    let api = Api::new();
+    *api.next.0.lock().unwrap() = 9_500_001;
+    let (_, start) = api.ask(&Who::Nobody, "POST", "/api/v1/auth/device/start", json!({}));
+    let poll = || api.ask(&Who::Nobody, "POST", "/api/v1/auth/device/poll", json!({ "poll_token": start["poll_token"] }));
+    let (status, first) = poll();
+    assert_eq!(status, 200);
+    assert_eq!(poll(), (200, first.clone()));
+    assert_eq!(api.count("SELECT COUNT(*) FROM sessions"), 1);
+    let me = Who::Token(first["access_token"].as_str().unwrap().into());
+    let (_, list) = api.get(&me, "/api/v1/auth/sessions");
+    let id = list["sessions"][0]["session_id"].as_str().unwrap();
+    assert_eq!(api.ask(&me, "DELETE", &format!("/api/v1/auth/sessions/{id}"), json!({})).0, 200);
+    for _ in 0..2 {
+        let (status, body) = poll();
+        assert_eq!((status, &body["reason"]), (400, &json!("poll-token-already-exchanged")));
+    }
+}
+
 #[test]
 fn no_token_is_stored() {
     let api = Api::new();
@@ -343,4 +364,42 @@ fn the_ledger_and_the_audit_log_only_grow() {
     for sql in ["UPDATE ledger SET centipoints = 1", "DELETE FROM ledger", "UPDATE audit SET actor = 'x'", "DELETE FROM audit"] {
         assert!(db.run(sql, []).is_err(), "{sql}");
     }
+}
+
+// ---- reads that the recording does not show ----------------------------------------------------------------------------------------------
+
+#[test]
+fn a_search_finds_the_beginning_of_a_word() {
+    let api = Api::new();
+    let found = |q: &str| {
+        let (status, body) = api.get(&Who::Nobody, &format!("/api/v1/tasks/search?status=all&q={q}"));
+        assert_eq!(status, 200, "{body}");
+        body["tasks"].as_array().unwrap().iter().any(|t| t["id"] == "TASK-000002")
+    };
+    assert!(found("curat+signat"));
+    assert!(!found("qqq"));
+}
+
+#[test]
+fn the_live_status_is_made_every_two_seconds() {
+    let api = Api::new();
+    let read = || api.get(&Who::Nobody, "/api/v1/status/live").1;
+    let first = read();
+    api.sign_in(9_500_001);
+    api.pass(1_999);
+    assert_eq!(read(), first);
+    api.pass(1);
+    assert_ne!(read(), first);
+}
+
+/// The tool gives what the route gives.
+#[test]
+fn an_agent_reads_the_question_queue() {
+    let api = Api::new();
+    let call = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": "question_queue", "arguments": {} } });
+    let (status, body) = answer(&api.send("POST", "/api/v1/mcp", &[("content-type", "application/json"), ("accept", "application/json, text/event-stream")], &call.to_string()));
+    assert_eq!(status, 200, "{body}");
+    let text: Value = serde_json::from_str(body["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    let (_, queue) = api.get(&Who::Nobody, "/api/v1/questions/queue");
+    assert_eq!(text["questions"], queue["questions"], "{text}\n{queue}");
 }

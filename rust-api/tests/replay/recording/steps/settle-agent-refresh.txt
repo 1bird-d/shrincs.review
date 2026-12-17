@@ -1,0 +1,271 @@
+trace _ggYd0X4R-MrLac4 "settle-agent-refresh > a settlement re-post after a digest refresh keeps the original agent (issue 47281) > a digest's re-post keeps its first agent even after an incorrect re-post already exists"
+let audit-5bd6 {
+ "actor":"system:settle","op":"ledger.post","object":"DIG-core-protocol-0002","new_state":"450","reason":"web-digest-accepted","request_id":"r0",
+ "data":{"@json":{
+  "seq":16,"person":7201,"centipoints":450,"event":"web-digest-accepted","subject":"DIG-core-protocol-0002","policy_version":"points-11",
+  "at":"{now}","agent":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"},
+  "reverses":null}}}
+let audit-0508 {
+ "@like":"@audit-5bd6","new_state":"75","reason":"object-review-matched","data.@json.seq":17,"data.@json.person":7202,
+ "data.@json.centipoints":75,"data.@json.event":"object-review-matched"}
+let audit-bd6a {
+ "@like":"@audit-5bd6","new_state":"75","reason":"object-review-matched","data.@json.seq":18,"data.@json.person":7203,
+ "data.@json.centipoints":75,"data.@json.event":"object-review-matched"}
+let ledger-b44b {
+ "seq":17,"person":7202,"centipoints":75,"event":"object-review-matched","subject":"DIG-core-protocol-0002",
+ "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}}}
+let ledger-dff3 {
+ "seq":18,"person":7203,"centipoints":75,"event":"object-review-matched","subject":"DIG-core-protocol-0002",
+ "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}}}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r0","system:import","@args-5780"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-5780"}
+ row + audit "@audit-5bd6"
+ row + audit "@audit-0508"
+ row + audit "@audit-bd6a"
+ row ~ counters ["REV"] {"next":720003}
+ row + ledger {
+  "seq":16,"person":7201,"centipoints":450,"event":"web-digest-accepted","subject":"DIG-core-protocol-0002",
+  "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}}}
+ row + ledger "@ledger-b44b"
+ row + ledger "@ledger-dff3"
+ row + review_history {"reviewer":7202,"author":7201,"subject":"DIG-core-protocol-0002","at":"2026-12-15"}
+ row + review_history {"reviewer":7203,"author":7201,"subject":"DIG-core-protocol-0002","at":"2026-12-15"}
+let args-ae25 {"@like":"@repo-f6dc","reviews":"@reviews-reviews-REV-000100-md-c0c6"}
+let call-7a10 {"fn":"tasks.importRepo","args":["r1","system:import","@args-ae25"]}
+let loaded-e9aa {"repo":"@args-ae25"}
+let audit-6cb7 {
+ "@like":"@audit-5bd6","new_state":"-75","reason":"reversal","request_id":"r1","data.@json.seq":20,"data.@json.person":7202,
+ "data.@json.centipoints":-75,"data.@json.event":"reversal","data.@json.reverses":17}
+let audit-7fb0 {
+ "@like":"@audit-5bd6","new_state":"-75","reason":"reversal","request_id":"r1","data.@json.seq":21,"data.@json.person":7203,
+ "data.@json.centipoints":-75,"data.@json.event":"reversal","data.@json.reverses":18}
+let ledger-dd6e {
+ "seq":20,"person":7202,"centipoints":-75,"event":"reversal","subject":"DIG-core-protocol-0002",
+ "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}},
+ "reverses":17}
+let ledger-0a6d {
+ "seq":21,"person":7203,"centipoints":-75,"event":"reversal","subject":"DIG-core-protocol-0002",
+ "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}},
+ "reverses":18}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-7a10"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded "@loaded-e9aa"
+ row + audit {
+  "@like":"@audit-5bd6","new_state":"-450","reason":"reversal","request_id":"r1","data.@json.seq":19,"data.@json.centipoints":-450,
+  "data.@json.event":"reversal","data.@json.reverses":16}
+ row + audit "@audit-6cb7"
+ row + audit "@audit-7fb0"
+ row + ledger {
+  "seq":19,"person":7201,"centipoints":-450,"event":"reversal","subject":"DIG-core-protocol-0002",
+  "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}},
+  "reverses":16}
+ row + ledger "@ledger-dd6e"
+ row + ledger "@ledger-0a6d"
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"ops.postLedger",
+  "args":[
+   {
+    "person":7201,"centipoints":450,"event":"web-digest-accepted","subject":"DIG-core-protocol-0002",
+    "agent":{"tool":"opencode","model":"glm-5.4","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}},
+   "system:settle","historical-repost"]}
+ returns {"ok":22}
+ row + audit {
+  "@like":"@audit-5bd6","request_id":"historical-repost","data.@json.seq":22,"data.@json.agent.tool":"opencode","data.@json.agent.model":"glm-5.4"}
+ row + ledger {
+  "seq":22,"person":7201,"centipoints":450,"event":"web-digest-accepted","subject":"DIG-core-protocol-0002",
+  "agent":{"@json":{"tool":"opencode","model":"glm-5.4","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}}}
+let args-485d {"@like":"@args-5780","nodes.8.data.agent.tool":"opencode","nodes.8.data.agent.model":"glm-5.4"}
+let call-d366 {"fn":"tasks.importRepo","args":["r2","system:import","@args-485d"]}
+let loaded-663d {"repo":"@args-485d"}
+let audit-7e38 {
+ "@like":"@audit-5bd6","new_state":"75","reason":"object-review-matched","request_id":"r2","data.@json.seq":23,"data.@json.person":7202,
+ "data.@json.centipoints":75,"data.@json.event":"object-review-matched"}
+let audit-cbc2 {
+ "@like":"@audit-5bd6","new_state":"75","reason":"object-review-matched","request_id":"r2","data.@json.seq":24,"data.@json.person":7203,
+ "data.@json.centipoints":75,"data.@json.event":"object-review-matched"}
+let ledger-929f {
+ "seq":23,"person":7202,"centipoints":75,"event":"object-review-matched","subject":"DIG-core-protocol-0002",
+ "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}}}
+let ledger-7eab {
+ "seq":24,"person":7203,"centipoints":75,"event":"object-review-matched","subject":"DIG-core-protocol-0002",
+ "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-d366"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":2}}
+ loaded "@loaded-663d"
+ row + audit "@audit-7e38"
+ row + audit "@audit-cbc2"
+ row + ledger "@ledger-929f"
+ row + ledger "@ledger-7eab"
+let audit-44d23 {
+ "actor":"system:settle","op":"ledger.post","object":"DIG-core-protocol-0002","new_state":"-450","reason":"reversal","request_id":"r3",
+ "data":{"@json":{
+  "seq":25,"person":7201,"centipoints":-450,"event":"reversal","subject":"DIG-core-protocol-0002","policy_version":"points-11","at":"{now}",
+  "agent":{"tool":"opencode","model":"glm-5.4","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"},"reverses":22}}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"@like":"@call-7a10","args.0":"r3"}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded "@loaded-e9aa"
+ row + audit "@audit-44d23"
+ row + audit {
+  "@like":"@audit-5bd6","new_state":"-75","reason":"reversal","request_id":"r3","data.@json.seq":26,"data.@json.person":7202,
+  "data.@json.centipoints":-75,"data.@json.event":"reversal","data.@json.reverses":23}
+ row + audit {
+  "@like":"@audit-5bd6","new_state":"-75","reason":"reversal","request_id":"r3","data.@json.seq":27,"data.@json.person":7203,
+  "data.@json.centipoints":-75,"data.@json.event":"reversal","data.@json.reverses":24}
+ row + ledger {
+  "seq":25,"person":7201,"centipoints":-450,"event":"reversal","subject":"DIG-core-protocol-0002",
+  "agent":{"@json":{"tool":"opencode","model":"glm-5.4","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}},"reverses":22}
+ row + ledger {
+  "seq":26,"person":7202,"centipoints":-75,"event":"reversal","subject":"DIG-core-protocol-0002",
+  "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}},
+  "reverses":23}
+ row + ledger {
+  "seq":27,"person":7203,"centipoints":-75,"event":"reversal","subject":"DIG-core-protocol-0002",
+  "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}},
+  "reverses":24}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"@like":"@call-d366","args.0":"r4"}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded "@loaded-663d"
+ row + audit {"@like":"@audit-5bd6","request_id":"r4","data.@json.seq":28}
+ row + audit {
+  "@like":"@audit-5bd6","new_state":"75","reason":"object-review-matched","request_id":"r4","data.@json.seq":29,"data.@json.person":7202,
+  "data.@json.centipoints":75,"data.@json.event":"object-review-matched"}
+ row + audit {
+  "@like":"@audit-5bd6","new_state":"75","reason":"object-review-matched","request_id":"r4","data.@json.seq":30,"data.@json.person":7203,
+  "data.@json.centipoints":75,"data.@json.event":"object-review-matched"}
+ row + ledger {
+  "seq":28,"person":7201,"centipoints":450,"event":"web-digest-accepted","subject":"DIG-core-protocol-0002",
+  "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}}}
+ row + ledger {
+  "seq":29,"person":7202,"centipoints":75,"event":"object-review-matched","subject":"DIG-core-protocol-0002",
+  "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}}}
+ row + ledger {
+  "seq":30,"person":7203,"centipoints":75,"event":"object-review-matched","subject":"DIG-core-protocol-0002",
+  "agent":{"@json":{"tool":"claude-code","model":"claude-opus-5-5","autonomy":"autopilot","operator_reviewed":false,"protocol_version":"0.3.9"}}}
+
+trace jQL70Fk5bCVvw_-p "settle-agent-refresh > a settlement re-post after a digest refresh keeps the original agent (issue 47281) > a null original agent stays null instead of falling back to the refreshed record's agent"
+let reviews-reviews-REV-000100-md-b881 [
+ "@reviews-reviews-REV-000100-md-b614",
+ {"@like":"@reviews-reviews-REV-720001-md-5be5","path":"reviews/REV-720003.md","data.id":"REV-720003"},
+ {"@like":"@reviews-reviews-REV-720001-md-5be5","path":"reviews/REV-720004.md","data.id":"REV-720004","data.authors":[7203]}]
+let nodes-graph-code-COD-bip-impl-b4a2 [
+ "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+ "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+ "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc",
+ {"@like":"@nodes-web-digests-DIG-core-pro-9a49","data.agent":null}]
+let args-4b94 {"@like":"@repo-f6dc","reviews":"@reviews-reviews-REV-000100-md-b881","nodes":"@nodes-graph-code-COD-bip-impl-b4a2"}
+let audit-cbfc {"@like":"@audit-5bd6","data.@json.agent":null}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r0","system:import","@args-4b94"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-4b94"}
+ row + audit "@audit-cbfc"
+ row + audit "@audit-0508"
+ row + audit "@audit-bd6a"
+ row ~ counters ["REV"] {"next":720005}
+ row + ledger {"seq":16,"person":7201,"centipoints":450,"event":"web-digest-accepted","subject":"DIG-core-protocol-0002","agent":null}
+ row + ledger "@ledger-b44b"
+ row + ledger "@ledger-dff3"
+ row + review_history {"reviewer":7202,"author":7201,"subject":"DIG-core-protocol-0002","at":"2026-12-15"}
+ row + review_history {"reviewer":7203,"author":7201,"subject":"DIG-core-protocol-0002","at":"2026-12-15"}
+let args-f938 {"@like":"@repo-f6dc","reviews":"@reviews-reviews-REV-000100-md-b881"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-f938"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-f938"}
+ row + audit {"@like":"@audit-44d23","request_id":"r1","data.@json.seq":19,"data.@json.agent":null,"data.@json.reverses":16}
+ row + audit "@audit-6cb7"
+ row + audit "@audit-7fb0"
+ row + ledger {"seq":19,"person":7201,"centipoints":-450,"event":"reversal","subject":"DIG-core-protocol-0002","agent":null,"reverses":16}
+ row + ledger "@ledger-dd6e"
+ row + ledger "@ledger-0a6d"
+let nodes-graph-code-COD-bip-impl-b92e [
+ "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+ "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+ "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc",
+ {"@like":"@nodes-web-digests-DIG-core-pro-9a49","data.agent.tool":"opencode","data.agent.model":"glm-5.4"}]
+let args-2d45 {"@like":"@repo-f6dc","reviews":"@reviews-reviews-REV-000100-md-b881","nodes":"@nodes-graph-code-COD-bip-impl-b92e"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-2d45"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-2d45"}
+ row + audit {"@like":"@audit-5bd6","request_id":"r2","data.@json.seq":22,"data.@json.agent":null}
+ row + audit "@audit-7e38"
+ row + audit "@audit-cbc2"
+ row + ledger {"seq":22,"person":7201,"centipoints":450,"event":"web-digest-accepted","subject":"DIG-core-protocol-0002","agent":null}
+ row + ledger "@ledger-929f"
+ row + ledger "@ledger-7eab"
+
+trace kBgyd9tVRpPRYpyH "settle-agent-refresh > a settlement re-post after a digest refresh keeps the original agent (issue 47281) > a null original agent's take-back stays null when a changed refresh reprices the digest while the refreshed record is present"
+let reviews-reviews-REV-000100-md-9361 [
+ "@reviews-reviews-REV-000100-md-b614",
+ {"@like":"@reviews-reviews-REV-720001-md-5be5","path":"reviews/REV-720005.md","data.id":"REV-720005"},
+ {"@like":"@reviews-reviews-REV-720001-md-5be5","path":"reviews/REV-720006.md","data.id":"REV-720006","data.authors":[7203]}]
+let args-06cb {"@like":"@repo-f6dc","reviews":"@reviews-reviews-REV-000100-md-9361","nodes":"@nodes-graph-code-COD-bip-impl-b4a2"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r0","system:import","@args-06cb"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-06cb"}
+ row + audit "@audit-cbfc"
+ row + audit "@audit-0508"
+ row + audit "@audit-bd6a"
+ row ~ counters ["REV"] {"next":720007}
+ row + ledger {"seq":16,"person":7201,"centipoints":450,"event":"web-digest-accepted","subject":"DIG-core-protocol-0002","agent":null}
+ row + ledger "@ledger-b44b"
+ row + ledger "@ledger-dff3"
+ row + review_history {"reviewer":7202,"author":7201,"subject":"DIG-core-protocol-0002","at":"2026-12-15"}
+ row + review_history {"reviewer":7203,"author":7201,"subject":"DIG-core-protocol-0002","at":"2026-12-15"}
+let args-88f6 {"@like":"@repo-f6dc","reviews":"@reviews-reviews-REV-000100-md-9361","nodes":"@nodes-graph-code-COD-bip-impl-b92e"}
+step 1 2026-12-10T12:00:00.000Z
+ set policy {"@like":"@policy-16c7","points.web_digest_accepted":400,"dispatch":"@dispatch-62b6"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-88f6"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":2}}
+ loaded {"repo":"@args-88f6"}
+ row + audit {
+  "@like":"@audit-44d23","reason":"reconcile-adjust","request_id":"r1","data.@json.seq":19,"data.@json.event":"reconcile-adjust",
+  "data.@json.agent":null,"data.@json.reverses":16}
+ row + audit {"@like":"@audit-5bd6","new_state":"600","request_id":"r1","data.@json.seq":20,"data.@json.centipoints":600,"data.@json.agent":null}
+ row + ledger {
+  "seq":19,"person":7201,"centipoints":-450,"event":"reconcile-adjust","subject":"DIG-core-protocol-0002","agent":null,"reverses":16}
+ row + ledger {"seq":20,"person":7201,"centipoints":600,"event":"web-digest-accepted","subject":"DIG-core-protocol-0002","agent":null}

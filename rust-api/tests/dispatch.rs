@@ -1,5 +1,5 @@
 //! Auto-review dispatch while something else happens during the outbound call. The traces hold neither the moment of such an
-//! event nor an error whose fields cannot be read, so these cases are in `UNPLAYABLE` of the replay.
+//! event nor an error whose fields cannot be read, so these cases are not in the recording.
 use serde_json::{Value, json};
 use shrincs_api::{
     autoreview::{Dispatched, apply_result, dispatch}, checker::loader,

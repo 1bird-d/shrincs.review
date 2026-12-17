@@ -34,12 +34,10 @@ show:
   -f, --full         do not shorten values; with --trace, also print what each step sent and expects
   -s, --summary      only the totals
       --failing      in the table, only routes with a failing step
-change the recording (tests/replay/recording.jsonl.zst), with every difference printed; `git checkout` takes it back:
+change the recording (tests/replay/recording/), with every difference printed; `git checkout` takes it back:
       --update       write what the chosen steps answer now, where it differs, and what follows from it in the rest of their traces
       --remove       leave out the chosen traces, for a route that is gone
       --migrate      after a migration that adds or drops columns: write the rows with the new ones. Answers stay
-compare:
-      --diff FILE    what has changed since FILE, another version of the recording
 exit code: 0 when every chosen step passes";
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -62,7 +60,6 @@ struct Options {
     summary: bool,
     failing: bool,
     job: Job,
-    diff: Option<PathBuf>,
 }
 
 impl Options {
@@ -164,62 +161,6 @@ impl Body {
     }
 }
 
-/// Steps that cannot give the recorded answer, and why. They still count as failing.
-const UNPLAYABLE: &[(&str, &str)] = &[
-    ("xBuwgPkIaLXDjPtt/0", "the test aborts the request; the trace does not record that (499 without headers)"),
-    ("p0Nv7-CKnIrCd8lr/1", "the test shuts the app down before the request; that is not recorded"),
-    ("jVRbuN5eZkb8mtSG/2", "three requests overlap during one GitHub call; the trace holds one request and not the call"),
-    ("CeSe3u0mn2hinaB5/2", "as jVRbuN5eZkb8mtSG/2, with a shutdown during the call"),
-    ("o-kbcN8bGGoIIOyl/0", "the test starts a poll outside the recorder and repeats it meanwhile"),
-    ("9b79GGehD8A0Sxk7/0", "the test starts a poll outside the recorder and repeats it meanwhile"),
-    ("GNoRGL3FoqUV4tmv/0", "reads signed releases from a temporary directory that is gone"),
-    ("IBtpTOhmZYQ3xYxN/0", "as GNoRGL3FoqUV4tmv/0"),
-    ("WmOZhFhmqnsI39YW/0", "as GNoRGL3FoqUV4tmv/0"),
-    ("WmOZhFhmqnsI39YW/1", "as GNoRGL3FoqUV4tmv/0"),
-    ("WmOZhFhmqnsI39YW/2", "as GNoRGL3FoqUV4tmv/0"),
-    ("WmOZhFhmqnsI39YW/3", "as GNoRGL3FoqUV4tmv/0"),
-    ("WOiRePxR5pEw7bAe/36", "reads protocol/protocol.txt from a temporary copy of the fixture that is gone"),
-    ("WOiRePxR5pEw7bAe/37", "as WOiRePxR5pEw7bAe/36"),
-    ("WOiRePxR5pEw7bAe/38", "as WOiRePxR5pEw7bAe/36"),
-    ("WOiRePxR5pEw7bAe/44", "the work packet hashes a finding file in the same directory"),
-    ("6pR8EvjbTp8z0fx6/2", "reads evidence files from a temporary directory that is gone"),
-    ("6pR8EvjbTp8z0fx6/3", "as 6pR8EvjbTp8z0fx6/2"),
-    ("fSR-WSeZ9ywcU9uM/0", "a search without a seed takes the real time, which the trace does not hold"),
-    ("fSR-WSeZ9ywcU9uM/1", "as fSR-WSeZ9ywcU9uM/0"),
-    ("AerQkYXRmTxJ4BDw/10", "the test replaces db.prepare to make one query return nothing, so that the insert meets a taken slot"),
-    ("G0YOs9bEXs0p9M68/0", "the test runs on the real clock, which moved by 1 ms between the recorder's reading and the function's"),
-    ("1Aa_S-YUGL42aY7e/0", "three sign-ins overlap; the trace holds the draws of all and the answer of one"),
-    ("shLNCLG5AxtMFYeA/1", "three requests overlap; the trace counts the draws of all"),
-    ("tserF1gwDkpNYzNH/1", "as shLNCLG5AxtMFYeA/1"),
-    ("lb8ZXSP6-CRQyz2F/14", "as shLNCLG5AxtMFYeA/1"),
-    ("AvfJYKbGZbLsheJU/4", "reads a template from a temporary directory that is gone"),
-    ("VaS2pPjBRc4ZPyss/7", "as AvfJYKbGZbLsheJU/4"),
-    // Auto-review dispatch. tests/dispatch.rs checks the rule behind each of the next six.
-    ("1c9MjhofXw9wh7GR/2", "two dispatch passes overlap; the trace holds the result of one and the outbound calls of both"),
-    ("EJDuK3TzmJZN588T/0", "the test starts the shutdown during the first invoke; that is not recorded"),
-    ("eBk3Goh6b6F0t6LB/2", "the test applies the job's result while the invoke runs; only its log line is recorded"),
-    ("hh53rQYrGRI0tQV2/2", "as eBk3Goh6b6F0t6LB/2"),
-    ("PK1Ywtism7u4zypF/2", "reading $metadata of the test's error throws; JSON cannot hold that, and the recorded error has no such field"),
-    ("zY9ORQL2tDK8Q_PV/2", "reading $metadata.httpStatusCode of the test's error throws; the recorded error has an empty $metadata"),
-    ("3jpF9F-ReKYkajYW/2", "two more requests overlap this one: the trace counts the draws of their request IDs, and holds neither of them"),
-    ("BxnbZ6_c_YKt8AtU/2", "as 3jpF9F-ReKYkajYW/2"),
-    ("M3Aol8F1acKyfRPl/3", "two requests overlap this one; the trace holds one answer and the outbound calls of all"),
-    ("PlxDlnzyeCPFRHe1/0", "the test puts a stand-in for the read worker, which answers {} after 1,200 ms and says how much of that was work; neither is recorded"),
-    ("PlxDlnzyeCPFRHe1/1", "as PlxDlnzyeCPFRHe1/0"),
-    ("PlxDlnzyeCPFRHe1/2", "as PlxDlnzyeCPFRHe1/0"),
-    ("PlxDlnzyeCPFRHe1/3", "as PlxDlnzyeCPFRHe1/0"),
-    ("WX6fbDQMeYOca_VM/0", "a read worker answers and draws its boundary itself, unseen by the recorder; the same call on the main thread, next in the trace, passes"),
-    ("WX6fbDQMeYOca_VM/2", "as WX6fbDQMeYOca_VM/0"),
-    ("WX6fbDQMeYOca_VM/4", "as WX6fbDQMeYOca_VM/0"),
-    ("WX6fbDQMeYOca_VM/6", "as WX6fbDQMeYOca_VM/0"),
-    ("WX6fbDQMeYOca_VM/8", "as WX6fbDQMeYOca_VM/0"),
-    ("WX6fbDQMeYOca_VM/10", "as WX6fbDQMeYOca_VM/0"),
-    ("WX6fbDQMeYOca_VM/12", "as WX6fbDQMeYOca_VM/0"),
-    ("WX6fbDQMeYOca_VM/14", "as WX6fbDQMeYOca_VM/0"),
-    ("WX6fbDQMeYOca_VM/16", "as WX6fbDQMeYOca_VM/0"),
-    ("WX6fbDQMeYOca_VM/19", "as WX6fbDQMeYOca_VM/0"),
-];
-
 // ---- the host of one step --------------------------------------------------------------------------------------------
 
 /// What the current step may ask for, and what it did ask for.
@@ -235,8 +176,6 @@ struct Script {
     /// The first call that does not match the trace.
     mismatch: Option<String>,
     memory: Memory,
-    /// An answer was recorded as an Effect that had not run: its value is nowhere.
-    unrecorded: bool,
 }
 #[derive(Clone, Default)]
 struct Player(Arc<Mutex<Script>>);
@@ -317,10 +256,6 @@ impl Outbound for Player {
         let ok = &want["ok"];
         match (ok["_id"].as_str(), ok["_tag"].as_str()) {
             (Some("Exit"), Some("Success")) => Ok(ok["value"].clone()),
-            (Some("Effect"), _) => {
-                s.unrecorded = true;
-                Err(CallError::Other(serde_json::json!({ "message": "recorded before it ran" })))
-            }
             (Some("Exit"), _) => Err(CallError::Other(ok["cause"]["reasons"][0]["error"].clone())),
             _ if dep == "issueFiler" && function == "searchOpenBugs" => Ok(without_created(ok, &s.calls[s.call_used..])),
             _ => Ok(ok.clone()),
@@ -392,7 +327,7 @@ fn recorded_error(e: &Value) -> CallError {
 static MIGRATED: LazyLock<Vec<SchemaObject>> = LazyLock::new(|| schema(&open_db(None).expect("migrations").lock()));
 /// `Header` as this server's migrations make it.
 fn current_header() -> Header {
-    Header { columns: COLUMNS.iter().filter(|(t, _)| !t.starts_with("sqlite_")).map(|(t, c)| (t.clone(), c.clone())).collect(), schema: MIGRATED.clone() }
+    Header { columns: COLUMNS.iter().filter(|(t, _)| !t.starts_with("sqlite_")).map(|(t, c)| (t.clone(), c.clone())).collect(), schema: MIGRATED.clone(), ..Default::default() }
 }
 
 /// The header of the recording.
@@ -861,7 +796,6 @@ fn difference(given: &Given, step: &Step, script: &Script, content: Option<Strin
 enum Outcome {
     Pass,
     Fail(String),
-    Unplayable(&'static str),
     /// Its answer was written into the recording. The differences, and whether the step was chosen.
     Updated(Vec<String>, bool),
 }
@@ -1035,13 +969,12 @@ fn json_differences(a: &Value, b: &Value, path: String, out: &mut Vec<String>) {
 }
 
 /// The lines of a trace as they are to be written, and what was done.
-fn run_trace(lines: &[&str], o: &Options) -> (Vec<Done>, Vec<String>) {
+fn run_trace(lines: &[String], o: &Options) -> (Vec<Done>, Vec<String>) {
     let player = Player::default();
     let served = Served::default();
     let mut tables = Tables::new();
     let mut app: Option<Arc<App>> = None;
     // The recorder lost `pre` when it dropped the call it belonged to.
-    let mut stateless = false;
     let mut reloaded = false;
     // A step before this one has a new answer, so that this one begins with another state.
     let mut follows = false;
@@ -1049,14 +982,14 @@ fn run_trace(lines: &[&str], o: &Options) -> (Vec<Done>, Vec<String>) {
     let holds = |text: &str| lines.iter().any(|l| l.contains(text));
     let read_worker = holds(r#"["vary","Accept-Encoding"]"#) && holds(r#""path":"/api/v1/snapshot"#) && !holds(r#""public, max-age=15""#);
     for (i, line) in lines.iter().enumerate() {
-        if o.step.is_some_and(|s| i > s) && o.job == Job::Check {
-            break;
-        }
         // The strings of a step are JavaScript's, as everywhere here.
         let text = js::unescape_halves(&js::from_utf8(line.as_bytes())).into_owned();
         let step: Step = serde_json::from_str(&text).unwrap_or_else(|e| panic!("step {i}: {e}"));
+        let n: usize = step.step.split_once('/').unwrap().1.parse().unwrap();
+        if o.step.is_some_and(|s| n > s) && o.job == Job::Check {
+            break;
+        }
         let pre = step.pre;
-        stateless |= i == 0 && pre.config.is_none();
         if let Some(objects) = &pre.schema {
             tables.set_schema(objects);
         }
@@ -1117,13 +1050,10 @@ fn run_trace(lines: &[&str], o: &Options) -> (Vec<Done>, Vec<String>) {
         let all_changes = if o.job == Job::Update { tables.changed(&step.post) } else { BTreeMap::new() };
         let changed = tables.check(&step.post, i + 1 == lines.len());
         let route = step_name(app, step.req.as_ref(), step.call.as_ref());
-        let selected = o.step.is_none_or(|s| s == i) && o.wants(&route);
+        let selected = o.step.is_none_or(|s| s == n) && o.wants(&route);
         let mut kept = true;
         let mut new_line = None;
         if selected || follows {
-            let unrecorded = player.0.lock().unrecorded.then_some("an outbound answer was recorded as an Effect that had not run, without its value");
-            let unrecorded = unrecorded.or(stateless.then_some("the recording lacks the state the test began with"));
-            let unplayable = UNPLAYABLE.iter().find(|u| u.0 == step.step).map(|u| u.1).or(unrecorded);
             let what = match (&step.req, &step.call) {
                 (Some(r), _) => format!("{} {}", r.method, r.path),
                 (_, Some(c)) => format!("{}({})", c.function, c.args.iter().map(js::stringify).collect::<Vec<_>>().join(", ")),
@@ -1133,7 +1063,7 @@ fn run_trace(lines: &[&str], o: &Options) -> (Vec<Done>, Vec<String>) {
                 Err(p) => Outcome::Fail(format!("panic: {}", p.downcast_ref::<String>().map(String::as_str).or(p.downcast_ref::<&str>().copied()).unwrap_or("?"))),
                 Ok(g) => match difference(g, &step, &player.0.lock(), content.clone(), &changed, o.full) {
                     None => Outcome::Pass,
-                    Some(d) => unplayable.map_or_else(|| Outcome::Fail(d + &without_files(&app.content.read().repo_root)), Outcome::Unplayable),
+                    Some(d) => Outcome::Fail(d + &without_files(&app.content.read().repo_root)),
                 },
             };
             let outcome = match (outcome, &given) {
@@ -1179,7 +1109,7 @@ fn run_trace(lines: &[&str], o: &Options) -> (Vec<Done>, Vec<String>) {
             reloaded = false;
         }
         match o.job {
-            Job::Update => written.push(new_line.unwrap_or_else(|| (*line).to_owned())),
+            Job::Update => written.push(new_line.unwrap_or_else(|| line.clone())),
             Job::Migrate => {
                 let mut v = js::parse(&text).unwrap();
                 let schema = v["pre"].get("schema").cloned();
@@ -1205,7 +1135,7 @@ fn run_trace(lines: &[&str], o: &Options) -> (Vec<Done>, Vec<String>) {
 // ---- choosing traces -------------------------------------------------------------------------------------------------
 
 /// Whether a trace has a step that is wanted.
-fn has_route(lines: &[&str], o: &Options) -> bool {
+fn has_route(lines: &[String], o: &Options) -> bool {
     #[derive(Deserialize)]
     struct Head {
         req: Option<HeadRequest>,
@@ -1226,7 +1156,7 @@ fn has_route(lines: &[&str], o: &Options) -> bool {
         let config = ApiConfig { admin_http_controls: true, ..Default::default() };
         App::new(Box::new(Player::default()), Box::new(Player::default()), Box::new(Served::default()), config, ApiSecrets::default(), Flags::default(), content)
     });
-    o.routes.is_empty() || lines.iter().any(|l| {
+    lines.iter().any(|l| {
         let h: Head = serde_json::from_str(&js::unescape_halves(l)).unwrap();
         match (&h.req, &h.call) {
             (Some(r), _) => o.wants(&route_name(&APP, &r.method, &r.path)),
@@ -1257,7 +1187,6 @@ fn options() -> Result<Options, String> {
             "--update" => o.job = Job::Update,
             "--remove" => o.job = Job::Remove,
             "--migrate" => o.job = Job::Migrate,
-            "--diff" => o.diff = Some(value()?.into()),
             "-h" | "--help" => return Err(USAGE.into()),
             // `cargo test NAME` and `cargo test -- --nocapture` reach every test program.
             "--nocapture" | "--quiet" | "-q" | "--include-ignored" => {}
@@ -1279,38 +1208,6 @@ fn options() -> Result<Options, String> {
     Ok(o)
 }
 
-/// `--diff`: what each step answers in the recording and answered in another one.
-fn print_difference(old: &Archive, new: &Archive) {
-    let find = |a: &'_ Archive, id: &str| a.traces.iter().position(|t| t.id == id);
-    for t in old.traces.iter().filter(|t| find(new, &t.id).is_none()) {
-        println!("REMOVED {}  {}", t.id, t.test);
-    }
-    for t in &new.traces {
-        let Some(was) = find(old, &t.id).map(|i| old.lines(&old.traces[i])) else {
-            println!("NEW {}  {}", t.id, t.test);
-            continue;
-        };
-        for (a, b) in was.iter().zip(new.lines(t)).filter(|(a, b)| *a != b) {
-            let [mut a, mut b] = [a, b].map(|l| {
-                let mut v = js::parse(&js::from_utf8(l.as_bytes())).unwrap();
-                // A JSON body as JSON.
-                if let Some(body) = v.pointer("/res/body/text").and_then(Value::as_str).and_then(js::parse) {
-                    v["res"]["body"]["text"] = body;
-                }
-                v
-            });
-            let tables = [&mut a, &mut b].map(|v| v.as_object_mut().unwrap().shift_remove("post").unwrap());
-            let mut out = vec![];
-            json_differences(&a, &b, String::new(), &mut out);
-            let rows = |v: &Value, t: &str| v.get(t).map_or_else(|| "[]".into(), js::stringify);
-            let names: BTreeSet<&String> = tables.iter().flat_map(|t| t.as_object().unwrap().keys()).collect();
-            names.into_iter().for_each(|t| row_differences(t, &rows(&tables[0], t), &rows(&tables[1], t), &mut out));
-            let what = b["req"]["path"].as_str().or(b["call"]["fn"].as_str()).unwrap_or("?");
-            println!("CHANGED {}  {what}\n  {}\n  {}", b["step"].as_str().unwrap(), t.test, if out.is_empty() { "only hashes of the audit log".into() } else { out.join("\n  ") });
-        }
-    }
-}
-
 fn main() -> ExitCode {
     let stop = |e: String| { eprintln!("{e}"); ExitCode::from(2) };
     let o = match options() { Ok(o) => o, Err(e) => return stop(e) };
@@ -1320,10 +1217,6 @@ fn main() -> ExitCode {
     rayon::ThreadPoolBuilder::new().stack_size(32 << 20).build_global().unwrap();
     let archive = match Archive::read(&archive::path()) { Ok(a) => a, Err(e) => return stop(e) };
     HEADER.set(archive.header.clone()).ok().unwrap();
-    if let Some(old) = &o.diff {
-        match Archive::read(old) { Ok(old) => print_difference(&old, &archive), Err(e) => return stop(e) }
-        return ExitCode::SUCCESS;
-    }
     let current = current_header();
     let same_columns = current.columns.iter().all(|(t, c)| archive.header.columns.get(t).is_none_or(|old| old == c));
     if o.job == Job::Update && !same_columns {
@@ -1337,14 +1230,14 @@ fn main() -> ExitCode {
     ROOT.set(files.clone()).unwrap();
     std::panic::set_hook(Box::new(|_| {}));
     let mut order: Vec<usize> = (0..archive.traces.len()).filter(|i| chosen(&archive.traces[*i])).collect();
-    order.retain(|i| has_route(&archive.lines(&archive.traces[*i]), &o));
+    order.retain(|i| o.routes.is_empty() || has_route(&archive.lines(&archive.traces[*i]), &o));
     if order.is_empty() {
         let _ = std::fs::remove_dir_all(&files);
         eprintln!("no trace matches");
         return if plain { ExitCode::SUCCESS } else { ExitCode::from(2) };
     }
     // Largest first, so that no thread is left alone with a long one at the end.
-    order.sort_by_key(|i| std::cmp::Reverse(archive.lines(&archive.traces[*i]).iter().map(|l| l.len()).sum::<usize>()));
+    order.sort_by_key(|i| std::cmp::Reverse(archive.traces[*i].steps.len()));
     let broken = AtomicUsize::new(0);
     let ran: Vec<(usize, Vec<Done>, Vec<String>)> = if o.job == Job::Remove { vec![] } else {
         order.par_iter().with_max_len(1).map(|i| {
@@ -1370,9 +1263,8 @@ fn main() -> ExitCode {
                 new.insert(*i, vec![]);
             }
         }
-        let lines: Vec<Vec<String>> = archive.traces.iter().enumerate()
-            .map(|(i, t)| new.remove(&i).unwrap_or_else(|| archive.lines(t).into_iter().map(str::to_owned).collect())).collect();
-        archive.write(&archive::path(), if o.job == Job::Migrate { &current } else { &archive.header }, &lines);
+        let header = if o.job == Job::Migrate { Header { usual: archive.header.usual.clone(), starts: archive.header.starts.clone(), ..current } } else { archive.header.clone() };
+        archive.write(&archive::path(), &header, &new);
         println!("wrote {}", archive::path().display());
         if o.job != Job::Update {
             return ExitCode::SUCCESS;
@@ -1385,7 +1277,6 @@ fn main() -> ExitCode {
     struct Count {
         pass: usize,
         total: usize,
-        unplayable: usize,
         updated: usize,
     }
     let (mut routes, mut shown, mut total) = (BTreeMap::<&str, Count>::new(), 0, Count::default());
@@ -1405,14 +1296,6 @@ fn main() -> ExitCode {
                 println!("{} {}  {}\n  {}\n  {}", if *selected { "UPDATED" } else { "FOLLOWS" }, d.step, short(&d.request, false), d.test, differences.join("\n  "));
                 continue;
             }
-            Outcome::Unplayable(why) => {
-                row.unplayable += 1;
-                total.unplayable += 1;
-                if o.trace.is_none() {
-                    continue;
-                }
-                format!("cannot be replayed: {why}")
-            }
             Outcome::Fail(text) => text.clone(),
         };
         if shown < o.show && !o.summary {
@@ -1426,7 +1309,7 @@ fn main() -> ExitCode {
         }
         println!("\n{:>6} / {:<6} route", "pass", "steps");
         for (route, c) in routes.iter().filter(|(_, c)| !o.failing || c.pass < c.total) {
-            let note = [(c.unplayable, "cannot be replayed"), (c.updated, "updated"), (c.total - c.pass - c.unplayable - c.updated, "wrong")];
+            let note = [(c.updated, "updated"), (c.total - c.pass - c.updated, "wrong")];
             let note: Vec<String> = note.iter().filter(|(n, _)| *n > 0).map(|(n, w)| format!("{n} {w}")).collect();
             println!("{:>6} / {:<6} {route}{}", c.pass, c.total, if note.is_empty() { String::new() } else { format!("   ({})", note.join(", ")) });
         }
@@ -1434,10 +1317,10 @@ fn main() -> ExitCode {
     if !same_columns {
         println!("\nThe tables have other columns than the recording. New ones are not compared until `--migrate` has written them.");
     }
-    let wrong = total.total - total.pass - total.unplayable - total.updated;
+    let wrong = total.total - total.pass - total.updated;
     println!(
-        "\n{} of {} steps pass; {wrong} wrong, {} updated, {} cannot be replayed. {} traces, {:.1} s",
-        total.pass, total.total, total.updated, total.unplayable, order.len(), started.elapsed().as_secs_f64(),
+        "\n{} of {} steps pass; {wrong} wrong, {} updated. {} traces, {:.1} s",
+        total.pass, total.total, total.updated, order.len(), started.elapsed().as_secs_f64(),
     );
     if wrong == 0 && broken == 0 {
         return ExitCode::SUCCESS;

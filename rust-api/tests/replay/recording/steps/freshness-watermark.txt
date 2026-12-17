@@ -1,0 +1,122 @@
+trace GWIInQqibYuk1ueO "freshness-watermark > stamps snapshot, board and authenticated ledger with the same ledger watermark"
+let data-7268 {"login":"fresh-contributor","inputs":"@inputs-2b51"}
+step 5 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:e117759535aa45c0","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_1S2gjw4hFlMR"}
+ given + audit {
+  "actor":"u77","op":"person.tier","object":"u77","new_state":"T1","reason":"sign-in","request_id":"req_2rTASlYonBwM","data":{"@json":"@data-7268"}}
+ given + audit {
+  "actor":"u77","op":"auth.session.create","object":"ses_HS_mhKjB5fNEhhrY","new_state":"contributor","reason":"device",
+  "request_id":"req_2rTASlYonBwM"}
+ given + audit {
+  "actor":"test","op":"ledger.post","object":"REV-000001","new_state":"125","reason":"review-matched","request_id":"req-fresh-1",
+  "data":{"@json":{
+   "seq":1,"person":77,"centipoints":125,"event":"review-matched","subject":"REV-000001","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":null}}}
+ given + audit "@audit-817f"
+ given + device_flows {"poll_hash":"e117759535aa45c080d7ee2d415d1a68fe8dcc0aab599fe46966738e66d1d72e","device_code":"","done":1}
+ given + ledger {"seq":1,"person":77,"centipoints":125,"event":"review-matched","subject":"REV-000001","agent":null}
+ given + people {"id":77,"login":"fresh-contributor","tier":"T2","tier_inputs":{"@json":"@inputs-24b9"}}
+ given + sessions {
+  "id":"ses_HS_mhKjB5fNEhhrY","person":77,"access_hash":"a4c7df5c1976381063fb7566fd7876a6ec1605f9437758b536771f3a64b469c3",
+  "refresh_hash":"6a3d8e8c13675fb631217a7641c9b10b260de67357cbdd8fe301786e2614ae0b"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":77}
+ drawn 0
+ call {"fn":"ops.reverseLedger","args":[1,"test","req-fresh-2"]}
+ returns {"ok":2}
+ row + audit {
+  "actor":"test","op":"ledger.post","object":"REV-000001","new_state":"-125","reason":"reversal","request_id":"req-fresh-2",
+  "data":{"@json":{
+   "seq":2,"person":77,"centipoints":-125,"event":"reversal","subject":"REV-000001","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":1}}}
+ row + audit "@audit-95dd"
+ row + ledger {"seq":2,"person":77,"centipoints":-125,"event":"reversal","subject":"REV-000001","agent":null,"reverses":1}
+ row ~ people [77] "@people-4edc"
+let data-83cf {
+ "seq":1,"person":77,"centipoints":125,"event":"review-matched","subject":"REV-000001","policy_version":"points-11",
+ "at":"2026-12-10T12:00:00.000Z","agent":null,"reverses":null}
+let ledger-747f [
+ "@data-83cf",
+ {
+  "seq":2,"person":77,"centipoints":-125,"event":"reversal","subject":"REV-000001","policy_version":"points-11",
+  "at":"2026-12-10T12:00:00.000Z","agent":null,"reverses":1,"reason_code":"other",
+  "note":"Reason unknown: the ledger does not record why the outcome stopped standing; reverses seq 1 (review-matched)."}]
+step 6 2026-12-10T12:00:16.000Z
+ drawn 6
+ request GET "/api/v1/snapshot"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "schema":"shrincs-api-snapshot/1","generated_at":"{now}","ledger_entry_count":2,"ledger_max_seq":2,"status":"@ok-7bf2",
+  "tasks":"@tasks-TASK-000001-2371","leases":[],
+  "audit":[
+   "@audit-tasks-TASK-000001-md-3caa","@audit-tasks-TASK-000002-md-5035","@audit-tasks-TASK-000003-md-96d4","@audit-1be8",
+   "@audit-finding-review-460c",
+   {
+    "@like":"@audit-f353","at":"2026-12-10T12:00:00.000Z","object":"device:e117759535aa45c0","request_id":"req_1S2gjw4hFlMR",
+    "hash":"900de8c42277d200b14ad03cc53471b619af6aafb33c9c90848690ad8c867986"},
+   {
+    "seq":7,"at":"2026-12-10T12:00:00.000Z","actor":"u77","op":"person.tier","object":"u77","prior_state":null,"new_state":"T1",
+    "reason":"sign-in","request_id":"req_2rTASlYonBwM","data":"@data-7268",
+    "prev_hash":"900de8c42277d200b14ad03cc53471b619af6aafb33c9c90848690ad8c867986",
+    "hash":"eb9938578417fcd03d00a5aa449239dc1bf05dcc247925dd16419a702a052016"},
+   {
+    "seq":8,"at":"2026-12-10T12:00:00.000Z","actor":"u77","op":"auth.session.create","object":"ses_HS_mhKjB5fNEhhrY","prior_state":null,
+    "new_state":"contributor","reason":"device","request_id":"req_2rTASlYonBwM","data":null,
+    "prev_hash":"eb9938578417fcd03d00a5aa449239dc1bf05dcc247925dd16419a702a052016",
+    "hash":"42ad6f3c1af8ee6a94e25ce296739a3ac22b531311005d9c7f455d1db1117c3d"},
+   {
+    "seq":9,"at":"2026-12-10T12:00:00.000Z","actor":"test","op":"ledger.post","object":"REV-000001","prior_state":null,"new_state":"125",
+    "reason":"review-matched","request_id":"req-fresh-1","data":"@data-83cf",
+    "prev_hash":"42ad6f3c1af8ee6a94e25ce296739a3ac22b531311005d9c7f455d1db1117c3d",
+    "hash":"02bc7310be95539543385d5aed2d5f1b5d026a19d0bd0315d94b75ae4ccb4665"},
+   {
+    "seq":10,"at":"2026-12-10T12:00:00.000Z","actor":"system:tier","op":"person.tier","object":"u77","prior_state":"T1","new_state":"T2",
+    "reason":"outcome","request_id":"req-fresh-1","data":"@data-c9d7","prev_hash":"02bc7310be95539543385d5aed2d5f1b5d026a19d0bd0315d94b75ae4ccb4665",
+    "hash":"b782f9bd1f02104e46bc3919d48133c2c1159517cbf690504c1031117ebb40b5"},
+   {
+    "seq":11,"at":"2026-12-10T12:00:00.000Z","actor":"test","op":"ledger.post","object":"REV-000001","prior_state":null,"new_state":"-125",
+    "reason":"reversal","request_id":"req-fresh-2",
+    "data":{
+     "seq":2,"person":77,"centipoints":-125,"event":"reversal","subject":"REV-000001","policy_version":"points-11",
+     "at":"2026-12-10T12:00:00.000Z","agent":null,"reverses":1},
+    "prev_hash":"b782f9bd1f02104e46bc3919d48133c2c1159517cbf690504c1031117ebb40b5",
+    "hash":"18f1327848df7f7cef936632acf12f95d922e589cc156aa5db26d2eef7fc0f8d"},
+   {
+    "seq":12,"at":"2026-12-10T12:00:00.000Z","actor":"system:tier","op":"person.tier","object":"u77","prior_state":"T2","new_state":"T1",
+    "reason":"outcome","request_id":"req-fresh-2","data":"@data-945c","prev_hash":"18f1327848df7f7cef936632acf12f95d922e589cc156aa5db26d2eef7fc0f8d",
+    "hash":"cef91f713faa051076c7f5f3fb77c16ec1e7303f4afc883b89120ab54425eb89"}],
+  "ledger":"@ledger-747f","people":[{"@like":"@people-67b2","id":77,"login":"fresh-contributor","tier_inputs.reversal_last_30d":true}],"intake":[],
+  "orchestrator_runs":[],"follow_ups":[],"escalations_closed":[],"require_final_auto_review":false,"implementer":{"roster":[],"entries":[]},"designations":[],
+  "execution_attestations":[],"questions":[],"research":"@research-b263","guardrails":"@guardrails-9f07","mirrors":{"publications":[],"feedback":[]}}
+step 7 2026-12-10T12:00:16.000Z
+ drawn 1
+ request GET "/api/v1/board"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"schema":"shrincs-board/1","generated_at":"{now}","ledger_entry_count":2,"ledger_max_seq":2,"tasks":"@tasks-TASK-000001-c7f0"}
+step 8 2026-12-10T12:00:16.000Z
+ drawn 1
+ request GET "/api/v1/me/ledger"
+ field headers [["authorization","Bearer shr_at_CqqY8mabrozl-UISgzhcFdzDs1p3fow8fCRHYE9MtCI"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {
+  "generated_at":"{now}","ledger_entry_count":2,"ledger_max_seq":2,"entries":"@ledger-747f","total_centipoints":0,"holds":[],
+  "policy_version":"points-11"}

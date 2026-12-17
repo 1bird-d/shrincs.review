@@ -1,0 +1,353 @@
+trace jf6rwXyQGJiNTC2S "lease-notes-validation > lease note validation and idempotency (#50299, #46008) > #46008: an identical same-key retry replays the original note after a lost response"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-9454"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:9bbab7c4b9a1bc8f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_vLsZ7mHM0gbs"}
+ given + audit {
+  "actor":"u88002","op":"person.tier","object":"u88002","new_state":"T1","reason":"sign-in","request_id":"req_TmCz5ZZRPHis",
+  "data":{"@json":{"login":"note-idempotency","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u88002","op":"auth.session.create","object":"ses_QKpXVTXM9ebxUx42","new_state":"contributor","reason":"device",
+  "request_id":"req_TmCz5ZZRPHis"}
+ given + device_flows {"poll_hash":"9bbab7c4b9a1bc8f3faf19e9d20e695ebb0731650e6c49fba3a16d6447cd71c6","device_code":"","done":1}
+ given + people {"id":88002,"login":"note-idempotency"}
+ given + sessions {
+  "id":"ses_QKpXVTXM9ebxUx42","person":88002,"access_hash":"bc587e8f440c7953e073f31bd8a5ed14f2e1d0f2c2863a5472925f1b1519885d",
+  "refresh_hash":"e9176bd17ab59043831bacf4c32836a99e826df27ce1dc69fa5267f7f5e10ba5"}
+ given + signin_addresses {"addr_hash":"23c82bcb31e6c8e0bdcfc6b54dd93efb","person":88002}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_tUPwQJVwBZ3ZLZgsekdr_j_i1hG_7kElVDqI54M7xZA"],["content-type","application/json"],
+  ["idempotency-key","7b9b6aec-4f3f-40a9-9c03-70963202e46a"],["x-forwarded-for","203.0.113.7"]]
+ body {"tracks":["cryptography","engineering"],"tools":["python"]}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "@like":"@audit-c3eb","actor":"u88002","object":"u88002","new_state.@json.tracks":["cryptography","engineering"],"request_id":"{request}",
+  "data.@json.capability.tracks":["cryptography","engineering"]}
+ row + idempotency {
+  "identity":"u88002","key":"7b9b6aec-4f3f-40a9-9c03-70963202e46a","input_hash":"ac1f5f538f4d20cb6b85fd8f08592d0b2dba5e142e65fa8d4cc2051432bcf34e",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [88002] {"capability":{"@json":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-000001-2e61 {"@like":"@body-TASK-000001-daa9","lease.id":"LSE-000001","lease.holder":88002,"lease.holder_login":"note-idempotency"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_tUPwQJVwBZ3ZLZgsekdr_j_i1hG_7kElVDqI54M7xZA"],["content-type","application/json"],
+  ["idempotency-key","dd70cb0a-2903-4e35-b718-07f38c9f002a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000001"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000001-2e61"
+ row + audit {
+  "@like":"@audit-TASK-900002-d96e","actor":"u88002","object":"LSE-000001","data.@json.task":"TASK-000001","data.@json.holder":88002,
+  "data.@json.kind":"area-review"}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u88002","key":"dd70cb0a-2903-4e35-b718-07f38c9f002a","input_hash":"a9addcf61af28a3adfe7fe7d084e3dfcb34883cfab7df349c9973738cd4d430e",
+  "body":{"@json":"@body-TASK-000001-2e61"}}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":88002}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000001","holder":88002,"kind":"area-review","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","picked":1}
+let headers-authorization-f325 [
+ ["authorization","Bearer shr_at_tUPwQJVwBZ3ZLZgsekdr_j_i1hG_7kElVDqI54M7xZA"],["content-type","application/json"],
+ ["idempotency-key","note-46008-same-key"],["x-forwarded-for","203.0.113.7"]]
+let body-adfc {
+ "boundary":"{hex1}","seq":1,"type":"progress","at":"{now}","flags":[],
+ "content":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"LSE-000001#note-1","author_id":88002,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nRead the restore path.\n<<<END_UNTRUSTED_{hex1}>>>"}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers "@headers-authorization-f325"
+ body {"type":"progress","content":"Read the restore path."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-adfc"
+ row + audit {
+  "actor":"u88002","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"{request}",
+  "data":{"@json":{"seq":1,"task":"TASK-000001","type":"progress","content":"Read the restore path.","flags":[]}}}
+ row + idempotency {
+  "identity":"u88002","key":"note-46008-same-key","input_hash":"6b25de3bba8d57ebb02f4abadfd99d7c171809e86096c74652d35a799ab055aa",
+  "body":{"@json":"@body-adfc"}}
+ row + notes {"seq":1,"author":88002,"content":"Read the restore path."}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers "@headers-authorization-f325"
+ body {"type":"progress","content":"Read the restore path."}
+ answer 200
+ field headers "@headers-content-type-f844"
+ body {
+  "boundary":"43ce27be823d30f957d814d5ec40025b","seq":1,"type":"progress","at":"{now}","flags":[],
+  "content":{
+   "_untrusted":true,"boundary":"43ce27be823d30f957d814d5ec40025b","object_id":"LSE-000001#note-1","author_id":88002,
+   "content":"<<<UNTRUSTED_43ce27be823d30f957d814d5ec40025b>>>\nRead the restore path.\n<<<END_UNTRUSTED_43ce27be823d30f957d814d5ec40025b>>>"}}
+
+trace -a8g9PM9JziiiPKD "lease-notes-validation > lease note validation and idempotency (#50299, #46008) > #46008: reusing a key with different bytes explains that the replay must be identical"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8c89"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:cf4b49d451e5babc","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_aram6mBftZwg"}
+ given + audit {
+  "actor":"u88003","op":"person.tier","object":"u88003","new_state":"T1","reason":"sign-in","request_id":"req_Lz5oOLcQnEWY",
+  "data":{"@json":{"login":"note-idempotency-conflict","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u88003","op":"auth.session.create","object":"ses_jPweLj_lWf2bj1fb","new_state":"contributor","reason":"device",
+  "request_id":"req_Lz5oOLcQnEWY"}
+ given + device_flows {"poll_hash":"cf4b49d451e5babc24e39b485a4a015d061e7cd6105eadeaeec0490a11bb0cb5","device_code":"","done":1}
+ given + people {"id":88003,"login":"note-idempotency-conflict"}
+ given + sessions {
+  "id":"ses_jPweLj_lWf2bj1fb","person":88003,"access_hash":"5ff08c9752466d96142ea729b5a68dc31a4a3351272fc1612e12f119d96922be",
+  "refresh_hash":"2fe3c11d080d350df415edd910e30d00f0b00187f57168bd7a3214d24f018803"}
+ given + signin_addresses {"addr_hash":"8588a9afbb8491e16b96b9ee32921c98","person":88003}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_gJ4L1bCMEYSZzdeb6QA7fJnQqw-69A4dMnSkg0UBYdA"],["content-type","application/json"],
+  ["idempotency-key","cf246467-4ac0-4cc7-98eb-eb9d8d8d9ca1"],["x-forwarded-for","203.0.113.7"]]
+ body {"tracks":["cryptography","engineering"],"tools":["python"]}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "@like":"@audit-c3eb","actor":"u88003","object":"u88003","new_state.@json.tracks":["cryptography","engineering"],"request_id":"{request}",
+  "data.@json.capability.tracks":["cryptography","engineering"]}
+ row + idempotency {
+  "identity":"u88003","key":"cf246467-4ac0-4cc7-98eb-eb9d8d8d9ca1","input_hash":"ac1f5f538f4d20cb6b85fd8f08592d0b2dba5e142e65fa8d4cc2051432bcf34e",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [88003] {"capability":{"@json":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-000001-9828 {
+ "@like":"@body-TASK-000001-daa9","lease.id":"LSE-000001","lease.holder":88003,"lease.holder_login":"note-idempotency-conflict"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_gJ4L1bCMEYSZzdeb6QA7fJnQqw-69A4dMnSkg0UBYdA"],["content-type","application/json"],
+  ["idempotency-key","223b55d0-0d16-4585-8349-f3f2ae61d3ea"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000001"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000001-9828"
+ row + audit {
+  "@like":"@audit-TASK-900002-d96e","actor":"u88003","object":"LSE-000001","data.@json.task":"TASK-000001","data.@json.holder":88003,
+  "data.@json.kind":"area-review"}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u88003","key":"223b55d0-0d16-4585-8349-f3f2ae61d3ea","input_hash":"a9addcf61af28a3adfe7fe7d084e3dfcb34883cfab7df349c9973738cd4d430e",
+  "body":{"@json":"@body-TASK-000001-9828"}}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":88003}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000001","holder":88003,"kind":"area-review","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","picked":1}
+let headers-authorization-a1f6 [
+ ["authorization","Bearer shr_at_gJ4L1bCMEYSZzdeb6QA7fJnQqw-69A4dMnSkg0UBYdA"],["content-type","application/json"],
+ ["idempotency-key","note-46008-conflict-key"],["x-forwarded-for","203.0.113.7"]]
+let body-2251 {
+ "boundary":"{hex1}","seq":1,"type":"progress","at":"{now}","flags":[],
+ "content":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"LSE-000001#note-1","author_id":88003,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nFirst body.\n<<<END_UNTRUSTED_{hex1}>>>"}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers "@headers-authorization-a1f6"
+ body {"type":"progress","content":"First body."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-2251"
+ row + audit {
+  "actor":"u88003","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"{request}",
+  "data":{"@json":{"seq":1,"task":"TASK-000001","type":"progress","content":"First body.","flags":[]}}}
+ row + idempotency {
+  "identity":"u88003","key":"note-46008-conflict-key","input_hash":"6ef91fb7e01554c16ce9275c4b5c4ddd4f27cdf9721105d76c546a1e8e7cce31",
+  "body":{"@json":"@body-2251"}}
+ row + notes {"seq":1,"author":88003,"content":"First body."}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers "@headers-authorization-a1f6"
+ body {"type":"progress","content":"Different body."}
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-9e99"
+
+trace UPnWnp9tmLpIXbmi "lease-notes-validation > lease note validation and idempotency (#50299, #46008) > #50299: tells the caller which field carries note text, including an unknown text-like key"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:c8bd5c5152645703","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_0_HxxXFKY4yf"}
+ given + audit {
+  "actor":"u88001","op":"person.tier","object":"u88001","new_state":"T1","reason":"sign-in","request_id":"req_TtOw6vnjLe-0",
+  "data":{"@json":{"login":"note-validation","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u88001","op":"auth.session.create","object":"ses_5DFZPkA4AaLOrjlT","new_state":"contributor","reason":"device",
+  "request_id":"req_TtOw6vnjLe-0"}
+ given + device_flows {"poll_hash":"c8bd5c5152645703b8026c5709fd64deed58dca9ea57c157bcf2dfb5b6efe547","device_code":"","done":1}
+ given + people {"id":88001,"login":"note-validation"}
+ given + sessions {
+  "id":"ses_5DFZPkA4AaLOrjlT","person":88001,"access_hash":"d62ed2bbfbd8f880fadb0a38247b102a617b4dce3f5ebe2ce63bac325feca005",
+  "refresh_hash":"a8da714d63a31b132a3f9071932580a946a39c68cdb02a2ce4c211d257a77120"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":88001}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_dEfY0ZhfLF9s-RIlApseZS3gpTI8o1Vm4QmU6uNErvo"],["content-type","application/json"],
+  ["idempotency-key","85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f"],["x-forwarded-for","203.0.113.7"]]
+ body {"tracks":["cryptography","engineering"],"tools":["python"]}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "@like":"@audit-c3eb","actor":"u88001","object":"u88001","new_state.@json.tracks":["cryptography","engineering"],"request_id":"{request}",
+  "data.@json.capability.tracks":["cryptography","engineering"]}
+ row + idempotency {
+  "identity":"u88001","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"ac1f5f538f4d20cb6b85fd8f08592d0b2dba5e142e65fa8d4cc2051432bcf34e",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [88001] {"capability":{"@json":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-000001-adfd {"@like":"@body-TASK-000001-daa9","lease.id":"LSE-000001","lease.holder":88001,"lease.holder_login":"note-validation"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_dEfY0ZhfLF9s-RIlApseZS3gpTI8o1Vm4QmU6uNErvo"],["content-type","application/json"],
+  ["idempotency-key","61ad0188-81b6-426d-900a-8e3fcb223078"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000001"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000001-adfd"
+ row + audit {
+  "@like":"@audit-TASK-900002-d96e","actor":"u88001","object":"LSE-000001","data.@json.task":"TASK-000001","data.@json.holder":88001,
+  "data.@json.kind":"area-review"}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u88001","key":"61ad0188-81b6-426d-900a-8e3fcb223078","input_hash":"a9addcf61af28a3adfe7fe7d084e3dfcb34883cfab7df349c9973738cd4d430e",
+  "body":{"@json":"@body-TASK-000001-adfd"}}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":88001}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000001","holder":88001,"kind":"area-review","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","picked":1}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers [
+  ["authorization","Bearer shr_at_dEfY0ZhfLF9s-RIlApseZS3gpTI8o1Vm4QmU6uNErvo"],["content-type","application/json"],
+  ["idempotency-key","0eea1086-0536-4c67-ba23-6990870512e8"],["x-forwarded-for","203.0.113.7"]]
+ body {"type":"approach","note":"Investigating ASK-006332."}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"unknown field \"note\"; send the note text in \"content\" (\"text\" is accepted as an alias)"}
+ row + idempotency {
+  "identity":"u88001","key":"0eea1086-0536-4c67-ba23-6990870512e8","input_hash":"d9ace1f2fe8f04ada08c0e234b32af9d9b9506fd312008d5b2a5e3cfe5227b39",
+  "status":400,
+  "body":{"@json":{"error":"invalid-input","reason":"unknown field \"note\"; send the note text in \"content\" (\"text\" is accepted as an alias)"}}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers [
+  ["authorization","Bearer shr_at_dEfY0ZhfLF9s-RIlApseZS3gpTI8o1Vm4QmU6uNErvo"],["content-type","application/json"],
+  ["idempotency-key","ec0881f0-5657-404f-9be5-e5366279e0e0"],["x-forwarded-for","203.0.113.7"]]
+ body {"type":"approach"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"missing note text: send the note text in \"content\" (\"text\" is accepted as an alias)"}
+ row + idempotency {
+  "identity":"u88001","key":"ec0881f0-5657-404f-9be5-e5366279e0e0","input_hash":"a7cb934fd1188cb27dff62afb408957d4d99c7c96798b8ea213229bd1a8583a7",
+  "status":400,
+  "body":{"@json":{"error":"invalid-input","reason":"missing note text: send the note text in \"content\" (\"text\" is accepted as an alias)"}}}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers [
+  ["authorization","Bearer shr_at_dEfY0ZhfLF9s-RIlApseZS3gpTI8o1Vm4QmU6uNErvo"],["content-type","application/json"],
+  ["idempotency-key","92c106e2-79ce-4531-a3f0-84f492123c40"],["x-forwarded-for","203.0.113.7"]]
+ body {"type":"progress","content":" \n\t"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"\"content\" must be a non-empty string: send the note text in \"content\" (\"text\" is accepted as an alias)"}
+ row + idempotency {
+  "identity":"u88001","key":"92c106e2-79ce-4531-a3f0-84f492123c40","input_hash":"8063780ef0539cb228f1b01c63990b328260aa2b41196e0dcb48571aadf95523",
+  "status":400,
+  "body":{"@json":{"error":"invalid-input","reason":"\"content\" must be a non-empty string: send the note text in \"content\" (\"text\" is accepted as an alias)"}}}
+let body-515a {
+ "boundary":"{hex1}","seq":1,"type":"approach","at":"{now}","flags":[],
+ "content":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"LSE-000001#note-1","author_id":88001,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nInvestigating ASK-006332 against R4.\n<<<END_UNTRUSTED_{hex1}>>>"}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers [
+  ["authorization","Bearer shr_at_dEfY0ZhfLF9s-RIlApseZS3gpTI8o1Vm4QmU6uNErvo"],["content-type","application/json"],
+  ["idempotency-key","c3e31456-bd7c-48c7-9955-124aa3f1e4f6"],["x-forwarded-for","203.0.113.7"]]
+ body {"type":"approach","content":"Investigating ASK-006332 against R4."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-515a"
+ row + audit {
+  "actor":"u88001","op":"lease.note","object":"LSE-000001","new_state":"approach","request_id":"{request}",
+  "data":{"@json":{"seq":1,"task":"TASK-000001","type":"approach","content":"Investigating ASK-006332 against R4.","flags":[]}}}
+ row + idempotency {
+  "identity":"u88001","key":"c3e31456-bd7c-48c7-9955-124aa3f1e4f6","input_hash":"144372e969b1714c1f7dc1d8f88eb4f92d474fd73e98aa6eb5f164719714bc37",
+  "body":{"@json":"@body-515a"}}
+ row + notes {"seq":1,"author":88001,"type":"approach","content":"Investigating ASK-006332 against R4."}
+let body-5a8c {
+ "boundary":"{hex1}","seq":2,"type":"progress","at":"{now}","flags":[],
+ "content":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"LSE-000001#note-2","author_id":88001,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nRead the verifier first.\n<<<END_UNTRUSTED_{hex1}>>>"}}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers [
+  ["authorization","Bearer shr_at_dEfY0ZhfLF9s-RIlApseZS3gpTI8o1Vm4QmU6uNErvo"],["content-type","application/json"],
+  ["idempotency-key","116de8ce-85f7-4d47-877b-522157c3307b"],["x-forwarded-for","203.0.113.7"]]
+ body {"type":"progress","text":"Read the verifier first."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-5a8c"
+ row + audit {
+  "actor":"u88001","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"{request}",
+  "data":{"@json":{"seq":2,"task":"TASK-000001","type":"progress","content":"Read the verifier first.","flags":[]}}}
+ row + idempotency {
+  "identity":"u88001","key":"116de8ce-85f7-4d47-877b-522157c3307b","input_hash":"045b95a24506fc9bdeeced82de4a365ae42fa93b1cc0da8a817097fd72f630fa",
+  "body":{"@json":"@body-5a8c"}}
+ row + notes {"seq":2,"author":88001,"content":"Read the verifier first."}

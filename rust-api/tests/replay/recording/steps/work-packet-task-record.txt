@@ -1,0 +1,90 @@
+trace roJAlBnFN4ef6F1Q "work-packet-task-record > work packet task record (#42309) > returns maintainer-authored task record text raw and omits records for tasks without a task file"
+let body-Lesson-0e77 {"@lines":[
+ "# Lesson","",
+ "**Question:** Which average is pooled per byte?","","## Reader exercise","",
+ "Compare envelopes A and B.","",
+ "## Acceptance criteria","",
+ "1. Show both rankings from the same four entries.",
+ "2. Find the first added copy that changes the pooled ranking."]}
+let call-97e7 {
+ "fn":"leases.workPacket",
+ "args":[
+  {
+   "@like":"@args-LSE-000001-d2e0","task":"TASK-000002","holder":9870202,"kind":"graph-curation","expires_at":"2026-12-10T13:00:00.000Z",
+   "hard_deadline":"2026-12-10T18:00:00.000Z","points_locked":300,"exclusive":1}]}
+let lease-LSE-000001-3593 {
+ "@like":"@lease-LSE-000001-1bc9","task":"TASK-000002","holder":9870202,"holder_login":"record-trusted","kind":"graph-curation",
+ "hard_deadline":"2026-12-10T18:00:00.000Z","points_locked":300,"reserved_ids":[]}
+let task-TASK-000002-07d0 {
+ "@like":"@task-TASK-000002-fb1d","record_sha256":"9267c066a8cd005cf076d74e7cb09865192a7a88f25afc46ee413af9d8b94d9f",
+ "record_text":"@body-Lesson-0e77"}
+let knowledge-contex-f268 {
+ "@like":"@knowledge-contex-6adb","mcp_curl_example":"@mcp-curl-example-curl-s-X-POST-https-shri-c834",
+ "topics":"@topics-TOP-auto-core-protocol-c-2f18","recommended_mcp_calls.0.args.topic":"TOP-auto-core-protocol-con-ots",
+ "recommended_mcp_calls.1.args.target":"CON-ots","recommended_mcp_calls.2.args.id":"CON-ots"}
+let returns-ff8e {
+ "ok":{
+  "boundary":"{hex0}","lease":"@lease-LSE-000001-3593","task":"@task-TASK-000002-07d0","subject":{},"knowledge_context":"@knowledge-contex-f268",
+  "research_method":"@research-method-synthesis-2705","recent_outcomes":{"total":0,"items":[]},"reserved_ids":[],
+  "heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}}
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo {"@like":"@repo-8ab0","tasks.1.body":"@body-Lesson-0e77"}
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:b460c6c881080064","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_1sXI9oEwOTL0"}
+ given + audit {
+  "actor":"u9870202","op":"person.tier","object":"u9870202","new_state":"T1","reason":"sign-in","request_id":"req_AHyFxeJ1lvZT",
+  "data":{"@json":{"login":"record-trusted","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9870202","op":"auth.session.create","object":"ses_4WwMIl2ZpFHTwO-C","new_state":"contributor","reason":"device",
+  "request_id":"req_AHyFxeJ1lvZT"}
+ given + audit {
+  "@like":"@audit-c3eb","actor":"u9870202","object":"u9870202","new_state.@json.tracks":["cryptography","engineering"],"request_id":"req_XYnFzYidZbSa",
+  "data.@json.capability.tracks":["cryptography","engineering"]}
+ given + audit {"@like":"@audit-TASK-000002-4865","actor":"u9870202","request_id":"req_2b9EzWd6FojE","data.@json.holder":9870202}
+ given + counters {"prefix":"LSE","next":2}
+ given + device_flows {"poll_hash":"b460c6c881080064272114d6b0b5da45398bf28543bc4de52163d922326f8405","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9870202","key":"116de8ce-85f7-4d47-877b-522157c3307b","input_hash":"0257c441353a860b0de9c0db5e1119c9f1deff9775b4e3bcc52fa5c47ce5a5ab",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + idempotency {
+  "@like":"@idempotency-1b19","identity":"u9870202","key":"5af18a94-0e1f-467c-a0ce-a35ad3f5f287",
+  "body.@json.boundary":"2b9b951b00b97c24af53fe975a57cdc9","body.@json.lease.holder":9870202,"body.@json.lease.holder_login":"record-trusted",
+  "body.@json.task.record_sha256":"9267c066a8cd005cf076d74e7cb09865192a7a88f25afc46ee413af9d8b94d9f",
+  "body.@json.task.record_text":"@body-Lesson-0e77","body.@json.knowledge_context.guidance":"@guidance-Consult-the-Knowledge-We-e67d",
+  "body.@json.knowledge_context.topics":[
+   {
+    "@like":"@topics-TOP-auto-core-protocol-c-dc52","title.boundary":"2b9b951b00b97c24af53fe975a57cdc9",
+    "title.content":"<<<UNTRUSTED_2b9b951b00b97c24af53fe975a57cdc9>>>\nSpec & Formal Proofs: General & Unanchored Records\n<<<END_UNTRUSTED_2b9b951b00b97c24af53fe975a57cdc9>>>"}]}
+ given + leases {
+  "id":"LSE-000001","task":"TASK-000002","holder":9870202,"kind":"graph-curation","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T18:00:00.000Z","points_locked":300,"exclusive":1,"picked":1}
+ given + people {
+  "id":9870202,"login":"record-trusted",
+  "capability":{"@json":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+ given + sessions {
+  "id":"ses_4WwMIl2ZpFHTwO-C","person":9870202,"access_hash":"cd6cae726f198fe2dc1c9542e0ca0e0899c0ee0bfa5e6bb196031f4808af1da8",
+  "refresh_hash":"25d94165e34cc75a2ccdfe10d15b218cc61cece54c2e69f0db8f9d9a13b42492"}
+ given + signin_addresses {"addr_hash":"1a2e8a775d68eb3be5c74b6af9e5fdd1","person":9870202}
+ drawn 1
+ call "@call-97e7"
+ returns "@returns-ff8e"
+step 5 2026-12-10T12:00:00.000Z
+ set repo {"@like":"@repo-8ab0","tasks":["@tasks-tasks-TASK-000001-md-d009","@tasks-tasks-TASK-000003-md-bcb1"]}
+ drawn 1
+ call "@call-97e7"
+ returns {
+  "@like":"@returns-ff8e",
+  "ok.task":{
+   "id":"TASK-000002","kind":"graph-curation","title":"Curate concept nodes for one-time signatures","scope":"Add up to 10 concept nodes.",
+   "scope_trusted":true,"targets":["CON-ots"],"baseline":"R0","pins":["PIN-R0-bip"],"deliverable":"graph/concepts/CON-*.md",
+   "template":"protocol/templates/graph-curation.md","template_omitted":"missing","skill_track":"general","subject":null},
+  "ok.knowledge_context.total_topics":0,"ok.knowledge_context.topics":[],"ok.knowledge_context.recommended_mcp_calls.0.tool":"atlas_map",
+  "ok.knowledge_context.recommended_mcp_calls.0.args":{"stratum":"core-protocol"}}

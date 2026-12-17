@@ -1,0 +1,439 @@
+trace u6mlznsNNZbM-a5w "settle > bug credits cut to 0 by the 7-day cap (points-11) > are a reconcile-adjust, not a reversal, when an earlier credit takes the cap room"
+let args-b644 {
+ "@like":"@repo-f6dc",
+ "governance.bug_credits":[
+  {"issue":10,"reporter":7101,"kind":"bug","severity":"critical","reason":"r","granted_by":"maint","granted_at":"2026-12-20"},
+  {"issue":11,"reporter":7101,"kind":"bug","severity":"critical","reason":"r","granted_by":"maint","granted_at":"2026-12-20"},
+  {"issue":12,"reporter":7101,"kind":"bug","severity":"critical","reason":"r","granted_by":"maint","granted_at":"2026-12-20"},
+  {"issue":500,"reporter":7101,"kind":"bug","severity":"high","reason":"r","granted_by":"maint","granted_at":"2026-12-20"}]}
+let audit-e4e5 {
+ "actor":"system:settle","op":"ledger.post","object":"ISSUE-10","new_state":"300","reason":"bug-report-accepted","request_id":"b1",
+ "data":{"@json":{
+  "seq":16,"person":7101,"centipoints":300,"event":"bug-report-accepted","subject":"ISSUE-10","policy_version":"points-11","at":"{now}",
+  "agent":null,"reverses":null}}}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["b1","system:import","@args-b644"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":4}}
+ loaded {"repo":"@args-b644"}
+ row + audit "@audit-e4e5"
+ row + audit {"@like":"@audit-e4e5","object":"ISSUE-11","data.@json.seq":17,"data.@json.subject":"ISSUE-11"}
+ row + audit {"@like":"@audit-e4e5","object":"ISSUE-12","data.@json.seq":18,"data.@json.subject":"ISSUE-12"}
+ row + audit {
+  "@like":"@audit-e4e5","object":"ISSUE-500","new_state":"100","data.@json.seq":19,"data.@json.centipoints":100,"data.@json.subject":"ISSUE-500"}
+ row + ledger {"seq":16,"person":7101,"centipoints":300,"event":"bug-report-accepted","subject":"ISSUE-10","agent":null}
+ row + ledger {"seq":17,"person":7101,"centipoints":300,"event":"bug-report-accepted","subject":"ISSUE-11","agent":null}
+ row + ledger {"seq":18,"person":7101,"centipoints":300,"event":"bug-report-accepted","subject":"ISSUE-12","agent":null}
+ row + ledger {"seq":19,"person":7101,"centipoints":100,"event":"bug-report-accepted","subject":"ISSUE-500","agent":null}
+let args-cd8c {
+ "@like":"@repo-f6dc",
+ "governance.bug_credits":[
+  {"issue":10,"reporter":7101,"kind":"bug","severity":"critical","reason":"r","granted_by":"maint","granted_at":"2026-12-20"},
+  {"issue":11,"reporter":7101,"kind":"bug","severity":"critical","reason":"r","granted_by":"maint","granted_at":"2026-12-20"},
+  {"issue":12,"reporter":7101,"kind":"bug","severity":"critical","reason":"r","granted_by":"maint","granted_at":"2026-12-20"},
+  {"issue":500,"reporter":7101,"kind":"bug","severity":"high","reason":"r","granted_by":"maint","granted_at":"2026-12-20"},
+  {"issue":400,"reporter":7101,"kind":"bug","severity":"critical","reason":"r","granted_by":"maint","granted_at":"2026-12-20"}]}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["b2","system:import","@args-cd8c"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":2}}
+ loaded {"repo":"@args-cd8c"}
+ row + audit {
+  "@like":"@audit-e4e5","object":"ISSUE-400","new_state":"100","request_id":"b2","data.@json.seq":20,"data.@json.centipoints":100,
+  "data.@json.subject":"ISSUE-400"}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"ISSUE-500","new_state":"-100","reason":"reconcile-adjust","request_id":"b2",
+  "data":{"@json":{
+   "seq":21,"person":7101,"centipoints":-100,"event":"reconcile-adjust","subject":"ISSUE-500","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":19}}}
+ row + ledger {"seq":20,"person":7101,"centipoints":100,"event":"bug-report-accepted","subject":"ISSUE-400","agent":null}
+ row + ledger {"seq":21,"person":7101,"centipoints":-100,"event":"reconcile-adjust","subject":"ISSUE-500","agent":null,"reverses":19}
+
+trace q6iF5siVmETv54zB "settle > ledger settlement from derived outcomes (REQ-901–903) > posts finder and reviewer points for decided findings once, and is idempotent"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["req-2"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace 0Ur5OeVvm8eZsGUd "settle > ledger settlement from derived outcomes (REQ-901–903) > reverses points once when an outcome goes away, and re-posts once when it returns"
+let args-779b {
+ "@like":"@repo-f6dc",
+ "findings":[
+  "@findings-findings-FND-000002-341e",
+  "@findings-findings-FND-000003-5b2b",
+  "@findings-findings-FND-000004-b24e",
+  "@findings-findings-FND-000005-88a3",
+  "@findings-findings-FND-000006-28d4"]}
+let call-1b20 {"fn":"tasks.importRepo","args":["r1","system:import","@args-779b"]}
+let loaded-6949 {"repo":"@args-779b"}
+let audit-8328 {
+ "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"-450","reason":"reversal","request_id":"r1",
+ "data":{"@json":{
+  "seq":16,"person":9000002,"centipoints":-450,"event":"reversal","subject":"FND-000001","policy_version":"points-11","at":"{now}",
+  "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "reverses":2}}}
+let audit-a25e {"@like":"@audit-8328","data.@json.seq":17,"data.@json.person":9000003,"data.@json.reverses":7}
+let audit-49eb {"@like":"@audit-8328","data.@json.seq":18,"data.@json.person":9000004,"data.@json.reverses":10}
+let audit-7ca9 {
+ "@like":"@audit-8328","new_state":"-1440","data.@json.seq":19,"data.@json.person":9000005,"data.@json.centipoints":-1440,
+ "data.@json.reverses":12}
+let audit-8320 {
+ "@like":"@audit-8328","new_state":"-960","data.@json.seq":20,"data.@json.person":9000007,"data.@json.centipoints":-960,"data.@json.reverses":14}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call "@call-1b20"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":5}}
+ loaded "@loaded-6949"
+ row + audit "@audit-8328"
+ row + audit "@audit-a25e"
+ row + audit "@audit-49eb"
+ row + audit "@audit-7ca9"
+ row + audit "@audit-8320"
+ row + ledger {"seq":16,"person":9000002,"centipoints":-450,"event":"reversal","subject":"FND-000001","reverses":2}
+ row + ledger {"seq":17,"person":9000003,"centipoints":-450,"event":"reversal","subject":"FND-000001","reverses":7}
+ row + ledger {"seq":18,"person":9000004,"centipoints":-450,"event":"reversal","subject":"FND-000001","reverses":10}
+ row + ledger {"seq":19,"person":9000005,"centipoints":-1440,"event":"reversal","subject":"FND-000001","reverses":12}
+ row + ledger {"seq":20,"person":9000007,"centipoints":-960,"event":"reversal","subject":"FND-000001","reverses":14}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+let data-96c0 {
+ "seq":21,"person":9000002,"centipoints":450,"event":"review-matched","subject":"FND-000001","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+ "reverses":null}
+let data-8377 {"@json":"@data-96c0"}
+let audit-b488 {
+ "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"450","reason":"review-matched","request_id":"r3","data":"@data-8377"}
+let data-3ebc {
+ "seq":24,"person":9000005,"centipoints":1440,"event":"finding-accepted","subject":"FND-000001","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+ "reverses":null}
+let data-5ff3 {"@json":"@data-3ebc"}
+let audit-ed21 {
+ "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"1440","reason":"finding-accepted","request_id":"r3",
+ "data":"@data-5ff3"}
+let data-1755 {
+ "seq":25,"person":9000007,"centipoints":960,"event":"finding-accepted","subject":"FND-000001","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+ "reverses":null}
+let data-47c0 {"@json":"@data-1755"}
+let audit-c128 {
+ "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"960","reason":"finding-accepted","request_id":"r3","data":"@data-47c0"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-b6a5"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":5}}
+ loaded "@loaded-0012"
+ row + audit "@audit-b488"
+ row + audit {"@like":"@audit-b488","data.@json.seq":22,"data.@json.person":9000003}
+ row + audit {"@like":"@audit-b488","data.@json.seq":23,"data.@json.person":9000004}
+ row + audit "@audit-ed21"
+ row + audit "@audit-c128"
+ row + ledger {"seq":21,"person":9000002,"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ row + ledger {"seq":22,"person":9000003,"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ row + ledger {"seq":23,"person":9000004,"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ row + ledger {"seq":24,"person":9000005,"centipoints":1440,"event":"finding-accepted","subject":"FND-000001"}
+ row + ledger {"seq":25,"person":9000007,"centipoints":960,"event":"finding-accepted","subject":"FND-000001"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r4","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace -bRHsAP1K905YS80 "settle > null-result graveyard settlement (#3980) > auto-accepts and pays merged null-result graveyard records with 0 reviews when null_result_object_reviews_required is 0"
+let args-7cf2 {"@like":"@repo-f6dc","graveyard":["@graveyard-graveyard-GRV-000001-md-c2ca","@graveyard-graveyard-GRV-000801-md-c626"]}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-7cf2"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ loaded {"repo":"@args-7cf2"}
+ row + audit {
+  "@like":"@audit-c21f","object":"GRV-000801","request_id":"r1","data.@json.seq":16,"data.@json.person":7001,"data.@json.subject":"GRV-000801"}
+ row ~ counters ["GRV"] {"next":802}
+ row + graveyard_mission_items {"grv_id":"GRV-000801","grv_num":801,"subject":"TASK-000001","authors":"[7001]","original_model":"acme/model-1"}
+ row + ledger {
+  "seq":16,"person":7001,"centipoints":60,"event":"null-result-accepted","subject":"GRV-000801",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace 9x4T1FsUlKCY7Nmp "settle > null-result graveyard settlement (#3980) > does not auto-accept null-result graveyard records when null_result_object_reviews_required is 2"
+let args-c429 {"@like":"@repo-f6dc","graveyard":"@graveyard-graveyard-GRV-000001-md-6ec8"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-21b3"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [16] "@audit-object-review-159d"
+ given ~ audit [17] "@audit-689d"
+ given ~ audit [18] "@audit-a861"
+ given ~ audit [19] "@audit-f621"
+ given ~ audit [20] "@audit-5e8d"
+ given ~ audit [21] "@audit-b4ba"
+ given ~ audit [22] "@audit-93b8"
+ given ~ audit [23] "@audit-6cf9"
+ given ~ audit [24] "@audit-6f5a"
+ given ~ audit [25] "@audit-7b78"
+ given ~ audit [26] "@audit-9938"
+ given ~ audit [27] "@audit-c218"
+ given ~ audit [28] "@audit-a0d9"
+ given ~ audit [29] "@audit-08f8"
+ given ~ audit [30] "@audit-6432"
+ given ~ counters ["TASKGEN"] {"next":900011}
+ given - ledger [15]
+ given ~ ledger [5] {"centipoints":200,"event":"refutation-correct","subject":"FND-000002"}
+ given ~ ledger [6] {"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ given ~ ledger [7] {"centipoints":-40,"event":"review-mismatched","subject":"FND-000005"}
+ given ~ ledger [8] {"person":9000004,"centipoints":200,"event":"refutation-correct","subject":"FND-000002"}
+ given ~ ledger [9] {"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ given ~ ledger [10] {"centipoints":100,"subject":"FND-000006"}
+ given ~ ledger [11] {"person":9000005,"centipoints":1440,"event":"finding-accepted","subject":"FND-000001"}
+ given ~ ledger [12] {"centipoints":-600,"event":"finding-refuted","subject":"FND-000002"}
+ given ~ ledger [13] {"person":9000007,"centipoints":960,"event":"finding-accepted","subject":"FND-000001"}
+ given ~ ledger [14] {"centipoints":75,"subject":"FND-000005"}
+ given + tasks "@tasks-TASK-900010-38cb"
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-c429"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded {"repo":"@args-c429"}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900011","new_state":"open","reason":"object-review for GRV-000802 round 1",
+  "request_id":"r1","data":{"@json":{"kind":"object-review","subject":"GRV-000802","round":1,"slots":3,"available_at":"{now}"}}}
+ row ~ counters ["GRV"] {"next":803}
+ row ~ counters ["TASKGEN"] {"next":900012}
+ row + graveyard_mission_items {"grv_id":"GRV-000802","grv_num":802,"subject":"TASK-000001","authors":"[7001]","original_model":"acme/model-1"}
+ row + tasks "@tasks-TASK-900011-b717"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-07c2"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-07c2"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900011","prior_state":"open","new_state":"done","reason":"subject-decided",
+  "request_id":"r2","data":"{\"subject\":\"GRV-000802\"}"}
+ row + audit {
+  "@like":"@audit-c21f","object":"GRV-000802","request_id":"r2","data.@json.seq":15,"data.@json.person":7001,"data.@json.subject":"GRV-000802"}
+ row + audit "@audit-e70a"
+ row + audit {"@like":"@audit-e70a","data.@json.seq":17,"data.@json.person":7102}
+ row ~ counters ["REV"] {"next":900803}
+ row + ledger {
+  "seq":15,"person":7001,"centipoints":60,"event":"null-result-accepted","subject":"GRV-000802",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":16,"person":7101,"centipoints":25,"event":"object-review-matched","subject":"GRV-000802",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":17,"person":7102,"centipoints":25,"event":"object-review-matched","subject":"GRV-000802",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"GRV-000802","at":"2026-12-06"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"GRV-000802","at":"2026-12-06"}
+ row ~ tasks ["TASK-900011"] {"base_state":"done"}
+
+trace P4-bX9nTVx5syZ_1 "settle > null-result graveyard settlement (#3980) > reverses null_result_accepted when disputed, penalizes quorum-rejected wrong claims, and bonus-boosts fact-checkers"
+let args-09b7 {"@like":"@repo-f6dc","graveyard":"@graveyard-graveyard-GRV-000001-md-45dd"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1220"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-09b7"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":2}}
+ loaded {"repo":"@args-09b7"}
+ row + audit {
+  "@like":"@audit-c21f","object":"GRV-000803","request_id":"r1","data.@json.seq":16,"data.@json.person":7001,"data.@json.subject":"GRV-000803"}
+ row + audit {
+  "@like":"@audit-c21f","object":"GRV-000804","request_id":"r1","data.@json.seq":17,"data.@json.person":7002,"data.@json.subject":"GRV-000804"}
+ row ~ counters ["GRV"] {"next":805}
+ row + graveyard_mission_items {"grv_id":"GRV-000803","grv_num":803,"subject":"TASK-000001","authors":"[7001]","original_model":"acme/model-1"}
+ row + graveyard_mission_items {"grv_id":"GRV-000804","grv_num":804,"subject":"TASK-000001","authors":"[7002]","original_model":"acme/model-1"}
+ row + ledger {
+  "seq":16,"person":7001,"centipoints":60,"event":"null-result-accepted","subject":"GRV-000803",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":17,"person":7002,"centipoints":60,"event":"null-result-accepted","subject":"GRV-000804",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+let args-316b {
+ "@like":"@repo-f6dc","reviews":["@reviews-reviews-REV-000100-md-b614","@reviews-reviews-REV-900803-md-f7f1"],
+ "decisions":"@decisions-decisions-DEC-000002-md-6e79","graveyard":"@graveyard-graveyard-GRV-000001-md-45dd"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-316b"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-316b"}
+ row + audit "@audit-c23b"
+ row + audit {
+  "@like":"@audit-c23b","object":"GRV-000804","data.@json.seq":19,"data.@json.person":7002,"data.@json.subject":"GRV-000804",
+  "data.@json.reverses":17}
+ row + audit {
+  "@like":"@audit-e70a","object":"GRV-000804","new_state":"-450","reason":"object-rejected","data.@json.seq":20,"data.@json.person":7002,
+  "data.@json.centipoints":-450,"data.@json.event":"object-rejected","data.@json.subject":"GRV-000804"}
+ row ~ counters ["REV"] {"next":900804}
+ row ~ counters ["DEC"] {"next":900805}
+ row + ledger {
+  "seq":18,"person":7001,"centipoints":-60,"event":"reversal","subject":"GRV-000803",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":16}
+ row + ledger {
+  "seq":19,"person":7002,"centipoints":-60,"event":"reversal","subject":"GRV-000804",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":17}
+ row + ledger {
+  "seq":20,"person":7002,"centipoints":-450,"event":"object-rejected","subject":"GRV-000804",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"GRV-000803","at":"2026-12-06","matched":null}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import","@args-20bf"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":4}}
+ loaded {"repo":"@args-20bf"}
+ row + audit {
+  "@like":"@audit-c23b","new_state":"-450","reason":"object-rejected","request_id":"r3","data.@json.seq":21,"data.@json.centipoints":-450,
+  "data.@json.event":"object-rejected","data.@json.reverses":null}
+ row + audit {
+  "@like":"@audit-e70a","object":"GRV-000803","new_state":"225","request_id":"r3","data.@json.seq":22,"data.@json.centipoints":225,
+  "data.@json.subject":"GRV-000803"}
+ row + audit {
+  "@like":"@audit-e70a","object":"GRV-000803","new_state":"225","request_id":"r3","data.@json.seq":23,"data.@json.person":7102,
+  "data.@json.centipoints":225,"data.@json.subject":"GRV-000803"}
+ row + audit {
+  "@like":"@audit-c23b","new_state":"-75","reason":"object-review-mismatched","request_id":"r3","data.@json.seq":24,"data.@json.person":7103,
+  "data.@json.centipoints":-75,"data.@json.event":"object-review-mismatched","data.@json.reverses":null}
+ row ~ counters ["REV"] {"next":900806}
+ row + ledger {
+  "seq":21,"person":7001,"centipoints":-450,"event":"object-rejected","subject":"GRV-000803",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":22,"person":7101,"centipoints":225,"event":"object-review-matched","subject":"GRV-000803",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":23,"person":7102,"centipoints":225,"event":"object-review-matched","subject":"GRV-000803",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":24,"person":7103,"centipoints":-75,"event":"object-review-mismatched","subject":"GRV-000803",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ review_history [7101,7001,"GRV-000803"] {"matched":1}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"GRV-000803","at":"2026-12-06"}
+ row + review_history {"reviewer":7103,"author":7001,"subject":"GRV-000803","at":"2026-12-06","matched":0}
+
+trace v39x7vkGis6NLbhs "settle > settled rows record the agent declared for the work (issue 13342) > a finder's row carries the finding's agent and a reviewer's row the agent of that reviewer's review"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call "@call-1b20"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":5}}
+ loaded "@loaded-6949"
+ row + audit "@audit-8328"
+ row + audit "@audit-a25e"
+ row + audit "@audit-49eb"
+ row + audit "@audit-7ca9"
+ row + audit "@audit-8320"
+ row + ledger {"seq":16,"person":9000002,"centipoints":-450,"event":"reversal","subject":"FND-000001","reverses":2}
+ row + ledger {"seq":17,"person":9000003,"centipoints":-450,"event":"reversal","subject":"FND-000001","reverses":7}
+ row + ledger {"seq":18,"person":9000004,"centipoints":-450,"event":"reversal","subject":"FND-000001","reverses":10}
+ row + ledger {"seq":19,"person":9000005,"centipoints":-1440,"event":"reversal","subject":"FND-000001","reverses":12}
+ row + ledger {"seq":20,"person":9000007,"centipoints":-960,"event":"reversal","subject":"FND-000001","reverses":14}
+let args-dc22 {
+ "@like":"@repo-f6dc","findings.0.finding.data.agent.model":"finder-model","findings.0.reviews.0.data.agent.model":"review-model-9000002",
+ "findings.0.reviews.1.data.agent.model":"review-model-9000003","findings.0.reviews.2.data.agent.model":"review-model-9000004"}
+let data-5729 {
+ "seq":22,"person":9000003,"centipoints":450,"event":"review-matched","subject":"FND-000001","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+ "reverses":null}
+let data-5cda {"@json":"@data-5729"}
+let audit-f3aa {
+ "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"450","reason":"review-matched","request_id":"r2","data":"@data-5cda"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-dc22"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":5}}
+ loaded {"repo":"@args-dc22"}
+ row + audit {"@like":"@audit-b488","request_id":"r2"}
+ row + audit "@audit-f3aa"
+ row + audit {"@like":"@audit-f3aa","data.@json.seq":23,"data.@json.person":9000004}
+ row + audit {"@like":"@audit-ed21","request_id":"r2"}
+ row + audit {"@like":"@audit-c128","request_id":"r2"}
+ row + ledger {"seq":21,"person":9000002,"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ row + ledger {"seq":22,"person":9000003,"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ row + ledger {"seq":23,"person":9000004,"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ row + ledger {"seq":24,"person":9000005,"centipoints":1440,"event":"finding-accepted","subject":"FND-000001"}
+ row + ledger {"seq":25,"person":9000007,"centipoints":960,"event":"finding-accepted","subject":"FND-000001"}
+let ok-4a32 {
+ "seq":16,"person":9000002,"centipoints":-450,"event":"reversal","subject":"FND-000001","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+ "reverses":2,"reason_code":"other",
+ "note":"Reason unknown: the ledger does not record why the outcome stopped standing; reverses seq 2 (review-matched)."}
+let data-de2e {
+ "seq":23,"person":9000004,"centipoints":450,"event":"review-matched","subject":"FND-000001","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"fixture-agent-cli","model":"fixture-model-a","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+ "reverses":null}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"snapshot.ledgerEntries","args":[]}
+ returns {
+  "ok":[
+   "@data-5dff","@data-49be","@data-9a06","@data-1b5d","@data-ca74","@data-e286","@data-1771","@data-65fe","@data-a7a3","@data-6200","@data-c314",
+   "@data-abdf","@data-5979","@data-edda","@data-f832","@ok-4a32",
+   {
+    "@like":"@ok-4a32","seq":17,"person":9000003,"reverses":7,
+    "note":"Reason unknown: the ledger does not record why the outcome stopped standing; reverses seq 7 (review-matched)."},
+   {
+    "@like":"@ok-4a32","seq":18,"person":9000004,"reverses":10,
+    "note":"Reason unknown: the ledger does not record why the outcome stopped standing; reverses seq 10 (review-matched)."},
+   {
+    "@like":"@ok-4a32","seq":19,"person":9000005,"centipoints":-1440,"reverses":12,
+    "note":"Reason unknown: the ledger does not record why the outcome stopped standing; reverses seq 12 (finding-accepted)."},
+   {
+    "@like":"@ok-4a32","seq":20,"person":9000007,"centipoints":-960,"reverses":14,
+    "note":"Reason unknown: the ledger does not record why the outcome stopped standing; reverses seq 14 (finding-accepted)."},
+   "@data-96c0","@data-5729","@data-de2e","@data-3ebc","@data-1755"]}

@@ -1,0 +1,252 @@
+trace bTonOWCQ07DVVaJM "live-status-health > live status component health > degrades auto-review on a failed job without leaking the internal error"
+let flags-df13 {
+ "autoReview":{"functionName":"test-auto-reviewer","model":"test","maxInFlight":20},"contentSync":false,"pullReader":false,"issueFiler":false,
+ "startedAt":"2026-12-10T12:00:00.000Z"}
+let 5m-f03c {
+ "leases_claimed":0,"leases_fulfilled":0,"leases_released":0,"leases_expired":0,"prs_merged":0,"submissions":0,
+ "ledger_entries":0,"points_awarded":0,"webhook_deliveries":0,"auto_reviews_done":0,"audit_events":0}
+let windows-c114 {"5m":"@5m-f03c","15m":"@5m-f03c","1h":"@5m-f03c","24h":"@5m-f03c"}
+let buckets-5m-7b74 [
+ "@buckets-5m-1b69",
+ {
+  "start":"2026-12-12T11:05:03.000Z","end":"2026-12-12T11:10:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+  "settlements":0,"deliveries":0,"auto_reviews":0},
+ {
+  "start":"2026-12-12T11:10:03.000Z","end":"2026-12-12T11:15:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+  "settlements":0,"deliveries":0,"auto_reviews":0},
+ {
+  "start":"2026-12-12T11:15:03.000Z","end":"2026-12-12T11:20:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+  "settlements":0,"deliveries":0,"auto_reviews":0},
+ "@buckets-5m-d497","@buckets-5m-88bf",
+ {
+  "start":"2026-12-12T11:30:03.000Z","end":"2026-12-12T11:35:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+  "settlements":0,"deliveries":0,"auto_reviews":0},
+ {
+  "start":"2026-12-12T11:35:03.000Z","end":"2026-12-12T11:40:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+  "settlements":0,"deliveries":0,"auto_reviews":0},
+ "@buckets-5m-7684","@buckets-5m-e4ec",
+ {
+  "start":"2026-12-12T11:50:03.000Z","end":"2026-12-12T11:55:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+  "settlements":0,"deliveries":0,"auto_reviews":0},
+ {
+  "start":"2026-12-12T11:55:03.000Z","end":"{now}","claims":0,"fulfilled":0,"merges":0,"submissions":0,"settlements":0,
+  "deliveries":0,"auto_reviews":0}]
+let budgets-e2d5 {
+ "auto_review":{"enabled":true,"day_usd":0,"day_cap_usd":2000,"month_usd":0,"month_cap_usd":30000},
+ "bug_reports_today":{"day":"2026-12-12","new_issues":0,"new_issue_cap":500,"plus_ones":0,"manual_fallbacks":0}}
+let throughput-ea02 {"windows":"@windows-c114","buckets_5m":"@buckets-5m-7b74","budgets":"@budgets-e2d5"}
+let recent-events-697c [
+ {"seq":5,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.synthesize","object":"TASK-900001","new_state":"open"},
+ {"seq":4,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.synthesize","object":"unsolicited-finding","new_state":"open"},
+ {"seq":3,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.import","object":"TASK-000003","new_state":"open"},
+ {"seq":2,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.import","object":"TASK-000002","new_state":"open"},
+ {"seq":1,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.import","object":"TASK-000001","new_state":"open"}]
+let sitrep-aa14 {"@like":"@sitrep-0d56","free_task_slots":7,"active_leases":0,"contributors":3}
+let body-40fd {
+ "schema":"shrincs-live-status/1","generated_at":"{now}",
+ "service":{
+  "@like":"@service-6264","components.3.state":"degraded","uptime_seconds":172803,"memory.rss_mb":174.1,"memory.heap_used_mb":73.1,
+  "memory.heap_total_mb":100,"audit.total_entries":5,"audit.latest_at":"2026-12-10T12:00:00.000Z","audit.age_seconds":172803},
+ "throughput":"@throughput-ea02",
+ "queues":{
+  "@like":"@queues-8e07","tasks.open_tasks":5,"tasks.open_slots":7,"tasks.active_leases":0,"tasks.kinds.2.open_tasks":1,
+  "tasks.kinds.2.open_slots":1,"tasks.kinds.2.active_leases":0,"auto_review.failed":1},
+ "stuck":{
+  "@like":"@stuck-b30f","summary.total_attention":1,"summary.categories_flagged":1,"auto_review.failed_count":1,
+  "auto_review.failed_jobs":[
+   {
+    "id":"ARJ-failed","object":"FND-000001","kind":"finding","state":"auto-review-failed","updated_at":"2026-12-12T11:56:00.000Z","age_minutes":4,
+    "error_kind":"payload-too-large"}]},
+ "recent_events":"@recent-events-697c","sitrep":"@sitrep-aa14"}
+step 0 2026-12-12T12:00:03.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags "@flags-df13"
+ start 1
+ given + auto_review_jobs {
+  "id":"ARJ-failed","kind":"finding","object":"FND-000001","content_hash":"hash-ARJ-failed","state":"auto-review-failed","day":"2026-12-12",
+  "month":"2026-12","error":"payload 240000 too large: secret-internal-detail","created_at":"2026-12-12T11:56:00.000Z",
+  "updated_at":"2026-12-12T11:56:00.000Z"}
+ drawn 1
+ request GET "/api/v1/status/live"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [["cache-control","no-store"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-40fd"
+
+trace plvjXlK1aMUsQECt "live-status-health > live status component health > degrades auto-review on a stalled dispatched job but not a recently dispatched one"
+let buckets-5m-c28a {
+ "start":"2026-12-12T11:00:06.000Z","end":"2026-12-12T11:05:06.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+ "settlements":0,"deliveries":0,"auto_reviews":0}
+let buckets-5m-8f5c {
+ "start":"2026-12-12T11:05:06.000Z","end":"2026-12-12T11:10:06.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+ "settlements":0,"deliveries":0,"auto_reviews":0}
+let buckets-5m-e75d {
+ "start":"2026-12-12T11:10:06.000Z","end":"2026-12-12T11:15:06.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+ "settlements":0,"deliveries":0,"auto_reviews":0}
+let buckets-5m-5819 {
+ "start":"2026-12-12T11:15:06.000Z","end":"2026-12-12T11:20:06.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+ "settlements":0,"deliveries":0,"auto_reviews":0}
+let buckets-5m-a2b1 {
+ "start":"2026-12-12T11:20:06.000Z","end":"2026-12-12T11:25:06.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+ "settlements":0,"deliveries":0,"auto_reviews":0}
+let buckets-5m-2a3d {
+ "start":"2026-12-12T11:25:06.000Z","end":"2026-12-12T11:30:06.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+ "settlements":0,"deliveries":0,"auto_reviews":0}
+let buckets-5m-1a5f {
+ "start":"2026-12-12T11:30:06.000Z","end":"2026-12-12T11:35:06.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+ "settlements":0,"deliveries":0,"auto_reviews":0}
+let buckets-5m-7029 {
+ "start":"2026-12-12T11:35:06.000Z","end":"2026-12-12T11:40:06.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+ "settlements":0,"deliveries":0,"auto_reviews":0}
+let buckets-5m-eb60 {
+ "start":"2026-12-12T11:40:06.000Z","end":"2026-12-12T11:45:06.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+ "settlements":0,"deliveries":0,"auto_reviews":0}
+let buckets-5m-8066 {
+ "start":"2026-12-12T11:45:06.000Z","end":"2026-12-12T11:50:06.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+ "settlements":0,"deliveries":0,"auto_reviews":0}
+let buckets-5m-ab14 {
+ "start":"2026-12-12T11:50:06.000Z","end":"2026-12-12T11:55:06.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+ "settlements":0,"deliveries":0,"auto_reviews":0}
+let body-5c40 {
+ "schema":"shrincs-live-status/1","generated_at":"{now}",
+ "service":{
+  "@like":"@service-6264","components.3.state":"degraded","uptime_seconds":172806,"memory.rss_mb":174.3,"memory.heap_used_mb":80.8,
+  "memory.heap_total_mb":101,"audit.total_entries":5,"audit.latest_at":"2026-12-10T12:00:00.000Z","audit.age_seconds":172806},
+ "throughput":{
+  "windows":"@windows-c114",
+  "buckets_5m":[
+   "@buckets-5m-c28a","@buckets-5m-8f5c","@buckets-5m-e75d","@buckets-5m-5819","@buckets-5m-a2b1","@buckets-5m-2a3d","@buckets-5m-1a5f",
+   "@buckets-5m-7029","@buckets-5m-eb60","@buckets-5m-8066","@buckets-5m-ab14",
+   {
+    "start":"2026-12-12T11:55:06.000Z","end":"{now}","claims":0,"fulfilled":0,"merges":0,"submissions":0,"settlements":0,
+    "deliveries":0,"auto_reviews":0}],
+  "budgets":"@budgets-e2d5"},
+ "queues":{
+  "@like":"@queues-8e07","tasks.open_tasks":5,"tasks.open_slots":7,"tasks.active_leases":0,"tasks.kinds.2.open_tasks":1,
+  "tasks.kinds.2.open_slots":1,"tasks.kinds.2.active_leases":0,"auto_review.dispatched":2},
+ "stuck":{
+  "@like":"@stuck-b30f","summary.total_attention":1,"summary.categories_flagged":1,"auto_review.stalled_dispatched_count":1,
+  "auto_review.failed_jobs":[
+   {
+    "id":"ARJ-dispatched-stalled","object":"FND-000001","kind":"finding","state":"dispatched","updated_at":"2026-12-12T11:49:03.000Z",
+    "age_minutes":11,"error_kind":"stalled-in-flight"}]},
+ "recent_events":"@recent-events-697c","sitrep":"@sitrep-aa14"}
+step 1 2026-12-12T12:00:06.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags "@flags-df13"
+ start 1
+ given + auto_review_jobs {
+  "id":"ARJ-dispatched-recent","kind":"finding","object":"FND-000001","content_hash":"hash-ARJ-dispatched-recent","state":"dispatched",
+  "day":"2026-12-12","month":"2026-12","created_at":"2026-12-12T11:58:00.000Z","updated_at":"2026-12-12T11:58:00.000Z"}
+ given + auto_review_jobs {
+  "id":"ARJ-dispatched-stalled","kind":"finding","object":"FND-000001","content_hash":"hash-ARJ-dispatched-stalled","state":"dispatched",
+  "day":"2026-12-12","month":"2026-12","created_at":"2026-12-12T11:49:03.000Z","updated_at":"2026-12-12T11:49:03.000Z"}
+ drawn 1
+ request GET "/api/v1/status/live"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [["cache-control","no-store"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-5c40"
+
+trace _aOTOwvLjiMXZd8A "live-status-health > live status component health > degrades auto-review when the oldest queued job waits past the stall window, then recovers after it is dequeued"
+step 0 2026-12-12T12:00:03.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags "@flags-df13"
+ start 1
+ given + auto_review_jobs {
+  "id":"ARJ-queued-old","kind":"finding","object":"FND-000001","content_hash":"hash-ARJ-queued-old","state":"queued","day":"2026-12-12",
+  "month":"2026-12","created_at":"2026-12-12T11:49:00.000Z","updated_at":"2026-12-12T11:49:00.000Z"}
+ drawn 1
+ request GET "/api/v1/status/live"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [["cache-control","no-store"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@body-40fd","service.memory.rss_mb":176.5,"service.memory.heap_used_mb":75.2,"service.memory.heap_total_mb":102.5,
+  "queues.auto_review.queued":1,"queues.auto_review.failed":0,"queues.auto_review.oldest_queued_age_minutes":11,
+  "stuck.summary.total_attention":0,"stuck.summary.categories_flagged":0,"stuck.auto_review.failed_count":0,
+  "stuck.auto_review.failed_jobs":[]}
+step 1 2026-12-12T12:00:06.000Z
+ given ~ auto_review_jobs ["ARJ-queued-old"] {"state":"done","updated_at":"2026-12-12T12:00:03.000Z"}
+ drawn 1
+ request GET "/api/v1/status/live"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [["cache-control","no-store"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@body-5c40","service.components.3.state":"ok","service.memory.rss_mb":177.5,"service.memory.heap_used_mb":76.5,
+  "service.memory.heap_total_mb":102.7,"throughput.windows.5m.auto_reviews_done":1,"throughput.windows.15m.auto_reviews_done":1,
+  "throughput.windows.1h.auto_reviews_done":1,"throughput.windows.24h.auto_reviews_done":1,"throughput.buckets_5m.11.auto_reviews":1,
+  "queues.auto_review.dispatched":0,"queues.auto_review.done":1,"stuck.summary.total_attention":0,
+  "stuck.summary.categories_flagged":0,"stuck.auto_review.stalled_dispatched_count":0,"stuck.auto_review.failed_jobs":[]}
+
+trace 2ddOs2RFAkKJ0Gno "live-status-health > live status component health > keeps disabled auto-review paused and does not turn contributor failing PRs into platform component degradation"
+step 0 2026-12-12T12:00:03.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + prs {"pr":501,"author":71,"failing_since":"2026-12-12T11:30:00.000Z","updated_at":"2026-12-12T11:55:00.000Z"}
+ drawn 1
+ request GET "/api/v1/status/live"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [["cache-control","no-store"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@body-40fd","service.components.3.state":"paused","service.memory.rss_mb":177.3,"service.memory.heap_used_mb":82.7,
+  "service.memory.heap_total_mb":103,"throughput.budgets.auto_review.enabled":false,"queues.prs.open_total":1,"queues.prs.open_failing":1,
+  "queues.auto_review.failed":0,"stuck.failing_prs.count":1,
+  "stuck.failing_prs.items":[
+   {
+    "pr":501,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/501","author_login":"u71","lease":null,"task":null,
+    "failing_since":"2026-12-12T11:30:00.000Z","age_minutes":30,"blocks_leasing":false}],
+  "stuck.auto_review.failed_count":0,"stuck.auto_review.failed_jobs":[]}
+
+trace jJR6aavlI8fkwUKC "live-status-health > live status component health > keeps enabled auto-review ok with a fresh queued job and reports the oldest queued wait"
+step 0 2026-12-12T12:00:03.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags "@flags-df13"
+ start 1
+ given + auto_review_jobs {
+  "id":"ARJ-queued-fresh","kind":"finding","object":"FND-000001","content_hash":"hash-ARJ-queued-fresh","state":"queued","day":"2026-12-12",
+  "month":"2026-12","created_at":"2026-12-12T11:57:00.000Z","updated_at":"2026-12-12T11:57:00.000Z"}
+ drawn 1
+ request GET "/api/v1/status/live"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [["cache-control","no-store"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@body-40fd","service.components.3.state":"ok","service.memory.rss_mb":173.3,"service.memory.heap_used_mb":66.4,
+  "service.memory.heap_total_mb":99.7,"queues.auto_review.queued":1,"queues.auto_review.failed":0,
+  "queues.auto_review.oldest_queued_age_minutes":3,"stuck.summary.total_attention":0,"stuck.summary.categories_flagged":0,
+  "stuck.auto_review.failed_count":0,"stuck.auto_review.failed_jobs":[]}

@@ -1,0 +1,886 @@
+trace YsxG8YAmG7LD45Ci "mcp > setup"
+let entries-FND-000021-6e61 [
+ [
+  "FND-000021",
+  {
+   "id":"FND-000021","kind":"finding","path":"findings/FND-000021/finding.md","finding_type":"docs","stratum":"core-consensus",
+   "sublayer":"consensus-csm","sha256":"","state":"in-review","severity":"medium","amnesty_promoted_to":null,"reproduction":"not-attempted",
+   "evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-leaf-version-0xc2-mediaw-1f61","baseline":"R0","parent_task":"TASK-000053",
+   "pin_hint":"csm · leaf-version-0xc2.mediawiki:148","pin_paths":["csm:leaf-version-0xc2.mediawiki","bip:SHRINCS.md"],
+   "targets":["SPC-checksigmux-0xc2","CON-checksigmux"],
+   "title":"A sibling 0xc0 leaf in the same tree is an ECDLP-forgeable spend path under any carrier, though 0xc2 calls coexistence safe",
+   "summary":"@summary-The-0xc2-draft-says-0xc0-9419","assumptions":"@assumptions-The-0xc0-leaf-requires-o-3d25","authors":[3104223],
+   "created":"2026-12-10"}],
+ [
+  "FND-000116",
+  {
+   "id":"FND-000116","kind":"finding","path":"findings/FND-000116/finding.md","finding_type":"docs","stratum":"core-protocol",
+   "sublayer":"spec-normative","sha256":"","state":"in-review","severity":"informational","amnesty_promoted_to":null,"reproduction":"not-attempted",
+   "evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-SHRINCS-md-8ffa","baseline":"R0","parent_task":"TASK-000032",
+   "pin_hint":"bip · SHRINCS.md:2874-2899","pin_paths":["bip:SHRINCS.md"],"targets":["SPC-on-managing-state"],
+   "title":"SHRINCS.md declares no requirement key words, and states its state-safety rules in lowercase must",
+   "summary":"@summary-SHRINCS-md-never-declare-f633","assumptions":"@assumptions-Readers-and-implementers-3bd6","authors":[23396902],
+   "created":"2026-12-11"}],
+ [
+  "FND-000126",
+  {
+   "id":"FND-000126","kind":"finding","path":"findings/FND-000126/finding.md","finding_type":"docs","stratum":"core-protocol",
+   "sublayer":"spec-normative","sha256":"","state":"in-review","severity":"informational","amnesty_promoted_to":null,"reproduction":"not-applicable",
+   "evidence_summary":{
+    "group":"pending","basis":"none","counted_reviews":1,"conflicting_verdicts":false,"narrower_claims":[],"reproduction":"not-applicable",
+    "historical_reproductions":0,"excluded_reproductions":0,"methods":[]},
+   "pin_refs":"@pins-SHRINCS-md-56eb","baseline":"R0","parent_task":"TASK-000001","pin_hint":"bip · SHRINCS.md:35-39","pin_paths":["bip:SHRINCS.md"],
+   "targets":["SPC-motivation"],
+   "title":"Motivation says stateful SHRINCS signatures are many times smaller than standardized hash-based schemes; against SP 800-208 LMS the gap is about 1.4x",
+   "summary":"@summary-SHRINCS-md-L38-says-stat-71c1",
+   "assumptions":[
+    "@assumptions-SP-800-208-LMS-HSS-XMSS-38f0",
+    "Sizes follow RFC 8554 Section 5.4 and 4.5 (LMS and LM-OTS signatures) and RFC 8391 (XMSS), with the n=24 parameter sets SP 800-208 adds."],
+   "authors":[23396902],"created":"2026-12-11"}],
+ ["REV-000018","@entries-REV-000018-6a2f"],
+ [
+  "FND-000153",
+  {
+   "id":"FND-000153","kind":"finding","path":"findings/FND-000153/finding.md","finding_type":"sec","stratum":"core-consensus",
+   "sublayer":"consensus-validation","sha256":"","state":"accepted","severity":"low","amnesty_promoted_to":null,"reproduction":"not-attempted",
+   "evidence_summary":{
+    "group":"accepted","basis":"reviews","counted_reviews":2,"conflicting_verdicts":false,"narrower_claims":[],"reproduction":"not-attempted",
+    "historical_reproductions":0,"excluded_reproductions":0,"methods":[]},
+   "pin_refs":"@pins-src-chainparams-cpp-34d0","baseline":"R1","parent_task":"TASK-000400","pin_hint":"net-node · src/chainparams.cpp:48-54",
+   "pin_paths":["net-node:src/chainparams.cpp","net-node:src/kernel/chainparams.cpp","net-node:src/rpc/blockchain.cpp"],"targets":["PIN-R1-net-node"],
+   "title":"The node accepts -testp2mrtripwirekey on mainnet, unlike -testactivationheight and -vbparams, and reports a Tripwire the operator can spend",
+   "summary":"@summary-At-the-node-pin-testp2mr-591a","assumptions":"@assumptions-The-guard-at-init-cpp-L1-2e6b","authors":[23396902],
+   "created":"2026-12-11"}],
+ ["REV-000358","@entries-REV-000358-6dfc"],
+ ["REV-000452",{"@like":"@entries-REV-000358-6dfc","id":"REV-000452","summary":"@summary-Valid-low-as-claimed-All-8923","authors":[86735675]}],
+ [
+  "FND-000182",
+  {
+   "id":"FND-000182","kind":"finding","path":"findings/FND-000182/finding.md","finding_type":"docs","stratum":"core-consensus",
+   "sublayer":"consensus-crypto","sha256":"","state":"in-review","severity":"informational","amnesty_promoted_to":null,
+   "reproduction":"not-attempted","evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-src-test-shrincs-tests-c-04db","baseline":"R1",
+   "parent_task":"TASK-000401","pin_hint":"net-node · src/test/shrincs_tests.cpp:78-92",
+   "pin_paths":["net-node:src/test/shrincs_tests.cpp","net-node:src/crypto/shrincs.h"],"targets":["PIN-R1-net-node"],
+   "title":"The SHRINCS malformed-input test samples lengths above 700 despite its every-size comment",
+   "summary":"@summary-The-loop-visits-1-093-of-67df",
+   "assumptions":["The comment describes the size loop immediately below it, not the union of unrelated tests."],"authors":[86306035],
+   "created":"2026-12-12"}],
+ [
+  "FND-000224",
+  {
+   "id":"FND-000224","kind":"finding","path":"findings/FND-000224/finding.md","finding_type":"docs","stratum":"core-protocol",
+   "sublayer":"reference-vectors","sha256":"","state":"in-review","severity":"informational","amnesty_promoted_to":null,
+   "reproduction":"not-attempted","evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-SHRINCS-md-c522","baseline":"R1",
+   "parent_task":"TASK-000319","pin_hint":"bip · SHRINCS.md:349-369",
+   "pin_paths":["bip:SHRINCS.md","bip-impl:impl/shrincs.py","bip-impl:impl/meta/stateful_params.py"],"targets":["SPC-budget","SPC-fxmss-shapes"],
+   "title":"The one-minute FXMSS budget example requires a custom tree shape","summary":"@summary-The-rationale-turns-115-9b26",
+   "assumptions":"@assumptions-One-key-and-the-two-shap-1ae1","authors":[210163398],"created":"2026-12-12"}],
+ [
+  "FND-000347",
+  {
+   "id":"FND-000347","kind":"finding","path":"findings/FND-000347/finding.md","finding_type":"discrepancy","stratum":"auxiliary-apps",
+   "sublayer":"aux-wallets-descriptors","sha256":"","state":"in-review","severity":"low","amnesty_promoted_to":null,"reproduction":"not-attempted",
+   "evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-SHRINCS-md-7d47","baseline":"R1","parent_task":"TASK-000412",
+   "pin_hint":"bip · SHRINCS.md:2959-2963","pin_paths":["bip:SHRINCS.md","net-wallet:crates/shrincs/src/lib.rs","net-wallet:src/shrincs/signer.rs"],
+   "targets":["PIN-R1-net-wallet","SPC-shrincs-keys"],
+   "title":"The wallet crate imports a SHRINCS secret key without the keygen check R1 makes mandatory, and signs with its stored roots",
+   "summary":"@summary-R1-L2961-2963-says-an-im-b753","assumptions":"@assumptions-SecretKey-from-bytes-and-2d06","authors":[274053079],
+   "created":"2026-12-12"}],
+ [
+  "FND-001400",
+  {
+   "id":"FND-001400","kind":"finding","path":"findings/FND-001400/finding.md","finding_type":"impl-bug","stratum":"core-consensus",
+   "sublayer":"consensus-validation","sha256":"","state":"in-review","severity":"low","amnesty_promoted_to":null,"reproduction":"not-attempted",
+   "evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-src-validation-cpp-93ee","baseline":"R1","parent_task":"TASK-003267",
+   "pin_hint":"net-node · src/validation.cpp:2307-2310","pin_paths":["net-node:src/validation.cpp"],
+   "targets":["IMP-net-node","SPC-net-node-p2mr-tripwire"],
+   "title":"getblocktemplate never lists p2mr in its rules, so a pool that adds its own transactions is not told that P2MR rules, or the Tripwire, apply",
+   "summary":"@summary-At-the-node-pin-getblock-d040","assumptions":"@assumptions-P2MR-is-active-on-SHRINC-7728","authors":[101609705],
+   "created":"2026-12-13"}],
+ [
+  "FND-003328",
+  {
+   "id":"FND-003328","kind":"finding","path":"findings/FND-003328/finding.md","finding_type":"vector-gap","stratum":"auxiliary-apps",
+   "sublayer":"aux-wallets-descriptors","sha256":"","state":"in-review","severity":"informational","amnesty_promoted_to":null,
+   "reproduction":"not-attempted","evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-src-p2mr-mod-rs-2b1b","baseline":"R1",
+   "parent_task":"TASK-004144","pin_hint":"net-wallet · src/p2mr/mod.rs:138-145",
+   "pin_paths":["net-wallet:src/p2mr/mod.rs","net-wallet:tests/p2mr.rs","net-wallet:tests/p2mr_regtest.rs"],
+   "targets":["IMP-net-wallet","COD-net-wallet-keygen"],
+   "title":"The SHRINCS-only descriptor helper emits a duplicated-leaf tree but has no default test",
+   "summary":"@summary-shrincs-descriptor-delib-79b1",
+   "assumptions":[
+    "`shrincs_descriptor` is public API that a consumer may call, so its output is expected to be checked like the other helpers.",
+    "The default `cargo test` run excludes tests marked `#[ignore]`, so the regtest Tripwire test does not count as coverage."],
+   "authors":[86735675],"created":"2026-12-13"}],
+ [
+  "FND-003386",
+  {
+   "id":"FND-003386","kind":"finding","path":"findings/FND-003386/finding.md","finding_type":"impl-bug","stratum":"core-node",
+   "sublayer":"node-tests-vectors","sha256":"","state":"in-review","severity":"low","amnesty_promoted_to":null,"reproduction":"not-attempted",
+   "evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-src-chainparams-cpp-f604","baseline":"R1","parent_task":"TASK-003251",
+   "pin_hint":"net-node · src/chainparams.cpp:48-54",
+   "pin_paths":["net-node:src/chainparams.cpp","net-node:src/script/p2mr.cpp","net-node:doc/p2mr-pqc.md"],
+   "targets":["COD-net-node-p2mr-tripwire-tests","COD-net-node-rpc-tripwire"],
+   "title":"An off-curve -testp2mrtripwirekey is accepted and makes the Tripwire unspendable","summary":"@summary-The-option-checks-only-h-3e12",
+   "assumptions":[
+    "The option is meant to supply a spendable Tripwire key so the wire can be tripped in a test or demo.",
+    "An x-only P-521 public key must be a curve point, as the option's help text and the default NUMS key are."],
+   "authors":[86735675],"created":"2026-12-13"}],
+ [
+  "FND-006798",
+  {
+   "id":"FND-006798","kind":"finding","path":"findings/FND-006798/finding.md","finding_type":"impl-bug","stratum":"core-consensus",
+   "sublayer":"consensus-script","sha256":"","state":"in-review","severity":"informational","amnesty_promoted_to":null,
+   "reproduction":"not-attempted","evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-contrib-p2mr-gen-hybrid-edee","baseline":"R1",
+   "parent_task":null,"pin_hint":"net-node · contrib/p2mr/gen_hybrid_secp256k1_vectors.py:89-105",
+   "pin_paths":["net-node:contrib/p2mr/gen_hybrid_secp256k1_vectors.py","net-node:test/functional/test_framework/p2mr.py","net-node:doc/p2mr-pqc.md"],
+   "targets":["PIN-R1-net-node","IMP-net-node"],
+   "title":"bitcoin-dev gen_hybrid_secp256k1_vectors.py omits mandatory trailing hash_type byte on 0xc2 SIGHASH_DEFAULT",
+   "summary":"@summary-In-shrincsnet-bitcoin-de-770a","assumptions":"@assumptions-A-contributor-extends-co-5310","authors":[95519094],
+   "created":"2026-12-13"}],
+ [
+  "FND-021198",
+  {
+   "id":"FND-021198","kind":"finding","path":"findings/FND-021198/finding.md","finding_type":"sec","stratum":"core-consensus",
+   "sublayer":"consensus-validation","sha256":"","state":"refuted","severity":"low","amnesty_promoted_to":null,"reproduction":"not-applicable",
+   "evidence_summary":{
+    "group":"closed","basis":"reviews","counted_reviews":3,"conflicting_verdicts":false,"narrower_claims":[],"reproduction":"not-applicable",
+    "historical_reproductions":0,"excluded_reproductions":0,"methods":[]},
+   "baseline":"R1","parent_task":null,"pin_hint":null,"targets":["COD-net-miniscript-mr-tree"],
+   "title":"A Taproot control-block parser consumes the nearest P2MR sibling as an internal key","summary":"@summary-P2MR-stores-a-control-by-bcb3",
+   "assumptions":[
+    "The parser imports a BIP 341 internal-key offset or rebuilds authentication paths from a balanced-tree layout.",
+    "A, B and C denote distinct leaf hashes."],
+   "authors":[255730659],"created":"2026-12-13"}],
+ ["REV-002927","@entries-REV-002927-588a"],
+ ["REV-002931",{"@like":"@entries-REV-002927-588a","id":"REV-002931","summary":"@summary-Invalid-at-informational-00d9","authors":[2043411]}],
+ ["REV-003017",{"@like":"@entries-REV-002927-588a","id":"REV-003017","summary":"@summary-Invalid-The-finding-desc-142e","authors":[62437654]}]]
+let evidence-summary-fe7a {
+ "group":"accepted","basis":"reviews","counted_reviews":3,"conflicting_verdicts":false,
+ "narrower_claims":[
+  {"review_id":"REV-006267","claim":"@narrower-claim-On-PIN-R4-libshrincs-hgr-b536"},
+  {"review_id":"REV-006307","claim":"@narrower-claim-At-libshrincs-db679c57-t-ab9f"},
+  {"review_id":"REV-006364","claim":"@narrower-claim-libshrincs-hgrind-paddin-9c4e"}],
+ "reproduction":"reproduced","historical_reproductions":0,"excluded_reproductions":0,"methods":[]}
+let entries-REV-006267-dc9a {
+ "id":"REV-006267","kind":"review","stratum":"core-protocol","sublayer":"formal-proofs","sha256":"","state":"valid-narrower","severity":"low",
+ "amnesty_promoted_to":null,"reproduction":"not-attempted","parent_task":null,"pin_hint":null,"targets":["FND-032973"],
+ "title":"Review of FND-032973: valid-narrower","summary":"@summary-The-branch-does-keep-boo-b7ff","authors":[81634424],"created":"2026-12-15"}
+let entries-REV-009729-550d {
+ "id":"REV-009729","kind":"review","stratum":"core-protocol","sublayer":"formal-proofs","sha256":"","state":"valid","severity":"informational",
+ "amnesty_promoted_to":null,"reproduction":"not-reproduced","parent_task":null,"pin_hint":null,"targets":["FND-069743"],
+ "title":"REV-009729 review of FND-069743: valid","summary":"@summary-Pin-SHA-256-matches-Exac-0e07","authors":[170255503],"created":"2026-12-16"}
+let entries-FND-021390-5ead [
+ [
+  "FND-021390",
+  {
+   "id":"FND-021390","kind":"finding","path":"findings/FND-021390/finding.md","finding_type":"impl-bug","stratum":"auxiliary-apps",
+   "sublayer":"aux-explorers-kits","sha256":"","state":"in-review","severity":"low","amnesty_promoted_to":null,"reproduction":"not-attempted",
+   "evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-P2MR-md-d2bb","baseline":"R1","parent_task":null,
+   "pin_hint":"net-explorer · P2MR.md:8-24","pin_paths":["net-explorer:P2MR.md"],
+   "targets":["PIN-R1-net-explorer","IMP-net-explorer","SPC-net-explorer-p2mr"],
+   "title":"Explorer omits regtest in featureActivation and P2MR in featuresEnabled, hiding confirmed regtest badges",
+   "summary":"@summary-featureActivation-in-bit-f486","assumptions":"@assumptions-The-explorer-is-run-agai-68ae","authors":[51443485],
+   "created":"2026-12-14"}],
+ [
+  "FND-021391",
+  {
+   "id":"FND-021391","kind":"finding","path":"findings/FND-021391/finding.md","finding_type":"impl-bug","stratum":"auxiliary-apps",
+   "sublayer":"aux-explorers-kits","sha256":"","state":"in-review","severity":"low","amnesty_promoted_to":null,"reproduction":"not-attempted",
+   "evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-frontend-src-app-shared-80ee","baseline":"R1","parent_task":null,
+   "pin_hint":"net-explorer · frontend/src/app/shared/p2mr.utils.ts:131-165",
+   "pin_paths":["net-explorer:frontend/src/app/shared/p2mr.utils.ts","net-explorer:P2MR.md"],
+   "targets":["PIN-R1-net-explorer","IMP-net-explorer","SPC-net-explorer-p2mr"],
+   "title":"Explorer blind-spots P2MR inscriptions across backend flags, frontend flags, and the inline inscription viewer",
+   "summary":"@summary-Backend-Common-getTransa-98bf","assumptions":"@assumptions-A-standard-depth-1-P2MR-eb6c","authors":[51443485],
+   "created":"2026-12-14"}],
+ [
+  "FND-030109",
+  {
+   "id":"FND-030109","kind":"finding","path":"findings/FND-030109/finding.md","finding_type":"impl-bug","stratum":"core-node",
+   "sublayer":"node-reference-wallet","sha256":"","state":"in-review","severity":"medium","amnesty_promoted_to":null,"reproduction":"not-attempted",
+   "evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-src-script-solver-cpp-43fc","baseline":"R1","parent_task":"TASK-905423",
+   "pin_hint":"net-node · src/script/solver.cpp:170-182","pin_paths":["net-node:src/script/solver.cpp","net-node:src/addresstype.cpp"],
+   "targets":["COD-net-node-p2mr-output-policy"],"title":"Add a WitnessV2P2MR destination to reject malformed v2 addresses",
+   "summary":"@summary-DecodeDestination-has-no-89e1",
+   "assumptions":["A 32-byte v2 program is the only valid P2MR output size under the pinned rules.","@assumptions-Rejecting-non-32-byte-v2-4235"],
+   "authors":[16475256],"created":"2026-12-14"}],
+ [
+  "FND-030223",
+  {
+   "id":"FND-030223","kind":"finding","path":"findings/FND-030223/finding.md","finding_type":"vector-gap","stratum":"core-consensus",
+   "sublayer":"consensus-script","sha256":"","state":"in-review","severity":"informational","amnesty_promoted_to":null,
+   "reproduction":"not-attempted","evidence_summary":"@evidence-summary-f53c","pin_refs":"@pins-src-script-interpreter-c-5c60","baseline":"R1",
+   "parent_task":"TASK-905635","pin_hint":"net-node · src/script/interpreter.cpp:2199-2241",
+   "pin_paths":["net-node:src/script/interpreter.cpp","net-node:test/functional/feature_p2mr.py","net-node:test/functional/test_framework/p2mr.py"],
+   "targets":["COD-net-node-p2mr-witness"],"title":"No test spends a witness v1 output through a 0xc4 leaf around the tripwire",
+   "summary":"@summary-The-tripwire-test-funds-56a3","assumptions":"@assumptions-Block-acceptance-not-mem-7f0b","authors":[13910651],
+   "created":"2026-12-14"}],
+ [
+  "FND-031858",
+  {
+   "id":"FND-031858","kind":"finding","path":"findings/FND-031858/finding.md","finding_type":"impl-bug","stratum":"core-node",
+   "sublayer":"node-mempool-policy","sha256":"","state":"in-review","severity":"low","amnesty_promoted_to":null,"reproduction":"not-attempted",
+   "evidence_summary":"@evidence-summary-f53c","pin_refs":[],"baseline":"R3","parent_task":"TASK-908375","pin_hint":null,
+   "targets":["COD-net-node-tripwire-eviction"],"title":"Tripwire sweep leaves the mempool fee floor elevated",
+   "summary":"@summary-After-a-block-trips-the-4bfe","assumptions":"@assumptions-The-mempool-had-a-nonzer-4f77","authors":[16475256],
+   "created":"2026-12-15"}],
+ [
+  "FND-032586",
+  {
+   "id":"FND-032586","kind":"finding","path":"findings/FND-032586/finding.md","finding_type":"sec","stratum":"core-consensus",
+   "sublayer":"consensus-validation","sha256":"","state":"escalated-review","severity":"medium","amnesty_promoted_to":null,
+   "reproduction":"not-attempted",
+   "evidence_summary":{
+    "group":"pending","basis":"none","counted_reviews":3,"conflicting_verdicts":true,
+    "narrower_claims":[{"review_id":"REV-006230","claim":"@narrower-claim-If-every-disconnected-bl-3722"}],"reproduction":"not-attempted",
+    "historical_reproductions":0,"excluded_reproductions":0,"methods":[]},
+   "pin_refs":"@pins-src-validation-cpp-01bd","baseline":"R4","parent_task":null,"pin_hint":"net-node · src/validation.cpp:3030-3036",
+   "pin_paths":["net-node:src/validation.cpp"],"targets":["IMP-net-node"],
+   "title":"MAX_DISCONNECTED_TX_POOL_BYTES (20 MB) holds only 4 full SHRINCS blocks, evicting tip txs on 5-block reorg",
+   "summary":"@summary-MAX-DISCONNECTED-TX-POOL-0b90","assumptions":"@assumptions-Nodes-validate-and-disco-2a56","authors":[51443485],
+   "created":"2026-12-15"}],
+ [
+  "REV-006202",
+  {
+   "@like":"@entries-REV-002927-588a","id":"REV-006202","targets":["FND-032586"],"title":"Review of FND-032586 (round 1): invalid",
+   "summary":"@summary-Invalid-The-20-MB-reorg-9e05","authors":[317542901],"created":"2026-12-15"}],
+ [
+  "REV-006230",
+  {
+   "@like":"@entries-REV-000358-6dfc","id":"REV-006230","state":"valid-narrower","targets":["FND-032586"],
+   "title":"@title-Valid-narrower-low-20-MB-b51f","summary":"@summary-At-d8b7845-same-in-bitco-b71b","authors":[308190700],"created":"2026-12-15"}],
+ [
+  "REV-006241",
+  {
+   "@like":"@entries-REV-002927-588a","id":"REV-006241","state":"valid","severity":"medium","targets":["FND-032586"],
+   "title":"Review of FND-032586 (round 1): valid","summary":"@summary-Valid-at-medium-as-claim-da7f","authors":[368412096]}],
+ [
+  "FND-032973",
+  {
+   "id":"FND-032973","kind":"finding","path":"findings/FND-032973/finding.md","finding_type":"discrepancy","stratum":"core-protocol",
+   "sublayer":"formal-proofs","sha256":"","state":"accepted","severity":"low","amnesty_promoted_to":null,"reproduction":"reproduced",
+   "evidence_summary":"@evidence-summary-fe7a","pin_refs":"@pins-src-wots-c-028a","baseline":"R4","parent_task":null,
+   "pin_hint":"libshrincs-hgrind · src/wots.c:95-109",
+   "pin_paths":["libshrincs-hgrind:src/wots.c","libshrincs-hgrind:proof/spec.v","bip:bip-XXXX/impl/shrincs.py"],
+   "targets":["IMP-libshrincs","COD-libshrincs-hgrind-8byte-pr"],
+   "title":"libshrincs PR 1 pins f6ec72b before PR #151, keeping bool tree_balanced instead of R4 UInt8 tree_shape",
+   "summary":"@summary-SHRINCS-libshrincs-branc-d7ae","assumptions":"@assumptions-Comparing-PIN-R4-libshri-7e3f","authors":[51443485],
+   "created":"2026-12-15"}],
+ ["REV-006267","@entries-REV-006267-dc9a"],
+ [
+  "REV-006307",
+  {
+   "@like":"@entries-REV-006267-dc9a","id":"REV-006307","reproduction":"not-applicable","title":"Review of FND-032973 (round 1): valid-narrower, low",
+   "summary":"@summary-Holds-in-part-at-db679c5-a413","authors":[289396684]}],
+ [
+  "REV-006364",
+  {
+   "@like":"@entries-REV-006267-dc9a","id":"REV-006364","severity":"informational","reproduction":"reproduced",
+   "title":"Review of FND-032973: libshrincs types the shape as bool, but the BIP allows only shapes 0 and 1, so no output differs",
+   "summary":"@summary-Confirmed-at-libshrincs-93b8","authors":[260147220]}],
+ [
+  "FND-069743",
+  {
+   "id":"FND-069743","kind":"finding","path":"findings/FND-069743/finding.md","finding_type":"docs","stratum":"core-protocol",
+   "sublayer":"formal-proofs","sha256":"","state":"accepted","severity":"informational","amnesty_promoted_to":null,"reproduction":"not-reproduced",
+   "evidence_summary":{
+    "group":"accepted","basis":"reviews","counted_reviews":2,"conflicting_verdicts":false,"narrower_claims":[],"reproduction":"not-reproduced",
+    "historical_reproductions":0,"excluded_reproductions":0,"methods":["source","derivation"]},
+   "pin_refs":"@pins-ITSR-Classical-pdf-64f9","baseline":"R4","parent_task":"TASK-917522","pin_hint":"sa · ITSR-Classical.pdf",
+   "pin_paths":["sa:ITSR-Classical.pdf"],"targets":["SPC-sa-itsr"],
+   "title":"The Appendix B tail test can pass while the exponential bounds leave λ unresolved","summary":"@summary-Page-25-suggests-Appendi-4a3a",
+   "assumptions":"@assumptions-Use-the-two-endpoint-sub-b577","authors":[23396902],"created":"2026-12-16"}],
+ ["REV-009729","@entries-REV-009729-550d"],
+ [
+  "REV-009730",
+  {
+   "@like":"@entries-REV-009729-550d","id":"REV-009730","reproduction":"not-applicable","title":"REV-009730 review of FND-069743: valid",
+   "summary":"@summary-Valid-informational-At-h-e4ce","authors":[100320]}],
+ [
+  "FND-069909",
+  {
+   "id":"FND-069909","kind":"finding","path":"findings/FND-069909/finding.md","finding_type":"discrepancy","stratum":"core-protocol",
+   "sublayer":"reference-vectors","sha256":"","state":"accepted","severity":"informational","amnesty_promoted_to":null,"reproduction":"reproduced",
+   "evidence_summary":{
+    "group":"accepted","basis":"reviews","counted_reviews":3,"conflicting_verdicts":false,"narrower_claims":[],"reproduction":"reproduced",
+    "historical_reproductions":0,"excluded_reproductions":0,"methods":["source","derivation"]},
+   "pin_refs":"@pins-impl-shrincs-py-ff1c","baseline":"R4","parent_task":"TASK-917545","pin_hint":"bip-impl · impl/shrincs.py:1773-1778",
+   "pin_paths":["bip-impl:impl/shrincs.py","bip-src:SHRINCS.md"],"targets":["COD-bip-impl-sf-leaf-select"],
+   "title":"At the recommended UXMSS depth 255, the second-to-last signature already reveals the depth and one leaf left",
+   "summary":"@summary-In-impl-shrincs-py-at-R4-150f","assumptions":"@assumptions-The-observer-sees-the-fu-2c0e","authors":[35456075],
+   "created":"2026-12-16"}],
+ [
+  "REV-009731",
+  {
+   "@like":"@entries-REV-000007-a6f2","id":"REV-009731","severity":"informational","targets":["FND-069909"],
+   "title":"REV-009731 review of FND-069909: valid","summary":"@summary-Valid-at-informational-s-bc70","authors":[368503351],"created":"2026-12-16"}],
+ [
+  "REV-009732",
+  {
+   "@like":"@entries-REV-000012-5d89","id":"REV-009732","targets":["FND-069909"],"title":"REV-009732 review of FND-069909: valid",
+   "summary":"@summary-Valid-informational-at-U-f90d","authors":[1548902],"created":"2026-12-16"}],
+ [
+  "REV-009733",
+  {
+   "@like":"@entries-REV-000012-5d89","id":"REV-009733","targets":["FND-069909"],"title":"REV-009733 review of FND-069909: valid",
+   "summary":"@summary-Confirmed-at-PIN-R4-bip-fa20","authors":[39974921],"created":"2026-12-16"}],
+ [
+  "FND-069940",
+  {
+   "id":"FND-069940","kind":"finding","path":"findings/FND-069940/finding.md","finding_type":"impl-bug","stratum":"auxiliary-apps",
+   "sublayer":"aux-third-party-libs","sha256":"","state":"accepted","severity":"informational","amnesty_promoted_to":null,
+   "reproduction":"not-attempted",
+   "evidence_summary":{
+    "@like":"@evidence-summary-fe7a","counted_reviews":2,
+    "narrower_claims":[{"review_id":"REV-009734","claim":"@narrower-claim-The-three-curl-calls-in-9c2d"}],"reproduction":"not-attempted"},
+   "baseline":"R4","parent_task":null,"pin_hint":null,"targets":["COD-mpc-node-service"],
+   "title":"Every HTTP call in the cluster script is unbounded, so its retry loop bounds attempts and not time",
+   "summary":"@summary-status-runs-curl-with-no-69df","authors":[132156916],"created":"2026-12-16"}]]
+let entries-REV-009734-fa41 {
+ "id":"REV-009734","kind":"review","stratum":"auxiliary-apps","sublayer":"aux-third-party-libs","sha256":"","state":"valid-narrower",
+ "severity":"informational","amnesty_promoted_to":null,"reproduction":"not-applicable","parent_task":null,"pin_hint":null,"targets":["FND-069940"],
+ "title":"Review of FND-069940: true at the pin, but only a late failure message in a benchmark script",
+ "summary":"@summary-The-facts-hold-at-SHRINC-3078","authors":[6526666],"created":"2026-12-16"}
+let entries-REV-009734-760d [
+ ["REV-009734","@entries-REV-009734-fa41"],
+ [
+  "REV-009735",
+  {
+   "@like":"@entries-REV-009734-fa41","id":"REV-009735","state":"valid","reproduction":"not-attempted","title":"Review of FND-069940: valid",
+   "summary":"@summary-Confirmed-at-SHRINCS-MPC-b54f","authors":[80006453]}],
+ [
+  "GRV-000001",
+  {
+   "id":"GRV-000001","kind":"graveyard","path":"graveyard/GRV-000001.md","stratum":"core-consensus","sublayer":"consensus-crypto","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},
+   "pin_refs":"@pins-src-crypto-shrincs-cpp-4135","baseline":"R1","parent_task":"TASK-000460","pin_hint":"net-node · src/crypto/shrincs.cpp:335-381",
+   "pin_paths":["net-node:src/crypto/shrincs.cpp","net-node:src/script/sigcache.cpp","bip:SHRINCS.md"],
+   "boundary_truncated_fields":["what_was_tried","where_it_broke"],"targets":["PIN-R1-net-node"],
+   "title":"Null result: a node accepts both signatures of a reused SHRINCS counter and cannot detect the reuse; observers can",
+   "summary":"@summary-Answer-to-TASK-000460-Bo-9b2b",
+   "boundary_tested":"Read the node's SHRINCS verifier (src/crypto/shrincs.cpp Verify, L335-381), the signature-cache  -> No defect: the behaviour is by design. A verifier holds no signer state, so it cannot tell a first use of a leaf from a second. Rejecting re",
+   "authors":[23396902],"created":"2026-12-11"}],
+ [
+  "GRV-000002",
+  {
+   "id":"GRV-000002","kind":"graveyard","path":"graveyard/GRV-000002.md","stratum":"auxiliary-apps","sublayer":"aux-wallets-descriptors","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},"pin_refs":"@pins-src-shrincs-state-rs-550f",
+   "baseline":"R1","parent_task":"TASK-000459","pin_hint":"net-wallet · src/shrincs/state.rs:1-20",
+   "pin_paths":["net-wallet:src/shrincs/state.rs","net-wallet:src/shrincs/signer.rs","bip:SHRINCS.md"],
+   "boundary_truncated_fields":["what_was_tried","where_it_broke"],"targets":["PIN-R1-net-wallet"],
+   "title":"Null result: after a backup restore, bdk-dev signs statelessly for a seed-only backup and statefully from the restored counter otherwise",
+   "summary":"@summary-Answer-to-TASK-000459-A-dd51",
+   "boundary_tested":"Read the state-store contract and both stores in src/shrincs/state.rs, the signer constructors i -> No new defect. For a seed-only restore the library does what R1 asks. The case where it does not, a restored state store, is a documented li",
+   "authors":[23396902],"created":"2026-12-11"}],
+ [
+  "GRV-000003",
+  {
+   "id":"GRV-000003","kind":"graveyard","path":"graveyard/GRV-000003.md","stratum":"core-consensus","sublayer":"consensus-validation","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},"pin_refs":"@pins-src-validation-cpp-faf8",
+   "baseline":"R1","parent_task":"TASK-000462","pin_hint":"net-node · src/validation.cpp:2511-2650",
+   "pin_paths":["net-node:src/validation.cpp","net-node:doc/p2mr-pqc.md","net-node:src/test/p2mr_tests.cpp"],
+   "boundary_truncated_fields":["what_was_tried","where_it_broke"],"targets":["PIN-R1-net-node"],
+   "title":"Null result: the Tripwire trips on any validated input spending the Tripwire script once P2MR is active; its key is a hash-derived x coordinate",
+   "summary":"@summary-Answer-to-TASK-000462-A-ad54",
+   "boundary_tested":"Read the Tripwire logic in ConnectBlock (src/validation.cpp L2511-2650), the disconnect path and -> No defect: the conditions are as documented, and the key derivation is checked by a unit test. The only related weakness, that -testp2mrtrip",
+   "authors":[23396902],"created":"2026-12-11"}],
+ [
+  "GRV-000004",
+  {
+   "id":"GRV-000004","kind":"graveyard","path":"graveyard/GRV-000004.md","stratum":"auxiliary-apps","sublayer":"aux-wallets-descriptors","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},"pin_refs":"@pins-src-crypto-shrincs-h-7bb7",
+   "baseline":"R1","parent_task":"TASK-000465","pin_hint":"net-node · src/crypto/shrincs.h:11-20",
+   "pin_paths":[
+    "net-node:src/crypto/shrincs.h",
+    "net-node:test/functional/test_framework/crypto/shrincs.py",
+    "net-wallet:crates/shrincs/README.md",
+    "net-wallet:crates/shrincs/tests/upstream_vectors.rs"],
+   "boundary_truncated_fields":["what_was_tried","where_it_broke"],"targets":["PIN-R1-net-node","PIN-R1-net-wallet"],
+   "title":"Null result: the node targets f6ec72b and the wallet crate ab78e53, as their code states; the two references verify identically",
+   "summary":"@summary-Answer-to-TASK-000465-Th-883e",
+   "boundary_tested":"Read the spec references in the node (src/crypto/shrincs.h; the functional-test framework's cryp -> No defect: each implementation states its window, the statements are accurate, and the two windows define the same signing and verification ",
+   "authors":[23396902],"created":"2026-12-11"}],
+ [
+  "GRV-000154",
+  {
+   "id":"GRV-000154","kind":"graveyard","path":"graveyard/GRV-000154.md","stratum":"core-consensus","sublayer":"consensus-script","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},"pin_refs":"@pins-doc-p2mr-pqc-md-9f23",
+   "baseline":"R1","parent_task":null,"pin_hint":"net-node · doc/p2mr-pqc.md:57-59",
+   "pin_paths":["net-node:doc/p2mr-pqc.md","net-node:src/script/interpreter.cpp"],"boundary_truncated_fields":["what_was_tried","where_it_broke"],
+   "targets":["SPC-net-node-p2mr-standardness","COD-net-node-p2mr-witness"],
+   "title":"P2MR edge cases on regtest: one-leaf and unknown versions are block-only, annex is policy-only, m=128 is standard",
+   "summary":"@summary-One-leaf-and-0xc6-spends-a75b",
+   "boundary_tested":"Built the node at d8b78453, activated P2MR on regtest at height 5, and built four spends: a one- -> No defect: each case behaves as the document and the policy rules say, and the depth-128 control block is accepted by mempool and block at 4",
+   "authors":[86735675],"created":"2026-12-12"}],
+ [
+  "GRV-000338",
+  {
+   "id":"GRV-000338","kind":"graveyard","path":"graveyard/GRV-000338.md","stratum":"core-consensus","sublayer":"consensus-script","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},
+   "pin_refs":"@pins-src-script-interpreter-c-e93c","baseline":"R1","parent_task":null,"pin_hint":"net-node · src/script/interpreter.cpp:2242-2262",
+   "pin_paths":["net-node:src/script/interpreter.cpp"],"boundary_truncated_fields":["what_was_tried","where_it_broke"],
+   "targets":["COD-net-node-p2mr-witness","SPC-net-node-p2mr-spending"],"title":"@title-Null-result-a-P2MR-spend-c96c",
+   "summary":"@summary-Answer-to-TASK-003103-In-3e15",
+   "boundary_tested":"Read the witness-version-2 branch of VerifyWitnessProgram in src/script/interpreter.cpp at PIN-R -> No defect. With SCRIPT_VERIFY_P2MR set, the branch checks the stack size before anything else: zero items return SCRIPT_ERR_WITNESS_PROGRAM_",
+   "authors":[265171537],"created":"2026-12-13"}],
+ [
+  "GRV-000371",
+  {
+   "id":"GRV-000371","kind":"graveyard","path":"graveyard/GRV-000371.md","stratum":"core-consensus","sublayer":"consensus-script","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},
+   "pin_refs":"@pins-src-script-sigcache-cpp-b632","baseline":"R1","parent_task":null,"pin_hint":"net-node · src/script/sigcache.cpp:20-130",
+   "pin_paths":["net-node:src/script/sigcache.cpp","net-node:src/script/interpreter.cpp"],
+   "boundary_truncated_fields":["what_was_tried","where_it_broke"],"targets":["COD-net-node-p2mr-checksignature","IMP-net-node"],
+   "title":"@title-Null-result-the-node-cac-262a","summary":"@summary-Answer-to-TASK-003138-si-1285",
+   "boundary_tested":"Read src/script/sigcache.cpp at PIN-R1-net-node (d8b78453): the salted hashers, the three entry  -> No defect. The cache memoizes individual verifications, never a whole hybrid check. Each scheme has its own salted hasher: the 32-byte rando",
+   "authors":[265171537],"created":"2026-12-13"}],
+ [
+  "GRV-000375",
+  {
+   "id":"GRV-000375","kind":"graveyard","path":"graveyard/GRV-000375.md","stratum":"core-consensus","sublayer":"consensus-script","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"claim-survived"},
+   "pin_refs":"@pins-src-script-interpreter-c-6de9","baseline":"R1","parent_task":null,"pin_hint":"net-node · src/script/interpreter.cpp:375-380",
+   "pin_paths":["net-node:src/script/interpreter.cpp"],"boundary_truncated_fields":["what_was_tried","where_it_broke"],
+   "targets":["COD-net-node-p2mr-witness","SPC-net-node-p2mr-spending","IMP-net-node"],
+   "title":"MINIMALIF and CLEANSTACK are consensus in both P2MR leaf versions, through the same code as tapscript",
+   "summary":"@summary-Answer-to-TASK-003183-At-cb03",
+   "boundary_tested":"Read the MINIMALIF branch of OP_IF and OP_NOTIF, the IsTapscriptLike helper, ExecuteWitnessScrip -> The feared relaxation is not there. MINIMALIF is guarded by IsTapscriptLike, which returns true for TAPSCRIPT, P2MR_PQC and P2MR_ECC, and is",
+   "authors":[101609705],"created":"2026-12-13"}],
+ [
+  "GRV-000500",
+  {
+   "id":"GRV-000500","kind":"graveyard","path":"graveyard/GRV-000500.md","stratum":"core-consensus","sublayer":"consensus-script","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},
+   "pin_refs":"@pins-src-script-interpreter-h-135d","baseline":"R1","parent_task":"TASK-003112",
+   "pin_hint":"net-node · src/script/interpreter.h:255-262",
+   "pin_paths":[
+    "net-node:src/script/interpreter.h",
+    "net-node:src/script/interpreter.cpp",
+    "net-node:src/policy/policy.cpp",
+    "net-node:src/script/p2mr.cpp"],
+   "boundary_truncated_fields":["what_was_tried","where_it_broke"],
+   "targets":["COD-net-node-p2mr-witness","SPC-net-node-p2mr-spending","SPC-net-node-p2mr-limits"],
+   "title":"P2MR control blocks cap at 4097 bytes (m <= 128) with underflow-safe validation","summary":"@summary-VerifyWitnessProgram-and-80c0",
+   "boundary_tested":"Audited control-block length constants, underflow guards, subspan indexing, policy checks, and c -> No defect found: VerifyWitnessProgram enforces 1 <= control.size() <= 4097 (m <= 128) and (control.size() - 1) % 32 == 0 with left-to-right ",
+   "authors":[51443485],"created":"2026-12-13"}],
+ [
+  "GRV-000503",
+  {
+   "id":"GRV-000503","kind":"graveyard","path":"graveyard/GRV-000503.md","stratum":"core-node","sublayer":"node-mempool-policy","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},"pin_refs":"@pins-src-policy-policy-cpp-0063",
+   "baseline":"R1","parent_task":null,"pin_hint":"net-node · src/policy/policy.cpp:27-70",
+   "pin_paths":["net-node:src/policy/policy.cpp","net-node:src/policy/policy.h","net-node:src/script/solver.cpp","net-node:doc/p2mr-pqc.md"],
+   "boundary_truncated_fields":["what_was_tried","where_it_broke"],
+   "targets":["COD-net-node-p2mr-output-policy","SPC-net-node-p2mr-standardness","SPC-net-node-p2mr-pqc-leaf"],
+   "title":"P2MR inherits the 67-vbyte witness dust estimate","summary":"@summary-At-the-R1-node-default-P-af70",
+   "boundary_tested":"Compared the version dispatch in Solver to the input allowance in GetDustThreshold and serialize -> The dust calculation tests for a witness program but never branches on its version or on the future leaf. It cannot price a specific satisfa",
+   "authors":[86306035],"created":"2026-12-13"}],
+ [
+  "GRV-000609",
+  {
+   "id":"GRV-000609","kind":"graveyard","path":"graveyard/GRV-000609.md","stratum":"core-node","sublayer":"node-mempool-policy","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"claim-survived"},
+   "pin_refs":"@pins-src-validation-cpp-735f","baseline":"R1","parent_task":null,"pin_hint":"net-node · src/validation.cpp:1136-1188",
+   "pin_paths":["net-node:src/validation.cpp"],"boundary_truncated_fields":["what_was_tried","where_it_broke"],
+   "targets":["COD-net-node-tripwire-eviction","SPC-net-node-p2mr-tripwire"],
+   "title":"Reloading mempool.dat after a trip applies the ECC-disabled flag: pre-Tripwire 0xc4 spends are refused",
+   "summary":"@summary-Answer-to-TASK-003229-At-6a13",
+   "boundary_tested":"Read LoadMempool in src/node/mempool_persist.cpp and the script-check functions in src/validatio -> No gap exists. LoadMempool calls AcceptToMemoryPool for every saved transaction, and that path runs PolicyScriptChecks and ConsensusScriptCh",
+   "authors":[101609705],"created":"2026-12-13"}]]
+let entries-COV-LSE-000004-d244 {
+ "id":"COV-LSE-000004","kind":"coverage","stratum":"auxiliary-apps","sublayer":"aux-third-party-libs","sha256":"","state":"accepted","severity":null,
+ "amnesty_promoted_to":null,"reproduction":null,"parent_task":"TASK-000045","pin_hint":null,
+ "targets":["IMP-impl-appliedpqc","SPC-shrincs-algorithms","SPC-contexts","SPC-derived-constants"],
+ "title":"Coverage: AppliedPQC shrincs-rs verification, indicator byte, length and ctx handling","summary":"@summary-Read-the-AppliedPQC-shri-dd56",
+ "authors":[289396684],"created":"2026-12-10"}
+let entries-COV-LSE-000213-d3a5 {
+ "id":"COV-LSE-000213","kind":"coverage","stratum":"core-consensus","sublayer":"consensus-validation","sha256":"","state":"accepted","severity":null,
+ "amnesty_promoted_to":null,"reproduction":null,"parent_task":"TASK-000389","pin_hint":null,"targets":["PIN-R1-net-node","PIN-R1-bip"],
+ "title":"Coverage: SHRINCSNET node src/crypto/shrincs.h (public API and size constants) against R1",
+ "summary":"@summary-First-pass-at-R1-No-find-2900","authors":[23396902],"created":"2026-12-11"}
+let entries-GRV-000699-54f5 [
+ [
+  "GRV-000699",
+  {
+   "id":"GRV-000699","kind":"graveyard","path":"graveyard/GRV-000699.md","stratum":"auxiliary-apps","sublayer":"aux-wallets-descriptors","sha256":"",
+   "state":"superseded-by-finding","severity":null,"amnesty_promoted_to":"FND-065446","reproduction":null,
+   "evidence_summary":{"group":"superseded","basis":"none","counted_reviews":0,"reason_code":"other"},"pin_refs":"@pins-src-descriptor-mr-rs-c1d9",
+   "baseline":"R1","parent_task":null,"pin_hint":"net-miniscript · src/descriptor/mr.rs:584-595","pin_paths":["net-miniscript:src/descriptor/mr.rs"],
+   "boundary_truncated_fields":["what_was_tried","where_it_broke"],"targets":["COD-net-miniscript-mr-keys","IMP-net-wallet"],
+   "title":"weight_to_satisfy_with_keys over-estimates by up to 196 WU per input in mixed-type multi_mr leaves, but bdk-dev never hits it",
+   "summary":"@summary-Answer-to-TASK-003443-In-4140",
+   "boundary_tested":"Read weight_to_satisfy_with_keys, leaf_witness_size and MrLeaf::max_satisfaction_size in rust-mi -> The over-estimate is real but conservative, and it does not reach bdk-dev. The predicate decides which leaves qualify, but the size counts t",
+   "authors":[101609705],"created":"2026-12-13"}],
+ [
+  "GRV-000700",
+  {
+   "id":"GRV-000700","kind":"graveyard","path":"graveyard/GRV-000700.md","stratum":"auxiliary-apps","sublayer":"aux-wallets-descriptors","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"claim-survived"},
+   "pin_refs":"@pins-crates-p521-src-lib-rs-0abb","baseline":"R1","parent_task":null,"pin_hint":"net-wallet · crates/p521/src/lib.rs:200-235",
+   "pin_paths":["net-wallet:crates/p521/src/lib.rs"],"boundary_truncated_fields":["what_was_tried","where_it_broke"],"targets":["IMP-net-wallet"],
+   "title":"The wallet's P-521 signer uses the even-y-adjusted secret key throughout and matches the node's reference signer step for step",
+   "summary":"@summary-Answer-to-TASK-003357-In-7f1a",
+   "boundary_tested":"Read SecretKey::sign in bdk-dev's crates/p521 at the wallet pin and compared each step with BIP  -> No inconsistency. The adjusted secret d (negated when d*G has odd y) is used in both the aux hash and the response. The nonce is negated whe",
+   "authors":[101609705],"created":"2026-12-13"}],
+ [
+  "GRV-000755",
+  {
+   "id":"GRV-000755","kind":"graveyard","path":"graveyard/GRV-000755.md","stratum":"core-consensus","sublayer":"consensus-script","sha256":"",
+   "state":"superseded-by-finding","severity":null,"amnesty_promoted_to":"FND-065279","reproduction":null,
+   "evidence_summary":{"group":"superseded","basis":"none","counted_reviews":0,"reason_code":"not-reproducible"},
+   "pin_refs":"@pins-src-script-p2mr-cpp-c80c","baseline":"R1","parent_task":null,"pin_hint":"net-node · src/script/p2mr.cpp:45-60",
+   "pin_paths":["net-node:src/script/p2mr.cpp","net-node:src/validation.cpp","net-node:src/policy/policy.h"],
+   "boundary_truncated_fields":["what_was_tried","where_it_broke"],"targets":["COD-net-node-tripwire-eviction","COD-net-node-p2mr-checksig"],
+   "title":"The trip eviction heuristic is shape-only, but policy keeps every non-P2MR match out of the mempool",
+   "summary":"@summary-A-P2TR-leaf-0xc4-witness-38b3",
+   "boundary_tested":"Read MaySpendP2MREccLeaf and the post-trip eviction loop, then built a P2TR output with an unkno -> No defect is reachable: the P2TR 0xc4 witness matches both shape tests, but the mempool refuses it with the taproot-version discouragement a",
+   "authors":[86735675],"created":"2026-12-13"}],
+ [
+  "GRV-001030",
+  {
+   "id":"GRV-001030","kind":"graveyard","path":"graveyard/GRV-001030.md","stratum":"core-node","sublayer":"node-mempool-policy","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},"pin_refs":"@pins-src-policy-policy-cpp-e044",
+   "baseline":"R1","parent_task":null,"pin_hint":"net-node · src/policy/policy.cpp:27-70",
+   "pin_paths":["net-node:src/policy/policy.cpp","net-node:src/policy/policy.h","net-node:doc/p2mr-pqc.md"],
+   "boundary_truncated_fields":["what_was_tried"],"targets":["COD-net-node-p2mr-output-policy","SPC-net-node-p2mr-standardness"],
+   "title":"Separate P2MR relay dust from wallet spending estimates","summary":"@summary-Keep-R1-s-330-sat-defaul-42f5",
+   "boundary_tested":"Separated pinned relay rules from possible wallet spend budgets, testing whether each proposed fixed e -> No universally accurate P2MR satisfaction estimate follows from the output. No new implementation defect beyond FND-000712 is claimed.",
+   "authors":[283309534],"created":"2026-12-13"}],
+ [
+  "GRV-001377",
+  {
+   "id":"GRV-001377","kind":"graveyard","path":"graveyard/GRV-001377.md","stratum":"core-node","sublayer":"node-mempool-policy","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},
+   "pin_refs":"@pins-src-rpc-blockchain-cpp-c0ab","baseline":"R1","parent_task":null,"pin_hint":"net-node · src/rpc/blockchain.cpp:1602-1639",
+   "pin_paths":["net-node:src/rpc/blockchain.cpp","net-node:src/validation.cpp"],"boundary_truncated_fields":["what_was_tried","where_it_broke"],
+   "targets":["COD-net-node-rpc-tripwire","COD-net-node-rpc-deployment","SPC-net-node-p2mr-signet"],"title":"@title-Null-result-getp2mrtripw-8b48",
+   "summary":"@summary-Yes-by-design-active-is-c2e5",
+   "boundary_tested":"Compared the 'active' field of getp2mrtripwireinfo and of getdeploymentinfo's p2mr entry in src/ -> No defect; the answer is yes, by design and as its help text says. getp2mrtripwireinfo reports active = DeploymentActiveAfter(tip) = tip hei",
+   "authors":[52606626],"created":"2026-12-13"}],
+ [
+  "GRV-002214",
+  {
+   "id":"GRV-002214","kind":"graveyard","path":"graveyard/GRV-002214.md","stratum":"core-consensus","sublayer":"consensus-validation","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},
+   "pin_refs":"@pins-src-rpc-blockchain-cpp-d51c","baseline":"R1","parent_task":null,"pin_hint":"net-node · src/rpc/blockchain.cpp:1604-1636",
+   "pin_paths":["net-node:src/rpc/blockchain.cpp","net-node:src/validation.cpp"],"boundary_truncated_fields":["what_was_tried","where_it_broke"],
+   "targets":["COD-net-node-rpc-tripwire","COD-net-node-p2mr-block-flags"],
+   "title":"getp2mrtripwireinfo's active flag is the next-block state; the mempool lags one block, as its help says",
+   "summary":"@summary-Tip-119-reports-active-t-fdbe",
+   "boundary_tested":"Read the RPC's deployment query and the block/mempool flag functions, then set activation to hei -> No defect: the RPC reports the next-block state, as its help says, while the mempool applies the tip's flags; the one-block rejection at 119",
+   "authors":[86735675],"created":"2026-12-13"}],
+ [
+  "GRV-004400",
+  {
+   "id":"GRV-004400","kind":"graveyard","path":"graveyard/GRV-004400.md","stratum":"auxiliary-apps","sublayer":"aux-explorers-kits","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"wrong-assumption"},"baseline":"R1",
+   "parent_task":"TASK-029912","pin_hint":null,"boundary_truncated_fields":["what_was_tried","where_it_broke"],
+   "targets":["PIN-R1-net-explorer","IMP-net-explorer"],
+   "title":"Answer to TASK-029912: no npm override touches bn.js or bech32; the overrides that exist force newer majors only on development tools",
+   "summary":"@summary-Answer-to-TASK-029912-no-8cdd",
+   "boundary_tested":"Read the overrides, dependencies and lockfiles of both package manifests in shrincsnet/mempool a -> The premise fails. Neither lockfile contains bn.js at all (zero matches). The only bech32 package is version 2.0.0 in the backend lockfile, ",
+   "authors":[454908],"created":"2026-12-13"}],
+ [
+  "GRV-004410",
+  {
+   "id":"GRV-004410","kind":"graveyard","path":"graveyard/GRV-004410.md","stratum":"auxiliary-apps","sublayer":"aux-explorers-kits","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"wrong-assumption"},
+   "pin_refs":"@pins-backend-src-api-bitcoin-98f7","baseline":"R1","parent_task":"TASK-029773",
+   "pin_hint":"net-explorer · backend/src/api/bitcoin/bitcoin.routes.ts:1050-1068",
+   "pin_paths":["net-explorer:backend/src/api/bitcoin/bitcoin.routes.ts","net-explorer:P2MR.md","net-node:src/rpc/blockchain.cpp"],
+   "boundary_truncated_fields":["what_was_tried","where_it_broke"],"targets":["IMP-net-explorer"],
+   "title":"The R1 Tripwire banner displays status without a transaction or block link","summary":"@summary-The-node-reports-an-opti-ded4",
+   "boundary_tested":"Traced the R1 node response through the explorer route, HTTP service and address template. Check -> The proposed broken link requires a navigation target. The node omits txid and the template binds neither a transaction ID nor a block heigh",
+   "authors":[182709522],"created":"2026-12-13"}],
+ [
+  "GRV-046527",
+  {
+   "id":"GRV-046527","kind":"graveyard","path":"graveyard/GRV-046527.md","stratum":"core-protocol","sublayer":"spec-normative","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"claim-survived"},
+   "pin_refs":"@pins-bip-XXXX-impl-shrincs-py-d20e","baseline":"R4","parent_task":null,"pin_hint":"bip · bip-XXXX/impl/shrincs.py:1732-1742",
+   "pin_paths":["bip:bip-XXXX/impl/shrincs.py"],"boundary_truncated_fields":["what_was_tried","where_it_broke"],"targets":["SPC-shrincs-algorithms"],
+   "title":"Null result: a memoryview secret key cannot be sliced and added","summary":"@summary-Answer-to-TASK-918247-sh-09a6",
+   "boundary_tested":"Read shrincs_pubkey_from_seckey in bip-XXXX/impl/shrincs.py at SHRINCS/bips 7bfbd444c4dd8b389941 -> The function returns the slice from byte 32 through 63 added to the slice from byte 66 through 81. Those lengths are 32 and 16. For a memory",
+   "authors":[1548902],"created":"2026-12-16T21:38:17Z"}],
+ [
+  "GRV-046531",
+  {
+   "id":"GRV-046531","kind":"graveyard","path":"graveyard/GRV-046531.md","stratum":"core-protocol","sublayer":"reference-vectors","sha256":"",
+   "state":"accepted","severity":null,"amnesty_promoted_to":null,"reproduction":null,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"other"},"pin_refs":"@pins-impl-shrincs-py-ebc3",
+   "baseline":"R4","parent_task":null,"pin_hint":"bip-impl · impl/shrincs.py:1744-1785","pin_paths":["bip-impl:impl/shrincs.py"],
+   "boundary_truncated_fields":["what_was_tried","where_it_broke"],"targets":["SPC-shrincs-algorithms"],
+   "title":"Null result: fractional state counters yield a fractional leaf height and fail in PRF_msg_sf before signing",
+   "summary":"@summary-Answer-to-ASK-009997-yes-d7ae",
+   "boundary_tested":"Read ASK-009997 as contributor data, then read the Python reference implementation in impl/shrin -> No defect and no new finding beyond the stated question. With FXMSS_HEIGHT 255, tree_depth 5 and state_ctr 0.5, the unbalanced tree takes th",
+   "authors":[139420814],"created":"2026-12-16"}],
+ [
+  "REV-000003",
+  {
+   "@like":"@entries-REV-000018-6a2f","id":"REV-000003","severity":null,"targets":["CON-buff-security"],
+   "title":"Object review of CON-buff-security (BUFF security properties)","summary":"@summary-Valid-The-node-correctly-8757","created":"2026-12-10"}],
+ [
+  "REV-000004",
+  {
+   "@like":"@entries-REV-000018-6a2f","id":"REV-000004","severity":null,"targets":["CON-bitcoin-state-reuse"],
+   "title":"Object review of CON-bitcoin-state-reuse (Bitcoin operational state reuse)","summary":"@summary-Valid-The-node-names-rea-e0eb",
+   "created":"2026-12-10"}],
+ [
+  "REV-000005",
+  {
+   "@like":"@entries-REV-000100-3bf6","id":"REV-000005","state":"valid-narrower","targets":["CON-adrs"],"title":"Review of CON-adrs: valid-narrower",
+   "summary":"@summary-The-node-is-right-that-A-34c4","authors":[23396902],"created":"2026-12-10"}],
+ [
+  "REV-000006",
+  {
+   "@like":"@entries-REV-000100-3bf6","id":"REV-000006","targets":["CON-checksigmux"],"title":"Review of CON-checksigmux: valid",
+   "summary":"@summary-The-node-s-one-line-defi-df80","authors":[23396902],"created":"2026-12-10"}],
+ [
+  "REV-008702",
+  {
+   "@like":"@entries-REV-000100-3bf6","id":"REV-008702","targets":["DIG-core-protocol-0046"],"title":"Object review of DIG-core-protocol-0046: valid",
+   "summary":"@summary-Valid-All-40-member-fing-1fba","authors":[268692142],"created":"2026-12-16"}],
+ [
+  "REV-008703",
+  {
+   "@like":"@entries-REV-000100-3bf6","id":"REV-008703","targets":["DIG-core-protocol-0046"],"title":"Object review of DIG-core-protocol-0046: valid",
+   "summary":"@summary-Valid-All-40-members-are-63c1","authors":[274053079],"created":"2026-12-16"}],
+ [
+  "COV-LSE-000003",
+  {
+   "@like":"@entries-TASK-000041-a598","id":"COV-LSE-000003","kind":"coverage","state":"accepted","parent_task":"TASK-000041","pin_hint":null,
+   "title":"Coverage: reference impl/shrincs.py verification, indicator byte, length and ctx handling",
+   "summary":"@summary-Read-the-R0-reference-ve-7d1b","authors":[289396684]}],
+ ["COV-LSE-000004","@entries-COV-LSE-000004-d244"],
+ [
+  "COV-LSE-000005",
+  {
+   "@like":"@entries-COV-LSE-000004-d244","id":"COV-LSE-000005","parent_task":"TASK-000049","targets.0":"IMP-impl-yuvadm",
+   "title":"Coverage: yuvadm shrincs verification, indicator byte, length and ctx handling","summary":"@summary-Read-the-yuvadm-shrincs-da5b"}],
+ ["COV-LSE-000213","@entries-COV-LSE-000213-d3a5"],
+ [
+  "COV-LSE-000214",
+  {
+   "@like":"@entries-COV-LSE-000213-d3a5","id":"COV-LSE-000214","parent_task":"TASK-000401","targets":["PIN-R1-net-node"],
+   "title":"Coverage: SHRINCSNET node unit tests (shrincs_tests, p521_tests, p2mr_tests) at R1","summary":"@summary-First-pass-at-R1-No-new-c8ce"}],
+ [
+  "COV-LSE-044985",
+  {
+   "id":"COV-LSE-044985","kind":"coverage","stratum":"core-protocol","sublayer":"formal-proofs","sha256":"","state":"accepted","severity":null,
+   "amnesty_promoted_to":null,"reproduction":null,"parent_task":"TASK-038033","pin_hint":null,
+   "targets":[
+    "COD-libshrincs-ctgrind-tests",
+    "COD-libshrincs-c-wots-entry",
+    "COD-libshrincs-c-wots-grind-map",
+    "COD-libshrincs-c-sha256","IMP-libshrincs"],
+   "title":"Coverage: libshrincs ctgrind harness taint, inputs and build coverage of the WOTS+C C code at R4",
+   "summary":"@summary-No-new-finding-ctgrind-t-55e8","authors":[337476376],"created":"2026-12-15"}],
+ [
+  "COV-LSE-045450",
+  {
+   "id":"COV-LSE-045450","kind":"coverage","stratum":"core-protocol","sublayer":"formal-proofs","sha256":"","state":"accepted","severity":null,
+   "amnesty_promoted_to":null,"reproduction":null,"parent_task":"TASK-038031","pin_hint":null,
+   "targets":[
+    "SPC-libshrincs-ssprove-tutorial",
+    "COD-libshrincs-ssprove-games",
+    "COD-libshrincs-ssprove-schemes",
+    "COD-libshrincs-theorems","IMP-libshrincs"],
+   "title":"Coverage: independent audit of libshrincs SSProve tutorial vs main (games, budgets, BList.clip, axioms)",
+   "summary":"@summary-No-new-finding-Independe-2a03","authors":[8721496],"created":"2026-12-15"}]]
+let entries-LEAD-auto-GRV-000755-1-3c47 {
+ "id":"LEAD-auto-GRV-000755-1","kind":"follow-up","stratum":"core-node","sublayer":"node-mempool-policy",
+ "sha256":"2db4237d283ffc421b778f80ff82bbdad7d8e31d88a808beb01b8adda06bca8e","state":"proposed","severity":"informational",
+ "amnesty_promoted_to":null,"reproduction":null,"parent_task":null,"pin_hint":null,"targets":["COD-net-node-tripwire-eviction"],
+ "title":"Should the eviction check the spent output's witness version instead of only the witness shape?",
+ "summary":"@question-MaySpendP2MREccLeaf-clas-ec44","authors":[86735675],"created":"2026-12-13"}
+let entries-LEAD-auto-FND-021390-1-1979 {
+ "id":"LEAD-auto-FND-021390-1","kind":"follow-up","stratum":"auxiliary-apps","sublayer":"aux-explorers-kits",
+ "sha256":"4b5abeed0a16d946b1597d019b160b4736bd2d9e17704a376239de376f866753","state":"proposed","severity":null,"amnesty_promoted_to":null,
+ "reproduction":null,"parent_task":null,"pin_hint":null,"targets":["PIN-R1-net-explorer"],
+ "title":"Audit other frontend network maps in mempool for missing regtest entries",
+ "summary":"Do other frontend configuration tables keyed by network name omit regtest alongside featureActivation?","authors":[51443485],
+ "created":"2026-12-14"}
+let entries-DIG-core-protocol-0024-7b8a {
+ "id":"DIG-core-protocol-0024","kind":"web-digest","stratum":"core-protocol","sublayer":"reference-vectors",
+ "sha256":"af27f3930c2d8b6fb8832c32d8f170499f8eed81ed2d38a200d2842314a6db2a","state":"draft:stale","severity":null,"amnesty_promoted_to":null,
+ "reproduction":null,"parent_task":null,"pin_hint":null,"targets":["COD-bip-impl-r1-hypertree"],
+ "title":"SHRINCS R1 Hypertree Chaining, Index Bounds, Framing, and Fault Boundaries (Shard 0024)","summary":"@summary-Synthesizes-40-accepted-6817",
+ "authors":[95519094],"created":"2026-12-15"}
+let entries-LEAD-auto-GRV-000154-1-003a [
+ [
+  "LEAD-auto-GRV-000154-1",
+  {
+   "id":"LEAD-auto-GRV-000154-1","kind":"follow-up","stratum":"core-consensus","sublayer":"consensus-script",
+   "sha256":"3fc756c6548ac3ade377f47b7ff984ea3d0d1a8dd70fc480cb52434fa4230a4d","state":"proposed","severity":"informational",
+   "amnesty_promoted_to":null,"reproduction":null,"parent_task":null,"pin_hint":null,
+   "targets":["SPC-net-node-p2mr-standardness","COD-net-node-p2mr-witness"],"title":"Is the depth-128 control block at the standardness edge?",
+   "summary":"@question-A-4097-byte-control-bloc-d4cd","authors":[86735675],"created":"2026-12-12"}],
+ [
+  "LEAD-auto-FND-021198-1",
+  {
+   "id":"LEAD-auto-FND-021198-1","kind":"follow-up","stratum":"auxiliary-apps","sublayer":"aux-wallets-descriptors",
+   "sha256":"812cc1b2e2a9207da2a60bf7b4dcaadce1c5e13b19396ede9fe4506b367f5326","state":"proposed","severity":null,"amnesty_promoted_to":null,
+   "reproduction":null,"parent_task":null,"pin_hint":null,"targets":["COD-net-miniscript-mr-tree"],
+   "title":"Test asymmetric paths with a common root","summary":"Do both the shallow and deep proofs reconstruct the same program?","authors":[255730659],
+   "created":"2026-12-13"}],
+ [
+  "LEAD-auto-GRV-000500-1",
+  {
+   "id":"LEAD-auto-GRV-000500-1","kind":"follow-up","stratum":"core-consensus","sublayer":"consensus-script",
+   "sha256":"9a89d8101191b22cda725f114a0285f64780d4ca9216ecd615a54bae91ee9f53","state":"proposed","severity":"medium","amnesty_promoted_to":null,
+   "reproduction":null,"parent_task":null,"pin_hint":null,
+   "targets":["COD-net-node-p2mr-witness","SPC-net-node-p2mr-limits","COD-net-node-p2mr-checksig"],
+   "title":"Does a depth-128 P2MR control block inflate validation weight to fund extra P-521 sigops?",
+   "summary":"@question-In-VerifyWitnessProgram-1ee3","authors":[51443485],"created":"2026-12-13"}],
+ [
+  "LEAD-auto-GRV-000500-2",
+  {
+   "id":"LEAD-auto-GRV-000500-2","kind":"follow-up","stratum":"core-consensus","sublayer":"consensus-script",
+   "sha256":"47f930459a3483a18b98937c03ccc951b3935c11962062959151bc9d454748a2","state":"proposed","severity":"informational",
+   "amnesty_promoted_to":null,"reproduction":null,"parent_task":null,"pin_hint":null,
+   "targets":["COD-net-wallet-p2mr-check","COD-net-miniscript-mr-tree","COD-net-node-p2mr-witness"],
+   "title":"Does bdk-dev verify_p2mr_input match bitcoin-dev when a 2-item witness ends with 0x50?",
+   "summary":"@question-In-bitcoin-dev-VerifyWit-7c52","authors":[51443485],"created":"2026-12-13"}],
+ ["LEAD-auto-GRV-000755-1","@entries-LEAD-auto-GRV-000755-1-3c47"],
+ [
+  "LEAD-auto-GRV-002214-1",
+  {
+   "@like":"@entries-LEAD-auto-GRV-000755-1-3c47","id":"LEAD-auto-GRV-002214-1",
+   "sha256":"a80b613760443a9d6c1f30a10d9298186415f0c39caa9422012ee98279059717","targets":["COD-net-node-rpc-tripwire"],
+   "title":"Should the help mention the mempool lag explicitly?","summary":"@question-The-field-says-active-fo-88f3"}],
+ ["LEAD-auto-FND-021390-1","@entries-LEAD-auto-FND-021390-1-1979"],
+ [
+  "LEAD-auto-FND-021391-1",
+  {
+   "@like":"@entries-LEAD-auto-FND-021390-1-1979","id":"LEAD-auto-FND-021391-1",
+   "sha256":"10444317d2206b177f7b82f17199d6d0a17ea08306448cbf92c0afbb00f29830",
+   "title":"Check whether explorer Goggles block filters expose a dedicated P2MR filter option",
+   "summary":"Does the frontend Goggles filter menu expose TransactionFlags.p2mr alongside Taproot and Inscription filters?"}],
+ [
+  "LEAD-auto-COV-LSE-044985-1",
+  {
+   "id":"LEAD-auto-COV-LSE-044985-1","kind":"follow-up","stratum":"core-protocol","sublayer":"formal-proofs",
+   "sha256":"52ddfdb3656e0256b55fa4b5a226a5e4b301158d03d7b4cb9ae2ebf7c587499c","state":"proposed","severity":"informational",
+   "amnesty_promoted_to":null,"reproduction":null,"parent_task":null,"pin_hint":null,
+   "targets":["COD-libshrincs-ctgrind-tests","COD-libshrincs-c-sha256","IMP-libshrincs"],
+   "title":"Does libshrincs stay clean under ctgrind when the library is built for aarch64 with gcc and clang -O2?",
+   "summary":"@question-Every-recorded-ctgrind-r-a3fb","authors":[337476376],"created":"2026-12-15"}],
+ ["DIG-core-protocol-0024","@entries-DIG-core-protocol-0024-7b8a"],
+ [
+  "DIG-core-protocol-0026",
+  {
+   "@like":"@entries-DIG-core-protocol-0024-7b8a","id":"DIG-core-protocol-0026",
+   "sha256":"fe722bb98b2b3a5f3274f807019258ea6e3d72941675f48e98a24e67be550174",
+   "title":"How five hypertree layers share a root and where length rules change","summary":"@summary-The-R1-verifier-consumes-ea76","authors":[42767321]}],
+ [
+  "DIG-core-protocol-0036",
+  {
+   "@like":"@entries-DIG-core-protocol-0024-7b8a","id":"DIG-core-protocol-0036",
+   "sha256":"ef9714c37e894609c4b6c05362e2715f3851f07d2ec5296b4413fde08506ab74","targets":["COD-bip-impl-r1-wots-tw"],
+   "title":"XMSS path counts, WOTS-TW work and stateful capacity","summary":"@summary-An-XMSS-tree-has-511-int-37c3","authors":[129922457]}]]
+let entries-TOP-auto-core-protocol-s-9586 {
+ "id":"TOP-auto-core-protocol-spc-relation-to-slh-dsa","slug":"core-protocol-spc-relation-to-slh-dsa","stratum":"core-protocol",
+ "sublayer":"spec-normative","title":"SHRINCS.md: Relation to SLH-DSA",
+ "summary":"How the stateless path relates to the standardised SLH-DSA (FIPS 205) construction. Heading line only; extent unverified.",
+ "authored":false,"authored_status":null,"freshness":"deterministic","needs_refresh":false,"dirty_count":0,"anchors":["SPC-relation-to-slh-dsa"],
+ "themes":["relation","construction","extent","fips","heading"],"risk_score":0,"invariant_score":3,"counts":"@counts-8c91","finding_ids":[],
+ "hold_ids":[],"inactive_graveyard_ids":[],"upgraded_graveyard_ids":[],"task_ids":["TASK-000003"],"open_task_ids":[],"follow_up_ids":[],"digest_ids":[],
+ "body":null}
+let entries-TOP-auto-core-protocol-s-5dd5 {
+ "id":"TOP-auto-core-protocol-spc-libshrincs-ssprove-tutorial","slug":"core-protocol-spc-libshrincs-ssprove-tutorial","stratum":"core-protocol",
+ "sublayer":"formal-proofs","title":"Reviewing the Machine-Checked Security Proof of WOTS+C (libshrincs tutorial)",
+ "summary":"@summary-The-1-102-line-SSProve-s-7ff7","authored":false,"authored_status":null,"freshness":"deterministic","needs_refresh":false,
+ "dirty_count":0,"anchors":["SPC-libshrincs-ssprove-tutorial","COD-libshrincs-ssprove-games","COD-libshrincs-theorems"],
+ "themes":["tutorial","libshrincs","proof","review","security"],"risk_score":0,"invariant_score":9,"counts":"@counts-e4c4","finding_ids":[],
+ "hold_ids":[],"inactive_graveyard_ids":[],"upgraded_graveyard_ids":[],"task_ids":["TASK-032002"],"open_task_ids":["TASK-032002"],"follow_up_ids":[],
+ "digest_ids":[],"body":null}
+let counts-a92d {
+ "tasks":2,"tasks_open":2,"breaks_accepted":0,"breaks_in_review":0,"breaks_refuted_or_other":0,"holds_active":0,
+ "holds_upgraded_amnesty":0,"follow_ups":0,
+ "severities_accepted":{"critical":0,"high":0,"medium":0,"low":0,"informational":0}}
+let entries-TOP-auto-core-protocol-s-5399 {
+ "id":"TOP-auto-core-protocol-spc-h-grind","slug":"core-protocol-spc-h-grind","stratum":"core-protocol","sublayer":"formal-proofs",
+ "title":"Spec & Formal Proofs: General & Unanchored Records",
+ "summary":"Deterministic rollup of 2 investigation records in SHRINCS Specification, Reference & Formal Proofs.","authored":false,
+ "authored_status":null,"freshness":"deterministic","needs_refresh":false,"dirty_count":0,
+ "anchors":["SPC-h-grind","COD-libshrincs-full-rom-grind"],"themes":["eval","formal","proofs","records","against"],"risk_score":0,
+ "invariant_score":6,"counts":"@counts-a92d","finding_ids":[],"hold_ids":[],"inactive_graveyard_ids":[],"upgraded_graveyard_ids":[],
+ "task_ids":["TASK-039142","TASK-039167"],"open_task_ids":["TASK-039142","TASK-039167"],"follow_up_ids":[],"digest_ids":[],"body":null}
+let entries-TOP-auto-core-protocol-s-041c {
+ "id":"TOP-auto-core-protocol-spc-on-managing-state","slug":"core-protocol-spc-on-managing-state","stratum":"core-protocol",
+ "sublayer":"spec-normative","title":"SHRINCS.md: On managing state","summary":"@summary-Normative-signer-state-r-bf36","authored":false,
+ "authored_status":null,"freshness":"deterministic","needs_refresh":false,"dirty_count":0,"anchors":["SPC-on-managing-state"],
+ "themes":["state","rules","backup","cause","concurrent"],"risk_score":0.4,"invariant_score":3,"counts":"@counts-8874",
+ "finding_ids":["FND-000116"],"hold_ids":[],"inactive_graveyard_ids":[],"upgraded_graveyard_ids":[],"task_ids":["TASK-000032"],"open_task_ids":[],
+ "follow_up_ids":[],"digest_ids":[],"body":null}
+let entries-TOP-auto-core-consensus-c44b {
+ "id":"TOP-auto-core-consensus-cod-net-node-p2mr-checksignature","slug":"core-consensus-cod-net-node-p2mr-checksignature","stratum":"core-consensus",
+ "sublayer":"consensus-script","title":"P2MR signature checking, single and hybrid keys (bitcoin-dev interpreter)",
+ "summary":"@summary-CheckP2MRSignature-split-5b61","authored":false,"authored_status":null,"freshness":"deterministic","needs_refresh":false,
+ "dirty_count":0,"anchors":["COD-net-node-p2mr-checksignature","IMP-net-node"],"themes":["signature","message","p2mr","each","keys"],
+ "risk_score":0,"invariant_score":7.5,"counts":"@counts-f097","finding_ids":[],"hold_ids":["GRV-000371"],"inactive_graveyard_ids":[],
+ "upgraded_graveyard_ids":[],"task_ids":[],"open_task_ids":[],"follow_up_ids":[],"digest_ids":[],"body":null}
+let entries-DIG-core-protocol-0024-dab3 {
+ "id":"DIG-core-protocol-0024","fresh":false,"recorded_merkle_root":"1a7bb097341f88f55b720a3a2332833e4f93cd927471ddb17092bd0543232aad",
+ "computed_merkle_root":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "dirty_records":[
+  {"id":"GRV-009768","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-009838","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-009886","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010101","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010120","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010129","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010189","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010216","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010217","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010221","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010239","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010352","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010502","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010505","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010509","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010550","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010554","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010633","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010738","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010840","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-010987","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011037","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011079","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011243","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011248","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011281","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011349","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011355","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011463","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011541","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011571","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011581","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011628","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011740","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011742","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011753","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011783","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011955","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-011990","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null},
+  {"id":"GRV-012048","reason":"missing","recorded_state":"accepted","live_state":null,"live_severity":null}],
+ "needs_refresh":true}

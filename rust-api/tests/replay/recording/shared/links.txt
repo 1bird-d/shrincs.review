@@ -1,0 +1,570 @@
+let links-0291 [
+ {"type":"explains","target":"SPC-hash-and-prf-functions"},
+ {"type":"explains","target":"SPC-why-sha256"},
+ {"type":"explains","target":"SPC-padding"},
+ {"type":"explains","target":"SPC-prfs"},
+ {"type":"explains","target":"SPC-message-digests"}]
+let links-046f [
+ {"type":"about","target":"COD-libshrincs-rocq-sha256"},
+ {"type":"about","target":"COD-libshrincs-vst-contracts"},
+ {"type":"about","target":"COD-libshrincs-c-sha256"}]
+let links-057b [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-wots-c","note":"the grind whose exhaustion it discusses"},
+ {"type":"depends-on","target":"SPC-fxmss","note":"propagates the error through fxmss_sign"},
+ {"type":"depends-on","target":"SPC-shrincs-algorithms","note":"the shrincs_sign error returns it describes"},
+ {"type":"depends-on","target":"SPC-contexts"}]
+let links-08eb [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-shrincs-keys","note":"slices keys by the layout defined there"},
+ {"type":"depends-on","target":"SPC-contexts","note":"binds ctx on both paths"},
+ {"type":"depends-on","target":"SPC-fxmss","note":"calls fxmss_sign and fxmss_pubkey_from_sig"},
+ {"type":"depends-on","target":"SPC-slh-dsa","note":"calls slh_dsa_sign and slh_dsa_verify"},
+ {"type":"depends-on","target":"SPC-message-digests","note":"computes H_msg_sf for the stateful path"},
+ {"type":"depends-on","target":"SPC-prfs","note":"derives the stateful randomizer with PRF_msg_sf"},
+ {"type":"depends-on","target":"SPC-on-managing-state","note":"the caller's counter rules for state_ctr"}]
+let links-0a7a [
+ {"type":"cites","target":"PIN-R4-libshrincs-full","note":"pin of the ssprove/shrincs-rom full-SHRINCS branch"},
+ {"type":"cites","target":"IMP-libshrincs","note":"extends the WOTS+C leaf development on main"},
+ {"type":"implements","target":"SPC-shrincs-composite","note":"full SHRINCS Rocq functional model and classical-ROM reduction at spec commit 4fe68e3"},
+ {"type":"implements","target":"SPC-fxmss-shapes","note":"stateful FXMSS Rocq model and reduction"},
+ {"type":"implements","target":"SPC-slh-dsa","note":"stateless SLH-DSA Rocq model and ITSR/DSPR ROM bounds"},
+ {"type":"cites","target":"CON-formal-verification-map"}]
+let links-0bc2 [
+ {"type":"cites","target":"PIN-R0-bip-impl","note":"the pin of this implementation (01 §11.4; see ADR 3002)"},
+ {"type":"implements","target":"SPC-shrincs-md","note":"family A, BIP window 5a6878a03bb9e7be713b310f3d7ca31d8a05ec14"}]
+let links-0dcc [
+ {"type":"part-of","target":"IMP-net-node"},
+ {"type":"cites","target":"COD-net-node-p2mr-helpers"},
+ {"type":"cites","target":"COD-net-node-p521-schnorr"},
+ {"type":"cites","target":"COD-net-node-p2mr-script-tests"}]
+let links-1063 [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-wots-chains"},
+ {"type":"depends-on","target":"SPC-base-2b"},
+ {"type":"depends-on","target":"SPC-prfs"},
+ {"type":"depends-on","target":"SPC-tweakable-hash"},
+ {"type":"depends-on","target":"SPC-h-grind"},
+ {"type":"cites","target":"SPC-signing-fallibility"},
+ {"type":"depends-on","target":"SPC-adrs"},
+ {"type":"depends-on","target":"SPC-derived-constants"}]
+let links-106f [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"part-of","target":"SPC-hash-and-prf-functions"},
+ {"type":"depends-on","target":"SPC-adrs"},
+ {"type":"depends-on","target":"SPC-padding"}]
+let links-151e [
+ {"type":"cites","target":"FND-032250"},
+ {"type":"cites","target":"FND-033338"},
+ {"type":"cites","target":"FND-033339"},
+ {"type":"cites","target":"FND-033440"},
+ {"type":"cites","target":"FND-032982"},
+ {"type":"cites","target":"GRV-024660"},
+ {"type":"cites","target":"COV-LSE-043489"}]
+let links-17bd [
+ {"type":"about","target":"SPC-sa-itsr"},
+ {"type":"cites","target":"GRV-042699"},
+ {"type":"cites","target":"GRV-040075"},
+ {"type":"cites","target":"GRV-040142"},
+ {"type":"cites","target":"GRV-040196"},
+ {"type":"cites","target":"FND-056442"}]
+let links-1a7d [
+ {"type":"cites","target":"PIN-R1-net-wallet","note":"the pin of this implementation; lane as-deployed"},
+ {
+  "type":"implements","target":"SPC-shrincs-md",
+  "note":"family A, BIP window ab78e53e09736576adc53a76a0e6aa0efbc8b6b7; keygen, sign and verify in crates/shrincs"},
+ {"type":"implements","target":"SPC-on-managing-state","note":"StateStore: store-then-sign, exhaustion recorded, stateless when state is unknown"}]
+let links-1c58 [
+ {"type":"explains","target":"CON-p2mr-tripwire"},
+ {"type":"explains","target":"CON-p2mr"},
+ {"type":"explains","target":"CON-shrincs"},
+ {"type":"explains","target":"CON-stateful-hbs"},
+ {"type":"explains","target":"CON-state-counter"},
+ {"type":"cites","target":"SPC-net-node-p2mr-tripwire"},
+ {"type":"cites","target":"SPC-net-node-p2mr-pqc-leaf"},
+ {
+  "type":"cites","target":"GRV-023129",
+  "note":"block-by-block timing of the ECC restriction; the code it rests on was re-read at the R4 node pin for this module"},
+ {
+  "type":"cites","target":"GRV-012932",
+  "note":"stateless SHRINCS size is the same before and after the trip; this module adds what an observer can infer from it"},
+ {
+  "type":"cites","target":"GRV-008561",
+  "note":"the Tripwire does not touch the SHRINCS leaf; stateful signatures from an older draft window fail for a revision reason"}]
+let links-1d9d [
+ {"type":"about","target":"PIN-R1-net-explorer"},
+ {"type":"about","target":"IMP-net-explorer"},
+ {"type":"about","target":"SPC-net-explorer-p2mr"},
+ {"type":"cites","target":"FND-004669"}]
+let links-22c2 [
+ {"type":"depends-on","target":"CON-merkle-tree"},
+ {"type":"explains","target":"SPC-fxmss"},
+ {"type":"explains","target":"SPC-why-flexible-xmss"},
+ {"type":"explains","target":"SPC-fxmss-shapes"},
+ {"type":"instance-of","target":"CON-stateful-hbs"},
+ {"type":"depends-on","target":"CON-wots-c"},
+ {"type":"depends-on","target":"CON-state-counter"}]
+let links-273b [
+ {"type":"cites","target":"CON-t0"},
+ {"type":"cites","target":"CON-t1"},
+ {"type":"cites","target":"CON-t2"},
+ {"type":"cites","target":"CON-t3"},
+ {"type":"cites","target":"CON-t4"}]
+let links-2857 [
+ {"type":"cites","target":"PIN-R4-libshrincs"},
+ {"type":"cites","target":"PIN-R4-libshrincs-tutorial"},
+ {"type":"cites","target":"PIN-R4-libshrincs-hgrind"},
+ {"type":"cites","target":"PIN-R4-libshrincs-full"},
+ {"type":"cites","target":"PIN-R4-sa-lean-1"},
+ {"type":"cites","target":"PIN-R4-sa-lean-2"},
+ {"type":"cites","target":"CON-security-analysis-map"},
+ {"type":"cites","target":"CON-wots-c"}]
+let links-2d39 [
+ {"type":"explains","target":"SPC-slh-dsa"},
+ {"type":"explains","target":"SPC-relation-to-slh-dsa"},
+ {"type":"explains","target":"SPC-stateless-parameters"},
+ {"type":"instance-of","target":"CON-digital-signature"},
+ {"type":"depends-on","target":"CON-hypertree"},
+ {"type":"depends-on","target":"CON-fors"},
+ {"type":"depends-on","target":"CON-wots-tw"}]
+let links-2d93 [
+ {"type":"part-of","target":"IMP-net-node"},
+ {
+  "type":"implements","target":"SPC-net-node-p2mr-standardness",
+  "note":"The payment rule in the P2MR document (line 217) applies to the output script type regardless of deployment."},
+ {
+  "type":"cites","target":"COD-net-node-p2mr-mempool-flags",
+  "note":"The spending transaction encounters deployment-dependent flags during script checks."}]
+let links-2db2 [
+ {"type":"explains","target":"SPC-performance"},
+ {"type":"explains","target":"CON-shrincs"},
+ {"type":"explains","target":"CON-stateful-hbs"},
+ {"type":"explains","target":"CON-slh-dsa"},
+ {"type":"explains","target":"CON-hash-function"}]
+let links-325e [
+ {"type":"proved-by","target":"SPC-wots-c","note":"Counts the R4 constant-sum digit vectors and optimizes affine outputs on that set."},
+ {"type":"cites","target":"CON-wots-c"},
+ {"type":"cites","target":"CON-formal-verification-map"},
+ {"type":"cites","target":"TASK-045394"},
+ {"type":"cites","target":"PRF-000025","note":"Extends the question of exact affine uniformity to quantitative imbalance."}]
+let links-3570 [
+ {"type":"explains","target":"SPC-on-managing-state"},
+ {"type":"explains","target":"SPC-leaf-select"},
+ {"type":"explains","target":"SPC-docs-state-md"},
+ {"type":"explains","target":"SPC-statefulness-safety"},
+ {"type":"explains","target":"SPC-fxmss-shapes"}]
+let links-3a58 [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-fxmss","note":"the stateful component it combines"},
+ {"type":"depends-on","target":"SPC-slh-dsa","note":"the stateless component it combines"}]
+let links-3ba8 [
+ {"type":"part-of","target":"IMP-net-wallet"},
+ {"type":"depends-on","target":"COD-net-wallet-p521-verify"},
+ {"type":"implements","target":"SPC-contexts","note":"Supplies the context argument at the SHRINCS verification boundary."},
+ {"type":"implements","target":"SPC-shrincs-algorithms","note":"Verification integration only; the primitive is in bdk_shrincs."}]
+let links-3c88 [
+ {"type":"about","target":"SPC-libshrincs-ssprove-tutorial"},
+ {"type":"about","target":"COD-libshrincs-ssprove-games"},
+ {"type":"about","target":"COD-libshrincs-theorems"}]
+let links-3d71 [
+ {"type":"proved-by","target":"CON-qrom"},
+ {"type":"proved-by","target":"CON-formal-verification-map"},
+ {"type":"cites","target":"SPC-sa-main"},
+ {"type":"cites","target":"PRF-000005"},
+ {"type":"cites","target":"GRV-000331"}]
+let links-40c7 [
+ {
+  "type":"part-of","target":"SPC-shrincs-md",
+  "note":"companion document of SHRINCS.md, see ADR 3003; the link crosses baselines: this node is pinned at R1 (PIN-R1-bip), the target is the historic R0 root (PIN-R0-bip)"},
+ {"type":"depends-on","target":"SPC-on-managing-state","note":"elaborates the normative state rules; On Managing State points here"}]
+let links-43b8 [
+ {"type":"cites","target":"PIN-R1-sa-lean-1","note":"the pin of this formalisation"},
+ {"type":"implements","target":"SPC-sa-main"},
+ {"type":"implements","target":"SPC-sa-itsr"},
+ {"type":"cites","target":"CON-formal-verification-map"}]
+let links-48ef [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-wots-schemes","note":"relies on the one-time-signature reuse argument made there"},
+ {"type":"depends-on","target":"SPC-leaf-select","note":"the counter-to-leaf mapping whose counters the rules protect"}]
+let links-491c [
+ {"type":"about","target":"COD-net-node-p2mr-output-policy"},
+ {"type":"about","target":"SPC-net-node-p2mr-standardness"},
+ {"type":"about","target":"SPC-net-node-p2mr-pqc-leaf"}]
+let links-4b18 [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-parameters","note":"the stateful parameters the formulas use"},
+ {"type":"depends-on","target":"SPC-stateless-parameters","note":"the stateless parameters the formulas use"},
+ {"type":"depends-on","target":"SPC-value-types","note":"formulas use ceildiv and exact integer arithmetic"}]
+let links-4d5e [
+ {"type":"tested-by","target":"SPC-shrincs-algorithms"},
+ {"type":"tested-by","target":"IMP-bip-impl"},
+ {"type":"tested-by","target":"IMP-net-node"},
+ {"type":"tested-by","target":"IMP-net-wallet"}]
+let links-4d6e [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-fors","note":"signs the digest with FORS"},
+ {"type":"depends-on","target":"SPC-hypertree","note":"certifies the FORS key with the hypertree"},
+ {"type":"depends-on","target":"SPC-message-digests","note":"computes the digest with H_msg_sl"},
+ {"type":"depends-on","target":"SPC-prfs","note":"derives the randomizer with PRF_msg_sl"},
+ {"type":"depends-on","target":"SPC-derived-constants","note":"signature and digest-field sizes"},
+ {"type":"depends-on","target":"SPC-stateless-parameters"}]
+let links-4ed5 [
+ {"type":"about","target":"CON-formal-verification-map"},
+ {"type":"about","target":"COD-libshrincs-ssprove-games"},
+ {"type":"about","target":"COD-libshrincs-full-theorems"},
+ {"type":"about","target":"IMP-sa-lean-1"},
+ {"type":"about","target":"IMP-sa-lean-2"}]
+let links-53d0 [
+ {"type":"part-of","target":"IMP-net-node"},
+ {
+  "type":"implements","target":"SPC-net-node-p2mr-tripwire",
+  "note":"ConnectBlock reads the marker before processing transactions. The ECC restriction takes effect one block after the trigger (P2MR document, lines 196–199 and 240–242)."},
+ {"type":"depends-on","target":"COD-net-node-tripwire-marker","note":"The pre-loop read determines whether ECC is disabled for this block."},
+ {"type":"cites","target":"COD-net-node-p2mr-witness","note":"Witness v2 dispatch consumes the flags passed through VerifyScript."},
+ {
+  "type":"cites","target":"SPC-checksigmux-0xc2",
+  "note":"CHECKSIGMUX describes signature dispatch. The node selects P2MR deployment and Tripwire flags in block validation."}]
+let links-54bc [
+ {"type":"about","target":"IMP-bip-impl"},
+ {"type":"about","target":"SPC-shrincs-algorithms"},
+ {"type":"about","target":"SPC-contexts"},
+ {"type":"about","target":"SPC-derived-constants"}]
+let links-56d0 [
+ {"type":"tested-by","target":"COD-net-wallet-fxmss-path"},
+ {"type":"tested-by","target":"COD-net-wallet-leaf-select"},
+ {"type":"tested-by","target":"COD-net-wallet-slh-framing"},
+ {"type":"tested-by","target":"COD-bip-impl-shrincs-verify"},
+ {"type":"tested-by","target":"COD-net-node-shrincs-verify"},
+ {"type":"tested-by","target":"IMP-net-wallet"},
+ {"type":"tested-by","target":"IMP-net-node"},
+ {"type":"cites","target":"PIN-R4-net-wallet"},
+ {"type":"cites","target":"PIN-R4-bip-impl"},
+ {"type":"cites","target":"PIN-R4-net-node"}]
+let links-56f3 [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-tweakable-hash"},
+ {"type":"depends-on","target":"SPC-adrs"},
+ {"type":"depends-on","target":"SPC-parameters"}]
+let links-5ac0 [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-fxmss-shapes","note":"the unbalanced and balanced leaf layouts it enumerates"},
+ {"type":"depends-on","target":"SPC-parameters","note":"FXMSS_HEIGHT, BXMSS_MAX_DEPTH and FXMSS_INDEX_BITS"}]
+let links-5b5f [
+ {"type":"cites","target":"PIN-EXT-ext-bdk-hashcover","note":"master branch commit 30a15c6995f0318682f0fbda78baf60ad2d5305c"},
+ {
+  "type":"cites","target":"PIN-EXT-ext-bdk-hashcover-miniscript",
+  "note":"miniscript branch commit 6db34cb14f8b40e9a9603f52b5036f554a472d39 pinned by Cargo.toml"},
+ {"type":"implements","target":"SPC-shrincs-md","note":"SHRINCS signing and P2MR wallet integration on top of bdk_shrincs"},
+ {"type":"implements","target":"SPC-on-managing-state","note":"FileStateStore and MemoryStateStore counter reservation before signing"}]
+let links-6420 [
+ {"type":"cites","target":"PIN-R1-net-node","note":"the pin of this implementation; lane as-deployed"},
+ {"type":"implements","target":"SPC-shrincs-md","note":"family A, BIP window f6ec72bce4835a4b881a759c464c34c1aeb6d7a8; shrincs_verify only"}]
+let links-679c [
+ {"type":"part-of","target":"IMP-libshrincs"},
+ {"type":"implements","target":"SPC-wots-c"},
+ {"type":"implements","target":"SPC-signing-fallibility"},
+ {"type":"cites","target":"CON-wots-c"}]
+let links-700f [
+ {"type":"cites","target":"PIN-R4-libshrincs","note":"primary C + Rocq WOTS+C pin (ADR 0046)"},
+ {"type":"cites","target":"PIN-R4-libshrincs-tutorial","note":"SSProve security-proof review tutorial linked by the Blockstream announcement"},
+ {"type":"cites","target":"PIN-R4-libshrincs-hgrind","note":"open upstream PR 1 porting 8-byte H_grind zero padding"},
+ {
+  "type":"implements","target":"SPC-wots-c",
+  "note":"WOTS+C leaf at BIP commit 86cfca6 (4-byte H_grind padding on main; 8-byte in PIN-R4-libshrincs-hgrind)"},
+ {"type":"implements","target":"SPC-shrincs-md","note":"WOTS+C leaf component of SHRINCS"},
+ {"type":"cites","target":"CON-formal-verification-map"}]
+let links-772a [
+ {"type":"part-of","target":"PIN-R1-net-node"},
+ {"type":"depends-on","target":"SPC-net-node-p2mr-spending"},
+ {"type":"depends-on","target":"SPC-net-node-p521-schnorr"}]
+let links-78c3 [
+ {"type":"part-of","target":"IMP-net-wallet"},
+ {"type":"depends-on","target":"COD-net-wallet-p521-keys"},
+ {
+  "type":"implements","target":"SPC-net-node-p521-schnorr",
+  "note":"The wallet implements the P2MR document's challenge calculation and verification equation."},
+ {"type":"cites","target":"COD-net-node-p521-schnorr","note":"Node-side counterpart for the same signature format."}]
+let links-7c81 [
+ {"type":"part-of","target":"IMP-libshrincs"},
+ {"type":"cites","target":"SPC-libshrincs-ssprove-tutorial"},
+ {"type":"cites","target":"CON-sm-ud"},
+ {"type":"cites","target":"CON-libshrincs-proof-architecture"}]
+let links-7d23 [
+ {"type":"instance-of","target":"CON-wots"},
+ {"type":"explains","target":"SPC-wots-c"},
+ {"type":"explains","target":"SPC-h-grind"},
+ {"type":"explains","target":"SPC-why-wots-c"},
+ {"type":"explains","target":"SPC-signing-fallibility"},
+ {"type":"depends-on","target":"CON-tweakable-hash"},
+ {"type":"explains","target":"SPC-wots-chains"}]
+let links-8118 [
+ {"type":"cites","target":"PIN-R1-net-explorer","note":"the pin of this implementation"},
+ {"type":"implements","target":"SPC-net-explorer-p2mr"},
+ {"type":"cites","target":"IMP-net-node","note":"the node whose rules it displays"}]
+let links-8269 [
+ {"type":"reviews","target":"FND-069909"},
+ {"type":"about","target":"COD-bip-impl-sf-leaf-select"},
+ {"type":"cites","target":"GRV-045271"},
+ {"type":"cites","target":"GRV-045096"},
+ {"type":"cites","target":"FND-028669"}]
+let links-8440 [
+ {"type":"part-of","target":"IMP-libshrincs"},
+ {"type":"cites","target":"SPC-wots-c"},
+ {"type":"cites","target":"SPC-libshrincs-ssprove-tutorial"},
+ {"type":"cites","target":"CON-formal-verification-map"}]
+let links-86cf [
+ {"type":"refines","target":"CON-lamport-ots"},
+ {"type":"instance-of","target":"CON-digital-signature"},
+ {"type":"depends-on","target":"CON-hash-function"},
+ {"type":"explains","target":"SPC-wots-informal"},
+ {"type":"explains","target":"SPC-wots-chains"},
+ {"type":"explains","target":"SPC-base-2b"},
+ {"type":"explains","target":"SPC-wots-schemes"}]
+let links-893c [
+ {"type":"part-of","target":"IMP-net-node"},
+ {
+  "type":"implements","target":"SPC-net-node-p2mr-tripwire",
+  "note":"ConnectTip handles entries already in the pool when the triggering block connects (lines 208–210). It collects candidates before removing them."},
+ {
+  "type":"depends-on","target":"COD-net-node-p2mr-helpers",
+  "note":"GetP2MRTripwireMarker identifies the coin and MaySpendP2MREccLeaf selects candidates."},
+ {"type":"depends-on","target":"COD-net-node-tripwire-marker","note":"The marker height records the block that caused the transition."},
+ {"type":"cites","target":"COD-net-node-p2mr-mempool-flags","note":"Admission of new transactions uses script flags rather than this scan."}]
+let links-89da [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-parameters","note":"argues for the parameter values defined there"},
+ {"type":"depends-on","target":"SPC-performance","note":"quotes the size and compression figures computed there"}]
+let links-8cfb [
+ {"type":"about","target":"SPC-shrincs-algorithms"},
+ {
+  "type":"cites","target":"GRV-046240",
+  "note":"GRV-046240 is about the indicator byte after signing and a counter past the leaf count. This record does not revisit those. It checks what the public-key extraction does when its argument is a memoryview."}]
+let links-8f11 [
+ {"type":"explains","target":"SPC-sa-undetectability"},
+ {"type":"cites","target":"CON-wots","note":"whose chains it is used on"},
+ {"type":"cites","target":"CON-tweakable-hash"}]
+let links-8ff5 [
+ {"type":"cites","target":"PIN-R0-impl-mpc","note":"the pin of this implementation (01 §11.4; see ADR 3002)"},
+ {"type":"implements","target":"SPC-shrincs-md","note":"family A, BIP window 0329bb2"}]
+let links-91fc [
+ {"type":"about","target":"TASK-003112"},
+ {"type":"about","target":"COD-net-node-p2mr-witness"},
+ {"type":"about","target":"SPC-net-node-p2mr-spending"},
+ {"type":"about","target":"SPC-net-node-p2mr-limits"}]
+let links-948b [
+ {"type":"reviews","target":"FND-032973"},
+ {"type":"cites","target":"GRV-023465"},
+ {"type":"cites","target":"GRV-023546"},
+ {"type":"cites","target":"GRV-019709"},
+ {"type":"cites","target":"FND-008475"},
+ {"type":"cites","target":"FND-003329"},
+ {"type":"cites","target":"FND-000561"}]
+let links-974e [
+ {"type":"part-of","target":"PIN-R4-libshrincs-tutorial"},
+ {"type":"cites","target":"IMP-libshrincs"},
+ {"type":"cites","target":"CON-libshrincs-proof-architecture"},
+ {"type":"cites","target":"SPC-wots-c"}]
+let links-9955 [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"part-of","target":"SPC-fxmss"},
+ {"type":"depends-on","target":"SPC-parameters"},
+ {"type":"depends-on","target":"SPC-adrs"}]
+let links-99a9 [
+ {"type":"tested-by","target":"COD-libshrincs-c-wots-grind-map"},
+ {"type":"tested-by","target":"COD-libshrincs-hgrind-8byte-pr"},
+ {"type":"tested-by","target":"COD-bip-impl-wots-c"},
+ {"type":"tested-by","target":"COD-net-node-shrincs-stateful"},
+ {"type":"tested-by","target":"SPC-wots-c"},
+ {"type":"tested-by","target":"SPC-h-grind"},
+ {"type":"cites","target":"PIN-R4-libshrincs"},
+ {"type":"cites","target":"PIN-R4-libshrincs-hgrind"},
+ {"type":"cites","target":"PIN-R4-bip-impl"},
+ {"type":"cites","target":"PIN-R4-net-node"}]
+let links-9ae1 [
+ {"type":"instance-of","target":"CON-hash-function"},
+ {"type":"explains","target":"SPC-tweakable-hash"},
+ {"type":"explains","target":"SPC-hash-and-prf-functions"},
+ {"type":"explains","target":"SPC-message-digests","note":"The stateful message digest H_msg_sf is described there as a tweakable hash."},
+ {"type":"depends-on","target":"CON-adrs","note":"The address is the tweak."}]
+let links-9c9d [
+ {"type":"about","target":"COD-libshrincs-full-theorems"},
+ {"type":"about","target":"IMP-libshrincs-full"},
+ {"type":"about","target":"CON-itsr"},
+ {"type":"about","target":"CON-fors"}]
+let links-9e49 [
+ {"type":"proved-by","target":"SPC-fors"},
+ {"type":"cites","target":"CON-fors"},
+ {"type":"cites","target":"CON-formal-verification-map"},
+ {"type":"cites","target":"TASK-045404"}]
+let links-a97d [
+ {"type":"explains","target":"CON-shrincs"},
+ {"type":"explains","target":"CON-digital-signature"},
+ {"type":"explains","target":"SPC-overview"},
+ {
+  "type":"cites","target":"SPC-derived-constants",
+  "note":"the R1 extent it records (L423-462) is the same at R4; this module gives the R0 extent (L407-446)"},
+ {"type":"cites","target":"SPC-stateless-parameters","note":"the six stateless parameters the count starts from"},
+ {
+  "type":"cites","target":"GRV-002564",
+  "note":"R1 byte offsets 1, 17 and 2257 of a stateless signature; re-derived here from the R4 text, with the R0 and R4 locations added"},
+ {"type":"cites","target":"GRV-000714","note":"R1 stateful size formula by depth; the exercise reuses it and adds the 17-byte steps as a cross-check"},
+ {"type":"cites","target":"GRV-002968","note":"the 4,620 to 5,776 length gap is rejected for every indicator; the exercise computes the gap"},
+ {
+  "type":"cites","target":"EXP-01-tripwire-and-shrincs-signing-modes",
+  "note":"the same 5,777 bytes as a 5,778-byte node witness element (hash type byte added)"}]
+let links-ac93 [
+ {"type":"part-of","target":"IMP-libshrincs"},
+ {"type":"implements","target":"SPC-wots-c"},
+ {"type":"cites","target":"SPC-libshrincs-ssprove-tutorial"},
+ {"type":"cites","target":"CON-tweakable-hash"}]
+let links-b2bb [
+ {"type":"about","target":"COD-mpc-node-service"},
+ {"type":"cites","target":"FND-005768"},
+ {"type":"cites","target":"GRV-008445"},
+ {"type":"cites","target":"GRV-001995"},
+ {"type":"cites","target":"FND-006863"}]
+let links-b4ac [
+ {"type":"explains","target":"SPC-why-statefulness"},
+ {"type":"explains","target":"SPC-statefulness-safety"},
+ {"type":"explains","target":"SPC-on-managing-state"},
+ {"type":"instance-of","target":"CON-digital-signature"},
+ {"type":"depends-on","target":"CON-state-counter"},
+ {"type":"explains","target":"SPC-fxmss"}]
+let links-ba3a [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-wots-tw"},
+ {"type":"depends-on","target":"SPC-tweakable-hash"},
+ {"type":"depends-on","target":"SPC-adrs"},
+ {"type":"depends-on","target":"SPC-stateless-parameters"}]
+let links-bcd7 [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-slh-dsa","note":"states that the key prefixes are valid SLH-DSA keys"},
+ {"type":"depends-on","target":"SPC-fxmss-shapes","note":"the two structure bytes in the secret key"}]
+let links-bda7 [
+ {"type":"about","target":"COD-net-node-rpc-tripwire"},
+ {"type":"about","target":"COD-net-node-rpc-deployment"},
+ {"type":"about","target":"SPC-net-node-p2mr-signet"}]
+let links-be17 [
+ {"type":"part-of","target":"PIN-R1-net-node"},
+ {
+  "type":"depends-on","target":"SPC-net-node-p2mr-spending",
+  "note":"The witness layout identifies the arguments, script, control block and optional annex that relay policy examines."}]
+let links-bec8 [
+ {"type":"part-of","target":"IMP-net-node"},
+ {"type":"implements","target":"SPC-shrincs-algorithms"},
+ {"type":"implements","target":"SPC-contexts"},
+ {
+  "type":"depends-on","target":"COD-net-node-p521-schnorr",
+  "note":"The generic VerifyP521SchnorrSignature wrapper forwards the assembled message, signature and key."}]
+let links-c269 [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-value-types","note":"fields are serialized as fixed-width big-endian integers"},
+ {"type":"depends-on","target":"SPC-parameters","note":"the field ranges follow the layer count and FXMSS height"}]
+let links-c677 [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-value-types","note":"uses the integer operators and ceildiv defined at the start of Utilities"}]
+let links-d9ef [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-performance","note":"the size and verification figures it quotes"},
+ {"type":"depends-on","target":"SPC-fxmss","note":"the stateful component it motivates"},
+ {"type":"depends-on","target":"SPC-shrincs-keys"}]
+let links-e13a [
+ {"type":"part-of","target":"IMP-net-node"},
+ {"type":"cites","target":"COD-net-node-p2mr-deployment-options"},
+ {"type":"cites","target":"COD-net-node-p2mr-helpers"},
+ {"type":"cites","target":"COD-net-node-rpc-deployment"}]
+let links-e279 [
+ {"type":"part-of","target":"SPC-shrincs-md"},
+ {"type":"depends-on","target":"SPC-wots-c"},
+ {"type":"depends-on","target":"SPC-tweakable-hash"},
+ {"type":"depends-on","target":"SPC-adrs"},
+ {"type":"cites","target":"SPC-signing-fallibility"},
+ {"type":"depends-on","target":"SPC-parameters"}]
+let links-e317 [
+ {"type":"part-of","target":"IMP-net-node"},
+ {
+  "type":"implements","target":"SPC-net-node-p2mr-standardness",
+  "note":"The unknown-key policy in lines 214–216 applies when a P2MR signature opcode encounters an unknown key type."},
+ {
+  "type":"cites","target":"SPC-checksigmux-0xc2",
+  "note":"The node follows the draft’s type-byte and hash-type conventions. Its PQC bitmask leaves 0x02 undefined as a standalone key type (P2MR document, lines 293–298)."}]
+let links-e397 [
+ {"type":"about","target":"COD-libshrincs-full-theorems"},
+ {"type":"about","target":"IMP-libshrincs-full"},
+ {"type":"about","target":"CON-tweakable-hash"},
+ {"type":"about","target":"CON-libshrincs-proof-architecture"}]
+let links-e507 [
+ {"type":"part-of","target":"IMP-net-node"},
+ {
+  "type":"implements","target":"SPC-net-node-p521-schnorr",
+  "note":"TaggedChallenge and VerifySchnorr implement the challenge and acceptance conditions in lines 173–178."},
+ {
+  "type":"depends-on","target":"COD-net-node-p521-params",
+  "note":"VerifySchnorr compares s with CURVE_N and uses the generator coordinates and GetBit."},
+ {
+  "type":"depends-on","target":"COD-net-node-p521-field",
+  "note":"FeFromBytes checks r. IsOdd and FeToBytes allow the final parity and coordinate comparisons."},
+ {
+  "type":"depends-on","target":"COD-net-node-p521-group",
+  "note":"Both public entry points call LiftX. Verification also uses Double, AddAffine and ToAffine."}]
+let links-e511 [
+ {"type":"cites","target":"TASK-038033"},
+ {"type":"cites","target":"PIN-R4-libshrincs"},
+ {"type":"cites","target":"FND-006899"},
+ {"type":"cites","target":"GRV-014889"},
+ {"type":"cites","target":"GRV-023499"},
+ {"type":"cites","target":"GRV-023938"},
+ {"type":"cites","target":"GRV-024082"},
+ {"type":"cites","target":"GRV-024226"},
+ {"type":"cites","target":"GRV-024308"},
+ {"type":"cites","target":"GRV-024421"},
+ {"type":"cites","target":"GRV-024473"},
+ {"type":"cites","target":"GRV-024556"},
+ {"type":"cites","target":"GRV-020225"}]
+let links-e57c [
+ {"type":"part-of","target":"IMP-net-node"},
+ {"type":"implements","target":"SPC-net-node-p2mr-spending"},
+ {"type":"implements","target":"SPC-net-node-p2mr-tripwire"},
+ {
+  "type":"implements","target":"SPC-net-node-p2mr-standardness",
+  "note":"The interpreter applies policy flags for single-leaf trees, unknown leaf versions, OP_SUCCESSx and pre-activation spends (P2MR document, lines 214–220)."}]
+let links-e5cd [
+ {"type":"about","target":"SPC-shrincs-algorithms"},
+ {
+  "type":"cites","target":"GRV-042368",
+  "note":"Examines which branch shrincs_sf_leaf_select takes in shrincs_sign; this record traces a fractional counter through the same return path and identifies the first failing callee."}]
+let links-e800 [
+ {"type":"explains","target":"SPC-docs-state-md"},
+ {"type":"explains","target":"SPC-on-managing-state"},
+ {"type":"depends-on","target":"CON-state-counter"},
+ {"type":"depends-on","target":"CON-stateful-hbs"}]
+let links-e90e [
+ {"type":"about","target":"IMP-libshrincs"},
+ {"type":"about","target":"COD-libshrincs-hgrind-8byte-pr"},
+ {"type":"cites","target":"PIN-R4-libshrincs-hgrind"},
+ {"type":"cites","target":"PIN-R4-bip"}]
+let links-ec44 [
+ {"type":"part-of","target":"IMP-libshrincs"},
+ {"type":"implements","target":"SPC-tweakable-hash"},
+ {"type":"implements","target":"SPC-wots-c"},
+ {"type":"cites","target":"PIN-R4-libshrincs-hgrind"}]
+let links-ed89 [
+ {"type":"cites","target":"PIN-R0-impl-appliedpqc","note":"the pin of this implementation (01 §11.4; see ADR 3002)"},
+ {"type":"implements","target":"SPC-shrincs-md","note":"family A, BIP window f6ec72b"}]
+let links-f3e4 [
+ {"type":"cites","target":"IMP-libshrincs"},
+ {"type":"cites","target":"IMP-libshrincs-full"},
+ {"type":"cites","target":"CON-formal-verification-map"},
+ {"type":"cites","target":"CON-wots-c"},
+ {"type":"cites","target":"CON-tweakable-hash"},
+ {"type":"cites","target":"CON-qrom"},
+ {"type":"explains","target":"CON-formal-verification-map"}]
+let links-f952 [
+ {"type":"cites","target":"PIN-R1-net-miniscript","note":"the pin of this implementation; lane as-deployed"},
+ {"type":"cites","target":"PIN-R1-net-node","note":"mr() follows the node's P2MR rules (doc/p2mr-pqc.md)"},
+ {"type":"implements","target":"SPC-checksigmux-0xc2","note":"mux.rs: tr() leaves of version 0xc2 with flags 0x01 SHRINCS and 0x02 BIP 340"}]
+let links-fa3a [
+ {"type":"part-of","target":"IMP-libshrincs"},
+ {"type":"implements","target":"SPC-wots-chains"},
+ {"type":"implements","target":"SPC-base-2b"},
+ {"type":"implements","target":"SPC-wots-c"}]

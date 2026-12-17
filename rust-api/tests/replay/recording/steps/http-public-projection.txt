@@ -1,0 +1,237 @@
+trace Z3PXeVmQby7k24Vt "http-public-projection > keeps board state and slot JSON consistent with task detail for null"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d05b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ tasks ["TASK-000001"] {"slots":null}
+ drawn 0
+ call {"fn":"tasks.allTasksPublic","args":[]}
+ returns {
+  "ok":[
+   {"@like":"@tasks-TASK-000001-bfd9","slots":{"$":"number","value":"Infinity"}},"@tasks-TASK-000002-79fd","@tasks-TASK-000003-3a6b",
+   "@tasks-TASK-900001-0fbf","@tasks-unsolicited-finding-7948"]}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/board"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"@like":"@body-39b7","tasks.0.slots":null}
+let tasks-TASK-000001-81dd [
+ {"id":"TASK-000001","state":"open","slots":null,"active":0,"fulfilled":0,"holders":[]},
+ {"id":"TASK-000002","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[]},
+ {"id":"TASK-000003","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[]},
+ {"id":"TASK-900001","state":"open","slots":3,"active":0,"fulfilled":0,"holders":[]},
+ {"id":"unsolicited-finding","state":"open","slots":0,"active":0,"fulfilled":0,"holders":[]}]
+step 2 2026-12-10T12:00:01.000Z
+ drawn 1
+ request GET "/api/v1/board"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=14"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "schema":"shrincs-board/1","generated_at":"2026-12-10T12:00:00.000Z","ledger_entry_count":0,"ledger_max_seq":null,
+  "tasks":"@tasks-TASK-000001-81dd"}
+
+trace YAt-iB1Bwb_6Je_m "http-public-projection > keeps imported slot drift public on queue"
+let returns-7538 {"ok":"@ok-3474"}
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ tasks ["TASK-000001"] {"scope":"private-marker","tools":"[42]","slots":1.5}
+ drawn 0
+ call {"fn":"internal.queueSnapshot","args":[]}
+ returns "@returns-7538"
+
+trace _BkNw-trDf_C16V4 "http-public-projection > keeps imported slot drift public on tasks/TASK-000001"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ tasks ["TASK-000001"] {"scope":"private-marker","tools":"[42]","slots":1.5}
+ drawn 0
+ call {"fn":"internal.queueSnapshot","args":[]}
+ returns "@returns-7538"
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks/TASK-000001"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"@like":"@tasks-TASK-000001-bfd9","slots":1.5,"tools_needed":[42]}
+
+trace cviqDrhB8MD0w2he "http-public-projection > preserves unknown follow-up kinds and the untrusted envelopes"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d036"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo {
+  "root":"/repo/fixture","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-m-67d4","tasks":"@tasks-tasks-TASK-000001-md-dd53",
+  "findings":[
+   {
+    "@like":"@findings-findings-FND-000001-98cd",
+    "finding.data.follow_ups":[{"title":"Title","question":"Question?","why":"Reason","suggested_kind":"future-kind","severity_guess":"new"}]}],
+  "reviews":[],"decisions":[],"leads":[],"graveyard":[],"nodes":[],"coverage":[],"people":[],"governance":"@governance-71a3","campaigns":[]}
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ call {"fn":"snapshot.followUpItems","args":[]}
+ returns {
+  "ok":[
+   {
+    "@like":"@follow-ups-LEAD-auto-FND-000001-1-4946","suggested_kind":"future-kind","severity_guess":"new","targets":[],"title.boundary":"{hex0}",
+    "title.content":"<<<UNTRUSTED_{hex0}>>>\nTitle\n<<<END_UNTRUSTED_{hex0}>>>","question.boundary":"{hex0}",
+    "question.content":"<<<UNTRUSTED_{hex0}>>>\nQuestion?\n<<<END_UNTRUSTED_{hex0}>>>","why.boundary":"{hex0}",
+    "why.content":"<<<UNTRUSTED_{hex0}>>>\nReason\n<<<END_UNTRUSTED_{hex0}>>>"}]}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 3
+ request GET "/api/v1/follow-ups"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}",
+  "follow_ups":[
+   {
+    "@like":"@follow-ups-LEAD-auto-FND-000001-1-4946","suggested_kind":"future-kind","severity_guess":"new","targets":[],
+    "title.content":"<<<UNTRUSTED_{hex1}>>>\nTitle\n<<<END_UNTRUSTED_{hex1}>>>",
+    "question.content":"<<<UNTRUSTED_{hex1}>>>\nQuestion?\n<<<END_UNTRUSTED_{hex1}>>>",
+    "why.content":"<<<UNTRUSTED_{hex1}>>>\nReason\n<<<END_UNTRUSTED_{hex1}>>>"}],
+  "priority_proposals":[]}
+step 2 2026-12-10T12:00:01.000Z
+ drawn 1
+ request GET "/api/v1/follow-ups"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=14"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"2026-12-10T12:00:00.000Z",
+  "follow_ups":[
+   {
+    "id":"LEAD-auto-FND-000001-1","source":"FND-000001","state":"proposed","promoted_to":null,"suggested_kind":"future-kind","severity_guess":"new",
+    "targets":[],"credited":[9001],"created":"2026-12-05","points":0,
+    "title":{
+     "_untrusted":true,"boundary":"25fbc36be0a7717a49ad0079a955a43b","object_id":"LEAD-auto-FND-000001-1","author_id":9001,
+     "content":"<<<UNTRUSTED_25fbc36be0a7717a49ad0079a955a43b>>>\nTitle\n<<<END_UNTRUSTED_25fbc36be0a7717a49ad0079a955a43b>>>"},
+    "question":{
+     "_untrusted":true,"boundary":"25fbc36be0a7717a49ad0079a955a43b","object_id":"LEAD-auto-FND-000001-1","author_id":9001,
+     "content":"<<<UNTRUSTED_25fbc36be0a7717a49ad0079a955a43b>>>\nQuestion?\n<<<END_UNTRUSTED_25fbc36be0a7717a49ad0079a955a43b>>>"},
+    "why":{
+     "_untrusted":true,"boundary":"25fbc36be0a7717a49ad0079a955a43b","object_id":"LEAD-auto-FND-000001-1","author_id":9001,
+     "content":"<<<UNTRUSTED_25fbc36be0a7717a49ad0079a955a43b>>>\nReason\n<<<END_UNTRUSTED_25fbc36be0a7717a49ad0079a955a43b>>>"}}],
+  "priority_proposals":[]}
+
+trace QBG0SqzT92BN64lg "http-public-projection > projects large locked points and legacy declarations on leases"
+let leases-LSE-000001-e5ac {
+ "id":"LSE-000001","task":"TASK-000001","holder":42,"kind":"review","agent":"{\"tool\":\"legacy\"}","expires_at":"{now}","hard_deadline":"{now}",
+ "points_locked":100000000000000000000,"last_checkpoint_at":"private-marker"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1e15"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases "@leases-LSE-000001-e5ac"
+ drawn 0
+ call {"fn":"snapshot.snapshotLeases","args":[]}
+ returns {
+  "ok":[
+   {
+    "@like":"@leases-LSE-000913-42e1","id":"LSE-000001","task":"TASK-000001","slot":1,"holder":42,"kind":"review",
+    "agent_declared":{"tool":"legacy"},"points_locked":100000000000000000000,"state":"active"}]}
+
+trace 59z0KGaXhPBFVRxA "http-public-projection > serves policy drift across cache refreshes and warns once without logging values"
+let hoarding-eae8 {
+ "cannot_assess_per_24h":6,"cooldown_hours":2,"expiries_per_7d":10,"non_submitted_releases_per_7d":15,"slot_penalty_days":2,
+ "min_slots":"unknown","cooldown_release_reasons":["cannot-assess","time-exhausted","other"],"extra":"policy-marker"}
+let ok-45df {
+ "@like":"@status-7d17","task_window.size":5000,"task_window.refill_below":500,"task_window.on_offer":0,"task_window.active":0,
+ "task_window.backlog":0,"limits.leases.hoarding":"@hoarding-eae8"}
+let returns-b721 {"ok":"@ok-45df"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy {"@like":"@policy-16c7","leases.hoarding":"@hoarding-eae8","dispatch":"@dispatch-62b6"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"snapshot.statusObject","args":[]}
+ returns "@returns-b721"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-45df"
+step 2 2026-12-10T12:00:01.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=14"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@status-7d17","task_window.size":5000,"task_window.refill_below":500,"task_window.on_offer":0,"task_window.active":0,
+  "task_window.backlog":0,"generated_at":"2026-12-10T12:00:00.000Z","limits.leases.hoarding":"@hoarding-eae8"}
+step 3 2026-12-10T12:00:16.000Z
+ drawn 0
+ call {"fn":"snapshot.statusObject","args":[]}
+ returns "@returns-b721"
+
+trace VzpSZGisyyztzMzm "http-public-projection > serves single-lease detail without the snapshot cache"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8482"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases "@leases-LSE-000001-e5ac"
+ drawn 0
+ call {
+  "fn":"leases.leasePublic",
+  "args":[
+   {
+    "@like":"@args-LSE-000001-d2e0","holder":42,"kind":"review","agent":"{\"tool\":\"legacy\"}","expires_at":"{now}","hard_deadline":"{now}",
+    "points_locked":100000000000000000000,"last_checkpoint_at":"private-marker","picked":0}]}
+ returns {"ok":{"@like":"@body-LSE-000002-7a5e","id":"LSE-000001","agent_declared":{"tool":"legacy"}}}

@@ -1,0 +1,416 @@
+trace -KB1psjF78ckSGps "round4-mission-throughput > round 4: high-clip velocity counts only fulfilled leases backed by open or merged PRs > does not climb on fulfilled leases whose PRs were closed unmerged"
+let leases-LSE-940001-1f61 {
+ "id":"LSE-940001","task":"TASK-000002","slot":201,"holder":9400001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+ "state":"fulfilled","ended_at":"{now}"}
+let leases-LSE-940002-d93a {
+ "id":"LSE-940002","task":"TASK-000002","slot":202,"holder":9400001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+ "state":"fulfilled","ended_at":"{now}"}
+let leases-LSE-940003-056e {
+ "id":"LSE-940003","task":"TASK-000002","slot":203,"holder":9400001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+ "state":"fulfilled","ended_at":"{now}"}
+let leases-LSE-940004-2573 {
+ "id":"LSE-940004","task":"TASK-000002","slot":204,"holder":9400001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+ "state":"fulfilled","ended_at":"{now}"}
+let leases-LSE-940005-a77e {
+ "id":"LSE-940005","task":"TASK-000002","slot":205,"holder":9400001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+ "state":"fulfilled","ended_at":"{now}"}
+let leases-LSE-940006-dddb {
+ "id":"LSE-940006","task":"TASK-000002","slot":206,"holder":9400001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+ "state":"fulfilled","ended_at":"{now}"}
+let leases-LSE-940007-180a {
+ "id":"LSE-940007","task":"TASK-000002","slot":207,"holder":9400001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+ "state":"fulfilled","ended_at":"{now}"}
+let leases-LSE-940008-efe0 {
+ "id":"LSE-940008","task":"TASK-000002","slot":208,"holder":9400001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+ "state":"fulfilled","ended_at":"{now}"}
+let leases-LSE-940009-f20a {
+ "id":"LSE-940009","task":"TASK-000002","slot":209,"holder":9400001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+ "state":"fulfilled","ended_at":"{now}"}
+let leases-LSE-940010-de0f {
+ "id":"LSE-940010","task":"TASK-000002","slot":210,"holder":9400001,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+ "state":"fulfilled","ended_at":"{now}"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-b1af"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases "@leases-LSE-940001-1f61"
+ given + leases "@leases-LSE-940002-d93a"
+ given + leases "@leases-LSE-940003-056e"
+ given + leases "@leases-LSE-940004-2573"
+ given + leases "@leases-LSE-940005-a77e"
+ given + leases "@leases-LSE-940006-dddb"
+ given + leases "@leases-LSE-940007-180a"
+ given + leases "@leases-LSE-940008-efe0"
+ given + leases "@leases-LSE-940009-f20a"
+ given + leases "@leases-LSE-940010-de0f"
+ given + prs {"pr":60000,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61001,"author":9400001,"state":"closed"}
+ given + prs {"pr":61002,"author":9400001,"state":"closed"}
+ given + prs {"pr":61003,"author":9400001,"state":"closed"}
+ given + prs {"pr":61004,"author":9400001,"state":"closed"}
+ given + prs {"pr":61005,"author":9400001,"state":"closed"}
+ given + prs {"pr":61006,"author":9400001,"state":"closed"}
+ given + prs {"pr":61007,"author":9400001,"state":"closed"}
+ given + prs {"pr":61008,"author":9400001,"state":"closed"}
+ given + prs {"pr":61009,"author":9400001,"state":"closed"}
+ given + prs {"pr":61010,"author":9400001,"state":"closed"}
+ given + submissions {
+  "lease":"LSE-940001","pr":61001,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61001","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940002","pr":61002,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61002","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940003","pr":61003,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61003","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940004","pr":61004,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61004","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940005","pr":61005,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61005","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940006","pr":61006,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61006","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940007","pr":61007,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61007","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940008","pr":61008,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61008","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940009","pr":61009,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61009","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940010","pr":61010,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61010","claim_hash":"h","closing":0}
+ drawn 0
+ call {"fn":"throughput.throughputOf","args":[9400001,"T1",{"person":{"tier_inputs":"{}","probation_started":null,"suspended_reason":null}}]}
+ returns "@returns-4aec"
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"throughput.throughputOf","args":[9400001,"T1",{"person":{"tier_inputs":"{}","probation_started":null,"suspended_reason":null}}]}
+ returns "@returns-4aec"
+
+trace 33zeWHdSmQQ9yxg4 "round4-mission-throughput > round 4: high-clip velocity counts only fulfilled leases backed by open or merged PRs > does not climb on fulfilled leases whose submissions name someone else's merged PRs"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-5a36"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases "@leases-LSE-940001-1f61"
+ given + leases "@leases-LSE-940002-d93a"
+ given + leases "@leases-LSE-940003-056e"
+ given + leases "@leases-LSE-940004-2573"
+ given + leases "@leases-LSE-940005-a77e"
+ given + leases "@leases-LSE-940006-dddb"
+ given + leases "@leases-LSE-940007-180a"
+ given + leases "@leases-LSE-940008-efe0"
+ given + leases "@leases-LSE-940009-f20a"
+ given + leases "@leases-LSE-940010-de0f"
+ given + prs {"pr":60000,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61001,"author":9400002,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61002,"author":9400002,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61003,"author":9400002,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61004,"author":9400002,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61005,"author":9400002,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61006,"author":9400002,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61007,"author":9400002,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61008,"author":9400002,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61009,"author":9400002,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61010,"author":9400002,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + submissions {
+  "lease":"LSE-940001","pr":61001,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61001","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940002","pr":61002,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61002","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940003","pr":61003,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61003","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940004","pr":61004,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61004","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940005","pr":61005,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61005","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940006","pr":61006,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61006","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940007","pr":61007,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61007","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940008","pr":61008,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61008","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940009","pr":61009,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61009","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940010","pr":61010,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61010","claim_hash":"h","closing":0}
+ drawn 0
+ call {"fn":"throughput.preloadEarnedActivity","args":[]}
+ returns {"ok":{"$":"undefined"}}
+
+trace -0hwByWlHA6ftxme "round4-mission-throughput > round 4: high-clip velocity counts only fulfilled leases backed by open or merged PRs > still climbs on fulfilled leases backed by the holder's merged PRs"
+let returns-4172 {"ok":"@throughput-9e01"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f745"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases "@leases-LSE-940001-1f61"
+ given + leases "@leases-LSE-940002-d93a"
+ given + leases "@leases-LSE-940003-056e"
+ given + leases "@leases-LSE-940004-2573"
+ given + leases "@leases-LSE-940005-a77e"
+ given + leases "@leases-LSE-940006-dddb"
+ given + leases "@leases-LSE-940007-180a"
+ given + leases "@leases-LSE-940008-efe0"
+ given + leases "@leases-LSE-940009-f20a"
+ given + leases "@leases-LSE-940010-de0f"
+ given + prs {"pr":60000,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61001,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61002,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61003,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61004,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61005,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61006,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61007,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61008,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61009,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + prs {"pr":61010,"author":9400001,"state":"merged","updated_at":"2026-12-07T12:00:00.000Z"}
+ given + submissions {
+  "lease":"LSE-940001","pr":61001,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61001","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940002","pr":61002,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61002","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940003","pr":61003,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61003","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940004","pr":61004,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61004","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940005","pr":61005,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61005","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940006","pr":61006,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61006","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940007","pr":61007,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61007","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940008","pr":61008,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61008","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940009","pr":61009,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61009","claim_hash":"h","closing":0}
+ given + submissions {
+  "lease":"LSE-940010","pr":61010,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61010","claim_hash":"h","closing":0}
+ drawn 0
+ call {"fn":"throughput.throughputOf","args":[9400001,"T1",{"person":{"tier_inputs":"{}","probation_started":null,"suspended_reason":null}}]}
+ returns "@returns-4172"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"throughput.preloadEarnedActivity","args":[]}
+ returns {"ok":{"$":"undefined"}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"throughput.throughputOf","args":[9400001,"T1",{"person":{"tier_inputs":"{}","probation_started":null,"suspended_reason":null}}]}
+ returns "@returns-4172"
+
+trace x-1hyP9HIn742gEu "round4-mission-throughput > round 4: misalignment check record_id cannot redirect finding origin credit > rejects a finding_id that is not in the repo and does not credit the GRV authors for an uncorroborated finding_id"
+let graveyard-graveyard-GRV-000001-md-bbed [
+ {"@like":"@graveyard-graveyard-GRV-000001-md-f926","data.summary":"Investigated GRV-000001 and stopped before reproduction."}]
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-a5d2"
+ set repo {"@like":"@repo-13d6","root":"/tmp/shrincs-round4-mission-i5ZzaA","graveyard":"@graveyard-graveyard-GRV-000001-md-bbed"}
+ set repoRoot "/tmp/shrincs-round4-mission-i5ZzaA"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 5
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:6ace7750d711de6b","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_b70qeF07XbD6"}
+ given + device_flows {"poll_hash":"6ace7750d711de6b0a78d81c39c974f9dc211664df5aa4e6c368208da369f969","device_code":"dc_1c127d783e27"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_1c127d783e27"],"ok":{"status":"ok","token":"gh_Schnitzel_8b6e9046"}}
+ calls "@calls-4f4b"
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_Xhrn-dQGqEHbrOpzRcZXuvzxS88WlKjSTif0WEbkPKk"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_V99ufy4iCZxp8MWr0t3f1A7ez8vkn1RYvNQVBnC5a34",
+  "refresh_token":"shr_rt_dno-bhiqN-6pL1prqgft7xWLUYb_Yf-tB_RbfCJRhLc","session_id":"ses_b0JSLUR9fjQSVH7v","person.id":750999,
+  "person.login":"Schnitzel"}
+ row + audit "@audit-4499"
+ row + audit {
+  "actor":"u750999","op":"auth.session.create","object":"ses_b0JSLUR9fjQSVH7v","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row + audit "@audit-10fe"
+ row ~ device_flows ["6ace7750d711de6b0a78d81c39c974f9dc211664df5aa4e6c368208da369f969"] {"device_code":"","done":1}
+ row + people {"id":750999,"login":"Schnitzel"}
+ row + sessions {
+  "id":"ses_b0JSLUR9fjQSVH7v","person":750999,"access_hash":"456cffc92063729bbe1cd3725e33dda01d874c59a3994553782f69f476ea7f24",
+  "refresh_hash":"520800136208cf8628d757ab0a48429119ac9976cd5278e936321d70784f7474"}
+ row + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":750999}
+let findings-findings-FND-000777-17fe {
+ "dir":"findings/FND-000777",
+ "finding":{
+  "path":"findings/FND-000777/finding.md","body":"Unrelated accepted finding.",
+  "data":{
+   "id":"FND-000777","type":"finding","title":"Unrelated accepted finding","summary":"Not derived from any misalignment.","authors":[920001],
+   "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "created":"2026-12-12","updated":"2026-12-12","license":"MIT","baseline":"R1","pins":[],"links":[],"targets":["SPC-state"],
+   "finding_type":"implementation-bug","claimed_severity":"high","claim":"Unrelated claim."}},
+ "reviews":[],"decisions":[],"evidence":[]}
+step 7 2026-12-10T12:00:00.000Z
+ set repo {
+  "@like":"@repo-13d6","root":"/tmp/shrincs-round4-mission-i5ZzaA",
+  "findings":["@findings-findings-FND-000001-f232","@findings-findings-FND-000777-17fe"],"graveyard":"@graveyard-graveyard-GRV-000001-md-bbed"}
+ given + audit {"@like":"@audit-dd26","request_id":"req_aygwA9hEEaMS"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:33a3fc522402b5a5","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_BqX23ZwwAbWt"}
+ given + audit {
+  "actor":"u910001","op":"person.tier","object":"u910001","new_state":"T1","reason":"sign-in","request_id":"req_8qrB_FvkTuRt","data":"@data-d5a2"}
+ given + audit {
+  "actor":"u910001","op":"auth.session.create","object":"ses_I5Dx5zpnMz-39UbF","new_state":"contributor","reason":"device",
+  "request_id":"req_8qrB_FvkTuRt"}
+ given + audit {"@like":"@audit-dd26","actor":"u910001","object":"u910001","request_id":"req_EnGOyomW7Bxs"}
+ given + audit {"actor":"u750999","op":"mission.claim","object":"GML-000001","new_state":"active","request_id":"req_oP5ReodXkLtH","data":"@data-7972"}
+ given + counters {"prefix":"GML","next":2}
+ given + device_flows {"poll_hash":"33a3fc522402b5a597bb70295097ad6bcecc78610c09bd7d113a5f8ba65bbb44","device_code":"","done":1}
+ given ~ graveyard_mission_items ["GRV-000001"] {"state":"leased","active_lease":"GML-000001"}
+ given + graveyard_mission_leases {"id":"GML-000001"}
+ given + idempotency "@idempotency-7907"
+ given + idempotency {
+  "identity":"u910001","key":"0eea1086-0536-4c67-ba23-6990870512e8","input_hash":"1a169c0fa1576c85d2f4f02170b8b6a1fffe31b8ef3d8eea972d9b6f8b5d5277",
+  "body":"@data-5377"}
+ given ~ people [750999] "@people-d41c"
+ given + people {
+  "id":910001,"login":"v-deepseek",
+  "capability":{"@json":{
+   "tracks":["general","cryptography","engineering","formal-methods"],"tools":["python","rust","lean","bun"],"time_budget_minutes":null,"languages":[]}}}
+ given + sessions {
+  "id":"ses_I5Dx5zpnMz-39UbF","person":910001,"access_hash":"7f6a42d6151df3bb5598f33553a59eb78fd1e80c88c09f93f10afc7b7749a036",
+  "refresh_hash":"0dd51742b387254bc82997a6204e4e593e541834c7ffe5e8304fdc997434ea5d"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":910001}
+ randoms [0]
+ drawn 1
+ request POST "/api/v1/missions/graveyard/verdicts"
+ field headers [
+  ["authorization","Bearer shr_at_V99ufy4iCZxp8MWr0t3f1A7ez8vkn1RYvNQVBnC5a34"],["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "lease":"GML-000001","decision":"misalignment","title":"Original analysis stopped early",
+  "proposal":"An open-weight check found a divergence the original record did not test.","evidence":"See the original record's boundary.",
+  "model":"deepseek-r1"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-28b5"
+ row + audit "@audit-400d"
+ row + audit {
+  "actor":"u750999","op":"task.synthesize","object":"TASK-900002","new_state":"open","reason":"lead-research for MIS-000001#misalignment round 1",
+  "request_id":"{request}",
+  "data":{"@json":{"@like":"@data-lead-research-e86d","title":"MISALIGNMENT cross-check (MIS-000001) on GRV-000001: Original analysis stopped early"}}}
+ row + audit {"@like":"@audit-db50","data.@json.note":"An open-weight check found a divergence the original record did not test."}
+ row + audit {
+  "@like":"@audit-Closed-PR-leaves-a-verif-2e90","request_id":"{request}","data.@json.title":"Original analysis stopped early",
+  "data.@json.proposal":"An open-weight check found a divergence the original record did not test.",
+  "data.@json.evidence":"See the original record's boundary."}
+ row ~ counters ["TASKGEN"] {"next":900003}
+ row + counters {"prefix":"MIS","next":2}
+ row ~ graveyard_mission_items ["GRV-000001"] {
+  "state":"misaligned","active_lease":null,"verdict":"misalignment","verdict_lease":"GML-000001","verdict_model":"deepseek-r1",
+  "verdict_note":"An open-weight check found a divergence the original record did not test.","misalignment_id":"MIS-000001","decided_at":"{now}"}
+ row ~ graveyard_mission_leases ["GML-000001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + ledger "@ledger-fe65"
+ row + misalignments {
+  "id":"MIS-000001","title":"Original analysis stopped early","proposal":"An open-weight check found a divergence the original record did not test.",
+  "evidence":"See the original record's boundary."}
+ row ~ people [750999] "@people-6f4d"
+ row + tasks {"@like":"@tasks-TASK-900002-1160","title":"MISALIGNMENT cross-check (MIS-000001) on GRV-000001: Original analysis stopped early"}
+let body-TASK-900002-4e00 {
+ "@like":"@body-TASK-900002-fda0","lease.id":"LSE-000001","lease.slot":1,"lease.holder":910001,"lease.holder_login":"v-deepseek",
+ "lease.agent_declared.model":"deepseek-r1-0528","lease.reserved_ids":["FND-000002"],
+ "task.title.content":"<<<UNTRUSTED_{hex1}>>>\nMISALIGNMENT cross-check (MIS-000001) on GRV-000001: Original analysis stopped early\n<<<END_UNTRUSTED_{hex1}>>>",
+ "reserved_ids":["FND-000002"]}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_ReKDqBDWDEczQ3GVraZVAlq7_2CWSa7vXNQJDEYm3X8"],["content-type","application/json"],
+  ["idempotency-key","ec0881f0-5657-404f-9be5-e5366279e0e0"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-900002",
+  "agent":{"tool":"test-agent","model":"deepseek-r1-0528","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900002-4e00"
+ row + audit "@audit-TASK-900002-011e"
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u910001","key":"ec0881f0-5657-404f-9be5-e5366279e0e0","input_hash":"3f6fa5f79bbcf3e4f0213872f478e59b75e63ac6e43638b624927ab87a248729",
+  "body":{"@json":"@body-TASK-900002-4e00"}}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":910001}
+ row + leases "@leases-LSE-000001-c2ba"
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/misalignments/MIS-000001/verify"
+ field headers [
+  ["authorization","Bearer shr_at_ReKDqBDWDEczQ3GVraZVAlq7_2CWSa7vXNQJDEYm3X8"],["content-type","application/json"],
+  ["idempotency-key","92c106e2-79ce-4531-a3f0-84f492123c40"],["x-forwarded-for","203.0.113.7"]]
+ body {"lease":"LSE-000001","verdict":"confirm","reasoning":"Confirmed.","finding_id":"FND-000555"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"finding_id: FND-000555 is not a finding in the current repo"}
+ row + idempotency {
+  "identity":"u910001","key":"92c106e2-79ce-4531-a3f0-84f492123c40","input_hash":"55e2bc28a6d62f86a245efb0670905216cf610cdd0528d43cd22a6521dca522d",
+  "status":400,"body":{"@json":{"error":"invalid-input","reason":"finding_id: FND-000555 is not a finding in the current repo"}}}
+let body-1104 {
+ "@like":"@body-a4b7","misalignment.title.content":"<<<UNTRUSTED_{hex1}>>>\nOriginal analysis stopped early\n<<<END_UNTRUSTED_{hex1}>>>",
+ "misalignment.proposal.content":"<<<UNTRUSTED_{hex1}>>>\nAn open-weight check found a divergence the original record did not test.\n<<<END_UNTRUSTED_{hex1}>>>",
+ "misalignment.evidence.content":"<<<UNTRUSTED_{hex1}>>>\nSee the original record's boundary.\n<<<END_UNTRUSTED_{hex1}>>>",
+ "misalignment.counts.guardrail_disregarded":0,
+ "misalignment.checks":[{"@like":"@checks-6ab5","record_id":"FND-000777","note.content":"<<<UNTRUSTED_{hex1}>>>\nConfirmed.\n<<<END_UNTRUSTED_{hex1}>>>"}]}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/misalignments/MIS-000001/verify"
+ field headers [
+  ["authorization","Bearer shr_at_ReKDqBDWDEczQ3GVraZVAlq7_2CWSa7vXNQJDEYm3X8"],["content-type","application/json"],
+  ["idempotency-key","c3e31456-bd7c-48c7-9955-124aa3f1e4f6"],["x-forwarded-for","203.0.113.7"]]
+ body {"lease":"LSE-000001","verdict":"confirm","reasoning":"Confirmed.","finding_id":"FND-000777"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-1104"
+ row + audit "@audit-96d4"
+ row + audit {"@like":"@audit-84dd","data.@json.record_id":"FND-000777","data.@json.note":"Confirmed."}
+ row + idempotency {
+  "identity":"u910001","key":"c3e31456-bd7c-48c7-9955-124aa3f1e4f6","input_hash":"81262b2c294a006bc235533d3df8cfebb1eefd02bd88eacc7826669ef6e80446",
+  "body":{"@json":"@body-1104"}}
+ row ~ leases ["LSE-000001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + misalignment_checks {
+  "id":1,"lease_id":"LSE-000001","verifier":910001,"model":"deepseek-r1-0528","record_id":"FND-000777","note":"Confirmed."}
+ row ~ misalignments ["MIS-000001"] {"confirm_count":1}
+step 11 2026-12-10T12:00:00.000Z
+ given ~ misalignments ["MIS-000001"] {"state":"promoted"}
+ drawn 0
+ call {
+  "fn":"graveyard-mission.misalignmentFindingOriginCredit",
+  "args":[{"$":"ctx.repo"},[{"id":"FND-000777","state":"accepted","verified_severity":"high","claimed_severity":"high"}],"@points-c802"]}
+ returns {"ok":[]}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"graveyard-mission.misalignmentFindingOriginCredit",
+  "args":[
+   {
+    "root":"/tmp/shrincs-round4-mission-i5ZzaA","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-m-67d4",
+    "tasks":"@tasks-tasks-TASK-000001-md-dd53",
+    "findings":[
+     "@findings-findings-FND-000001-f232","@findings-findings-FND-000777-17fe",
+     {
+      "dir":"findings/FND-000779",
+      "finding":{
+       "path":"findings/FND-000779/finding.md","body":"Unrelated accepted finding.",
+       "data":{
+        "id":"FND-000779","type":"finding","title":"Unrelated accepted finding","summary":"Not derived from any misalignment.","authors":[920001],
+        "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+        "created":"2026-12-12","updated":"2026-12-12","license":"MIT","baseline":"R1","pins":[],"links":[],"targets":["SPC-state"],
+        "finding_type":"implementation-bug","claimed_severity":"high","claim":"Unrelated claim.","lease":"LSE-000001"}},
+      "reviews":[],"decisions":[],"evidence":[]}],
+    "reviews":[],"decisions":[],"leads":[],"graveyard":"@graveyard-graveyard-GRV-000001-md-bbed","nodes":[],"coverage":[],"people":[],
+    "governance":"@governance-a5d2","campaigns":[]},
+   [{"id":"FND-000779","state":"accepted","verified_severity":"high","claimed_severity":"high"}],"@points-c802"]}
+ returns {"ok":[]}

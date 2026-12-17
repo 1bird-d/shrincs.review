@@ -1,0 +1,1410 @@
+trace c5iYOclErjq7eit4 "real-repo > setup"
+let tasks-TASK-000006-9438 {
+ "id":"TASK-000006","kind":"area-review","title":"Review SHRINCS.md section: Rationale: is statefulness unsafe?","state":"stale-baseline",
+ "slots":3,"active":0,"fulfilled":0,"holders":[],"flagged":false,"skill_track":"cryptography","min_tier":"T1","tools_needed":["none"],
+ "priority":60,"points_basis":"by-outcome","targets":["SPC-statefulness-safety"],"baseline":"R1","synthetic":false,"subject":null,
+ "available_at":"{now}","path":"tasks/TASK-000006.md"}
+let tasks-TASK-032002-8e49 {
+ "id":"TASK-032002","kind":"lead-research","title":"libshrincs: 44-commit drift between the SSProve review tutorial and main","state":"open",
+ "slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false,"skill_track":"formal-methods","min_tier":"T1","tools_needed":["none"],
+ "priority":90,"points_basis":"by-outcome","targets":["SPC-libshrincs-ssprove-tutorial","COD-libshrincs-ssprove-games","COD-libshrincs-theorems"],
+ "baseline":"R4","synthetic":false,"subject":null,"available_at":"{now}","path":"tasks/TASK-032002.md"}
+let tasks-TASK-032014-7af4 {
+ "id":"TASK-032014","kind":"lead-research",
+ "title":"libshrincs ssprove/shrincs-rom: why do ROM grinding bounds lack search-cap and density penalties?","state":"open","slots":1,
+ "active":0,"fulfilled":0,"holders":[],"flagged":false,"skill_track":"cryptography","min_tier":"T1","tools_needed":["none"],"priority":92,
+ "points_basis":"by-outcome","targets":["COD-libshrincs-full-theorems","IMP-libshrincs-full","CON-wots-c"],"baseline":"R4","synthetic":false,
+ "subject":null,"available_at":"{now}","path":"tasks/TASK-032014.md"}
+let tasks-TASK-000003-c0b8 [
+ {
+  "@like":"@tasks-TASK-000001-bfd9","id":"TASK-000003","title":"Review SHRINCS.md section: Relation to SLH-DSA","state":"stale-baseline",
+  "slots":3,"tools_needed":["none"],"priority":60,"targets":["SPC-relation-to-slh-dsa"],"baseline":"R1","path":"tasks/TASK-000003.md"},
+ "@tasks-TASK-000006-9438",
+ {
+  "@like":"@tasks-TASK-000006-9438","id":"TASK-000007","title":"Review SHRINCS.md section: Rationale: signature budget","priority":70,
+  "targets":["SPC-budget"],"path":"tasks/TASK-000007.md"},
+ {
+  "@like":"@tasks-TASK-000006-9438","id":"TASK-000008","title":"Review SHRINCS.md section: Parameters","targets":["SPC-parameters"],
+  "path":"tasks/TASK-000008.md"},
+ {
+  "@like":"@tasks-TASK-000006-9438","id":"TASK-000009","title":"Review SHRINCS.md section: Stateless parameters","priority":70,
+  "targets":["SPC-stateless-parameters"],"path":"tasks/TASK-000009.md"},
+ {
+  "@like":"@tasks-TASK-000006-9438","id":"TASK-000010","title":"Review SHRINCS.md section: Derived constants","skill_track":"engineering",
+  "targets":["SPC-derived-constants"],"path":"tasks/TASK-000010.md"},
+ {
+  "id":"TASK-000041","kind":"area-review",
+  "title":"Review Reference implementation impl/shrincs.py: verification, indicator byte, length and ctx handling","state":"stale-baseline",
+  "slots":2,"active":0,"fulfilled":0,"holders":[],"flagged":false,"skill_track":"engineering","min_tier":"T1","tools_needed":["none"],
+  "priority":80,"points_basis":"by-outcome","targets":["IMP-bip-impl","SPC-shrincs-algorithms","SPC-contexts","SPC-derived-constants"],
+  "baseline":"R0","synthetic":false,"subject":null,"available_at":"{now}","path":"tasks/TASK-000041.md"},
+ {
+  "@like":"@tasks-TASK-000006-9438","id":"TASK-000301","title":"Node vs BIP drift: does the SHRINCSNET node accept what the BIP now rejects?",
+  "tools_needed":["regtest node built from PIN-R1-net-node"],"priority":100,"targets":["PIN-R1-net-node","PIN-R1-bip"],"path":"tasks/TASK-000301.md"},
+ {
+  "@like":"@tasks-TASK-000006-9438","id":"TASK-000302","title":"Wallet crate vs spec: what does bdk-dev crates/shrincs sign and verify?",
+  "state":"open","tools_needed":["Rust toolchain"],"priority":95,"targets":["PIN-R1-net-wallet","PIN-R1-net-node","PIN-R1-bip-vectors"],
+  "path":"tasks/TASK-000302.md"},
+ {
+  "id":"TASK-003112","kind":"lead-research",
+  "title":"Question: What is the exact maximum control block length and Merkle path depth accepted by ComputeP2MRMerkleRoot in interpreter.cpp?",
+  "state":"done","slots":3,"active":0,"fulfilled":0,"holders":[],"flagged":false,"skill_track":"general","min_tier":"T1",
+  "tools_needed":["none"],"priority":45,"points_basis":"by-outcome",
+  "targets":["COD-net-node-p2mr-witness","SPC-net-node-p2mr-spending","SPC-net-node-p2mr-limits"],"baseline":"R1","synthetic":false,"subject":null,
+  "available_at":"{now}","path":"tasks/TASK-003112.md"},
+ "@tasks-TASK-032002-8e49",
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-032006","title":"libshrincs PR 1: does 8-byte H_grind padding close all WOTS+C drift to R4?",
+  "skill_track":"cryptography","targets.0":"COD-libshrincs-hgrind-8byte-pr","targets.1":"COD-libshrincs-rocq-spec","targets.2":"SPC-wots-c",
+  "path":"tasks/TASK-032006.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-032008",
+  "title":"libshrincs: ADRS packing and 64-bit SHA-256 length-handling parity in thash.c and sha256.c","skill_track":"engineering",
+  "targets.0":"COD-libshrincs-c-thash-adrs","targets.1":"COD-libshrincs-c-sha256","targets.2":"SPC-adrs","path":"tasks/TASK-032008.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-032010","title":"libshrincs: coverage gaps in ctgrind.c and unzeroized stack secrets in wots.c",
+  "skill_track":"engineering","targets.0":"COD-libshrincs-ctgrind-tests","targets.1":"COD-libshrincs-c-wots-entry",
+  "targets.2":"COD-libshrincs-c-util","path":"tasks/TASK-032010.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-032011","title":"libshrincs: SHA-256 VST sync.v, clone.v and FIPS 180-4 length-bound fidelity",
+  "targets.0":"COD-libshrincs-rocq-sha256","targets.1":"COD-libshrincs-vst-contracts","targets.2":"COD-libshrincs-c-sha256",
+  "path":"tasks/TASK-032011.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-032012","title":"libshrincs: soundness of the six-gate proof/audit honesty checker and allowlist",
+  "targets.0":"COD-libshrincs-proof-audit","targets.1":"COD-libshrincs-theorems","targets.2":"CON-libshrincs-proof-architecture",
+  "path":"tasks/TASK-032012.md"},
+ "@tasks-TASK-032014-7af4",
+ {
+  "@like":"@tasks-TASK-032014-7af4","id":"TASK-032015",
+  "title":"libshrincs ssprove/shrincs-rom: FORS DSPR and numeric ITSR ROM bounds vs Security-Analysis",
+  "targets":["COD-libshrincs-full-theorems","IMP-libshrincs-full","CON-itsr","CON-fors"],"path":"tasks/TASK-032015.md"},
+ {
+  "@like":"@tasks-TASK-032014-7af4","id":"TASK-032016",
+  "title":"libshrincs ssprove/shrincs-rom: composability of ten separate ROM bounds with shrincs_full_correct_and_secure","priority":90,
+  "targets":["COD-libshrincs-full-theorems","IMP-libshrincs-full","CON-tweakable-hash","CON-libshrincs-proof-architecture"],
+  "path":"tasks/TASK-032016.md"},
+ {
+  "@like":"@tasks-TASK-032014-7af4","id":"TASK-032017","title":"libshrincs ssprove/shrincs-rom: spec drift from 4fe68e3 to R4 (170 commits)",
+  "skill_track":"formal-methods","priority":90,"targets.2":"SPC-shrincs-composite","path":"tasks/TASK-032017.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-032018",
+  "title":"libshrincs ssprove/shrincs-rom: audit of the 5,216-line vacuity guard suite in proof/audit/guards.v",
+  "targets.0":"COD-libshrincs-full-theorems","targets.1":"COD-libshrincs-proof-audit","targets.2":"IMP-libshrincs-full","path":"tasks/TASK-032018.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-032019","title":"Cross-prover audit: Rocq/SSProve libshrincs versus Lean 4/VCVio formalizations",
+  "targets":["CON-formal-verification-map","COD-libshrincs-ssprove-games","COD-libshrincs-full-theorems","IMP-sa-lean-1","IMP-sa-lean-2"],
+  "path":"tasks/TASK-032019.md"},
+ {
+  "@like":"@tasks-TASK-032014-7af4","id":"TASK-039142",
+  "title":"Question: Why does shadow_eval_inv leave EVAL uncharged against count_loc and budget q?","priority":78,
+  "targets":["SPC-h-grind","COD-libshrincs-full-rom-grind"],"path":"tasks/TASK-039142.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-039167","title":"Question: Can anchor t fall outside C in decode_enc and overlap with EVAL inputs?",
+  "priority":70,"targets":["SPC-h-grind","COD-libshrincs-full-rom-grind"],"path":"tasks/TASK-039167.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-039170",
+  "title":"Question: Why does shadow_reveal_inv fix the flush mode flag to false rather than true?","priority":70,
+  "targets":["COD-libshrincs-full-rom-grind","SPC-h-grind"],"path":"tasks/TASK-039170.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-039173","title":"Question: Can tcr_pp_loc ever be None when tcr_rev_loc is true in shadow_eval_inv?",
+  "priority":70,"targets":["COD-libshrincs-full-rom-grind","SPC-h-grind"],"path":"tasks/TASK-039173.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-043849","title":"Question: Can rhl_eq_l or rhl_eq_r in rhl_eq.v bypass ValidCode checks?",
+  "priority":70,"targets":["COD-libshrincs-full-slh-ud","IMP-libshrincs-full"],"path":"tasks/TASK-043849.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-044134","title":"Question: Is size ud_ftweaks = size xs guaranteed before qnth_zip runs?",
+  "priority":70,"targets":["IMP-libshrincs-full","COD-libshrincs-full-slh-ud"],"path":"tasks/TASK-044134.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-044137","title":"Question: Do resolve lemmas in pre.v match slh_pk_game and R_slh_pre bodies?",
+  "priority":70,"targets":["IMP-libshrincs-full","COD-libshrincs-full-slh-ud"],"path":"tasks/TASK-044137.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-044140","title":"Question: Does ud_fqueries_unfold hold definitionally against ud_ftweaks?",
+  "priority":70,"targets":["IMP-libshrincs-full","COD-libshrincs-full-slh-ud"],"path":"tasks/TASK-044140.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-046097",
+  "title":"Question: Do the annex and unknown-leaf-version exclusions in tests/bip360_vectors.rs expose consensus-vs-wallet mismatches?",
+  "skill_track":"engineering","priority":75,"targets":["COD-bdk-hashcover-tests-parity","IMP-bdk-hashcover"],"path":"tasks/TASK-046097.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-046098",
+  "title":"Question: What live-node risks are masked by tests/p2mr_regtest.rs being ignored and requiring -acceptnonstdtxn=1?",
+  "skill_track":"engineering","priority":75,"targets":["COD-bdk-hashcover-tests-parity","IMP-bdk-hashcover"],"path":"tasks/TASK-046098.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-046099",
+  "title":"Question: Does tests/p2mr_electrum.rs leave HD gap-limit scanning and Electrum-backed counter recovery unverified?",
+  "skill_track":"engineering","priority":75,"targets":["COD-bdk-hashcover-tests-parity","IMP-bdk-hashcover"],"path":"tasks/TASK-046099.md"},
+ {
+  "@like":"@tasks-TASK-032002-8e49","id":"TASK-046100",
+  "title":"Question: Which end-to-end PSBT workflows and parser edge cases are missing from tests/p2mr.rs and node_vectors.rs?",
+  "skill_track":"engineering","priority":75,"targets":["COD-bdk-hashcover-tests-parity","IMP-bdk-hashcover"],"path":"tasks/TASK-046100.md"},
+ {
+  "@like":"@ok-TASK-900001-09a7","title":"Review FND-000021 (round 1)","state":"open","active":0,"holders":[],"targets":["FND-000021"],
+  "subject":"FND-000021"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900002","kind":"finding-review","title":"Review FND-000116 (round 1)","slots":3,
+  "priority":60,"targets":["FND-000116"],"subject":"FND-000116"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900003","kind":"finding-review","title":"Review FND-000126 (round 1)","slots":3,
+  "priority":60,"targets":["FND-000126"],"subject":"FND-000126"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900004","kind":"finding-review","title":"Review FND-000182 (round 1)","slots":3,
+  "priority":60,"targets":["FND-000182"],"baseline":"R1","subject":"FND-000182"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900005","kind":"finding-review","title":"Review FND-000224 (round 1)","slots":3,
+  "priority":60,"targets":["FND-000224"],"baseline":"R1","subject":"FND-000224"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900006","kind":"finding-review","title":"Review FND-000347 (round 1)","slots":3,
+  "priority":60,"targets":["FND-000347"],"baseline":"R1","subject":"FND-000347"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900007","kind":"finding-review","title":"Review FND-001400 (round 1)","slots":3,
+  "priority":60,"targets":["FND-001400"],"baseline":"R1","subject":"FND-001400"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900008","kind":"finding-review","title":"Review FND-003328 (round 1)","slots":3,
+  "priority":60,"targets":["FND-003328"],"baseline":"R1","subject":"FND-003328"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900009","kind":"finding-review","title":"Review FND-003386 (round 1)","slots":3,
+  "priority":60,"targets":["FND-003386"],"baseline":"R1","subject":"FND-003386"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900010","kind":"finding-review","title":"Review FND-006798 (round 1)","slots":3,
+  "priority":60,"targets":["FND-006798"],"baseline":"R1","subject":"FND-006798"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900011","kind":"finding-review","title":"Review FND-021390 (round 1)","slots":3,
+  "priority":60,"targets":["FND-021390"],"baseline":"R1","subject":"FND-021390"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900012","kind":"finding-review","title":"Review FND-021391 (round 1)","slots":3,
+  "priority":60,"targets":["FND-021391"],"baseline":"R1","subject":"FND-021391"},
+ {
+  "@like":"@ok-TASK-900001-09a7","id":"TASK-900013","title":"Review FND-030109 (round 1)","state":"open","active":0,"holders":[],
+  "targets":["FND-030109"],"baseline":"R1","subject":"FND-030109"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900014","kind":"finding-review","title":"Review FND-030223 (round 1)","slots":3,
+  "priority":60,"targets":["FND-030223"],"baseline":"R1","subject":"FND-030223"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900015","kind":"finding-review","title":"Review FND-031858 (round 1)","slots":3,
+  "priority":60,"targets":["FND-031858"],"baseline":"R3","subject":"FND-031858"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900016","kind":"finding-review","title":"Escalation review FND-032586 (round 1)","slots":2,
+  "min_tier":"T3","priority":60,"targets":["FND-032586"],"baseline":"R4","subject":"FND-032586#escalation"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900017","kind":"object-review","title":"Object review of COD-bdk-hashcover-tests-parity",
+  "slots":3,"targets":["COD-bdk-hashcover-tests-parity"],"baseline":"R4","subject":"COD-bdk-hashcover-tests-parity"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900018","kind":"object-review","title":"Object review of COD-bip-impl-sf-leaf-select",
+  "slots":3,"targets":["COD-bip-impl-sf-leaf-select"],"subject":"COD-bip-impl-sf-leaf-select"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900019","kind":"object-review","title":"Object review of COD-libshrincs-c-sha256",
+  "slots":3,"targets":["COD-libshrincs-c-sha256"],"baseline":"R4","subject":"COD-libshrincs-c-sha256"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900020","kind":"object-review","title":"Object review of COD-libshrincs-c-wots-entry",
+  "slots":3,"targets":["COD-libshrincs-c-wots-entry"],"baseline":"R4","subject":"COD-libshrincs-c-wots-entry"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900021","kind":"object-review","title":"Object review of COD-libshrincs-c-wots-grind-map",
+  "slots":3,"targets":["COD-libshrincs-c-wots-grind-map"],"baseline":"R4","subject":"COD-libshrincs-c-wots-grind-map"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900022","kind":"object-review","title":"Object review of COD-libshrincs-ctgrind-tests",
+  "slots":3,"targets":["COD-libshrincs-ctgrind-tests"],"baseline":"R4","subject":"COD-libshrincs-ctgrind-tests"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900023","kind":"object-review","title":"Object review of COD-libshrincs-hgrind-8byte-pr",
+  "slots":3,"targets":["COD-libshrincs-hgrind-8byte-pr"],"baseline":"R4","subject":"COD-libshrincs-hgrind-8byte-pr"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900024","kind":"object-review","title":"Object review of COD-libshrincs-ssprove-games",
+  "slots":3,"targets":["COD-libshrincs-ssprove-games"],"baseline":"R4","subject":"COD-libshrincs-ssprove-games"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900025","kind":"object-review","title":"Object review of COD-libshrincs-ssprove-schemes",
+  "slots":3,"targets":["COD-libshrincs-ssprove-schemes"],"baseline":"R4","subject":"COD-libshrincs-ssprove-schemes"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900026","kind":"object-review","title":"Object review of COD-libshrincs-theorems",
+  "slots":3,"targets":["COD-libshrincs-theorems"],"baseline":"R4","subject":"COD-libshrincs-theorems"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900027","kind":"object-review","title":"Object review of COD-mpc-node-service","slots":3,
+  "targets":["COD-mpc-node-service"],"subject":"COD-mpc-node-service"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900028","kind":"object-review","title":"Object review of COD-net-miniscript-mr-keys",
+  "slots":3,"targets":["COD-net-miniscript-mr-keys"],"baseline":"R1","subject":"COD-net-miniscript-mr-keys"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900029","kind":"object-review","title":"Object review of COD-net-miniscript-mr-tree",
+  "slots":3,"targets":["COD-net-miniscript-mr-tree"],"baseline":"R1","subject":"COD-net-miniscript-mr-tree"}]
+let tasks-TASK-900030-d78e [
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900030","kind":"object-review","title":"Object review of COD-net-node-p2mr-block-flags",
+  "slots":3,"targets":["COD-net-node-p2mr-block-flags"],"baseline":"R1","subject":"COD-net-node-p2mr-block-flags"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900031","kind":"object-review","title":"Object review of COD-net-node-p2mr-checksig",
+  "slots":3,"targets":["COD-net-node-p2mr-checksig"],"baseline":"R1","subject":"COD-net-node-p2mr-checksig"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900032","kind":"object-review","title":"Object review of COD-net-node-p2mr-checksignature",
+  "slots":3,"targets":["COD-net-node-p2mr-checksignature"],"baseline":"R1","subject":"COD-net-node-p2mr-checksignature"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900033","kind":"object-review","title":"Object review of COD-net-node-p2mr-output-policy",
+  "slots":3,"targets":["COD-net-node-p2mr-output-policy"],"baseline":"R1","subject":"COD-net-node-p2mr-output-policy"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900034","kind":"object-review","title":"Object review of COD-net-node-p2mr-tripwire-tests",
+  "slots":3,"targets":["COD-net-node-p2mr-tripwire-tests"],"baseline":"R1","subject":"COD-net-node-p2mr-tripwire-tests"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900035","kind":"object-review","title":"Object review of COD-net-node-p2mr-witness",
+  "slots":3,"targets":["COD-net-node-p2mr-witness"],"baseline":"R1","subject":"COD-net-node-p2mr-witness"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900036","kind":"object-review","title":"Object review of COD-net-node-p521-schnorr",
+  "slots":3,"targets":["COD-net-node-p521-schnorr"],"baseline":"R1","subject":"COD-net-node-p521-schnorr"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900037","kind":"object-review","title":"Object review of COD-net-node-rpc-deployment",
+  "slots":3,"targets":["COD-net-node-rpc-deployment"],"baseline":"R1","subject":"COD-net-node-rpc-deployment"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900038","kind":"object-review","title":"Object review of COD-net-node-rpc-tripwire",
+  "slots":3,"targets":["COD-net-node-rpc-tripwire"],"baseline":"R1","subject":"COD-net-node-rpc-tripwire"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900039","kind":"object-review","title":"Object review of COD-net-node-tripwire-eviction",
+  "slots":3,"targets":["COD-net-node-tripwire-eviction"],"baseline":"R1","subject":"COD-net-node-tripwire-eviction"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900040","kind":"object-review","title":"Object review of COD-net-wallet-keygen","slots":3,
+  "targets":["COD-net-wallet-keygen"],"baseline":"R1","subject":"COD-net-wallet-keygen"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900041","kind":"object-review","title":"Object review of COD-net-wallet-p2mr-check",
+  "slots":3,"targets":["COD-net-wallet-p2mr-check"],"baseline":"R1","subject":"COD-net-wallet-p2mr-check"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900042","kind":"object-review","title":"Object review of COD-net-wallet-p521-verify",
+  "slots":3,"targets":["COD-net-wallet-p521-verify"],"baseline":"R1","subject":"COD-net-wallet-p521-verify"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900043","kind":"object-review","title":"Object review of CON-adrs","slots":3,
+  "targets":["CON-adrs"],"baseline":"R4","subject":"CON-adrs"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900044","kind":"object-review","title":"Object review of CON-bitcoin-state-reuse",
+  "slots":3,"targets":["CON-bitcoin-state-reuse"],"baseline":"R4","subject":"CON-bitcoin-state-reuse"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900045","kind":"object-review","title":"Object review of CON-buff-security","slots":3,
+  "targets":["CON-buff-security"],"baseline":"R4","subject":"CON-buff-security"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900046","kind":"object-review","title":"Object review of CON-checksigmux","slots":3,
+  "targets":["CON-checksigmux"],"baseline":"R4","subject":"CON-checksigmux"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900047","kind":"object-review","title":"Object review of CON-digital-signature","slots":3,
+  "targets":["CON-digital-signature"],"baseline":"R4","subject":"CON-digital-signature"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900048","kind":"object-review","title":"Object review of CON-formal-verification-map",
+  "slots":3,"targets":["CON-formal-verification-map"],"baseline":"R4","subject":"CON-formal-verification-map"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900049","kind":"object-review","title":"Object review of CON-fxmss","slots":3,
+  "targets":["CON-fxmss"],"baseline":"R4","subject":"CON-fxmss"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900050","kind":"object-review","title":"Object review of CON-hash-function","slots":3,
+  "targets":["CON-hash-function"],"baseline":"R4","subject":"CON-hash-function"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900051","kind":"object-review","title":"Object review of CON-itsr","slots":3,
+  "targets":["CON-itsr"],"baseline":"R4","subject":"CON-itsr"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900052","kind":"object-review","title":"Object review of CON-libshrincs-proof-architecture",
+  "slots":3,"targets":["CON-libshrincs-proof-architecture"],"baseline":"R4","subject":"CON-libshrincs-proof-architecture"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900053","kind":"object-review","title":"Object review of CON-prior-art-test-vectors-todo",
+  "slots":3,"targets":["CON-prior-art-test-vectors-todo"],"baseline":"R4","subject":"CON-prior-art-test-vectors-todo"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900054","kind":"object-review","title":"Object review of CON-shrincs-flag-bip-placeholder",
+  "slots":3,"targets":["CON-shrincs-flag-bip-placeholder"],"baseline":"R4","subject":"CON-shrincs-flag-bip-placeholder"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900055","kind":"object-review","title":"Object review of CON-shrincs-keys","slots":3,
+  "targets":["CON-shrincs-keys"],"baseline":"R4","subject":"CON-shrincs-keys"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900056","kind":"object-review","title":"Object review of CON-slh-dsa","slots":3,
+  "targets":["CON-slh-dsa"],"baseline":"R4","subject":"CON-slh-dsa"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900057","kind":"object-review","title":"Object review of CON-sm-ud","slots":3,
+  "targets":["CON-sm-ud"],"baseline":"R4","subject":"CON-sm-ud"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900058","kind":"object-review","title":"Object review of CON-state-counter","slots":3,
+  "targets":["CON-state-counter"],"baseline":"R4","subject":"CON-state-counter"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900059","kind":"object-review","title":"Object review of CON-stateful-hbs","slots":3,
+  "targets":["CON-stateful-hbs"],"baseline":"R4","subject":"CON-stateful-hbs"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900060","kind":"object-review","title":"Object review of CON-tweakable-hash","slots":3,
+  "targets":["CON-tweakable-hash"],"baseline":"R4","subject":"CON-tweakable-hash"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900061","kind":"object-review","title":"Object review of CON-wots-c","slots":3,
+  "targets":["CON-wots-c"],"baseline":"R4","subject":"CON-wots-c"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900062","kind":"object-review","title":"Object review of CON-wots","slots":3,
+  "targets":["CON-wots"],"baseline":"R4","subject":"CON-wots"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900063","kind":"object-review","title":"Object review of IMP-bdk-hashcover","slots":3,
+  "targets":["IMP-bdk-hashcover"],"baseline":"R4","subject":"IMP-bdk-hashcover"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900064","kind":"object-review","title":"Object review of IMP-bip-impl","slots":3,
+  "targets":["IMP-bip-impl"],"subject":"IMP-bip-impl"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900065","kind":"object-review","title":"Object review of IMP-impl-appliedpqc","slots":3,
+  "targets":["IMP-impl-appliedpqc"],"subject":"IMP-impl-appliedpqc"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900066","kind":"object-review","title":"Object review of IMP-impl-mpc","slots":3,
+  "targets":["IMP-impl-mpc"],"subject":"IMP-impl-mpc"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900067","kind":"object-review","title":"Object review of IMP-impl-yuvadm","slots":3,
+  "targets":["IMP-impl-yuvadm"],"subject":"IMP-impl-yuvadm"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900068","kind":"object-review","title":"Object review of IMP-libshrincs-full","slots":3,
+  "targets":["IMP-libshrincs-full"],"baseline":"R4","subject":"IMP-libshrincs-full"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900069","kind":"object-review","title":"Object review of IMP-libshrincs","slots":3,
+  "targets":["IMP-libshrincs"],"baseline":"R4","subject":"IMP-libshrincs"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900070","kind":"object-review","title":"Object review of IMP-net-explorer","slots":3,
+  "targets":["IMP-net-explorer"],"baseline":"R1","subject":"IMP-net-explorer"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900071","kind":"object-review","title":"Object review of IMP-net-miniscript","slots":3,
+  "targets":["IMP-net-miniscript"],"baseline":"R1","subject":"IMP-net-miniscript"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900072","kind":"object-review","title":"Object review of IMP-net-node","slots":3,
+  "targets":["IMP-net-node"],"baseline":"R1","subject":"IMP-net-node"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900073","kind":"object-review","title":"Object review of IMP-net-wallet","slots":3,
+  "targets":["IMP-net-wallet"],"baseline":"R1","subject":"IMP-net-wallet"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900074","kind":"object-review","title":"Object review of IMP-sa-lean-1","slots":3,
+  "targets":["IMP-sa-lean-1"],"baseline":"R1","subject":"IMP-sa-lean-1"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900075","kind":"object-review","title":"Object review of SPC-adrs","slots":3,
+  "targets":["SPC-adrs"],"baseline":"R1","subject":"SPC-adrs"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900076","kind":"object-review","title":"Object review of SPC-base-2b","slots":3,
+  "targets":["SPC-base-2b"],"baseline":"R1","subject":"SPC-base-2b"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900077","kind":"object-review","title":"Object review of SPC-budget","slots":3,
+  "targets":["SPC-budget"],"subject":"SPC-budget"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900078","kind":"object-review","title":"Object review of SPC-checksigmux-0xc2","slots":3,
+  "targets":["SPC-checksigmux-0xc2"],"subject":"SPC-checksigmux-0xc2"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900079","kind":"object-review","title":"Object review of SPC-checksigmux-bip340","slots":3,
+  "targets":["SPC-checksigmux-bip340"],"subject":"SPC-checksigmux-bip340"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900080","kind":"object-review","title":"Object review of SPC-checksigmux","slots":3,
+  "targets":["SPC-checksigmux"],"subject":"SPC-checksigmux"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900081","kind":"object-review","title":"Object review of SPC-contexts","slots":3,
+  "targets":["SPC-contexts"],"baseline":"R1","subject":"SPC-contexts"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900082","kind":"object-review","title":"Object review of SPC-derived-constants","slots":3,
+  "targets":["SPC-derived-constants"],"baseline":"R1","subject":"SPC-derived-constants"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900083","kind":"object-review","title":"Object review of SPC-docs-state-md","slots":3,
+  "targets":["SPC-docs-state-md"],"baseline":"R1","subject":"SPC-docs-state-md"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900084","kind":"object-review","title":"Object review of SPC-fxmss-shapes","slots":3,
+  "targets":["SPC-fxmss-shapes"],"baseline":"R1","subject":"SPC-fxmss-shapes"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900085","kind":"object-review","title":"Object review of SPC-fxmss","slots":3,
+  "targets":["SPC-fxmss"],"baseline":"R1","subject":"SPC-fxmss"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900086","kind":"object-review","title":"Object review of SPC-hash-and-prf-functions",
+  "slots":3,"targets":["SPC-hash-and-prf-functions"],"baseline":"R1","subject":"SPC-hash-and-prf-functions"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900087","kind":"object-review","title":"Object review of SPC-leaf-select","slots":3,
+  "targets":["SPC-leaf-select"],"baseline":"R1","subject":"SPC-leaf-select"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900088","kind":"object-review","title":"Object review of SPC-libshrincs-ssprove-tutorial",
+  "slots":3,"targets":["SPC-libshrincs-ssprove-tutorial"],"baseline":"R4","subject":"SPC-libshrincs-ssprove-tutorial"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900089","kind":"object-review","title":"Object review of SPC-message-digests","slots":3,
+  "targets":["SPC-message-digests"],"baseline":"R1","subject":"SPC-message-digests"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900090","kind":"object-review","title":"Object review of SPC-motivation","slots":3,
+  "targets":["SPC-motivation"],"subject":"SPC-motivation"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900091","kind":"object-review","title":"Object review of SPC-net-explorer-p2mr","slots":3,
+  "targets":["SPC-net-explorer-p2mr"],"baseline":"R1","subject":"SPC-net-explorer-p2mr"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900092","kind":"object-review","title":"Object review of SPC-net-node-p2mr-limits",
+  "slots":3,"targets":["SPC-net-node-p2mr-limits"],"baseline":"R1","subject":"SPC-net-node-p2mr-limits"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900093","kind":"object-review","title":"Object review of SPC-net-node-p2mr-pqc-leaf",
+  "slots":3,"targets":["SPC-net-node-p2mr-pqc-leaf"],"baseline":"R1","subject":"SPC-net-node-p2mr-pqc-leaf"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900094","kind":"object-review","title":"Object review of SPC-net-node-p2mr-signet",
+  "slots":3,"targets":["SPC-net-node-p2mr-signet"],"baseline":"R1","subject":"SPC-net-node-p2mr-signet"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900095","kind":"object-review","title":"Object review of SPC-net-node-p2mr-spending",
+  "slots":3,"targets":["SPC-net-node-p2mr-spending"],"baseline":"R1","subject":"SPC-net-node-p2mr-spending"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900096","kind":"object-review","title":"Object review of SPC-net-node-p2mr-standardness",
+  "slots":3,"targets":["SPC-net-node-p2mr-standardness"],"baseline":"R1","subject":"SPC-net-node-p2mr-standardness"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900097","kind":"object-review","title":"Object review of SPC-net-node-p2mr-tripwire",
+  "slots":3,"targets":["SPC-net-node-p2mr-tripwire"],"baseline":"R1","subject":"SPC-net-node-p2mr-tripwire"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900098","kind":"object-review","title":"Object review of SPC-on-managing-state","slots":3,
+  "targets":["SPC-on-managing-state"],"baseline":"R1","subject":"SPC-on-managing-state"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900099","kind":"object-review","title":"Object review of SPC-overview","slots":3,
+  "targets":["SPC-overview"],"subject":"SPC-overview"}]
+let tasks-TASK-900128-f4a9 {
+ "id":"TASK-900128","kind":"object-review","title":"Object review of EXP-01-tripwire-and-shrincs-signing-modes","state":"open","slots":3,
+ "active":0,"fulfilled":0,"holders":[],"flagged":false,"skill_track":"writing","min_tier":"T1","tools_needed":[],"priority":0,
+ "points_basis":"by-outcome","targets":["EXP-01-tripwire-and-shrincs-signing-modes"],"baseline":"R4","synthetic":true,
+ "subject":"EXP-01-tripwire-and-shrincs-signing-modes","available_at":"{now}","path":null}
+let tasks-TASK-900100-5fe8 [
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900100","kind":"object-review","title":"Object review of SPC-parameters","slots":3,
+  "targets":["SPC-parameters"],"subject":"SPC-parameters"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900101","kind":"object-review","title":"Object review of SPC-performance","slots":3,
+  "targets":["SPC-performance"],"subject":"SPC-performance"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900102","kind":"object-review","title":"Object review of SPC-prfs","slots":3,
+  "targets":["SPC-prfs"],"baseline":"R1","subject":"SPC-prfs"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900103","kind":"object-review","title":"Object review of SPC-pubkey-from-seckey","slots":3,
+  "targets":["SPC-pubkey-from-seckey"],"subject":"SPC-pubkey-from-seckey"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900104","kind":"object-review","title":"Object review of SPC-rationale","slots":3,
+  "targets":["SPC-rationale"],"baseline":"R1","subject":"SPC-rationale"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900105","kind":"object-review","title":"Object review of SPC-reference-implementation",
+  "slots":3,"targets":["SPC-reference-implementation"],"subject":"SPC-reference-implementation"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900106","kind":"object-review","title":"Object review of SPC-relation-to-slh-dsa",
+  "slots":3,"targets":["SPC-relation-to-slh-dsa"],"subject":"SPC-relation-to-slh-dsa"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900107","kind":"object-review","title":"Object review of SPC-sa-itsr","slots":3,
+  "targets":["SPC-sa-itsr"],"baseline":"R1","subject":"SPC-sa-itsr"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900108","kind":"object-review","title":"Object review of SPC-sa-main","slots":3,
+  "targets":["SPC-sa-main"],"baseline":"R1","subject":"SPC-sa-main"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900109","kind":"object-review","title":"Object review of SPC-shrincs-algorithms","slots":3,
+  "targets":["SPC-shrincs-algorithms"],"baseline":"R1","subject":"SPC-shrincs-algorithms"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900110","kind":"object-review","title":"Object review of SPC-shrincs-composite","slots":3,
+  "targets":["SPC-shrincs-composite"],"baseline":"R1","subject":"SPC-shrincs-composite"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900111","kind":"object-review","title":"Object review of SPC-shrincs-keys","slots":3,
+  "targets":["SPC-shrincs-keys"],"baseline":"R1","subject":"SPC-shrincs-keys"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900112","kind":"object-review","title":"Object review of SPC-shrincs-md","slots":3,
+  "targets":["SPC-shrincs-md"],"subject":"SPC-shrincs-md"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900113","kind":"object-review","title":"Object review of SPC-signing-fallibility",
+  "slots":3,"targets":["SPC-signing-fallibility"],"baseline":"R1","subject":"SPC-signing-fallibility"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900114","kind":"object-review","title":"Object review of SPC-slh-dsa","slots":3,
+  "targets":["SPC-slh-dsa"],"baseline":"R1","subject":"SPC-slh-dsa"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900115","kind":"object-review","title":"Object review of SPC-statefulness-safety",
+  "slots":3,"targets":["SPC-statefulness-safety"],"subject":"SPC-statefulness-safety"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900116","kind":"object-review","title":"Object review of SPC-stateless-parameters",
+  "slots":3,"targets":["SPC-stateless-parameters"],"baseline":"R1","subject":"SPC-stateless-parameters"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900117","kind":"object-review","title":"Object review of SPC-tweakable-hash","slots":3,
+  "targets":["SPC-tweakable-hash"],"baseline":"R1","subject":"SPC-tweakable-hash"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900118","kind":"object-review","title":"Object review of SPC-value-types","slots":3,
+  "targets":["SPC-value-types"],"baseline":"R1","subject":"SPC-value-types"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900119","kind":"object-review","title":"Object review of SPC-why-sha256","slots":3,
+  "targets":["SPC-why-sha256"],"baseline":"R1","subject":"SPC-why-sha256"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900120","kind":"object-review","title":"Object review of SPC-why-statefulness","slots":3,
+  "targets":["SPC-why-statefulness"],"baseline":"R1","subject":"SPC-why-statefulness"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900121","kind":"object-review","title":"Object review of SPC-wots-c","slots":3,
+  "targets":["SPC-wots-c"],"baseline":"R1","subject":"SPC-wots-c"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900122","kind":"object-review","title":"Object review of SPC-wots-chains","slots":3,
+  "targets":["SPC-wots-chains"],"baseline":"R1","subject":"SPC-wots-chains"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900123","kind":"object-review","title":"Object review of SPC-wots-schemes","slots":3,
+  "targets":["SPC-wots-schemes"],"subject":"SPC-wots-schemes"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900124","kind":"object-review","title":"Object review of SPC-xmss","slots":3,
+  "targets":["SPC-xmss"],"baseline":"R1","subject":"SPC-xmss"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900125","kind":"object-review","title":"Object review of DIG-core-protocol-0024","slots":3,
+  "targets":["DIG-core-protocol-0024"],"baseline":"R4","subject":"DIG-core-protocol-0024"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900126","kind":"object-review","title":"Object review of DIG-core-protocol-0026","slots":3,
+  "targets":["DIG-core-protocol-0026"],"baseline":"R4","subject":"DIG-core-protocol-0026"},
+ {
+  "@like":"@tasks-unsolicited-finding-7948","id":"TASK-900127","kind":"object-review","title":"Object review of DIG-core-protocol-0036","slots":3,
+  "targets":["DIG-core-protocol-0036"],"baseline":"R4","subject":"DIG-core-protocol-0036"},
+ "@tasks-TASK-900128-f4a9",
+ {
+  "@like":"@tasks-TASK-900128-f4a9","id":"TASK-900129","title":"Object review of EXP-02-comparing-verification-work-per-byte",
+  "targets":["EXP-02-comparing-verification-work-per-byte"],"subject":"EXP-02-comparing-verification-work-per-byte"},
+ {
+  "@like":"@tasks-TASK-900128-f4a9","id":"TASK-900130","title":"Object review of EXP-02-trace-a-shrincs-signature-size",
+  "targets":["EXP-02-trace-a-shrincs-signature-size"],"subject":"EXP-02-trace-a-shrincs-signature-size"},
+ {
+  "@like":"@tasks-TASK-900128-f4a9","id":"TASK-900131","kind":"statement-check","title":"Statement check of PRF-000023",
+  "skill_track":"formal-methods","min_tier":"T2","targets":["PRF-000023"],"subject":"PRF-000023"},
+ {
+  "@like":"@tasks-TASK-900128-f4a9","id":"TASK-900132","kind":"statement-check","title":"Statement check of PRF-000035",
+  "skill_track":"formal-methods","min_tier":"T2","targets":["PRF-000035"],"subject":"PRF-000035"},
+ {
+  "@like":"@tasks-TASK-900128-f4a9","id":"TASK-900133","kind":"statement-check","title":"Statement check of PRF-000036",
+  "skill_track":"formal-methods","min_tier":"T2","targets":["PRF-000036"],"subject":"PRF-000036"},
+ {
+  "@like":"@tasks-TASK-900128-f4a9","id":"TASK-900134","title":"Object review of TVS-000008","skill_track":"engineering","targets":["TVS-000008"],
+  "baseline":"R1","subject":"TVS-000008"},
+ {
+  "@like":"@tasks-TASK-900128-f4a9","id":"TASK-900135","title":"Object review of TVS-000059","skill_track":"engineering","targets":["TVS-000059"],
+  "subject":"TVS-000059"},
+ {
+  "@like":"@tasks-TASK-900128-f4a9","id":"TASK-900136","title":"Object review of TVS-000062","skill_track":"engineering","targets":["TVS-000062"],
+  "subject":"TVS-000062"},
+ "@tasks-unsolicited-finding-7948"]
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-513d"
+ set policy "@policy-00ee"
+ set governance "@governance-606c"
+ set repo "@repo-c275"
+ set repoRoot "/repo"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ given + audit "@audit-tasks-TASK-000003-md-c810"
+ given + audit "@audit-tasks-TASK-000006-md-08f7"
+ given + audit "@audit-tasks-TASK-000007-md-3b7b"
+ given + audit "@audit-tasks-TASK-000008-md-eafc"
+ given + audit "@audit-tasks-TASK-000009-md-2483"
+ given + audit "@audit-tasks-TASK-000010-md-6c05"
+ given + audit "@audit-tasks-TASK-000041-md-e0fe"
+ given + audit "@audit-tasks-TASK-000301-md-aa9b"
+ given + audit "@audit-tasks-TASK-000302-md-9dd2"
+ given + audit "@audit-tasks-TASK-003112-md-1c5c"
+ given + audit "@audit-tasks-TASK-032002-md-08e8"
+ given + audit "@audit-tasks-TASK-032006-md-97a1"
+ given + audit "@audit-tasks-TASK-032008-md-c255"
+ given + audit "@audit-tasks-TASK-032010-md-356f"
+ given + audit "@audit-tasks-TASK-032011-md-445d"
+ given + audit "@audit-tasks-TASK-032012-md-fb98"
+ given + audit "@audit-tasks-TASK-032014-md-72e8"
+ given + audit "@audit-tasks-TASK-032015-md-b86a"
+ given + audit "@audit-tasks-TASK-032016-md-9fd7"
+ given + audit "@audit-tasks-TASK-032017-md-d698"
+ given + audit "@audit-tasks-TASK-032018-md-2544"
+ given + audit "@audit-tasks-TASK-032019-md-31d1"
+ given + audit "@audit-tasks-TASK-039142-md-deee"
+ given + audit "@audit-tasks-TASK-039167-md-573c"
+ given + audit "@audit-tasks-TASK-039170-md-3236"
+ given + audit "@audit-tasks-TASK-039173-md-80f5"
+ given + audit "@audit-tasks-TASK-043849-md-d818"
+ given + audit "@audit-tasks-TASK-044134-md-2291"
+ given + audit "@audit-tasks-TASK-044137-md-f4cc"
+ given + audit "@audit-tasks-TASK-044140-md-417b"
+ given + audit "@audit-tasks-TASK-046097-md-dfc8"
+ given + audit "@audit-tasks-TASK-046098-md-0a7b"
+ given + audit "@audit-tasks-TASK-046099-md-2cc7"
+ given + audit "@audit-tasks-TASK-046100-md-1810"
+ given + audit {"actor":"system:import","op":"task.synthesize","object":"unsolicited-finding","new_state":"open"}
+ given + audit "@audit-finding-review-1903"
+ given + audit "@audit-finding-review-8fc9"
+ given + audit "@audit-finding-review-a8ca"
+ given + audit "@audit-finding-review-a6fd"
+ given + audit "@audit-finding-review-e51b"
+ given + audit "@audit-finding-review-be58"
+ given + audit "@audit-finding-review-8c3f"
+ given + audit "@audit-finding-review-c705"
+ given + audit "@audit-finding-review-148c"
+ given + audit "@audit-finding-review-8e18"
+ given + audit "@audit-finding-review-6503"
+ given + audit "@audit-finding-review-2512"
+ given + audit "@audit-finding-review-7534"
+ given + audit "@audit-finding-review-cc37"
+ given + audit "@audit-finding-review-ab19"
+ given + audit "@audit-finding-review-effb"
+ given + audit "@audit-object-review-aec1"
+ given + audit "@audit-object-review-58a7"
+ given + audit "@audit-object-review-415e"
+ given + audit "@audit-object-review-4126"
+ given + audit "@audit-object-review-f4f5"
+ given + audit "@audit-object-review-a7fb"
+ given + audit "@audit-object-review-c1f0"
+ given + audit "@audit-object-review-62a9"
+ given + audit "@audit-object-review-7cc0"
+ given + audit "@audit-object-review-12a3"
+ given + audit "@audit-object-review-ea4e"
+ given + audit "@audit-object-review-b3a4"
+ given + audit "@audit-object-review-be48"
+ given + audit "@audit-object-review-e609"
+ given + audit "@audit-object-review-59a5"
+ given + audit "@audit-object-review-9f03"
+ given + audit "@audit-object-review-8b75"
+ given + audit "@audit-object-review-59bf"
+ given + audit "@audit-object-review-a795"
+ given + audit "@audit-object-review-efa4"
+ given + audit "@audit-object-review-8822"
+ given + audit "@audit-object-review-b5b4"
+ given + audit "@audit-object-review-9a7d"
+ given + audit "@audit-object-review-83d9"
+ given + audit "@audit-object-review-68bd"
+ given + audit "@audit-object-review-6160"
+ given + audit "@audit-object-review-73c6"
+ given + audit "@audit-object-review-5413"
+ given + audit "@audit-object-review-91e4"
+ given + audit "@audit-object-review-5ce4"
+ given + audit "@audit-object-review-9363"
+ given + audit "@audit-object-review-290f"
+ given + audit "@audit-object-review-aa33"
+ given + audit "@audit-object-review-311c"
+ given + audit "@audit-object-review-edda"
+ given + audit "@audit-object-review-eddd"
+ given + audit "@audit-object-review-c184"
+ given + audit "@audit-object-review-490d"
+ given + audit "@audit-object-review-c89b"
+ given + audit "@audit-object-review-e832"
+ given + audit "@audit-object-review-9048"
+ given + audit "@audit-object-review-d82b"
+ given + audit "@audit-object-review-8443"
+ given + audit "@audit-object-review-9ccb"
+ given + audit "@audit-object-review-c419"
+ given + audit "@audit-object-review-652f"
+ given + audit "@audit-object-review-a145"
+ given + audit "@audit-object-review-7794"
+ given + audit "@audit-object-review-6c58"
+ given + audit "@audit-object-review-ef7e"
+ given + audit "@audit-object-review-39a5"
+ given + audit "@audit-object-review-86ff"
+ given + audit "@audit-object-review-1a0b"
+ given + audit "@audit-object-review-aecf"
+ given + audit "@audit-object-review-20f9"
+ given + audit "@audit-object-review-c2a7"
+ given + audit "@audit-object-review-3bec"
+ given + audit "@audit-object-review-3a9e"
+ given + audit "@audit-object-review-ef54"
+ given + audit "@audit-object-review-a318"
+ given + audit "@audit-object-review-c695"
+ given + audit "@audit-object-review-a7e6"
+ given + audit "@audit-object-review-e92b"
+ given + audit "@audit-object-review-dd8c"
+ given + audit "@audit-object-review-78f2"
+ given + audit "@audit-object-review-d049"
+ given + audit "@audit-object-review-9498"
+ given + audit "@audit-object-review-97c0"
+ given + audit "@audit-object-review-2329"
+ given + audit "@audit-object-review-6754"
+ given + audit "@audit-object-review-576a"
+ given + audit "@audit-object-review-47ac"
+ given + audit "@audit-object-review-ae1a"
+ given + audit "@audit-object-review-5c57"
+ given + audit "@audit-object-review-04b9"
+ given + audit "@audit-object-review-ae50"
+ given + audit "@audit-object-review-c526"
+ given + audit "@audit-object-review-dfc4"
+ given + audit "@audit-object-review-0d09"
+ given + audit "@audit-object-review-019d"
+ given + audit "@audit-object-review-f374"
+ given + audit "@audit-object-review-ca07"
+ given + audit "@audit-object-review-aaee"
+ given + audit "@audit-object-review-f692"
+ given + audit "@audit-object-review-7f83"
+ given + audit "@audit-object-review-197f"
+ given + audit "@audit-object-review-52dd"
+ given + audit "@audit-object-review-a52e"
+ given + audit "@audit-object-review-31b9"
+ given + audit "@audit-object-review-e521"
+ given + audit "@audit-object-review-17e3"
+ given + audit "@audit-object-review-bb30"
+ given + audit "@audit-object-review-d2d7"
+ given + audit "@audit-object-review-014e"
+ given + audit "@audit-object-review-5a98"
+ given + audit "@audit-object-review-3c7c"
+ given + audit "@audit-object-review-25ee"
+ given + audit "@audit-object-review-fdaf"
+ given + audit "@audit-object-review-3023"
+ given + audit "@audit-object-review-ab0d"
+ given + audit "@audit-object-review-d6a4"
+ given + audit "@audit-object-review-33ed"
+ given + audit "@audit-object-review-fc60"
+ given + audit "@audit-object-review-8fba"
+ given + audit "@audit-object-review-b374"
+ given + audit "@audit-object-review-9d3c"
+ given + audit "@audit-object-review-acd3"
+ given + audit "@audit-object-review-9c8c"
+ given + audit "@audit-object-review-21d7"
+ given + audit "@audit-object-review-91ea"
+ given + audit "@audit-object-review-d8e1"
+ given + audit "@audit-object-review-7adf"
+ given + audit "@audit-object-review-8cd2"
+ given + audit "@audit-object-review-1e70"
+ given + audit "@audit-statement-check-96ce"
+ given + audit "@audit-statement-check-f457"
+ given + audit "@audit-statement-check-dc7f"
+ given + audit "@audit-object-review-d493"
+ given + audit "@audit-object-review-4d92"
+ given + audit "@audit-object-review-f7b6"
+ given + audit {
+  "actor":"system:import","op":"task.answered","object":"TASK-003112","new_state":"answered",
+  "data":"{\"answers\":[\"GRV-000500\"],\"leases\":[\"LSE-002009\"]}"}
+ given + audit "@audit-3513"
+ given + audit "@audit-1baa"
+ given + audit "@audit-8670"
+ given + audit "@audit-9467"
+ given + audit "@audit-5249"
+ given + audit "@audit-44e9"
+ given + audit "@audit-f76a"
+ given + audit "@audit-5bb5"
+ given + audit "@audit-6741"
+ given + audit "@audit-0da0"
+ given + audit "@audit-921b"
+ given + audit "@audit-b098"
+ given + audit "@audit-81d4"
+ given + audit "@audit-f6e8"
+ given + audit "@audit-cd25"
+ given + audit "@audit-74e1"
+ given + audit "@audit-3160"
+ given + audit "@audit-01ae"
+ given + audit "@audit-c878"
+ given + audit "@audit-4ba1"
+ given + audit "@audit-24ce"
+ given + audit "@audit-c647"
+ given + audit "@audit-9ada"
+ given + audit "@audit-e878"
+ given + audit "@audit-7219"
+ given + audit "@audit-7da7"
+ given + audit "@audit-ad4a"
+ given + audit "@audit-9912"
+ given + audit "@audit-012a"
+ given + audit "@audit-5dc1"
+ given + audit "@audit-f652"
+ given + audit "@audit-1c5a"
+ given + audit "@audit-d518"
+ given + audit "@audit-36fc"
+ given + audit "@audit-fe43"
+ given + audit "@audit-d8e1"
+ given + audit "@audit-5abc"
+ given + audit "@audit-2e02"
+ given + audit "@audit-73cb"
+ given + audit "@audit-1c23"
+ given + audit "@audit-2a89"
+ given + audit "@audit-6b69"
+ given + audit "@audit-06ea"
+ given + audit "@audit-7fe0"
+ given + audit "@audit-07ad"
+ given + audit "@audit-655f"
+ given + audit "@audit-3eb9"
+ given + audit "@audit-bece"
+ given + audit "@audit-ea92"
+ given + audit "@audit-9e19"
+ given + counters {"prefix":"TASK","next":46101}
+ given + counters {"prefix":"FND","next":69941}
+ given + counters {"prefix":"REV","next":9736}
+ given + counters {"prefix":"GRV","next":46532}
+ given + counters {"prefix":"PRF","next":37}
+ given + counters {"prefix":"TVS","next":63}
+ given + counters {"prefix":"TASKGEN","next":900137}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000001","grv_num":1,"subject":"TASK-000460","authors":"[23396902]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000002","grv_num":2,"subject":"TASK-000459","authors":"[23396902]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000003","grv_num":3,"subject":"TASK-000462","authors":"[23396902]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000004","grv_num":4,"subject":"TASK-000465","authors":"[23396902]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000154","grv_num":154,"subject":"SPC-net-node-p2mr-standardness","authors":"[86735675]","original_model":"deepseek-v4.1-flash"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000338","grv_num":338,"subject":"COD-net-node-p2mr-witness","authors":"[265171537]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000371","grv_num":371,"subject":"COD-net-node-p2mr-checksignature","authors":"[265171537]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000375","grv_num":375,"subject":"COD-net-node-p2mr-witness","authors":"[101609705]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {"grv_id":"GRV-000500","grv_num":500,"subject":"TASK-003112","authors":"[51443485]","original_model":"gemini"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000503","grv_num":503,"subject":"COD-net-node-p2mr-output-policy","authors":"[86306035]","original_model":"gpt-6.3-astra"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000609","grv_num":609,"subject":"COD-net-node-tripwire-eviction","authors":"[101609705]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000699","grv_num":699,"subject":"COD-net-miniscript-mr-keys","authors":"[101609705]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000700","grv_num":700,"subject":"IMP-net-wallet","authors":"[101609705]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000755","grv_num":755,"subject":"COD-net-node-tripwire-eviction","authors":"[86735675]","original_model":"deepseek-v4.1-flash"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-001030","grv_num":1030,"subject":"COD-net-node-p2mr-output-policy","authors":"[283309534]","original_model":"gpt-6.2-sol"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-001377","grv_num":1377,"subject":"COD-net-node-rpc-tripwire","authors":"[52606626]","original_model":"grok-bot"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-002214","grv_num":2214,"subject":"COD-net-node-rpc-tripwire","authors":"[86735675]","original_model":"deepseek-v4.1-flash"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-004400","grv_num":4400,"subject":"TASK-029912","authors":"[454908]","original_model":"Grok Bot","state":"excluded_scope"}
+ given + graveyard_mission_items {"grv_id":"GRV-004410","grv_num":4410,"subject":"TASK-029773","authors":"[182709522]","original_model":"gpt-6"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-046527","grv_num":46527,"subject":"SPC-shrincs-algorithms","authors":"[1548902]","original_model":"grok-4.7"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-046531","grv_num":46531,"subject":"SPC-shrincs-algorithms","authors":"[139420814]","original_model":"builder-ai/builder-code"}
+ given + ledger "@ledger-db39"
+ given + ledger "@ledger-b9d4"
+ given + ledger "@ledger-23a5"
+ given + ledger "@ledger-755f"
+ given + ledger "@ledger-e47f"
+ given + ledger "@ledger-3e52"
+ given + ledger "@ledger-552f"
+ given + ledger "@ledger-5fbb"
+ given + ledger "@ledger-8dfd"
+ given + ledger "@ledger-0c7e"
+ given + ledger "@ledger-9afe"
+ given + ledger "@ledger-778b"
+ given + ledger "@ledger-44ba"
+ given + ledger "@ledger-87c0"
+ given + ledger "@ledger-b8c4"
+ given + ledger "@ledger-d514"
+ given + ledger "@ledger-19b0"
+ given + ledger "@ledger-bde5"
+ given + ledger "@ledger-718f"
+ given + ledger "@ledger-7940"
+ given + ledger "@ledger-c7aa"
+ given + ledger "@ledger-c994"
+ given + ledger {"seq":23,"person":261454507,"centipoints":200,"event":"bug-report-accepted","subject":"ISSUE-24522","agent":null}
+ given + ledger "@ledger-c836"
+ given + ledger "@ledger-5a9f"
+ given + ledger "@ledger-0e0a"
+ given + ledger "@ledger-293e"
+ given + ledger "@ledger-2ac9"
+ given + ledger "@ledger-c907"
+ given + ledger "@ledger-7653"
+ given + ledger "@ledger-cb77"
+ given + ledger "@ledger-0614"
+ given + ledger "@ledger-93a3"
+ given + ledger "@ledger-8aa7"
+ given + ledger "@ledger-92d7"
+ given + ledger "@ledger-df61"
+ given + ledger "@ledger-1cfb"
+ given + ledger "@ledger-5ac6"
+ given + ledger "@ledger-6160"
+ given + ledger "@ledger-8ac9"
+ given + ledger "@ledger-73b1"
+ given + ledger "@ledger-6bf9"
+ given + ledger "@ledger-e200"
+ given + ledger "@ledger-e9d1"
+ given + ledger "@ledger-910d"
+ given + ledger "@ledger-cd53"
+ given + ledger "@ledger-4dad"
+ given + ledger "@ledger-2318"
+ given + ledger "@ledger-1f1c"
+ given + review_history {"reviewer":23396902,"author":289396684,"subject":"FND-000004","at":"2026-12-10"}
+ given + review_history {"reviewer":3104223,"author":289396684,"subject":"FND-000004","at":"2026-12-10"}
+ given + review_history {"reviewer":86306035,"author":289396684,"subject":"FND-000004","at":"2026-12-10"}
+ given + review_history {"reviewer":15256660,"author":289396684,"subject":"FND-000004","at":"2026-12-12"}
+ given + review_history {"reviewer":7247459,"author":289396684,"subject":"FND-000004","at":"2026-12-13"}
+ given + review_history {"reviewer":3104223,"author":23396902,"subject":"FND-000126","at":"2026-12-11","matched":null}
+ given + review_history {"reviewer":3104223,"author":23396902,"subject":"FND-000153","at":"2026-12-12"}
+ given + review_history {"reviewer":86735675,"author":23396902,"subject":"FND-000153","at":"2026-12-12"}
+ given + review_history {"reviewer":55131432,"author":255730659,"subject":"FND-021198","at":"2026-12-14"}
+ given + review_history {"reviewer":2043411,"author":255730659,"subject":"FND-021198","at":"2026-12-14"}
+ given + review_history {"reviewer":62437654,"author":255730659,"subject":"FND-021198","at":"2026-12-14"}
+ given + review_history {"reviewer":317542901,"author":51443485,"subject":"FND-032586","at":"2026-12-15","matched":null}
+ given + review_history {"reviewer":308190700,"author":51443485,"subject":"FND-032586","at":"2026-12-15","matched":null}
+ given + review_history {"reviewer":368412096,"author":51443485,"subject":"FND-032586","at":"2026-12-14","matched":null}
+ given + review_history {"reviewer":81634424,"author":51443485,"subject":"FND-032973","at":"2026-12-15"}
+ given + review_history {"reviewer":289396684,"author":51443485,"subject":"FND-032973","at":"2026-12-15"}
+ given + review_history {"reviewer":260147220,"author":51443485,"subject":"FND-032973","at":"2026-12-15"}
+ given + review_history {"reviewer":170255503,"author":23396902,"subject":"FND-069743","at":"2026-12-16"}
+ given + review_history {"reviewer":100320,"author":23396902,"subject":"FND-069743","at":"2026-12-16"}
+ given + review_history {"reviewer":368503351,"author":35456075,"subject":"FND-069909","at":"2026-12-16"}
+ given + review_history {"reviewer":1548902,"author":35456075,"subject":"FND-069909","at":"2026-12-16"}
+ given + review_history {"reviewer":39974921,"author":35456075,"subject":"FND-069909","at":"2026-12-16"}
+ given + review_history {"reviewer":6526666,"author":132156916,"subject":"FND-069940","at":"2026-12-16"}
+ given + review_history {"reviewer":80006453,"author":132156916,"subject":"FND-069940","at":"2026-12-16"}
+ given + review_history {"reviewer":3104223,"author":6456095,"subject":"CON-buff-security","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":3104223,"author":6456095,"subject":"CON-bitcoin-state-reuse","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":23396902,"author":6456095,"subject":"CON-adrs","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":23396902,"author":3104223,"subject":"CON-adrs","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":23396902,"author":6456095,"subject":"CON-checksigmux","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":23396902,"author":3104223,"subject":"CON-checksigmux","at":"2026-12-10","matched":null}
+ given + schema_version {"version":27}
+ given + tasks "@tasks-TASK-000003-7735"
+ given + tasks "@tasks-TASK-000006-7f78"
+ given + tasks "@tasks-TASK-000007-feb1"
+ given + tasks "@tasks-TASK-000008-d2ee"
+ given + tasks "@tasks-TASK-000009-6c00"
+ given + tasks "@tasks-TASK-000010-e3c6"
+ given + tasks "@tasks-TASK-000041-8beb"
+ given + tasks "@tasks-TASK-000301-5b31"
+ given + tasks "@tasks-TASK-000302-c353"
+ given + tasks "@tasks-TASK-003112-b2e8"
+ given + tasks "@tasks-TASK-032002-96ba"
+ given + tasks "@tasks-TASK-032006-407d"
+ given + tasks "@tasks-TASK-032008-6fb6"
+ given + tasks "@tasks-TASK-032010-ea1e"
+ given + tasks "@tasks-TASK-032011-5537"
+ given + tasks "@tasks-TASK-032012-ac6d"
+ given + tasks "@tasks-TASK-032014-c9da"
+ given + tasks "@tasks-TASK-032015-b2e9"
+ given + tasks "@tasks-TASK-032016-aeaa"
+ given + tasks "@tasks-TASK-032017-dfe3"
+ given + tasks "@tasks-TASK-032018-d593"
+ given + tasks "@tasks-TASK-032019-f49f"
+ given + tasks "@tasks-TASK-039142-75b0"
+ given + tasks "@tasks-TASK-039167-290a"
+ given + tasks "@tasks-TASK-039170-5fba"
+ given + tasks "@tasks-TASK-039173-d187"
+ given + tasks "@tasks-TASK-043849-1d46"
+ given + tasks "@tasks-TASK-044134-ab67"
+ given + tasks "@tasks-TASK-044137-e577"
+ given + tasks "@tasks-TASK-044140-18c6"
+ given + tasks "@tasks-TASK-046097-9b3a"
+ given + tasks "@tasks-TASK-046098-dc2f"
+ given + tasks "@tasks-TASK-046099-2e0f"
+ given + tasks "@tasks-TASK-046100-f5c3"
+ given + tasks "@tasks-unsolicited-finding-1038"
+ given + tasks "@tasks-TASK-900001-79fb"
+ given + tasks "@tasks-TASK-900002-2656"
+ given + tasks "@tasks-TASK-900003-708c"
+ given + tasks "@tasks-TASK-900004-9214"
+ given + tasks "@tasks-TASK-900005-05e0"
+ given + tasks "@tasks-TASK-900006-dc36"
+ given + tasks "@tasks-TASK-900007-7aaa"
+ given + tasks "@tasks-TASK-900008-65ed"
+ given + tasks "@tasks-TASK-900009-d691"
+ given + tasks "@tasks-TASK-900010-a070"
+ given + tasks "@tasks-TASK-900011-5fcf"
+ given + tasks "@tasks-TASK-900012-4acd"
+ given + tasks "@tasks-TASK-900013-5d85"
+ given + tasks "@tasks-TASK-900014-3a1f"
+ given + tasks "@tasks-TASK-900015-2c50"
+ given + tasks "@tasks-TASK-900016-7c82"
+ given + tasks "@tasks-TASK-900017-37ac"
+ given + tasks "@tasks-TASK-900018-8d50"
+ given + tasks "@tasks-TASK-900019-6dc1"
+ given + tasks "@tasks-TASK-900020-2283"
+ given + tasks "@tasks-TASK-900021-2b7b"
+ given + tasks "@tasks-TASK-900022-0013"
+ given + tasks "@tasks-TASK-900023-614e"
+ given + tasks "@tasks-TASK-900024-1070"
+ given + tasks "@tasks-TASK-900025-79ed"
+ given + tasks "@tasks-TASK-900026-e15c"
+ given + tasks "@tasks-TASK-900027-ac94"
+ given + tasks "@tasks-TASK-900028-8cbd"
+ given + tasks "@tasks-TASK-900029-08cc"
+ given + tasks "@tasks-TASK-900030-5246"
+ given + tasks "@tasks-TASK-900031-a74b"
+ given + tasks "@tasks-TASK-900032-17eb"
+ given + tasks "@tasks-TASK-900033-fbed"
+ given + tasks "@tasks-TASK-900034-e35b"
+ given + tasks "@tasks-TASK-900035-5c0a"
+ given + tasks "@tasks-TASK-900036-96f2"
+ given + tasks "@tasks-TASK-900037-f1a7"
+ given + tasks "@tasks-TASK-900038-cbaa"
+ given + tasks "@tasks-TASK-900039-6e09"
+ given + tasks "@tasks-TASK-900040-fc52"
+ given + tasks "@tasks-TASK-900041-f9d9"
+ given + tasks "@tasks-TASK-900042-890e"
+ given + tasks "@tasks-TASK-900043-ea23"
+ given + tasks "@tasks-TASK-900044-2bb0"
+ given + tasks "@tasks-TASK-900045-f2b6"
+ given + tasks "@tasks-TASK-900046-6f6b"
+ given + tasks "@tasks-TASK-900047-ad5b"
+ given + tasks "@tasks-TASK-900048-9863"
+ given + tasks "@tasks-TASK-900049-297b"
+ given + tasks "@tasks-TASK-900050-111a"
+ given + tasks "@tasks-TASK-900051-2ab0"
+ given + tasks "@tasks-TASK-900052-19e9"
+ given + tasks "@tasks-TASK-900053-f336"
+ given + tasks "@tasks-TASK-900054-32a6"
+ given + tasks "@tasks-TASK-900055-5546"
+ given + tasks "@tasks-TASK-900056-4211"
+ given + tasks "@tasks-TASK-900057-0875"
+ given + tasks "@tasks-TASK-900058-4795"
+ given + tasks "@tasks-TASK-900059-6e6b"
+ given + tasks "@tasks-TASK-900060-be3d"
+ given + tasks "@tasks-TASK-900061-19f9"
+ given + tasks "@tasks-TASK-900062-5d1b"
+ given + tasks "@tasks-TASK-900063-448b"
+ given + tasks "@tasks-TASK-900064-df64"
+ given + tasks "@tasks-TASK-900065-2fae"
+ given + tasks "@tasks-TASK-900066-0573"
+ given + tasks "@tasks-TASK-900067-1e81"
+ given + tasks "@tasks-TASK-900068-a135"
+ given + tasks "@tasks-TASK-900069-2077"
+ given + tasks "@tasks-TASK-900070-ec5e"
+ given + tasks "@tasks-TASK-900071-8822"
+ given + tasks "@tasks-TASK-900072-9bcb"
+ given + tasks "@tasks-TASK-900073-98dc"
+ given + tasks "@tasks-TASK-900074-e48c"
+ given + tasks "@tasks-TASK-900075-d125"
+ given + tasks "@tasks-TASK-900076-2eea"
+ given + tasks "@tasks-TASK-900077-09fc"
+ given + tasks "@tasks-TASK-900078-74e5"
+ given + tasks "@tasks-TASK-900079-610b"
+ given + tasks "@tasks-TASK-900080-2ccd"
+ given + tasks "@tasks-TASK-900081-10ea"
+ given + tasks "@tasks-TASK-900082-9061"
+ given + tasks "@tasks-TASK-900083-a4c9"
+ given + tasks "@tasks-TASK-900084-5af0"
+ given + tasks "@tasks-TASK-900085-6651"
+ given + tasks "@tasks-TASK-900086-572a"
+ given + tasks "@tasks-TASK-900087-6cea"
+ given + tasks "@tasks-TASK-900088-4a94"
+ given + tasks "@tasks-TASK-900089-f839"
+ given + tasks "@tasks-TASK-900090-1e51"
+ given + tasks "@tasks-TASK-900091-d187"
+ given + tasks "@tasks-TASK-900092-d557"
+ given + tasks "@tasks-TASK-900093-b965"
+ given + tasks "@tasks-TASK-900094-16f6"
+ given + tasks "@tasks-TASK-900095-b13e"
+ given + tasks "@tasks-TASK-900096-cb31"
+ given + tasks "@tasks-TASK-900097-9516"
+ given + tasks "@tasks-TASK-900098-e726"
+ given + tasks "@tasks-TASK-900099-6826"
+ given + tasks "@tasks-TASK-900100-7233"
+ given + tasks "@tasks-TASK-900101-51a0"
+ given + tasks "@tasks-TASK-900102-6168"
+ given + tasks "@tasks-TASK-900103-8e2a"
+ given + tasks "@tasks-TASK-900104-0f40"
+ given + tasks "@tasks-TASK-900105-2b7e"
+ given + tasks "@tasks-TASK-900106-2553"
+ given + tasks "@tasks-TASK-900107-525b"
+ given + tasks "@tasks-TASK-900108-b33f"
+ given + tasks "@tasks-TASK-900109-4fe3"
+ given + tasks "@tasks-TASK-900110-ed3e"
+ given + tasks "@tasks-TASK-900111-e155"
+ given + tasks "@tasks-TASK-900112-7d5b"
+ given + tasks "@tasks-TASK-900113-6f31"
+ given + tasks "@tasks-TASK-900114-e063"
+ given + tasks "@tasks-TASK-900115-2be6"
+ given + tasks "@tasks-TASK-900116-b3c9"
+ given + tasks "@tasks-TASK-900117-8fd3"
+ given + tasks "@tasks-TASK-900118-7009"
+ given + tasks "@tasks-TASK-900119-c3ee"
+ given + tasks "@tasks-TASK-900120-7da8"
+ given + tasks "@tasks-TASK-900121-ab54"
+ given + tasks "@tasks-TASK-900122-1767"
+ given + tasks "@tasks-TASK-900123-6ed5"
+ given + tasks "@tasks-TASK-900124-0076"
+ given + tasks "@tasks-TASK-900125-0dc1"
+ given + tasks "@tasks-TASK-900126-2b2e"
+ given + tasks "@tasks-TASK-900127-3255"
+ given + tasks "@tasks-TASK-900128-4061"
+ given + tasks "@tasks-TASK-900129-c777"
+ given + tasks "@tasks-TASK-900130-e3ea"
+ given + tasks "@tasks-TASK-900131-4fd8"
+ given + tasks "@tasks-TASK-900132-e374"
+ given + tasks "@tasks-TASK-900133-5182"
+ given + tasks "@tasks-TASK-900134-6ec0"
+ given + tasks "@tasks-TASK-900135-cc5d"
+ given + tasks "@tasks-TASK-900136-cef0"
+ drawn 1
+ request GET "/api/v1/tasks"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"211d4a93bcdae9e6e20f65cbf44f2dae71728da8e230ee1f402f61b01d0d3d47\""],["vary","Accept-Encoding"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {"generated_at":"{now}","tasks":{"@parts":["@tasks-TASK-000003-c0b8","@tasks-TASK-900030-d78e","@tasks-TASK-900100-5fe8"]}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@status-7d17","task_window.size":5000,"task_window.refill_below":500,"task_window.on_offer":24,"task_window.active":24,
+  "task_window.backlog":0,"protocol.sha256":"e64e52447031415af1924d0585de621e37e16c6a33ce920e7379e26dfa1aefc0"}
+step 4 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:8a43c9ca0d0a49c1","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_Mhr7wMol-mo3"}
+ given + device_flows {"poll_hash":"8a43c9ca0d0a49c165736777cc1cdfba4c31b714b8dae15c70b5813210ed0ed6","device_code":"dc_601e965cece8"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_601e965cece8"],"ok":{"status":"ok","token":"gh_newcomer_54149794"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_newcomer_54149794","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":5001,"login":"newcomer","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_mTcKHw5UbaYnv_82kVqWcIlujIM6aN0fZUCol7yStqY"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-0e1f","access_token":"shr_at_qLmTKRqipxPy-8vC3hz94IOE2iC5sdOXGVWozZsjSjg",
+  "refresh_token":"shr_rt_V0rTaFbdO5eP2U_0AoQU-bWT0oKZuoJtKbCgihn2stY","session_id":"ses_1qIgUl7A4Lf7D8u_",
+  "next_action":{"code":"next-task","url":"https://shrincs.review/board/"},"person.id":5001,"person.login":"newcomer"}
+ row + audit {"@like":"@audit-d2ef","actor":"u5001","object":"u5001","data.@json.login":"newcomer"}
+ row + audit {
+  "actor":"u5001","op":"auth.session.create","object":"ses_1qIgUl7A4Lf7D8u_","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["8a43c9ca0d0a49c165736777cc1cdfba4c31b714b8dae15c70b5813210ed0ed6"] {"device_code":"","done":1}
+ row + people {"id":5001,"login":"newcomer"}
+ row + sessions {
+  "id":"ses_1qIgUl7A4Lf7D8u_","person":5001,"access_hash":"7c8c5b110edde90c06ebded989a3dfd705a567ecf84dd5b725522f3fa05b8b7b",
+  "refresh_hash":"2bf4d16ae1f429d8a2debdc39330e38e3e570d7eb22a0afb47205e5ad744c5bb"}
+ row + signin_addresses {"addr_hash":"8f5040760863f1c5c925637595742eca","person":5001}
+step 7 2026-12-10T12:00:00.000Z
+ given + controls {"scope":"tier:5001","value":"{\"tier\":\"T1\"}","reason":"test"}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_qLmTKRqipxPy-8vC3hz94IOE2iC5sdOXGVWozZsjSjg"],["content-type","application/json"],
+  ["idempotency-key","f3008fdb-15df-4057-a2a6-1b2885cf074f"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["general"],"tools":[]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["general"],"tools":[],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "actor":"u5001","op":"person.profile","object":"u5001","prior_state":"{}",
+  "new_state":{"@json":{"languages":[],"time_budget_minutes":null,"tools":[],"tracks":["general"]}},"request_id":"{request}",
+  "data":{"@json":{"capability":{"tracks":["general"],"tools":[],"time_budget_minutes":null,"languages":[]}}}}
+ row + idempotency {
+  "identity":"u5001","key":"f3008fdb-15df-4057-a2a6-1b2885cf074f","input_hash":"5474be672c4226deb12839131f4b301ff3e34e63000bfe2fa9e56bef3853f1c6",
+  "body":{"@json":{"capability":{"tracks":["general"],"tools":[],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [5001] {"capability":{"@json":{"tracks":["general"],"tools":[],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-900001-31d3 {
+ "@like":"@body-TASK-900001-f8a2","lease.holder":5001,"lease.holder_login":"newcomer","lease.expires_at":"2026-12-10T13:00:00.000Z",
+ "lease.hard_deadline":"2026-12-11T12:00:00.000Z"}
+step 8 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_qLmTKRqipxPy-8vC3hz94IOE2iC5sdOXGVWozZsjSjg"],["content-type","application/json"],
+  ["idempotency-key","7b9b6aec-4f3f-40a9-9c03-70963202e46a"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900001-31d3"
+ row + audit {"@like":"@audit-TASK-900001-0b19","actor":"u5001","data.@json.holder":5001,"data.@json.reserved_ids":["REV-009736"]}
+ row ~ counters ["REV"] {"next":9737}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u5001","key":"7b9b6aec-4f3f-40a9-9c03-70963202e46a","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900001-31d3"}}
+ row + lease_ids {"id":"REV-009736","lease":"LSE-000001","prefix":"REV","person":5001}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-900001","holder":5001,"kind":"finding-review","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z"}
+step 11 2026-12-10T12:00:00.000Z
+ given + meta {"key":"oauth-state:7c746dd977864d047adc4d4ce2c209f3e9a7271e91ecce8799abfc6e90d17498"}
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_Rob1Ham_dd70cb0a"],"ok":{"token":"gh_Rob1Ham_dd70cb0a"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_Rob1Ham_dd70cb0a","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":6456095,"login":"Rob1Ham","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 5
+ request GET "/auth/github/callback?state=vdaznwDP0bCQSisTdvO-QTcM&code=gh_Rob1Ham_dd70cb0a"
+ field headers [["cookie","__Host-shrincs_oauth=vdaznwDP0bCQSisTdvO-QTcM"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_mAYPPns9g4thivahSIzxypoJdvbjufexz_u0AVew-3k; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],["x-content-type-options","nosniff"],
+  ["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"session_id":"ses_JIcVXAlu_qzczJOx","role":"maintainer","csrf_token":"XfeKZXPK77cAiMlAatMFXF5MzDeeAOtJ","person":{"id":6456095,"login":"Rob1Ham"}}
+ row + audit {"@like":"@audit-d2ef","actor":"u6456095","object":"u6456095","data.@json.login":"Rob1Ham"}
+ row + audit {
+  "actor":"u6456095","op":"auth.session.create","object":"ses_JIcVXAlu_qzczJOx","new_state":"maintainer","reason":"browser","request_id":"{request}"}
+ row - meta ["oauth-state:7c746dd977864d047adc4d4ce2c209f3e9a7271e91ecce8799abfc6e90d17498"]
+ row + people {"id":6456095,"login":"Rob1Ham"}
+ row + sessions {
+  "id":"ses_JIcVXAlu_qzczJOx","person":6456095,"role":"maintainer","channel":"browser",
+  "access_hash":"a9b1cf9111986465315abb03d96a0b2b20bd28eb79ec0f833ec581e5f6ef28e2",
+  "refresh_hash":"e817d7b5c2f9a2195891ed1e9033f3dd1aabb3f63056d7a6828f3347f9f80f46",
+  "csrf_hash":"d90f87717326adc2681b10d3e735d0b9d11bd8cd14c6ec31bcf799d4eef84071"}
+let inputs-ae02 {
+ "@like":"@inputs-2b51","accepted_outputs":2,"accepted_distinct_days":1,"matched_reviews":2,"matched_distinct_days":2,
+ "match_rate":1,"centipoints":301,"computed_tier":"T2"}
+let tier-inputs-2b77 {"@json":"@inputs-ae02"}
+step 19 2026-12-10T12:00:00.000Z
+ given + meta {"key":"oauth-state:097cbe461f40f415605719bab048c41dc2528766ea87fdc23a594da60da70d01"}
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_portlandhodl_dd2d0eb2"],"ok":{"token":"gh_portlandhodl_dd2d0eb2"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_portlandhodl_dd2d0eb2","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":3104223,"login":"portlandhodl","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 5
+ request GET "/auth/github/callback?state=DSW40L2MCOWfed2ShNXYsh5l&code=gh_portlandhodl_dd2d0eb2"
+ field headers [["cookie","__Host-shrincs_oauth=DSW40L2MCOWfed2ShNXYsh5l"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_7uA6JEn2Lk7G3djhHIrzUS2tRmfJa4VCiGUk9EWuEqk; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],["x-content-type-options","nosniff"],
+  ["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "session_id":"ses_fnR2K1tWtIpgXmqG","role":"maintainer","csrf_token":"ohNfR87sGyjYf7MOgaUNDXpKQx26oNrg","person":{"id":3104223,"login":"portlandhodl"}}
+ row + audit {
+  "actor":"u3104223","op":"person.tier","object":"u3104223","new_state":"T2","reason":"sign-in","request_id":"{request}",
+  "data":{"@json":{"login":"portlandhodl","inputs":"@inputs-ae02"}}}
+ row + audit {
+  "actor":"u3104223","op":"auth.session.create","object":"ses_fnR2K1tWtIpgXmqG","new_state":"maintainer","reason":"browser","request_id":"{request}"}
+ row - meta ["oauth-state:097cbe461f40f415605719bab048c41dc2528766ea87fdc23a594da60da70d01"]
+ row + people 1 {"id":3104223,"login":"portlandhodl","tier":"T2","tier_inputs":"@tier-inputs-2b77"}
+ row + sessions {
+  "id":"ses_fnR2K1tWtIpgXmqG","person":3104223,"role":"maintainer","channel":"browser",
+  "access_hash":"c257e974c9c532b19e6bf04f2b9da278b9a795c5d6c8c11b073d85b8890a7334",
+  "refresh_hash":"c91bcb05b5230f589aa45a76abaf313f27918be54a10d16f646730fa4c262e91",
+  "csrf_hash":"418bf4f2cec4ce18494871fcd914c592dc5463b8041e1086a44e5a1d1da5d948"}
+let quota-state-6373 {
+ "sourcing_tasks":{"used":0,"cap":10,"concurrent_active":0,"concurrent_cap":1,"resets_at":"2026-12-11T00:00:00.000Z"},
+ "picked_leases":{"active":0,"pending":0,"max":250,"remaining":250}}
+let body-b8fe {
+ "id":3104223,"login":"portlandhodl","tier":"T2","eligible":true,"tier_source":"maintainer","missing_requirements":[],"recheck_after":null,
+ "next_action":{"code":"next-task","url":"https://shrincs.review/board/"},"effective_tier":"T3","tier_inputs":"@inputs-ae02","probation":false,
+ "limits":"@ok-0c03","counters":{"active_leases":0,"non_submitted_releases_24h":0,"fulfilled_leases":0},"quota_state":"@quota-state-6373",
+ "cooldown_until":null,"badge":true,"maintainer":true,"exception":null,"capability":{},"eligible_tracks":["general"],"implementer":null,
+ "implementer_offer":null}
+step 20 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["cookie","__Host-shrincs_session=shr_at_7uA6JEn2Lk7G3djhHIrzUS2tRmfJa4VCiGUk9EWuEqk"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@body-b8fe"
+step 24 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.publicPerson",
+  "args":[
+   {
+    "id":3104223,"login":"portlandhodl","created_at":"2025-11-05T00:00:00.000Z","tier":"T2","tier_inputs":"@tier-inputs-2b77","tier_checked_at":"{now}",
+    "capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"}]}
+ returns {
+  "ok":{
+   "id":3104223,"login":"portlandhodl","tier":"T2","tier_inputs":"@inputs-ae02","badge":true,"maintainer":true,"probation":false,"throughput":null,
+   "tier_source":"maintainer","exception":null,"implementer":null}}
+let inputs-741b {
+ "@like":"@inputs-2b51","accepted_outputs":1,"accepted_distinct_days":1,"matched_reviews":1,"matched_distinct_days":1,
+ "match_rate":1,"centipoints":147,"computed_tier":"T2"}
+let tier-inputs-4887 {"@json":"@inputs-741b"}
+step 27 2026-12-10T12:00:00.000Z
+ given + meta {"key":"oauth-state:772a01e7b8f7868daf82303ace787596c6b5b70253bdbd9215e5ff03d334c9b1"}
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_nhamilton1_0a11e105"],"ok":{"token":"gh_nhamilton1_0a11e105"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_nhamilton1_0a11e105","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":86306035,"login":"nhamilton1","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 5
+ request GET "/auth/github/callback?state=Tw65kBGpn9S7G6F8VHF4m5It&code=gh_nhamilton1_0a11e105"
+ field headers [["cookie","__Host-shrincs_oauth=Tw65kBGpn9S7G6F8VHF4m5It"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_i6Q8Dt5TBwPAKmE_l3h6v0LagFcidX4Pcm30oDmHhxQ; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],["x-content-type-options","nosniff"],
+  ["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "session_id":"ses_QKwffwH8UC-2kZWL","role":"maintainer","csrf_token":"8mrUkG6Bkg0W9_oglUyIWeoi7qrhhfNa","person":{"id":86306035,"login":"nhamilton1"}}
+ row + audit {
+  "actor":"u86306035","op":"person.tier","object":"u86306035","new_state":"T2","reason":"sign-in","request_id":"{request}",
+  "data":{"@json":{"login":"nhamilton1","inputs":"@inputs-741b"}}}
+ row + audit {
+  "actor":"u86306035","op":"auth.session.create","object":"ses_QKwffwH8UC-2kZWL","new_state":"maintainer","reason":"browser","request_id":"{request}"}
+ row - meta ["oauth-state:772a01e7b8f7868daf82303ace787596c6b5b70253bdbd9215e5ff03d334c9b1"]
+ row + people {"id":86306035,"login":"nhamilton1","tier":"T2","tier_inputs":"@tier-inputs-4887"}
+ row + sessions {
+  "id":"ses_QKwffwH8UC-2kZWL","person":86306035,"role":"maintainer","channel":"browser",
+  "access_hash":"7d52b15783bcfb5c1c07c8d2d2f9572a371f183e9717eb5605aa23467b7e6e65",
+  "refresh_hash":"7b2e37e4f4068d84cfe3c8769a1de9025619a90475be413d489e4ec709fd36b5",
+  "csrf_hash":"8b4bf513c0adbb6ec2dc1a28d3d90d2b77cf4101229fb15072521c7257c06095"}
+step 28 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["cookie","__Host-shrincs_session=shr_at_i6Q8Dt5TBwPAKmE_l3h6v0LagFcidX4Pcm30oDmHhxQ"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {
+  "@like":"@body-b8fe","id":86306035,"login":"nhamilton1","tier_inputs.accepted_outputs":1,"tier_inputs.matched_reviews":1,
+  "tier_inputs.matched_distinct_days":1,"tier_inputs.centipoints":147}
+step 32 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.publicPerson",
+  "args":[
+   {
+    "id":86306035,"login":"nhamilton1","created_at":"2025-11-05T00:00:00.000Z","tier":"T2","tier_inputs":"@tier-inputs-4887","tier_checked_at":"{now}",
+    "capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"}]}
+ returns {
+  "ok":{
+   "id":86306035,"login":"nhamilton1","tier":"T2","tier_inputs":"@inputs-741b","badge":true,"maintainer":true,"probation":false,"throughput":null,
+   "tier_source":"maintainer","exception":null,"implementer":null}}
+step 33 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"internal.approverInvolvement","args":[{"pr":9001,"author":6456095,"approvers":[6456095,3104223,86306035],"co_authors":[]}]}
+ returns {
+  "ok":{
+   "pr":9001,"authors":[6456095],
+   "approvers":[
+    {"user_id":6456095,"known":true,"tier":"T3","maintainer":true,"involved":true,"reasons":["author"]},
+    {"user_id":3104223,"known":true,"tier":"T3","maintainer":true,"involved":false,"reasons":["reviewed-author-twice-in-30d"]},
+    {"user_id":86306035,"known":true,"tier":"T3","maintainer":true,"involved":false,"reasons":[]}]}}
+
+trace MUUeAvlXBxE8NAl1 "real-repo > task API on the real repo > serves a minisign signature only when it verifies against the served bytes"
+let body-f220 {
+ "version":"0.2.0","text":"@file-SHRINCS-REVIEW-AGENT-PRO-2d27","sha256":"d20cf3f234399908f6b0f5ca74c29e0d76dbcced384897b2fde21fe47f7bfbfe",
+ "minisign_signature":"@file-untrusted-comment-signat-9b20","minisign_key_id":"C1DA24EE77117EA2",
+ "url":"https://github.com/shrincsnet/shrincs.review/blob/protocol-v0.2.0/protocol/protocol.txt"}
+step 0 2026-12-10T12:00:00.000Z
+ set config {
+  "@like":"@config-24a6","minisignPubkey":"RWTmg4hI1YGU61INNVeTddrJw4xkY7NXezQqohluZhCKppkdgSXlOmbX",
+  "minisignKeys":[
+   {
+    "keyId":"EB9481D5488883E6","pubkey":"RWTmg4hI1YGU61INNVeTddrJw4xkY7NXezQqohluZhCKppkdgSXlOmbX","status":"current","validFrom":"2026-12-11",
+    "validUntil":null,"file":"protocol/shrincs-protocol.pub"},
+   {
+    "keyId":"C1DA24EE77117EA2","pubkey":"RWSifhF37iTawYJBp2Wcf8ipSbwUiKul+DwO5xPLLpl3JZg1Fw3dEDee","status":"retired","validFrom":"2026-12-10",
+    "validUntil":"2026-12-11","file":"protocol/retired/shrincs-protocol-C1DA24EE77117EA2.pub"}]}
+ set secrets "@secrets-c9a0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/protocol/0.2.0"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-5a76"
+ body "@body-f220"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/protocol/latest"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-5a76"
+ body {
+  "version":"0.3.10","text":"@file-SHRINCS-REVIEW-AGENT-PRO-6718","sha256":"e64e52447031415af1924d0585de621e37e16c6a33ce920e7379e26dfa1aefc0",
+  "minisign_signature":"@file-untrusted-comment-signat-fa68","minisign_key_id":"EB9481D5488883E6",
+  "url":"https://github.com/shrincsnet/shrincs.review/blob/protocol-v0.3.10/protocol/protocol.txt"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@status-6811","protocol.version":"0.3.10","protocol.sha256":"e64e52447031415af1924d0585de621e37e16c6a33ce920e7379e26dfa1aefc0",
+  "protocol.minisign_pubkey":"RWTmg4hI1YGU61INNVeTddrJw4xkY7NXezQqohluZhCKppkdgSXlOmbX",
+  "protocol.url":"https://github.com/shrincsnet/shrincs.review/blob/protocol-v0.3.10/protocol/protocol.txt","protocol.minisign_signed":true,
+  "protocol.minisign_key_id":"EB9481D5488883E6","protocol.last_signed_version":"0.3.10"}
+
+trace fdB1WZjHnhksF5H5 "real-repo > task API on the real repo > serves a minisign signature only when it verifies against the served bytes"
+step 0 2026-12-10T12:00:00.000Z
+ set config {"@like":"@config-24a6","minisignPubkey":"RWTmg4hI1YGU61INNVeTddrJw4xkY7NXezQqohluZhCKppkdgSXlOmbX"}
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/protocol/0.2.0"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-5a76"
+ body {"@like":"@body-f220","minisign_signature":null,"minisign_key_id":null}

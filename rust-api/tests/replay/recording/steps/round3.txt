@@ -1,0 +1,212 @@
+trace Z6D0OgthOA4cCZct "round3 > device sign-in start limits > requests one address is refused for do not drain the global budget"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy {"@like":"@policy-0ed9","points":"@points-c802","rates.signin_start_per_hour_per_address":2,"rates.signin_start_global_per_hour":5}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_cbce0e786fc1","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.1"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_qDRgHDh-0XGVBBxQ4FkHku3o5St6U-BBTvUXPau4PKY",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1f2e363f5ae5d533","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {"poll_hash":"1f2e363f5ae5d5331ef352c205a2f667351117579199aabb562fe7ee246b68ba","device_code":"dc_cbce0e786fc1"}
+step 1 2026-12-10T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_932ccb0ae690","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.1"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_OhrY7XsocMVTbd6bhDAXyo0p2gJlpqg9f-N5qNOv5Iw",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "actor":"public","op":"auth.device.start","object":"device:c07bacf031b216cf","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {"poll_hash":"c07bacf031b216cf46da7edc8edc6383662d551d2931cbe70c67f84ea97953a2","device_code":"dc_932ccb0ae690"}
+let headers-cache-control-007b [
+ ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],["retry-after","1801"],
+ ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.1"]]
+ text ""
+ answer 429
+ field headers "@headers-cache-control-007b"
+ body {"error":"rate-limited","reason":"sign-in-start-per-address","retry_after":1801}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.1"]]
+ text ""
+ answer 429
+ field headers "@headers-cache-control-007b"
+ body {"error":"rate-limited","reason":"sign-in-start-per-address","retry_after":1801}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.1"]]
+ text ""
+ answer 429
+ field headers "@headers-cache-control-007b"
+ body {"error":"rate-limited","reason":"sign-in-start-per-address","retry_after":1801}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.1"]]
+ text ""
+ answer 429
+ field headers "@headers-cache-control-007b"
+ body {"error":"rate-limited","reason":"sign-in-start-per-address","retry_after":1801}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.1"]]
+ text ""
+ answer 429
+ field headers "@headers-cache-control-007b"
+ body {"error":"rate-limited","reason":"sign-in-start-per-address","retry_after":1801}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.1"]]
+ text ""
+ answer 429
+ field headers "@headers-cache-control-007b"
+ body {"error":"rate-limited","reason":"sign-in-start-per-address","retry_after":1801}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.1"]]
+ text ""
+ answer 429
+ field headers "@headers-cache-control-007b"
+ body {"error":"rate-limited","reason":"sign-in-start-per-address","retry_after":1801}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.1"]]
+ text ""
+ answer 429
+ field headers "@headers-cache-control-007b"
+ body {"error":"rate-limited","reason":"sign-in-start-per-address","retry_after":1801}
+step 10 2026-12-10T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_6c9a733111ee","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.2"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_fyjGAE4TtIeSj1vm7KFqCzcSCEQMdPNEqNICilY4a_4",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "actor":"public","op":"auth.device.start","object":"device:9f6f020eb02f483a","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {"poll_hash":"9f6f020eb02f483aaea825c33c9c7c7b1ec6e61bc60dbb004719c0bb523401ab","device_code":"dc_6c9a733111ee"}
+step 11 2026-12-10T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_19ee00fbe9fe","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.3"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_LwYGvN1tzBn5riChSJy6XsAFR3YAtldE64-HF9uXZKw",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "actor":"public","op":"auth.device.start","object":"device:532fd5d863f0966f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {"poll_hash":"532fd5d863f0966f754b953d5c7c7634e25ef23bf42731348d012cd60c1289c0","device_code":"dc_19ee00fbe9fe"}
+step 12 2026-12-10T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_563ee2222647","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.4"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_5-7AyWCwgNHZnsQ3loqYSspFppmvFeeQCC5SDQo0rso",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "actor":"public","op":"auth.device.start","object":"device:f77f45b3c506d1b9","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {"poll_hash":"f77f45b3c506d1b9e2f88444189034e9e5389c39ba13f6293b9f9248b2e0e5b4","device_code":"dc_563ee2222647"}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","198.51.100.5"]]
+ text ""
+ answer 429
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],["retry-after","720"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"rate-limited","reason":"sign-in-start-global","retry_after":720}
+
+trace 2fHkl-xYXznQHQ5Y "round3 > verifyLease review subject > returns subject and subject_round for a lease on a synthetic review task"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:0cad7f0092bdf07b","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_oEQ71UzO26Mc"}
+ given + audit {
+  "actor":"u901","op":"person.tier","object":"u901","new_state":"T1","reason":"sign-in","request_id":"req_FQx2GEp9qVKy",
+  "data":{"@json":{"login":"ivan","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u901","op":"auth.session.create","object":"ses_3-CK8Jn9rYW3Yrbq","new_state":"contributor","reason":"device",
+  "request_id":"req_FQx2GEp9qVKy"}
+ given + device_flows {"poll_hash":"0cad7f0092bdf07b0ac9ca18400f3cc6de07e60a19fd7752ea3ff29648ce87d1","device_code":"","done":1}
+ given + leases {
+  "id":"LSE-R3","task":"TASK-900001","holder":901,"kind":"finding-review","issued_at":"2026-12-13T00:00:00.000Z",
+  "last_heartbeat_at":"2026-12-13T00:00:00.000Z","expires_at":"2099-01-01T00:00:00.000Z","hard_deadline":"2099-01-01T00:00:00.000Z",
+  "last_checkpoint_at":"2026-12-13T00:00:00.000Z"}
+ given + people {"id":901,"login":"ivan"}
+ given + sessions {
+  "id":"ses_3-CK8Jn9rYW3Yrbq","person":901,"access_hash":"93653a1fa1291023e68d54855631152ce0d8545183d33384949e222b92689ba9",
+  "refresh_hash":"19481e0d2efdac54eb495f245d78f697595379b83415a03d893eafa118b79b99"}
+ given + signin_addresses {"addr_hash":"1a2e8a775d68eb3be5c74b6af9e5fdd1","person":901}
+ drawn 0
+ call {"fn":"ops.verifyLease","args":[{"lease":"LSE-R3","holder":"901"}]}
+ returns {
+  "ok":{
+   "lease":"LSE-R3","valid":true,"reason":"ok","state":"active","in_grace":false,"holder":901,"holder_tier":"T1","kind":"finding-review",
+   "task":"TASK-900001","reserved_ids":[],"holder_reserved_ids":[],"subject":"FND-000001","subject_round":1}}

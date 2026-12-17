@@ -1,0 +1,278 @@
+trace r9Utv8bo4Jfa1qGG "round4-api > F1: an unchanged re-designation keeps its original `at` > keeps `at` for the same verdict, severity and effect, and moves it when any of them changes"
+let args-finding-ac5a {
+ "op":"auto-review.designate","object":"FND-000001","actor":"system:auto-review","at":"2026-12-10T10:00:00.000Z",
+ "data":{
+  "job":"ARJ-2026-12-10T10:00:00.000Z","kind":"finding","content_hash":"h-2026-12-10T10:00:00.000Z","verdict":"valid","severity":"medium",
+  "confidence":0.9,"duplicate_of":null,"citations":[],"reasoning":"checked","model":"m","cost_micros":1,"effect":"decides",
+  "at":"2026-12-10T10:00:00.000Z","proof_related":false}}
+let auto-review-jobs-ARJ-2026-12-10T10-00-00-f6bf {
+ "id":"ARJ-2026-12-10T10:00:00.000Z","kind":"finding","object":"FND-000001","content_hash":"h-2026-12-10T10:00:00.000Z","state":"done",
+ "actual_micros":1,"day":"2026-12-10","month":"2026-12","created_at":"2026-12-10T10:00:00.000Z","updated_at":"2026-12-10T10:00:00.000Z"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {"fn":"autoreview.replayAutoReview","args":["@args-finding-ac5a"]}
+ returns {"ok":true}
+ row + auto_review_jobs "@auto-review-jobs-ARJ-2026-12-10T10-00-00-f6bf"
+ row + designations {
+  "object":"FND-000001","kind":"finding","job":"ARJ-2026-12-10T10:00:00.000Z","content_hash":"h-2026-12-10T10:00:00.000Z","severity":"medium",
+  "reasoning":"checked","cost_micros":1,"at":"2026-12-10T10:00:00.000Z"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"autoreview.replayAutoReview",
+  "args":[
+   {
+    "@like":"@args-finding-ac5a","at":"2026-12-11T10:00:00.000Z","data.job":"ARJ-2026-12-11T10:00:00.000Z",
+    "data.content_hash":"h-2026-12-11T10:00:00.000Z","data.at":"2026-12-11T10:00:00.000Z"}]}
+ returns {"ok":true}
+ row + auto_review_jobs {
+  "id":"ARJ-2026-12-11T10:00:00.000Z","kind":"finding","object":"FND-000001","content_hash":"h-2026-12-11T10:00:00.000Z","state":"done",
+  "actual_micros":1,"day":"2026-12-11","month":"2026-12","created_at":"2026-12-11T10:00:00.000Z","updated_at":"2026-12-11T10:00:00.000Z"}
+ row ~ designations ["FND-000001"] {"job":"ARJ-2026-12-11T10:00:00.000Z","content_hash":"h-2026-12-11T10:00:00.000Z"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"autoreview.replayAutoReview",
+  "args":[
+   {
+    "@like":"@args-finding-ac5a","at":"2026-12-12T10:00:00.000Z","data.job":"ARJ-2026-12-12T10:00:00.000Z",
+    "data.content_hash":"h-2026-12-12T10:00:00.000Z","data.severity":"high","data.at":"2026-12-12T10:00:00.000Z"}]}
+ returns {"ok":true}
+ row + auto_review_jobs {
+  "id":"ARJ-2026-12-12T10:00:00.000Z","kind":"finding","object":"FND-000001","content_hash":"h-2026-12-12T10:00:00.000Z","state":"done",
+  "actual_micros":1,"day":"2026-12-12","month":"2026-12","created_at":"2026-12-12T10:00:00.000Z","updated_at":"2026-12-12T10:00:00.000Z"}
+ row ~ designations ["FND-000001"] {
+  "job":"ARJ-2026-12-12T10:00:00.000Z","content_hash":"h-2026-12-12T10:00:00.000Z","severity":"high","at":"2026-12-12T10:00:00.000Z"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"autoreview.replayAutoReview",
+  "args":[
+   {
+    "@like":"@args-finding-ac5a","at":"2026-12-13T10:00:00.000Z","data.job":"ARJ-2026-12-13T10:00:00.000Z",
+    "data.content_hash":"h-2026-12-13T10:00:00.000Z","data.verdict":"invalid","data.severity":"high","data.at":"2026-12-13T10:00:00.000Z"}]}
+ returns {"ok":true}
+ row + auto_review_jobs {
+  "id":"ARJ-2026-12-13T10:00:00.000Z","kind":"finding","object":"FND-000001","content_hash":"h-2026-12-13T10:00:00.000Z","state":"done",
+  "actual_micros":1,"day":"2026-12-13","month":"2026-12","created_at":"2026-12-13T10:00:00.000Z","updated_at":"2026-12-13T10:00:00.000Z"}
+ row ~ designations ["FND-000001"] {
+  "job":"ARJ-2026-12-13T10:00:00.000Z","content_hash":"h-2026-12-13T10:00:00.000Z","verdict":"invalid","at":"2026-12-13T10:00:00.000Z"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"autoreview.replayAutoReview",
+  "args":[
+   {
+    "@like":"@args-finding-ac5a","at":"2026-12-14T10:00:00.000Z","data.job":"ARJ-2026-12-14T10:00:00.000Z",
+    "data.content_hash":"h-2026-12-14T10:00:00.000Z","data.verdict":"invalid","data.severity":"high","data.effect":"provisional",
+    "data.at":"2026-12-14T10:00:00.000Z"}]}
+ returns {"ok":true}
+ row + auto_review_jobs {
+  "id":"ARJ-2026-12-14T10:00:00.000Z","kind":"finding","object":"FND-000001","content_hash":"h-2026-12-14T10:00:00.000Z","state":"done",
+  "actual_micros":1,"day":"2026-12-14","month":"2026-12","created_at":"2026-12-14T10:00:00.000Z","updated_at":"2026-12-14T10:00:00.000Z"}
+ row ~ designations ["FND-000001"] {
+  "job":"ARJ-2026-12-14T10:00:00.000Z","content_hash":"h-2026-12-14T10:00:00.000Z","effect":"provisional","at":"2026-12-14T10:00:00.000Z"}
+
+trace zCM0SrxXKSkIIw14 "round4-api > F3: follow-up credit requires the finding's lease on that task > pays nothing without a lease, for a lease on another task, for an unknown lease or for another person's lease"
+let tasks-TSK-900001-d39a {
+ "id":"TSK-900001","kind":"lead-research","title":"t","scope":"s","scope_by_maintainer":0,"targets":"[]","pins":"[]","skill_track":"research",
+ "slots":1,"priority":0,"points_basis":"fixed","deliverable":"","subject":"LEAD-auto-FND-000004-1","subject_round":1,
+ "subject_authors":"[9000002]"}
+let tasks-TSK-900002-c654 {
+ "id":"TSK-900002","kind":"lead-research","title":"t","scope":"s","scope_by_maintainer":0,"targets":"[]","pins":"[]","skill_track":"research",
+ "slots":1,"priority":0,"points_basis":"fixed","deliverable":"","subject":"LEAD-auto-FND-000004-2","subject_round":1,
+ "subject_authors":"[9000002]"}
+let args-FND-000001-5ccd ["@entries-FND-000001-932a"]
+let args-273d {"@like":"@points-c802","version":"points-test"}
+step 9 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d036"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + leases {
+  "id":"LSE-900001","task":"TSK-900001","holder":9000005,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled"}
+ given + leases {
+  "id":"LSE-900002","task":"TSK-900002","holder":9000005,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled"}
+ given + leases {
+  "id":"LSE-900003","task":"TSK-900001","holder":9000099,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled"}
+ given + tasks "@tasks-TSK-900001-d39a"
+ given + tasks "@tasks-TSK-900002-c654"
+ drawn 0
+ call {
+  "fn":"settle.followUpCredit",
+  "args":[[{"@like":"@findings-findings-FND-000001-231e","finding.data.task":"TSK-900001"}],"@args-FND-000001-5ccd","@args-273d"]}
+ returns {"ok":[]}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"settle.followUpCredit",
+  "args":[
+   [{"@like":"@findings-findings-FND-000001-231e","finding.data.task":"TSK-900001","finding.data.lease":"LSE-900002"}],"@args-FND-000001-5ccd",
+   "@args-273d"]}
+ returns {"ok":[]}
+
+trace CjNSLfTJsndbLjqU "round4-api > F3: follow-up credit requires the finding's lease on that task > pays when the lease was issued for the named task and held by an author"
+step 9 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d05b"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + leases {
+  "id":"LSE-900001","task":"TSK-900001","holder":9000005,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled"}
+ given + leases {
+  "id":"LSE-900002","task":"TSK-900002","holder":9000005,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled"}
+ given + leases {
+  "id":"LSE-900003","task":"TSK-900001","holder":9000099,"kind":"lead-research","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled"}
+ given + tasks "@tasks-TSK-900001-d39a"
+ given + tasks "@tasks-TSK-900002-c654"
+ drawn 0
+ call {
+  "fn":"settle.followUpCredit",
+  "args":[
+   [{"@like":"@findings-findings-FND-000001-231e","finding.data.task":"TSK-900001","finding.data.lease":"LSE-900001"}],"@args-FND-000001-5ccd",
+   "@args-273d"]}
+ returns {
+  "ok":[
+   {
+    "person":9000002,"centipoints":100,"event":"follow-up-credit","subject":"FND-000001","policy_version":"points-test",
+    "note":"LEAD-auto-FND-000004-1"}]}
+
+trace 9rIXA9PtFT8rRpqg "round4-api > KNOWN-1: a designation is bound to the finding record it judged > binds a live designation to the record sent at dispatch, not the record when the result arrives"
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1220"
+ set policy "@policy-d2a5"
+ set governance "@governance-a009"
+ set repo {"@like":"@repo-f6dc","findings.3.finding.data.claimed_severity":"critical"}
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"autoReview":{"functionName":"test","model":"test-model"},"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + audit "@audit-count-1-objects-FND-0000-d443"
+ given + audit {
+  "actor":"system:auto-review","op":"auto-review.dispatch","object":"FND-000004","prior_state":"queued","new_state":"dispatched",
+  "request_id":"auto-review","data":{"@json":{"job":"ARJ-e32cb56e-cfa4-4fb9-85c0-e299b75b6b8a","reserved_micros":2000000,"model":"test-model"}}}
+ given + audit {
+  "actor":"system:auto-review","op":"auto-review.enqueue","object":"FND-000004","new_state":"queued","request_id":"amend",
+  "data":{"@json":{
+   "job":"ARJ-acd47681-987b-410e-8c7e-0abc3b1fe76d","kind":"finding",
+   "content_hash":"4d631853317176949cfbef0c48dbfdda4e74149d0187368f19eab1c7afa14d4f"}}}
+ given + auto_review_jobs {
+  "id":"ARJ-b094a0ec-1207-4f36-baca-b1955c39db4c","kind":"finding","object":"FND-000001",
+  "content_hash":"9fb5f0afc63a6dae33a128785726ca9e3b6f7c0ca264a494623ce258bc5d789b","state":"skipped"}
+ given + auto_review_jobs {
+  "id":"ARJ-57b658ba-aa05-476a-983a-9872bfcd7df4","kind":"finding","object":"FND-000002",
+  "content_hash":"2cda6270adcf2b6eafebbe1a5d04e9ca8097b5e3ac43340160d59b771cedae8f","state":"skipped"}
+ given + auto_review_jobs {
+  "id":"ARJ-144f1ad5-1602-4910-9dcc-1bc29acd8083","kind":"finding","object":"FND-000003",
+  "content_hash":"eaa9ec9db3e69ffecdb2f3b2208a708641753db5d31274173ce5c35988991477","state":"skipped"}
+ given + auto_review_jobs {
+  "id":"ARJ-e32cb56e-cfa4-4fb9-85c0-e299b75b6b8a","kind":"finding","object":"FND-000004",
+  "content_hash":"50a89c14e55ed6acc36373bcfae3aa7daa4ed67ff03dd3a4bd7c29961844394f","state":"dispatched","reserved_micros":2000000,"day":"2026-12-10",
+  "month":"2026-12","attempts":1,"finding_hash":"3ae46d62e51cbe506454fdbf28106280cfd11a66399007bc835e3876c0b13d67"}
+ given + auto_review_jobs {
+  "id":"ARJ-9ad4795f-324c-428c-a5b2-f062a561f9c8","kind":"finding","object":"FND-000005",
+  "content_hash":"d11b7ee740a5533aac7ee84979d69427e2ccc146556ef379a7ae989785a4e7bd","state":"skipped"}
+ given + auto_review_jobs {
+  "id":"ARJ-7bf372fa-5f90-46b8-8d4c-f61bfc2894bf","kind":"finding","object":"FND-000006",
+  "content_hash":"84bc93c9c9f38b3ae6953e641617f9ef0cab57fc74c1d6f7404f5e8a5f5a099d","state":"skipped"}
+ given + auto_review_jobs {
+  "id":"ARJ-9e078e38-f40e-4cb4-a7b8-15579e3c4e3a","object":"COD-bip-impl-sign",
+  "content_hash":"ccca34de75fd5918fc44740d20cf7f0990921eedd7c5260488bc1dee928afc22"}
+ given + auto_review_jobs {
+  "id":"ARJ-42cfb237-2244-45c6-9880-de24e60d172b","object":"CON-merkle-tree",
+  "content_hash":"db388ef09f34ccaaf5906e44120da4ee0d62e5403b30c2feacacde8b8d3f0625"}
+ given + auto_review_jobs {
+  "id":"ARJ-7c3d7e0f-ce9b-473c-ab6f-25f0fc847ae9","object":"CON-one-time-signature",
+  "content_hash":"ca44cd8f6c1ade072f90ee39f4fc26695168c2708ff42c266d7e7a1037476971"}
+ given + auto_review_jobs {
+  "id":"ARJ-f056cd1a-ce18-4e43-b299-910a7c4cc391","object":"IMP-bip-impl",
+  "content_hash":"9f002328eb6068f4f3e4780358b9890159335367a7360b3c57c6516167e5b570"}
+ given + auto_review_jobs {
+  "id":"ARJ-f5be7732-b36f-4ea2-a866-8a3eb4c4a27f","object":"QST-000001",
+  "content_hash":"b6d90ec61c2cb9124b2784ecaaad58208548ebb310b9a148836982b66484befd"}
+ given + auto_review_jobs {
+  "id":"ARJ-7b601a01-dfd9-417c-b9e9-5cb7937e7ca3","object":"QST-000002",
+  "content_hash":"8dae2e04b876ca4dc275bad210709c09029d18aa470ba1e7fa8167154d9f2dab"}
+ given + auto_review_jobs {
+  "id":"ARJ-8f875c00-4a8f-45a6-b551-df18c3603a9a","object":"SPC-shrincs-overview",
+  "content_hash":"7d6eec142e95bade38ceca914d991c13d0e3fa1447f24f086d1bc10984ad7a12"}
+ given + auto_review_jobs {
+  "id":"ARJ-171a73a5-9c57-4082-bb6d-78b035867b7c","object":"SPC-state-management",
+  "content_hash":"53658e16de64b73be98eb3248d30d2d7bb5df782c9d12e69462b571a4f33c8c7"}
+ given + auto_review_jobs {
+  "id":"ARJ-acd47681-987b-410e-8c7e-0abc3b1fe76d","kind":"finding","object":"FND-000004",
+  "content_hash":"4d631853317176949cfbef0c48dbfdda4e74149d0187368f19eab1c7afa14d4f","state":"queued"}
+ drawn 0
+ call {
+  "fn":"autoreview.applyResult",
+  "args":[
+   {
+    "type":"auto-review.result","job_id":"ARJ-e32cb56e-cfa4-4fb9-85c0-e299b75b6b8a","ok":true,
+    "result":{
+     "verdict":"valid","severity":"medium","confidence":0.8,"duplicate_of":null,"reasoning":"Checked against the excerpts.",
+     "citations":[{"pin":"PIN-R0-bip","path":"SHRINCS.md","check":"supports"},{"pin":"PIN-R0-bip-impl","path":"impl/shrincs.py","check":"supports"}]},
+    "input_citations":"@citations-SHRINCS-md-6fa3","cost_micros":10,"model":"test-model"},
+   "r"]}
+ returns {
+  "ok":{
+   "job":"ARJ-e32cb56e-cfa4-4fb9-85c0-e299b75b6b8a","state":"done","object":"FND-000004","verdict":"valid","effect":"decides","advisory":false,
+   "ledger_posted":0}}
+ row + audit {
+  "actor":"system:auto-review","op":"auto-review.designate","object":"FND-000004","new_state":"valid","request_id":"r",
+  "data":{"@json":{
+   "@like":"@data-finding-1fe5","job":"ARJ-e32cb56e-cfa4-4fb9-85c0-e299b75b6b8a","severity":"medium","citations.0.check":"supports",
+   "model":"test-model","cost_micros":10,"effect":"decides"}}}
+ row ~ auto_review_jobs ["ARJ-e32cb56e-cfa4-4fb9-85c0-e299b75b6b8a"] {"state":"done","actual_micros":10}
+ row + designations {
+  "@like":"@designations-finding-4cf4","job":"ARJ-e32cb56e-cfa4-4fb9-85c0-e299b75b6b8a",
+  "content_hash":"50a89c14e55ed6acc36373bcfae3aa7daa4ed67ff03dd3a4bd7c29961844394f","citations.@json.0.check":"supports",
+  "reasoning":"Checked against the excerpts.","model":"test-model","cost_micros":10}
+
+trace ouAyooUnfTHhn9N4 "round4-api > KNOWN-1: a designation is bound to the finding record it judged > is not applied once the finding record changes; a legacy row without a hash still applies"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {
+  "fn":"autoreview.replayAutoReview",
+  "args":[
+   {
+    "op":"auto-review.designate","object":"FND-000001","actor":"system:auto-review","at":"2026-12-10T10:00:00.000Z",
+    "data":{
+     "job":"ARJ-2026-12-10T10:00:00.000Z","kind":"finding","content_hash":"h-2026-12-10T10:00:00.000Z","verdict":"valid","severity":"medium",
+     "confidence":0.9,"duplicate_of":null,"citations":[],"reasoning":"checked","model":"m","cost_micros":1,"effect":"decides",
+     "at":"2026-12-10T10:00:00.000Z","proof_related":false,"finding_hash":"d7149084eb7c47aa2d5a105f2798395fe190de0d40fd13a0c225af16ee75f5bd"}}]}
+ returns {"ok":true}
+ row + auto_review_jobs "@auto-review-jobs-ARJ-2026-12-10T10-00-00-f6bf"
+ row + designations {
+  "object":"FND-000001","kind":"finding","job":"ARJ-2026-12-10T10:00:00.000Z","content_hash":"h-2026-12-10T10:00:00.000Z","severity":"medium",
+  "reasoning":"checked","cost_micros":1,"at":"2026-12-10T10:00:00.000Z",
+  "finding_hash":"d7149084eb7c47aa2d5a105f2798395fe190de0d40fd13a0c225af16ee75f5bd"}

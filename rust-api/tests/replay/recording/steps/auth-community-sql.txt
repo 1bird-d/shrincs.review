@@ -1,0 +1,1289 @@
+trace yHuVmC821DDeZywQ "auth-community-sql > auth.ts effect/sql migration > handles device flow start/slow_down/exchange/list/revoke with exact error identity"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:3683a9abf723501c","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_dev_start"}
+ given + device_flows {"poll_hash":"3683a9abf723501cebe512c25bcbd77c7953f8c896f3f2fdc0309c8340028e02","device_code":"dc_c3e31456bd7c","interval":15}
+ drawn 0
+ call {
+  "fn":"people.entryBar",
+  "args":[
+   {"databaseId":502,"login":"bob","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}},
+   {"$":"date","value":1796904000000}]}
+ returns {
+  "ok":{"meets":true,"inputs":{"account_age_days":400,"contributions":12,"distinct_months":3,"window_days":365,"entry_bar_met":true}}}
+step 1 2026-12-10T12:00:00.000Z
+ given ~ device_flows ["3683a9abf723501cebe512c25bcbd77c7953f8c896f3f2fdc0309c8340028e02"] {"device_code":"","done":1}
+ drawn 0
+ call {
+  "fn":"people.upsertFromViewer",
+  "args":[
+   {"databaseId":502,"login":"bob","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}]}
+ returns {
+  "ok":{
+   "person":{
+    "id":502,"login":"bob","created_at":"2025-11-05T00:00:00.000Z","tier":"T0","tier_inputs":"{}","tier_checked_at":null,"capability":"{}",
+    "cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"},
+   "created":true}}
+ row + people {"id":502,"login":"bob","tier":"T0","tier_inputs":"{}","tier_checked_at":null}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.refreshTier",
+  "args":[502,{"account_age_days":400,"contributions":12,"distinct_months":3,"window_days":365,"entry_bar_met":true},"req_dev_ok"]}
+ returns "@returns-46af"
+ row ~ people [502] "@people-2aad"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 3
+ call {"fn":"auth.createSession","args":[502,"contributor","device"]}
+ returns {
+  "ok":{
+   "access_token":"shr_at_MPhCqMOXpypY4AXvvFh6tLFdzprv9xfCyMpfN81p3Cc","refresh_token":"shr_rt_OMk4VEmntH2SrqEfI1GL4GBYgNw6-9gG3FMpGe7xkOc",
+   "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_ZkU3QRg8E8STq5gt"}}
+ row + sessions {
+  "id":"ses_ZkU3QRg8E8STq5gt","person":502,"access_hash":"5c41fff4a7b53e114c41812607c6216a5f3a9f5c10323294aa9959d36b88cdf2",
+  "refresh_hash":"39f4a45e2b553110c98a962938c8e46e645a0410385738c5f3447d47067bb317"}
+step 4 2026-12-10T12:00:00.000Z
+ given + audit {"@like":"@audit-a97c","request_id":"req_dev_ok","data.@json.login":"bob"}
+ given + audit {
+  "actor":"u502","op":"auth.session.create","object":"ses_ZkU3QRg8E8STq5gt","new_state":"contributor","reason":"device","request_id":"req_dev_ok"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[502]}
+ returns "@returns-2e12"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"onboarding.standing","args":["@ok-fbc3"]}
+ returns "@returns-d3fb"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.listSessions","args":[502,"ses_ZkU3QRg8E8STq5gt"]}
+ returns {
+  "ok":[
+   {
+    "session_id":"ses_ZkU3QRg8E8STq5gt","role":"contributor","channel":"device","created_at":"{now}","access_expires_at":"2026-12-11T12:00:00.000Z",
+    "refresh_expires_at":"2027-01-09T12:00:00.000Z","current":true}]}
+let returns-0e71 {
+ "err":{
+  "name":"Error",
+  "message":"invalid-input: not-found: session (use session_id from device/poll or GET /api/v1/auth/sessions, or DELETE /api/v1/auth/sessions/current)",
+  "category":"invalid-input",
+  "reason":"not-found: session (use session_id from device/poll or GET /api/v1/auth/sessions, or DELETE /api/v1/auth/sessions/current)",
+  "httpStatus":404}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.revokeSession","args":[999,"ses_ZkU3QRg8E8STq5gt","req_rev_404"]}
+ returns "@returns-0e71"
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.revokeSession","args":[999,"ses_ZkU3QRg8E8STq5gt","req_rev_404"]}
+ returns "@returns-0e71"
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.revokeSession","args":[502,"ses_ZkU3QRg8E8STq5gt","req_rev_ok"]}
+ returns {"ok":{"session_id":"ses_ZkU3QRg8E8STq5gt","state":"revoked"}}
+ row + audit {
+  "actor":"u502","op":"auth.session.revoke","object":"ses_ZkU3QRg8E8STq5gt","prior_state":"active","new_state":"revoked","request_id":"req_rev_ok"}
+ row ~ sessions ["ses_ZkU3QRg8E8STq5gt"] {"revoked_at":"{now}"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.listSessions","args":[502]}
+ returns {"ok":[]}
+
+trace IkP3pSZB-E4Nc_H8 "auth-community-sql > auth.ts effect/sql migration > rejects unknown refresh tokens via read-only pre-check without acquiring BEGIN IMMEDIATE"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"auth.refreshSession","args":["shr_rt_nonexistent_token_value","req_bad_rt"]}
+ returns {
+  "err":{
+   "name":"Error","message":"unauthenticated: refresh-token-invalid","category":"unauthenticated","reason":"refresh-token-invalid","httpStatus":401}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.refreshSession","args":["shr_rt_nonexistent_token_value","req_bad_rt"]}
+ returns {
+  "err":{
+   "name":"Error","message":"unauthenticated: refresh-token-invalid","category":"unauthenticated","reason":"refresh-token-invalid","httpStatus":401}}
+
+trace 6QSb7cmPCWLpJOna "auth-community-sql > auth.ts effect/sql migration > rotates refresh tokens atomically in one db.tx, retires old hash, and revokes on reuse"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + people {
+  "id":501,"login":"alice","created_at":"2020-01-01T00:00:00.000Z",
+  "tier_inputs":{"@json":{"account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true}},
+  "tier_checked_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z"}
+ drawn 3
+ call {"fn":"auth.createSession","args":[501,"contributor","device"]}
+ returns {
+  "ok":{
+   "access_token":"shr_at_sgwJJ2LWvy1YcwDcRZ4TJHfBs_Joy7KhOATvKDVjkg4","refresh_token":"shr_rt_Yy15fhSyJipYz--oD__XleF9OpBcz5P45_vq3ltBSKA",
+   "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_Q80FPflt2r-IofOO"}}
+ row + sessions {
+  "id":"ses_Q80FPflt2r-IofOO","person":501,"access_hash":"41138f5883a7e0969ebc608eaa916d00c09c7d20062b18c0f9280fdcc6e27023",
+  "refresh_hash":"5bca8cc27d75e9dbc805d751316e301db3d9c102caded0c6198f841ff401bd2e"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.sessionByAccess","args":["shr_at_sgwJJ2LWvy1YcwDcRZ4TJHfBs_Joy7KhOATvKDVjkg4"]}
+ returns {"ok":"@ok-ses-Q80FPflt2r-IofOO-3ffd"}
+step 2 2026-12-10T12:00:00.000Z
+ given + refresh_retired {"hash":"expired_hash_1","session":"ses_Q80FPflt2r-IofOO","at":"2026-11-09T11:59:50.000Z"}
+ drawn 2
+ call {"fn":"auth.refreshSession","args":["shr_rt_Yy15fhSyJipYz--oD__XleF9OpBcz5P45_vq3ltBSKA","req_rot_1"]}
+ returns {
+  "ok":{
+   "access_token":"shr_at_aVjkjrgwdM2OL0hIBbAPkYUxqRq1I68f2kH5APgWmWg","refresh_token":"shr_rt_4YE6vBqu2qLbFUJUSdL_xRM0gGTrPMMDwUatJK6oxEc",
+   "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_Q80FPflt2r-IofOO"}}
+ row + audit {"actor":"u501","op":"auth.session.refresh","object":"ses_Q80FPflt2r-IofOO","new_state":"active","request_id":"req_rot_1"}
+ row - refresh_retired ["expired_hash_1"]
+ row + refresh_retired {"hash":"5bca8cc27d75e9dbc805d751316e301db3d9c102caded0c6198f841ff401bd2e","session":"ses_Q80FPflt2r-IofOO"}
+ row ~ sessions ["ses_Q80FPflt2r-IofOO"] {
+  "access_hash":"0b37981d96a925e409f418955c8cfb66b66bcd30d7dc7626ba80515a12f416a6",
+  "refresh_hash":"7b7c0dd74415c1bb1646a4a93331cf932a0066b2e7b4fdc6ee091adb0f339386",
+  "prev_refresh_hash":"5bca8cc27d75e9dbc805d751316e301db3d9c102caded0c6198f841ff401bd2e"}
+step 3 2026-12-10T12:01:01.000Z
+ drawn 0
+ call {"fn":"auth.refreshSession","args":["shr_rt_Yy15fhSyJipYz--oD__XleF9OpBcz5P45_vq3ltBSKA","req_reuse"]}
+ returns {
+  "err":{
+   "name":"Error","message":"unauthenticated: refresh-token-invalid","category":"unauthenticated","reason":"refresh-token-invalid","httpStatus":401}}
+ row + audit {
+  "at":"{now}","actor":"system:auth","op":"auth.session.revoke","object":"ses_Q80FPflt2r-IofOO","prior_state":"active","new_state":"revoked",
+  "reason":"refresh-token-reuse","request_id":"req_reuse"}
+ row ~ sessions ["ses_Q80FPflt2r-IofOO"] {"revoked_at":"{now}"}
+
+trace SgoFYTHUY8mQMMKP "auth-community-sql > bugreport.ts effect/sql migration > files new bug, enforces +1 dedupe/rate-limit, checks .raw changes on settlement, and enforces global cap"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d577"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + people {
+  "id":801,"login":"reporter","created_at":"2020-01-01T00:00:00.000Z",
+  "tier_inputs":{"@json":{"account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true}},
+  "tier_checked_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z"}
+ drawn 0
+ call {"fn":"snapshot.protocolInfo","args":["latest"]}
+ returns "@returns-2189"
+step 1 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u801","op":"report.bug.filed","object":"BUG-usy1zKNQeHk","new_state":"filed","request_id":"req_bug_1",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/701","redacted":0}}}
+ given + bug_reports {
+  "id":"BUG-usy1zKNQeHk","reporter":801,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /leases/claim returns unexpected 500 on empty slot",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/701"}
+ drawn 0
+ call {"fn":"snapshot.protocolInfo","args":["latest"]}
+ returns "@returns-2189"
+step 2 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u801","op":"report.bug.plus-one","object":"BUG-tT8JgtEzSeo","new_state":"plus-one","request_id":"req_bug_2",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/701","redacted":0}}}
+ given + bug_reports {
+  "id":"BUG-tT8JgtEzSeo","reporter":801,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /leases/claim returns unexpected 500 on empty slot","outcome":"plus-one",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/701"}
+ drawn 0
+ call {"fn":"snapshot.protocolInfo","args":["latest"]}
+ returns "@returns-2189"
+step 3 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u801","op":"report.bug.plus-one","object":"BUG-zrCVPJ9p2F0","new_state":"plus-one","request_id":"req_bug_3",
+  "data":{"@json":{
+   "kind":"bug","component":"leases","severity":"major","issue":null,"redacted":0,
+   "duplicate_of":"https://github.com/shrincsnet/shrincs.review/issues/701","comment_skipped":true}}}
+ given + bug_reports {
+  "id":"BUG-zrCVPJ9p2F0","reporter":801,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /leases/claim returns unexpected 500 on empty slot","outcome":"plus-one"}
+ drawn 0
+ call {"fn":"snapshot.protocolInfo","args":["latest"]}
+ returns "@returns-2189"
+step 4 2026-12-10T12:00:00.000Z
+ given + bug_reports {"id":"BUG-cap-0","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-1","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-2","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-3","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-4","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-5","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-6","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-7","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-8","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-9","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-10","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-11","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-12","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-13","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-14","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-15","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-16","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-17","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-18","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-19","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-20","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-21","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-22","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-23","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-24","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-25","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-26","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-27","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-28","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-29","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-30","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-31","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-32","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-33","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-34","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-35","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-36","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-37","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-38","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-39","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-40","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-41","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-42","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-43","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-44","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-45","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-46","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-47","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-48","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-49","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-50","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-51","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-52","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-53","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-54","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-55","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-56","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-57","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-58","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-59","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-60","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-61","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-62","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-63","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-64","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-65","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-66","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-67","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-68","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-69","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-70","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-71","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-72","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-73","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-74","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-75","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-76","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-77","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-78","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-79","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-80","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-81","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-82","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-83","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-84","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-85","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-86","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-87","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-88","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-89","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-90","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-91","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-92","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-93","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-94","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-95","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-96","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-97","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-98","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-99","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-100","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-101","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-102","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-103","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-104","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-105","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-106","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-107","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-108","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-109","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-110","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-111","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-112","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-113","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-114","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-115","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-116","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-117","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-118","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-119","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-120","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-121","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-122","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-123","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-124","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-125","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-126","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-127","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-128","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-129","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-130","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-131","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-132","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-133","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-134","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-135","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-136","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-137","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-138","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-139","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-140","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-141","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-142","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-143","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-144","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-145","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-146","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-147","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-148","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-149","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-150","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-151","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-152","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-153","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-154","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-155","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-156","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-157","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-158","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-159","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-160","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-161","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-162","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-163","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-164","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-165","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-166","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-167","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-168","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-169","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-170","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-171","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-172","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-173","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-174","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-175","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-176","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-177","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-178","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-179","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-180","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-181","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-182","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-183","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-184","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-185","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-186","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-187","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-188","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-189","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-190","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-191","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-192","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-193","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-194","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-195","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-196","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-197","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-198","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-199","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-200","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-201","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-202","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-203","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-204","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-205","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-206","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-207","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-208","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-209","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-210","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-211","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-212","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-213","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-214","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-215","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-216","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-217","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-218","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-219","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-220","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-221","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-222","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-223","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-224","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-225","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-226","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-227","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-228","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-229","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-230","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-231","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-232","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-233","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-234","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-235","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-236","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-237","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-238","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-239","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-240","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-241","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-242","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-243","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-244","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-245","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-246","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-247","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-248","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-249","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-250","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-251","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-252","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-253","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-254","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-255","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-256","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-257","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-258","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-259","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-260","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-261","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-262","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-263","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-264","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-265","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-266","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-267","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-268","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-269","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-270","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-271","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-272","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-273","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-274","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-275","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-276","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-277","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-278","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-279","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-280","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-281","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-282","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-283","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-284","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-285","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-286","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-287","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-288","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-289","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-290","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-291","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-292","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-293","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-294","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-295","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-296","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-297","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-298","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-299","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-300","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-301","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-302","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-303","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-304","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-305","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-306","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-307","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-308","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-309","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-310","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-311","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-312","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-313","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-314","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-315","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-316","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-317","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-318","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-319","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-320","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-321","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-322","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-323","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-324","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-325","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-326","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-327","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-328","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-329","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-330","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-331","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-332","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-333","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-334","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-335","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-336","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-337","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-338","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-339","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-340","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-341","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-342","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-343","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-344","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-345","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-346","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-347","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-348","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-349","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-350","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-351","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-352","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-353","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-354","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-355","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-356","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-357","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-358","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-359","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-360","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-361","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-362","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-363","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-364","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-365","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-366","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-367","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-368","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-369","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-370","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-371","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-372","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-373","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-374","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-375","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-376","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-377","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-378","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-379","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-380","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-381","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-382","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-383","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-384","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-385","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-386","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-387","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-388","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-389","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-390","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-391","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-392","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-393","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-394","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-395","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-396","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-397","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-398","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-399","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-400","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-401","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-402","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-403","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-404","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-405","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-406","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-407","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-408","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-409","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-410","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-411","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-412","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-413","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-414","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-415","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-416","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-417","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-418","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-419","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-420","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-421","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-422","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-423","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-424","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-425","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-426","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-427","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-428","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-429","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-430","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-431","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-432","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-433","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-434","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-435","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-436","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-437","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-438","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-439","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-440","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-441","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-442","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-443","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-444","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-445","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-446","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-447","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-448","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-449","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-450","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-451","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-452","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-453","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-454","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-455","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-456","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-457","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-458","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-459","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-460","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-461","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-462","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-463","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-464","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-465","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-466","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-467","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-468","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-469","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-470","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-471","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-472","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-473","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-474","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-475","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-476","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-477","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-478","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-479","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-480","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-481","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-482","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-483","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-484","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-485","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-486","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-487","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-488","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-489","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-490","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-491","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-492","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-493","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-494","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-495","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-496","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-497","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-498","reporter":801,"title":"fill"}
+ given + bug_reports {"id":"BUG-cap-499","reporter":801,"title":"fill"}
+ given + people {
+  "id":802,"login":"reporter2","created_at":"2020-01-01T00:00:00.000Z",
+  "tier_inputs":{"@json":{"account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true}},
+  "tier_checked_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z"}
+ drawn 0
+ call {"fn":"snapshot.protocolInfo","args":["latest"]}
+ returns "@returns-2189"
+
+trace LYlyYc95tIbA-G0t "auth-community-sql > bugreport.ts effect/sql migration > performs zero DB queries on unauthenticated previewBug"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8482"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {
+  "fn":"bugreport.previewBug",
+  "args":[
+   {
+    "title":"POST /leases/claim returns unexpected 500 on empty slot","component":"leases","severity":"major",
+    "steps":"1. Call POST /api/v1/leases/claim with a valid token.","expected":"409 conflict when no slots remain.","actual":"500 internal error.",
+    "request_ids":["req_abcd1234"]}]}
+ returns {
+  "ok":{
+   "status":"preview","filed":false,"reason":"not-signed-in: reports are never filed anonymously; file this one by hand","kind":"bug",
+   "title":"bug: leases: POST /leases/claim returns unexpected 500 on empty slot",
+   "body":{"@lines":[
+    "**Component:** `leases` · **Severity:** `major`","",
+    "### Steps to reproduce",
+    "1. Call POST /api/v1/leases/claim with a valid token.","","### Expected",
+    "409 conflict when no slots remain.","","### Actual","500 internal error.","","### Context","| Field | Value |","|---|---|",
+    "| Request IDs | req_abcd1234 |","","### Server record","| Field | Value |","|---|---|",
+    "| Reported at | {now} |",
+    "| Reporter | not signed in (filed by hand) |",
+    "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+    "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>"]},
+   "redacted":[],
+   "form_url":"https://github.com/shrincsnet/shrincs.review/issues/new?template=bug.yml&title=bug%3A+leases%3A+POST+%2Fleases%2Fclaim+returns+unexpected+500+on+empty+slot&labels=kind%3Aplatform%2Cbug%2Creported-via-api%2Ccomponent%3Aleases&component=leases&severity=major&steps=1.+Call+POST+%2Fapi%2Fv1%2Fleases%2Fclaim+with+a+valid+token.&expected=409+conflict+when+no+slots+remain.&actual=500+internal+error.&context=Request+IDs%3A+req_abcd1234",
+   "labels":["kind:platform","bug","reported-via-api","component:leases"],"manual_selections":{"component":"leases","severity":"major"},
+   "truncated_fields":[],
+   "manual_note":"GitHub Issue Form dropdowns ignore URL query parameters; select the values in manual_selections by hand after opening form_url."}}
+
+trace qX5x6imju6ce9rPY "auth-community-sql > people.ts effect/sql migration > clears hoarding lease_penalty via clear-lease-penalty control, preserves future detection, and survives audit rebuild (#38501)"
+let leases-LSE-clr-rel-0-dea0 {
+ "id":"LSE-clr-rel-0","task":"TASK-000001","holder":606,"kind":"area-review","issued_at":"2026-12-09T00:00:00.000Z",
+ "last_heartbeat_at":"2026-12-09T00:00:00.000Z","expires_at":"2026-12-09T02:00:00.000Z","hard_deadline":"2026-12-09T04:00:00.000Z","state":"released",
+ "release_reason":"other","ended_at":"{now}","last_checkpoint_at":"2026-12-09T00:00:00.000Z"}
+let leases-LSE-clr-exp-0-107f {
+ "id":"LSE-clr-exp-0","task":"TASK-000001","holder":606,"kind":"area-review","issued_at":"2026-12-09T00:00:00.000Z",
+ "last_heartbeat_at":"2026-12-09T00:00:00.000Z","expires_at":"2026-12-09T02:00:00.000Z","hard_deadline":"2026-12-09T04:00:00.000Z","state":"expired",
+ "ended_at":"{now}","last_checkpoint_at":"2026-12-09T00:00:00.000Z"}
+let ok-f903 {
+ "id":606,"login":"heidi","created_at":"2020-01-01T00:00:00.000Z","tier":"T4",
+ "tier_inputs":{"@json":{
+  "accepted_outputs":40,"matched_reviews":70,"match_rate":0.9,"findings_accepted":5,"findings_refuted":0,"reversal_last_30d":false}},
+ "tier_checked_at":"2026-12-10T00:00:00.000Z","capability":"{}","cooldown_until":"2026-12-10T13:00:00.000Z","probation_started":null,
+ "suspended_reason":null,"updated_at":"2026-12-10T00:00:00.000Z"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d036"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases "@leases-LSE-clr-rel-0-dea0"
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-1"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-2"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-3"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-4"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-5"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-6"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-7"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-8"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-9"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-10"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-11"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-12"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-13"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-14"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-rel-15"}
+ given + leases "@leases-LSE-clr-exp-0-107f"
+ given + leases {"@like":"@leases-LSE-clr-exp-0-107f","id":"LSE-clr-exp-1"}
+ given + leases {"@like":"@leases-LSE-clr-exp-0-107f","id":"LSE-clr-exp-2"}
+ given + leases {"@like":"@leases-LSE-clr-exp-0-107f","id":"LSE-clr-exp-3"}
+ given + leases {"@like":"@leases-LSE-clr-exp-0-107f","id":"LSE-clr-exp-4"}
+ given + leases {"@like":"@leases-LSE-clr-exp-0-107f","id":"LSE-clr-exp-5"}
+ given + leases {"@like":"@leases-LSE-clr-exp-0-107f","id":"LSE-clr-exp-6"}
+ given + leases {"@like":"@leases-LSE-clr-exp-0-107f","id":"LSE-clr-exp-7"}
+ given + leases {"@like":"@leases-LSE-clr-exp-0-107f","id":"LSE-clr-exp-8"}
+ given + leases {"@like":"@leases-LSE-clr-exp-0-107f","id":"LSE-clr-exp-9"}
+ given + leases {"@like":"@leases-LSE-clr-exp-0-107f","id":"LSE-clr-exp-10"}
+ given + people {
+  "id":606,"login":"heidi","created_at":"2020-01-01T00:00:00.000Z","tier":"T4",
+  "tier_inputs":{"@json":{
+   "accepted_outputs":40,"matched_reviews":70,"match_rate":0.9,"findings_accepted":5,"findings_refuted":0,"reversal_last_30d":false}},
+  "tier_checked_at":"2026-12-10T00:00:00.000Z","cooldown_until":"2026-12-10T13:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[606]}
+ returns {"ok":"@ok-f903"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-f903"]}
+ returns "@returns-cc5a"
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"ops.control",
+  "args":["operator:ssm",{"action":"clear-lease-penalty","person":606,"reason":"trusted contributor launcher misconfig fixed (#38501)"},"req_clr_1"]}
+ returns {"ok":{"action":"clear-lease-penalty","person":606,"since":"{now}","cleared_cooldown":true}}
+ row + audit {
+  "actor":"operator:ssm","op":"control.clear-lease-penalty","object":"u606","prior_state":"none","new_state":"reset:{now}",
+  "reason":"trusted contributor launcher misconfig fixed (#38501)","request_id":"req_clr_1",
+  "data":{"@json":{"person":606,"since":"{now}","cleared_cooldown":true}}}
+ row + controls {
+  "scope":"penalty-reset:606","value":"{\"since\":\"{now}\"}","reason":"trusted contributor launcher misconfig fixed (#38501)","by":"operator:ssm"}
+ row ~ people [606] {"cooldown_until":null}
+let ok-9345 {"@like":"@ok-f903","cooldown_until":null}
+let returns-af19 {"ok":"@ok-9345"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[606]}
+ returns "@returns-af19"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[606]}
+ returns "@returns-af19"
+let call-1367 {"fn":"people.limits","args":["@ok-9345"]}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-1367"
+ returns {"ok":"@ok-9290"}
+step 6 2026-12-10T12:01:00.000Z
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-0"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-1"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-2"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-3"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-4"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-5"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-6"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-7"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-8"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-9"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-10"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-11"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-12"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-13"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-14"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-clr-after-15"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[606]}
+ returns "@returns-af19"
+step 7 2026-12-10T12:01:00.000Z
+ drawn 0
+ call "@call-1367"
+ returns "@returns-cc5a"
+
+trace bEBXB6kEjWL8DSIQ "auth-community-sql > people.ts effect/sql migration > excludes already-reported releases from hoarding penalty (#37697) and scales max_picked_leases under penalty (#38015)"
+let ok-842b {
+ "@like":"@ok-f903","id":603,"login":"erin","tier":"T1",
+ "tier_inputs.@json":{"account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true},"cooldown_until":null}
+let returns-1de5 {"ok":"@ok-842b"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1220"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-0","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-1","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-2","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-3","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-4","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-5","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-6","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-7","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-8","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-9","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-10","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-11","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-12","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-13","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-14","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-15","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-16","holder":603,"release_reason":"already-reported"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-ar-17","holder":603,"release_reason":"already-reported"}
+ given + people {
+  "id":603,"login":"erin","created_at":"2020-01-01T00:00:00.000Z",
+  "tier_inputs":{"@json":{"account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true}},
+  "tier_checked_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[603]}
+ returns "@returns-1de5"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-842b"]}
+ returns "@returns-50f3"
+let ok-2910 {
+ "@like":"@ok-f903","id":604,"login":"frank","tier":"T1",
+ "tier_inputs.@json":{"account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true},"cooldown_until":null}
+step 2 2026-12-10T12:00:00.000Z
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-0","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-1","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-2","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-3","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-4","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-5","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-6","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-7","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-8","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-9","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-10","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-11","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-12","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-13","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-14","holder":604,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen-15","holder":604,"release_reason":"abandoned"}
+ given + people {
+  "id":604,"login":"frank","created_at":"2020-01-01T00:00:00.000Z",
+  "tier_inputs":{"@json":{"account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true}},
+  "tier_checked_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[604]}
+ returns {"ok":"@ok-2910"}
+let returns-232b {
+ "ok":{"leases":11,"max_picked_leases":5,"open_prs":200,"submissions_per_day":200,"lease_penalty":true,"throughput":"@throughput-8d59"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-2910"]}
+ returns "@returns-232b"
+step 6 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:729d5adb130a13ea","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_3sIJRvkwvqPm"}
+ given + audit {
+  "actor":"u605","op":"person.tier","object":"u605","new_state":"T1","reason":"sign-in","request_id":"req_31SrnM0SRLs1","data":"@data-10be"}
+ given + audit {
+  "actor":"u605","op":"auth.session.create","object":"ses_Xwg9MTxpFxCQm8Vr","new_state":"contributor","reason":"device",
+  "request_id":"req_31SrnM0SRLs1"}
+ given + device_flows {"poll_hash":"729d5adb130a13eac62ad35f1e6157850b5569394a2d4b3d73b32338f2953939","device_code":"","done":1}
+ given + people {"id":605,"login":"grace"}
+ given + sessions {
+  "id":"ses_Xwg9MTxpFxCQm8Vr","person":605,"access_hash":"97a28f2df377af76ca3b2d9850a597eb9734df47e7ff38481e83405fb5b350f8",
+  "refresh_hash":"2204b07eb8b1ecdbc360876e344c37e06bfdc56af66a47bc0cfc6c294e9a4d7e"}
+ given + signin_addresses {"addr_hash":"a5afd05f0b790ddbe7ff597afefba981","person":605}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_vu4tVsWXbHGmwbc5VqbMwTjdLHIjuqanDUbVvLFuDjk"],["content-type","application/json"],
+  ["idempotency-key","223b55d0-0d16-4585-8349-f3f2ae61d3ea"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-c3eb","actor":"u605","object":"u605","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u605","key":"223b55d0-0d16-4585-8349-f3f2ae61d3ea","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [605] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+step 7 2026-12-10T12:00:00.000Z
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-0","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-1","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-2","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-3","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-4","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-5","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-6","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-7","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-8","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-9","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-10","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-11","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-12","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-13","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-14","holder":605,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-pen1-15","holder":605,"release_reason":"abandoned"}
+ drawn 0
+ call {"fn":"controls.setControl","args":["cap:person:605",{"leases":2},"test","admin"]}
+ returns {"ok":{"$":"undefined"}}
+ row + controls {"scope":"cap:person:605","value":"{\"leases\":2}","reason":"test","by":"admin"}
+let ok-291b {
+ "@like":"@ok-fbc3","id":605,"login":"grace",
+ "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[605]}
+ returns {"ok":"@ok-291b"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-291b"]}
+ returns {"@like":"@returns-232b","ok.leases":1,"ok.max_picked_leases":0}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_vu4tVsWXbHGmwbc5VqbMwTjdLHIjuqanDUbVvLFuDjk"],["content-type","application/json"],
+  ["idempotency-key","1830e7cc-851c-40de-9abd-94003d0591fd"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-000001",
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "error":"limit-reached","reason":"picked-leases: self-picking is unavailable under your current 1-lease allowance; use POST /api/v1/leases/next"}
+ row + idempotency {
+  "identity":"u605","key":"1830e7cc-851c-40de-9abd-94003d0591fd","input_hash":"89ed85e31c688447d7e98efa27c8887cac4962ce4f9c016bc6872e5205457f70",
+  "status":403,
+  "body":{"@json":{
+   "error":"limit-reached","reason":"picked-leases: self-picking is unavailable under your current 1-lease allowance; use POST /api/v1/leases/next"}}}
+
+trace 4OMYGG0PrjCUJ5X_ "auth-community-sql > people.ts effect/sql migration > parameterizes sql.in for hoarding release_reason exclusions and evaluates probation + refreshAllTiers"
+let ok-42ba {
+ "id":602,"login":"dave","created_at":"2026-11-30T12:00:00.000Z","tier":"T1",
+ "tier_inputs":{"@json":{"account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true}},
+ "tier_checked_at":"2026-12-10T00:00:00.000Z","capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,
+ "updated_at":"2026-12-10T00:00:00.000Z"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + people {
+  "id":602,"login":"dave","created_at":"2026-11-30T12:00:00.000Z",
+  "tier_inputs":{"@json":{"account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true}},
+  "tier_checked_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[602]}
+ returns {"ok":"@ok-42ba"}
+let args-247c ["@ok-42ba"]
+let call-e1ce {"fn":"people.limits","args":"@args-247c"}
+step 1 2026-12-10T12:00:00.000Z
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-excl-1","holder":602,"release_reason":"submitted"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-excl-2","holder":602,"release_reason":"guardrail"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-excl-sys-0","holder":602,"release_reason":"no-progress"}
+ drawn 0
+ call "@call-e1ce"
+ returns "@returns-50f3"
+step 2 2026-12-10T12:00:00.000Z
+ set policy {"@like":"@policy-887f","leases.system_release_reasons":[],"dispatch.active_window":"@active-window-301e"}
+ drawn 0
+ call "@call-e1ce"
+ returns "@returns-50f3"
+step 3 2026-12-10T12:00:00.000Z
+ set policy "@policy-00ee"
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-0","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-1","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-2","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-3","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-4","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-5","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-6","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-7","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-8","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-9","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-10","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-11","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-12","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-13","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-14","holder":602,"release_reason":"abandoned"}
+ given + leases {"@like":"@leases-LSE-clr-rel-0-dea0","id":"LSE-vol-15","holder":602,"release_reason":"abandoned"}
+ drawn 0
+ call "@call-e1ce"
+ returns "@returns-232b"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.newAccountAllowance","args":"@args-247c"}
+ returns {"ok":{"$":"undefined"}}
+let tier-inputs-0f69 {"@json":{
+ "account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true,"accepted_outputs":0,"accepted_distinct_days":0,
+ "reversal_last_30d":false,"matched_reviews":0,"matched_distinct_days":0,"match_rate":0,"independence_violations":0,
+ "centipoints":0,"findings_refuted":0,"findings_accepted":0,"computed_tier":"T1","exception":false}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.refreshAllTiers","args":["req_refresh_1"]}
+ returns {"ok":0}
+ row ~ people [602] {"tier_inputs":"@tier-inputs-0f69","tier_checked_at":"{now}","updated_at":"{now}"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.refreshAllTiers","args":["req_refresh_2"]}
+ returns {"ok":0}
+let ok-c9ef {
+ "id":602,"login":"dave","created_at":"2026-11-30T12:00:00.000Z","tier":"T1","tier_inputs":"@tier-inputs-0f69","tier_checked_at":"{now}",
+ "capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"}
+let returns-5bc1 {"ok":"@ok-c9ef"}
+step 7 2026-12-10T12:00:00.000Z
+ given + ledger {"seq":1,"person":602,"centipoints":-100000,"event":"finding-refuted","subject":"FND-1","policy_version":"v1","agent":null}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[602]}
+ returns "@returns-5bc1"
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.probation","args":["@ok-c9ef"]}
+ returns {"ok":{"on":true,"until":"2026-12-17T12:00:00.000Z"}}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[602]}
+ returns "@returns-5bc1"
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.upsertFromViewer","args":[{"databaseId":602,"login":"dave-renamed","createdAt":"2020-01-01T00:00:00.000Z","contributionsByMonth":{}}]}
+ returns {"ok":{"person":{"@like":"@ok-c9ef","login":"dave-renamed","created_at":"2020-01-01T00:00:00.000Z"},"created":false}}
+ row ~ people [602] {"login":"dave-renamed","created_at":"2020-01-01T00:00:00.000Z"}
+step 11 2026-12-10T12:00:00.000Z
+ given + implementer_accepted {"person":602,"scope":"[\"bip\"]"}
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[602]}
+ returns {"ok":true}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.publicImplementer","args":[602]}
+ returns {"ok":{"scope":["bip"],"source":"accepted","since":"{now}","expires":null,"affiliation":null}}
+
+trace Yn4Oil5owHTHuIV9 "auth-community-sql > people.ts effect/sql migration > preserves db.prepare spy-safety, original error identity, and tx rollback on personRow"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + people {
+  "id":601,"login":"carol","created_at":"2020-01-01T00:00:00.000Z","tier":"T2",
+  "tier_inputs":{"@json":{"account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true}},
+  "tier_checked_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z"}
+ drawn 0
+ call {"fn":"people.personRow","args":[601]}
+ returns {"@like":"@returns-1de5","ok.id":601,"ok.login":"carol","ok.tier":"T2"}
+
+trace W-3EyY5_6W-ZMRaS "auth-community-sql > questions.ts effect/sql migration > queues T0 questions, isolates per-item review transactions, and excludes rejected questions from duplicates"
+let audit-question-0a32 {
+ "actor":"u701","op":"question.ask","object":"ASK-000001","new_state":"general","request_id":"req_q1",
+ "data":{"@json":{
+  "kind":"question","subject":"general","author":701,"version":1,"supersedes":null,"category":null,
+  "body":"Does WOTS+C checksum prevent forgery under truncated chains?\n\nExplain whether WOTS+C checksum bounds prevent forgery when chain lengths are truncated.",
+  "link":null,"round_task":null}}}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1e15"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + people {
+  "id":701,"login":"observer","created_at":"2020-01-01T00:00:00.000Z","tier":"T0","tier_inputs":"{\"account_age_days\":5,\"entry_bar_met\":false}",
+  "tier_checked_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z"}
+ given + people {
+  "id":702,"login":"maint","created_at":"2020-01-01T00:00:00.000Z","tier":"T3",
+  "tier_inputs":{"@json":{"account_age_days":2000,"contributions":50,"distinct_months":6,"entry_bar_met":true}},
+  "tier_checked_at":"2026-12-10T00:00:00.000Z","updated_at":"2026-12-10T00:00:00.000Z"}
+ drawn 1
+ call {
+  "fn":"questions.askQuestion",
+  "args":[
+   701,
+   {
+    "title":"Does WOTS+C checksum prevent forgery under truncated chains?",
+    "question":"Explain whether WOTS+C checksum bounds prevent forgery when chain lengths are truncated."},
+   "req_q1"]}
+ returns {"ok":"@ok-fe0b"}
+ row + audit "@audit-question-0a32"
+ row + audit {"actor":"u701","op":"question.queue","object":"ASK-000001","new_state":"pending","request_id":"req_q1","data":"{\"tier\":\"T0\"}"}
+ row + counters {"prefix":"ASK","next":2}
+ row + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":701,
+  "body":"Does WOTS+C checksum prevent forgery under truncated chains?\n\nExplain whether WOTS+C checksum bounds prevent forgery when chain lengths are truncated."}
+ row + question_reviews {"question":"ASK-000001"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {
+  "fn":"questions.askQuestion",
+  "args":[
+   701,
+   {
+    "title":"How does P2MR control block parity interact with annex presence?",
+    "question":"Check whether P2MR control block parity validation changes when an annex is present."},
+   "req_q2"]}
+ returns {"ok":"@ok-4649"}
+ row + audit {
+  "@like":"@audit-question-0a32","object":"ASK-000002","request_id":"req_q2",
+  "data.@json.body":"How does P2MR control block parity interact with annex presence?\n\nCheck whether P2MR control block parity validation changes when an annex is present."}
+ row + audit {"actor":"u701","op":"question.queue","object":"ASK-000002","new_state":"pending","request_id":"req_q2","data":"{\"tier\":\"T0\"}"}
+ row ~ counters ["ASK"] {"next":3}
+ row + implementer_entries {
+  "id":"ASK-000002","subject":"general","author":701,
+  "body":"How does P2MR control block parity interact with annex presence?\n\nCheck whether P2MR control block parity validation changes when an annex is present."}
+ row + question_reviews {"question":"ASK-000002"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"questions.questionViews","args":[]}
+ returns {"ok":[]}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"questions.queueView","args":[]}
+ returns {
+  "ok":{
+   "counts":{"pending":2,"approved":0,"rejected":0},"limits":{"review_tiers":["T0"],"per_person_per_utc_day":10,"max_pending":500},
+   "pending":["@question-ASK-000001-a0cb","@question-ASK-000002-fca6"],"recent_decisions":[],"review":"@review-b643"}}
+step 4 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 0
+ call {
+  "fn":"questions.reviewQuestions",
+  "args":[
+   702,
+   {
+    "decisions":[
+     {"id":"ASK-missing","decision":"approve"},
+     {"id":"ASK-000001","decision":"approve","note":"Clear and testable"},
+     {"id":"ASK-000002","decision":"reject","reason":"off-topic"}]},
+   "req_rev_batch"]}
+ returns {
+  "ok":{
+   "results":[
+    {"id":"ASK-missing","error":"id: not a question in the review queue"},
+    {"id":"ASK-000001","decision":"approved","task":"TASK-900002"},
+    {"id":"ASK-000002","decision":"rejected","reason":"off-topic"}],
+   "pending":0}}
+ row + audit {"@like":"@audit-lead-research-c536","actor":"u702","request_id":"req_rev_batch"}
+ row + audit {
+  "actor":"u702","op":"question.review","object":"ASK-000001","prior_state":"pending","new_state":"approved","request_id":"req_rev_batch",
+  "data":{"@json":{"note":"Clear and testable","by":702,"asker":701,"task":"TASK-900002"}}}
+ row + audit {
+  "actor":"u702","op":"question.review","object":"ASK-000002","prior_state":"pending","new_state":"rejected","reason":"off-topic",
+  "request_id":"req_rev_batch","data":"{\"reason\":\"off-topic\",\"note\":null,\"by\":702,\"asker\":701}"}
+ row ~ counters ["TASKGEN"] {"next":900003}
+ row ~ implementer_entries ["ASK-000001"] {"round_task":"TASK-900002"}
+ row ~ question_reviews ["ASK-000001"] {"decision":"approved","note":"Clear and testable","by":702,"decided_at":"{now}"}
+ row ~ question_reviews ["ASK-000002"] {"decision":"rejected","reason":"off-topic","by":702,"decided_at":"{now}"}
+ row + tasks {"@like":"@tasks-TASK-900002-445b","subject_authors":"[701]"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"questions.questionViews","args":[]}
+ returns {
+  "ok":[
+   {
+    "id":"ASK-000001","label":"Question","asker":701,"asker_login":"observer","at":"{now}","targets":[],"task":"TASK-900002","task_state":"open",
+    "state":"open","priority":92,"title":"@title-00f7","question":"@question-5abe","why":null}]}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"questions.duplicateOf",
+  "args":[
+   "How does P2MR control block parity interact with annex presence?",
+   "Check whether P2MR control block parity validation changes when an annex is present."]}
+ returns {"ok":null}

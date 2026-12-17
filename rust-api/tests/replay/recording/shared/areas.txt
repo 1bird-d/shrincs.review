@@ -1,0 +1,66 @@
+let areas-auxiliary-apps-229e {
+ "id":"auxiliary-apps","order":4,"title":"Other software","short_title":"Other software",
+ "summary":"BDK wallet & Miniscript libraries, alternative verifiers, independent signer crates, and explorers.",
+ "counts":{
+  "available":0,"eligible_available":0,"in_backlog_available":0,"reserved":0,"leased":0,"queue_window":0,"in_review":0},
+ "kinds":{},
+ "sublayers":[
+  {
+   "id":"aux-wallets-descriptors","order":1,"title":"Core Libs: BDK & Miniscript","full_title":"Core Deployed Wallets & Descriptor Libraries",
+   "summary":"Deployed SHRINCSNET bdk-dev wallet (crates/shrincs signer & state store), PSBT workflows, and rust-miniscript-dev mr()/mux descriptors.",
+   "counts":{"available":0,"eligible_available":0,"in_backlog_available":0,"reserved":0,"leased":0,"queue_window":0},"kinds":{},
+   "top_topics":[]},
+  "@sublayers-aux-alt-verifiers-148e","@sublayers-aux-third-party-libs-2135","@sublayers-aux-explorers-kits-d6dd"]}
+let areas-core-consensus-fbe0 {
+ "id":"core-consensus","order":2,"title":"Consensus code","short_title":"Consensus code",
+ "summary":"Script interpreter, P2MR witness & sighash rules, SHRINCS & P-521 verifiers, and block validation.",
+ "counts":{
+  "available":0,"eligible_available":0,"in_backlog_available":0,"reserved":0,"leased":0,"queue_window":0,"in_review":0},
+ "kinds":{},
+ "sublayers":[
+  "@sublayers-consensus-script-00e8",
+  {
+   "id":"consensus-crypto","order":2,"title":"SHRINCS & P-521 Crypto","full_title":"Consensus Crypto Verifiers (SHRINCS & P-521)",
+   "summary":"bitcoin-dev C++ shrincs::Verify (stateful FXMSS/WOTS+C & stateless SLH-DSA/FORS) and P-521 field/group/Schnorr math.",
+   "counts":{"available":0,"eligible_available":0,"in_backlog_available":0,"reserved":0,"leased":0,"queue_window":0},"kinds":{},
+   "top_topics":[]},
+  "@sublayers-consensus-validation-26e4","@sublayers-consensus-csm-f090"]}
+let areas-core-node-1794 {
+ "id":"core-node","order":3,"title":"Node (non-consensus)","short_title":"Node (non-consensus)",
+ "summary":"Resource & DoS bounds, reference wallet resilience, mempool policy, RPC, and test harnesses.",
+ "counts":{
+  "available":0,"eligible_available":0,"in_backlog_available":0,"reserved":0,"leased":0,"queue_window":0,"in_review":0},
+ "kinds":{},
+ "sublayers":[
+  {
+   "id":"node-resource-monitoring","order":1,"title":"Resource & DoS Bounds","full_title":"Network Resource Monitoring, Sigcache & DoS Bounds",
+   "summary":"CPU/RAM/bandwidth resource usage telemetry, signature/witness caches, relay/propagation footprint, and worst-case invalid-witness exhaustion resilience.",
+   "counts":{"available":0,"eligible_available":0,"in_backlog_available":0,"reserved":0,"leased":0,"queue_window":0},"kinds":{},
+   "top_topics":[]},
+  {
+   "id":"node-reference-wallet","order":2,"title":"Core Reference Wallet","full_title":"Bitcoin Core Reference Wallet Resilience",
+   "summary":"Bitcoin Core src/wallet, descriptor/PSBT signing plumbing, crash/backup/reorg stateful FXMSS counter safety, RBF retries, and address types.",
+   "counts":{"available":0,"eligible_available":0,"in_backlog_available":0,"reserved":0,"leased":0,"queue_window":0},"kinds":{},
+   "top_topics":[]},
+  {
+   "id":"node-mempool-policy","order":3,"title":"Mempool, Policy & RPC","full_title":"Mempool Acceptance, Standardness, Eviction & RPC",
+   "summary":"MemPoolAccept script checks, IsWitnessStandard, output dust/standardness classification, Tripwire mempool cleanup, and node RPC endpoints.",
+   "counts":{"available":0,"eligible_available":0,"in_backlog_available":0,"reserved":0,"leased":0,"queue_window":0},"kinds":{},
+   "top_topics":[]},
+  {
+   "id":"node-tests-vectors","order":4,"title":"Node Tests & Harnesses","full_title":"Node Unit/Functional Harnesses & Vectors",
+   "summary":"bitcoin-dev C++ boost tests, regtest functional Python suites, fuzz harnesses, and node-level script/hybrid vector checks.",
+   "counts":{"available":0,"eligible_available":0,"in_backlog_available":0,"reserved":0,"leased":0,"queue_window":0},"kinds":{},
+   "top_topics":[]},
+  {
+   "id":"node-gui-qt","order":5,"title":"Desktop Qt / GUI","full_title":"Bitcoin Core Desktop Qt / GUI (Deprioritized)",
+   "summary":"Bitcoin Core src/qt, src/gui, and bitcoin-qt desktop dialogs, models, and widgets outside the headless node upgrade critical path.",
+   "counts":{"available":0,"eligible_available":0,"in_backlog_available":0,"reserved":0,"leased":0,"queue_window":0},"kinds":{},
+   "top_topics":[]}]}
+let areas-core-protocol-afbd {
+ "id":"core-protocol","order":1,"title":"Specification and proofs","short_title":"Specification and proofs",
+ "summary":"BIP specification, state rules, reference Python & test vectors, and formal security proofs.",
+ "counts":{
+  "available":4,"eligible_available":0,"in_backlog_available":0,"reserved":0,"leased":0,"queue_window":0,"in_review":0},
+ "kinds":{"lead-research":2,"graph-curation":1,"proof-new":1},
+ "sublayers":["@sublayers-spec-normative-90c3","@sublayers-reference-vectors-f439","@sublayers-formal-proofs-f74f"]}

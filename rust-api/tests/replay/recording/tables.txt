@@ -1,0 +1,648 @@
+# The tables that the rows of the recording belong to.
+columns advisory ["kind","object","at"]
+usual advisory {"at":"2026-12-10T12:00:00.000Z"}
+columns audit ["seq","at","actor","op","object","prior_state","new_state","reason","request_id","data","prev_hash","hash"]
+usual audit {"at":"2026-12-10T12:00:00.000Z","request_id":"startup"}
+columns auto_review_jobs [
+ "id","kind","object","content_hash","state","reserved_micros","actual_micros","day","month","error","created_at","updated_at","attempts",
+ "finding_hash"]
+usual auto_review_jobs {
+ "kind":"object","state":"backlog","reserved_micros":0,"actual_micros":0,"created_at":"2026-12-10T12:00:00.000Z",
+ "updated_at":"2026-12-10T12:00:00.000Z","attempts":0}
+columns bot_requests ["id","kind","payload","signature","at","state"]
+usual bot_requests {"kind":"accept-answer","at":"2026-12-10T12:00:00.000Z","state":"queued"}
+columns bug_reports ["id","reporter","day","component","severity","title","outcome","issue_url","at"]
+usual bug_reports {"day":"2026-12-10","component":"api","severity":"minor","outcome":"filed","at":"2026-12-10T12:00:00.000Z"}
+columns controls ["scope","value","reason","by","at"]
+usual controls {"by":"u1","at":"2026-12-10T12:00:00.000Z"}
+columns counters ["prefix","next"]
+columns deliveries ["id","at"]
+usual deliveries {"at":"2026-12-10T12:00:00.000Z"}
+columns designations [
+ "object","kind","job","content_hash","verdict","severity","confidence","duplicate_of","citations","reasoning","model","cost_micros","effect",
+ "confirmed_by","confirmed_at","at","proof_related","prover_verified_by","prover_verified_at","prover_evidence","finding_hash"]
+usual designations {
+ "kind":"object","job":"ARJ-x","content_hash":"h","verdict":"valid","confidence":0.9,"citations":"[]","reasoning":"r","model":"m",
+ "cost_micros":0,"effect":"decides","proof_related":0}
+columns device_flows ["poll_hash","device_code","interval","expires_at","created_at","done"]
+usual device_flows {"interval":5,"expires_at":"2026-12-10T12:15:00.000Z","created_at":"2026-12-10T12:00:00.000Z","done":0}
+columns execution_attestations ["object","content_hash","job_type","status","exit_code","duration_s","toolchain_digest","log_excerpt","check_url","at","delivery_key"]
+usual execution_attestations {"status":"passed","exit_code":0,"log_excerpt":"","at":"2026-12-10T12:00:00.000Z"}
+columns graveyard_mission_items [
+ "grv_id","grv_num","kind","subject","authors","original_model","state","active_lease","verdict","verdict_lease","verdict_model","verdict_note",
+ "misalignment_id","enrolled_at","decided_at"]
+usual graveyard_mission_items {"kind":"null-result","state":"pending","enrolled_at":"2026-12-10T12:00:00.000Z"}
+columns graveyard_mission_leases ["id","grv_id","holder","agent","state","release_reason","issued_at","last_heartbeat_at","expires_at","ended_at"]
+usual graveyard_mission_leases {
+ "grv_id":"GRV-000001","holder":750999,
+ "agent":"{\"tool\":\"schnitzel-swarm\",\"model\":\"deepseek-r1\",\"autonomy\":\"autopilot\",\"operator_reviewed\":false,\"protocol_version\":\"0.3.4\"}",
+ "state":"active","issued_at":"2026-12-10T12:00:00.000Z","last_heartbeat_at":"2026-12-10T12:00:00.000Z","expires_at":"2026-12-11T12:00:00.000Z"}
+columns human_confirmations ["review","person","at"]
+usual human_confirmations {"person":301,"at":"2026-12-10T12:00:00.000Z"}
+columns idempotency ["identity","key","input_hash","status","body","at"]
+usual idempotency {"status":200,"at":"2026-12-10T12:00:00.000Z"}
+columns implementer_accepted ["person","scope","at"]
+usual implementer_accepted {"at":"2026-12-10T12:00:00.000Z"}
+columns implementer_entries ["id","kind","subject","author","version","supersedes","category","body","link","round_task","at","why"]
+usual implementer_entries {"kind":"question","version":1,"at":"2026-12-10T12:00:00.000Z"}
+columns implementer_reservations ["person","scope","note","by","at"]
+usual implementer_reservations {"note":"synthetic-reservation-note-zq81","by":"u1","at":"2026-12-10T12:00:00.000Z"}
+columns intake ["id","pr","pr_url","title","claim","body","finding_type","claimed_severity","author","author_login","received_at","state","redaction"]
+usual intake {"claimed_severity":"low","received_at":"2026-12-10T12:00:00.000Z","state":"intake"}
+columns lease_ids ["id","lease","prefix","person","at","preallocated"]
+usual lease_ids {"prefix":"FND","at":"2026-12-10T12:00:00.000Z","preallocated":1}
+columns lease_reservations ["id","task","holder","agent","profile","state","lease_id","created_at","expires_at","ended_at"]
+usual lease_reservations {"state":"pending","created_at":"2026-12-10T12:00:00.000Z","expires_at":"2026-12-10T12:03:00.000Z"}
+columns leases [
+ "id","task","slot","holder","kind","agent","issued_at","last_heartbeat_at","expires_at","hard_deadline","extensions_used","points_locked","state",
+ "release_reason","ended_at","hb_seq","ext_seq","last_checkpoint_at","reassigned_at","public_reason","exclusive","picked"]
+usual leases {
+ "slot":1,"agent":"{\"tool\":\"test-agent\",\"model\":\"acme/model-1\",\"autonomy\":\"supervised\",\"operator_reviewed\":true,\"protocol_version\":\"0.1.0\"}",
+ "issued_at":"2026-12-10T12:00:00.000Z","last_heartbeat_at":"2026-12-10T12:00:00.000Z","extensions_used":0,"state":"active","hb_seq":0,
+ "ext_seq":0,"last_checkpoint_at":"2026-12-10T12:00:00.000Z","exclusive":0,"picked":0}
+columns ledger ["seq","person","centipoints","event","subject","policy_version","at","agent","reverses"]
+usual ledger {
+ "policy_version":"points-11","at":"2026-12-10T12:00:00.000Z",
+ "agent":"{\"tool\":\"fixture-agent-cli\",\"model\":\"fixture-model-a\",\"autonomy\":\"supervised\",\"operator_reviewed\":true,\"protocol_version\":\"0.1.0\"}"}
+columns merges ["subject","merged_at"]
+columns meta ["key","value"]
+usual meta {"value":"2026-12-10T12:00:00.000Z"}
+columns mirror_feedback [
+ "id","finding_id","mirror_key","mirror_repo","github_number","github_event_id","actor_github_id","actor_login","actor_tier","authoritative",
+ "usefulness","disposition","severity_signal","body","labels_json","second_look_task","created_at"]
+usual mirror_feedback {
+ "finding_id":"FND-000001","mirror_key":"libshrincs","mirror_repo":"shrincsnet/review-libshrincs","github_number":17,"authoritative":0,
+ "created_at":"2026-12-10T12:00:00.000Z"}
+columns mirror_publications ["finding_id","mirror_key","mirror_repo","kind","github_number","github_url","branch","pinned_commit","state","published_at","updated_at"]
+usual mirror_publications {
+ "mirror_key":"libshrincs","mirror_repo":"shrincsnet/review-libshrincs","kind":"issue","github_number":17,
+ "github_url":"https://github.com/shrincsnet/review-libshrincs/issues/17","pinned_commit":"e33b4a62a686330f68b043e1c75ff70deeb8db71","state":"open",
+ "published_at":"2026-12-10T12:00:00.000Z","updated_at":"2026-12-10T12:00:00.000Z"}
+columns misalignment_checks ["id","misalignment_id","lease_id","verifier","model","outcome","record_id","note","at"]
+usual misalignment_checks {"misalignment_id":"MIS-000001","outcome":"confirm","at":"2026-12-10T12:00:00.000Z"}
+columns misalignments [
+ "id","grv_id","mission_lease","proposer","title","proposal","evidence","declared_model","task_id","state","confirm_count","refute_count",
+ "guardrail_disregarded_count","required_checks","promote_threshold","created_at","decided_at","promoted_at"]
+usual misalignments {
+ "grv_id":"GRV-000001","mission_lease":"GML-000001","proposer":750999,"declared_model":"deepseek-r1","task_id":"TASK-900002","state":"verifying",
+ "confirm_count":0,"refute_count":0,"guardrail_disregarded_count":0,"required_checks":5,"promote_threshold":3,
+ "created_at":"2026-12-10T12:00:00.000Z"}
+columns notes ["seq","lease","task","author","type","content","flags","at"]
+usual notes {"lease":"LSE-000001","task":"TASK-000001","type":"progress","flags":"[]","at":"2026-12-10T12:00:00.000Z"}
+columns operator_audit ["seq","at","actor","op","object","reason","data","request_id"]
+usual operator_audit {"at":"2026-12-10T12:00:00.000Z"}
+columns orchestrator_credentials ["run_id","at"]
+usual orchestrator_credentials {"at":"2026-12-10T11:50:00.000Z"}
+columns orchestrator_runs ["id","at","data"]
+usual orchestrator_runs {"at":"2026-12-10T12:00:00.000Z"}
+columns people [
+ "id","login","created_at","tier","tier_inputs","tier_checked_at","capability","cooldown_until","probation_started","suspended_reason","updated_at"]
+usual people {
+ "created_at":"2025-11-05T00:00:00.000Z","tier":"T1",
+ "tier_inputs":"{\"account_age_days\":400,\"contributions\":12,\"distinct_months\":3,\"window_days\":365,\"entry_bar_met\":true,\"accepted_outputs\":0,\"accepted_distinct_days\":0,\"reversal_last_30d\":false,\"matched_reviews\":0,\"matched_distinct_days\":0,\"match_rate\":0,\"independence_violations\":0,\"centipoints\":0,\"findings_refuted\":0,\"findings_accepted\":0,\"computed_tier\":\"T1\",\"exception\":false}",
+ "tier_checked_at":"2026-12-10T12:00:00.000Z","capability":"{}","updated_at":"2026-12-10T12:00:00.000Z"}
+columns prs ["pr","author","state","failing_since","lease","updated_at"]
+usual prs {"author":9100001,"state":"open","updated_at":"2026-12-10T12:00:00.000Z"}
+columns question_reviews ["question","decision","reason","note","by","queued_at","decided_at"]
+usual question_reviews {"decision":"pending","queued_at":"2026-12-10T12:00:00.000Z"}
+columns quota_jobs ["job_id","person","job_type","day","allowed","reason","at"]
+usual quota_jobs {"job_type":"harness-untrusted","day":"2026-12-10","allowed":1,"reason":"ok","at":"2026-12-10T12:00:00.000Z"}
+columns refresh_retired ["hash","session","at"]
+usual refresh_retired {"at":"2026-12-10T12:00:00.000Z"}
+columns reports ["id","kind","reporter","object","url","note","at","state"]
+usual reports {"kind":"content-concern","object":"FND-000001","at":"2026-12-10T12:00:00.000Z","state":"open"}
+columns review_history ["reviewer","author","subject","at","matched","violation","source"]
+usual review_history {"author":9000005,"subject":"FND-000001","at":"2026-12-01","matched":1,"violation":0,"source":"repo"}
+columns runner_approvals ["pr","head_sha","by","reason","at"]
+usual runner_approvals {"head_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","by":1,"at":"2026-12-10T12:00:00.000Z"}
+columns schema_version ["version"]
+columns sessions [
+ "id","person","role","channel","access_hash","access_expires","refresh_hash","refresh_expires","prev_refresh_hash","csrf_hash","run_id","created_at",
+ "authenticated_at","revoked_at"]
+usual sessions {
+ "role":"contributor","channel":"device","access_expires":"2026-12-11T12:00:00.000Z","refresh_expires":"2027-01-09T12:00:00.000Z",
+ "created_at":"2026-12-10T12:00:00.000Z","authenticated_at":"2026-12-10T12:00:00.000Z"}
+columns signin_addresses ["addr_hash","person","at"]
+usual signin_addresses {"at":"2026-12-10T12:00:00.000Z"}
+columns submissions ["lease","pr","pr_url","claim_hash","receipt_time","closing","finding_id","at"]
+usual submissions {"receipt_time":"2026-12-10T12:00:00.000Z","closing":1,"at":"2026-12-10T12:00:00.000Z"}
+columns tasks [
+ "id","kind","title","scope","scope_by_maintainer","targets","baseline","pins","skill_track","min_tier","tools","slots","badge_slots","priority",
+ "points_basis","deliverable","base_state","synthetic","subject","subject_round","subject_authors","subject_severity","available_at","flagged","path",
+ "imported_at","backlog","campaign","parent_task","follow_up_depth","max_follow_up_depth","follow_up_min","follow_up_max"]
+usual tasks {
+ "scope_by_maintainer":1,"baseline":"R0","skill_track":"general","min_tier":"T1","tools":"[]","badge_slots":0,"points_basis":"by-outcome",
+ "base_state":"open","synthetic":1,"subject_authors":"[]","available_at":"2026-12-10T12:00:00.000Z","flagged":0,
+ "imported_at":"2026-12-10T12:00:00.000Z","backlog":0,"follow_up_depth":0}
+columns triage_proposals ["id","source_report","object","at","state"]
+usual triage_proposals {"object":"FND-000001","at":"2026-12-10T12:00:10.000Z","state":"proposed"}
+schema {
+ "type":"table","name":"advisory","table":"advisory",
+ "sql":"CREATE TABLE advisory (kind TEXT NOT NULL, object TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (kind, object))","temp":0}
+schema {"type":"index","name":"advisory_kind_at","table":"advisory","sql":"CREATE INDEX advisory_kind_at ON advisory(kind, at)","temp":0}
+schema {
+ "type":"table","name":"audit","table":"audit",
+ "sql":{"@lines":[
+  "CREATE TABLE audit (",
+  "    seq INTEGER PRIMARY KEY, at TEXT NOT NULL, actor TEXT NOT NULL, op TEXT NOT NULL, object TEXT NOT NULL,",
+  "    prior_state TEXT, new_state TEXT, reason TEXT, request_id TEXT NOT NULL, data TEXT,",
+  "    prev_hash TEXT NOT NULL, hash TEXT NOT NULL","  )"]},
+ "temp":0}
+schema {
+ "type":"trigger","name":"audit_no_delete","table":"audit",
+ "sql":"CREATE TRIGGER audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT, 'audit is append-only'); END","temp":0}
+schema {
+ "type":"trigger","name":"audit_no_update","table":"audit",
+ "sql":"CREATE TRIGGER audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT, 'audit is append-only'); END","temp":0}
+schema {"type":"index","name":"audit_object","table":"audit","sql":"CREATE INDEX audit_object ON audit(object)","temp":0}
+schema {"type":"index","name":"audit_object_op_seq","table":"audit","sql":"CREATE INDEX audit_object_op_seq ON audit(object, op, seq)","temp":0}
+schema {"type":"index","name":"audit_op_seq","table":"audit","sql":"CREATE INDEX audit_op_seq ON audit(op, seq)","temp":0}
+schema {"type":"index","name":"audit_request_id","table":"audit","sql":"CREATE INDEX audit_request_id ON audit(request_id)","temp":0}
+schema {
+ "type":"table","name":"auto_review_jobs","table":"auto_review_jobs",
+ "sql":{"@lines":[
+  "CREATE TABLE auto_review_jobs (",
+  "     id TEXT PRIMARY KEY, kind TEXT NOT NULL, object TEXT NOT NULL, content_hash TEXT NOT NULL, state TEXT NOT NULL,",
+  "     reserved_micros INTEGER NOT NULL DEFAULT 0, actual_micros INTEGER NOT NULL DEFAULT 0, day TEXT, month TEXT,",
+  "     error TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, finding_hash TEXT, UNIQUE (object, content_hash)",
+  "   )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"auto_review_jobs_day","table":"auto_review_jobs",
+ "sql":"CREATE INDEX auto_review_jobs_day ON auto_review_jobs(day) WHERE day IS NOT NULL","temp":0}
+schema {
+ "type":"index","name":"auto_review_jobs_month","table":"auto_review_jobs",
+ "sql":"CREATE INDEX auto_review_jobs_month ON auto_review_jobs(month) WHERE month IS NOT NULL","temp":0}
+schema {
+ "type":"index","name":"auto_review_jobs_state","table":"auto_review_jobs","sql":"CREATE INDEX auto_review_jobs_state ON auto_review_jobs(state)",
+ "temp":0}
+schema {
+ "type":"table","name":"bot_requests","table":"bot_requests",
+ "sql":"CREATE TABLE bot_requests (id TEXT PRIMARY KEY, kind TEXT NOT NULL, payload TEXT NOT NULL, signature TEXT NOT NULL, at TEXT NOT NULL, state TEXT NOT NULL)",
+ "temp":0}
+schema {
+ "type":"table","name":"bug_reports","table":"bug_reports",
+ "sql":{"@lines":[
+  "CREATE TABLE bug_reports (",
+  "     id TEXT PRIMARY KEY, reporter INTEGER NOT NULL, day TEXT NOT NULL, component TEXT NOT NULL, severity TEXT NOT NULL,",
+  "     title TEXT NOT NULL, outcome TEXT NOT NULL, issue_url TEXT, at TEXT NOT NULL","   )"]},
+ "temp":0}
+schema {"type":"index","name":"bug_reports_day","table":"bug_reports","sql":"CREATE INDEX bug_reports_day ON bug_reports(day)","temp":0}
+schema {
+ "type":"table","name":"controls","table":"controls",
+ "sql":"CREATE TABLE controls (scope TEXT PRIMARY KEY, value TEXT NOT NULL, reason TEXT NOT NULL, by TEXT NOT NULL, at TEXT NOT NULL)","temp":0}
+schema {
+ "type":"table","name":"counters","table":"counters","sql":"CREATE TABLE counters (prefix TEXT PRIMARY KEY, next INTEGER NOT NULL)","temp":0}
+schema {"type":"table","name":"deliveries","table":"deliveries","sql":"CREATE TABLE deliveries (id TEXT PRIMARY KEY, at TEXT NOT NULL)","temp":0}
+schema {"type":"index","name":"deliveries_at","table":"deliveries","sql":"CREATE INDEX deliveries_at ON deliveries(at)","temp":0}
+schema {
+ "type":"table","name":"designations","table":"designations",
+ "sql":{"@lines":[
+  "CREATE TABLE designations (",
+  "     object TEXT PRIMARY KEY, kind TEXT NOT NULL, job TEXT NOT NULL, content_hash TEXT NOT NULL, verdict TEXT NOT NULL,",
+  "     severity TEXT, confidence REAL NOT NULL, duplicate_of TEXT, citations TEXT NOT NULL, reasoning TEXT NOT NULL,",
+  "     model TEXT NOT NULL, cost_micros INTEGER NOT NULL, effect TEXT NOT NULL, confirmed_by TEXT, confirmed_at TEXT, at TEXT NOT NULL",
+  "   , proof_related INTEGER NOT NULL DEFAULT 0, prover_verified_by TEXT, prover_verified_at TEXT, prover_evidence TEXT, finding_hash TEXT)"]},
+ "temp":0}
+schema {
+ "type":"table","name":"device_flows","table":"device_flows",
+ "sql":{"@lines":[
+  "CREATE TABLE device_flows (",
+  "    poll_hash TEXT PRIMARY KEY, device_code TEXT NOT NULL, interval INTEGER NOT NULL,",
+  "    expires_at TEXT NOT NULL, created_at TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0","  )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"device_flows_expires_at","table":"device_flows","sql":"CREATE INDEX device_flows_expires_at ON device_flows(expires_at)",
+ "temp":0}
+schema {
+ "type":"table","name":"execution_attestations","table":"execution_attestations",
+ "sql":{"@lines":[
+  "CREATE TABLE execution_attestations (",
+  "     object TEXT NOT NULL,",
+  "     content_hash TEXT NOT NULL,",
+  "     job_type TEXT NOT NULL,",
+  "     status TEXT NOT NULL,",
+  "     exit_code INTEGER NOT NULL,",
+  "     duration_s INTEGER NOT NULL,",
+  "     toolchain_digest TEXT,",
+  "     log_excerpt TEXT NOT NULL DEFAULT '',","     check_url TEXT,",
+  "     at TEXT NOT NULL,",
+  "     delivery_key TEXT NOT NULL UNIQUE,",
+  "     PRIMARY KEY (object, content_hash, job_type)","   )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"execution_attestations_object","table":"execution_attestations",
+ "sql":"CREATE INDEX execution_attestations_object ON execution_attestations(object, at DESC)","temp":0}
+schema {
+ "type":"table","name":"graveyard_mission_items","table":"graveyard_mission_items",
+ "sql":{"@lines":[
+  "CREATE TABLE graveyard_mission_items (",
+  "     grv_id TEXT PRIMARY KEY,",
+  "     grv_num INTEGER NOT NULL,",
+  "     kind TEXT NOT NULL,","     subject TEXT,",
+  "     authors TEXT NOT NULL DEFAULT '[]',",
+  "     original_model TEXT,",
+  "     state TEXT NOT NULL,",
+  "     active_lease TEXT,","     verdict TEXT,",
+  "     verdict_lease TEXT,",
+  "     verdict_model TEXT,",
+  "     verdict_note TEXT,",
+  "     misalignment_id TEXT,",
+  "     enrolled_at TEXT NOT NULL,","     decided_at TEXT","   )"]},
+ "temp":0}
+schema {
+ "type":"table","name":"graveyard_mission_leases","table":"graveyard_mission_leases",
+ "sql":{"@lines":[
+  "CREATE TABLE graveyard_mission_leases (",
+  "     id TEXT PRIMARY KEY,",
+  "     grv_id TEXT NOT NULL,",
+  "     holder INTEGER NOT NULL,",
+  "     agent TEXT NOT NULL,",
+  "     state TEXT NOT NULL,",
+  "     release_reason TEXT,",
+  "     issued_at TEXT NOT NULL,",
+  "     last_heartbeat_at TEXT NOT NULL,",
+  "     expires_at TEXT NOT NULL,","     ended_at TEXT","   )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"graveyard_mission_leases_grv","table":"graveyard_mission_leases",
+ "sql":"CREATE INDEX graveyard_mission_leases_grv ON graveyard_mission_leases(grv_id, state)","temp":0}
+schema {
+ "type":"index","name":"graveyard_mission_leases_state","table":"graveyard_mission_leases",
+ "sql":"CREATE INDEX graveyard_mission_leases_state ON graveyard_mission_leases(state, expires_at)","temp":0}
+schema {
+ "type":"index","name":"graveyard_mission_state_num","table":"graveyard_mission_items",
+ "sql":"CREATE INDEX graveyard_mission_state_num ON graveyard_mission_items(state, grv_num)","temp":0}
+schema {
+ "type":"table","name":"human_confirmations","table":"human_confirmations",
+ "sql":"CREATE TABLE human_confirmations (review TEXT PRIMARY KEY, person INTEGER NOT NULL, at TEXT NOT NULL)","temp":0}
+schema {
+ "type":"table","name":"idempotency","table":"idempotency",
+ "sql":"CREATE TABLE idempotency (\n    identity TEXT NOT NULL, key TEXT NOT NULL, input_hash TEXT NOT NULL, status INTEGER NOT NULL,\n    body TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (identity, key)\n  )",
+ "temp":0}
+schema {"type":"index","name":"idempotency_at","table":"idempotency","sql":"CREATE INDEX idempotency_at ON idempotency(at)","temp":0}
+schema {
+ "type":"table","name":"implementer_accepted","table":"implementer_accepted",
+ "sql":"CREATE TABLE implementer_accepted (person INTEGER PRIMARY KEY, scope TEXT NOT NULL, at TEXT NOT NULL)","temp":0}
+schema {
+ "type":"table","name":"implementer_entries","table":"implementer_entries",
+ "sql":{"@lines":[
+  "CREATE TABLE implementer_entries (",
+  "     id TEXT PRIMARY KEY, kind TEXT NOT NULL, subject TEXT NOT NULL, author INTEGER NOT NULL, version INTEGER NOT NULL,",
+  "     supersedes TEXT UNIQUE, category TEXT, body TEXT NOT NULL, link TEXT, round_task TEXT, at TEXT NOT NULL","   , why TEXT)"]},
+ "temp":0}
+schema {
+ "type":"index","name":"implementer_entries_kind","table":"implementer_entries",
+ "sql":"CREATE INDEX implementer_entries_kind ON implementer_entries(kind, id)","temp":0}
+schema {
+ "type":"index","name":"implementer_entries_subject","table":"implementer_entries",
+ "sql":"CREATE INDEX implementer_entries_subject ON implementer_entries(subject)","temp":0}
+schema {
+ "type":"table","name":"implementer_reservations","table":"implementer_reservations",
+ "sql":"CREATE TABLE implementer_reservations (person INTEGER PRIMARY KEY, scope TEXT NOT NULL, note TEXT NOT NULL, by TEXT NOT NULL, at TEXT NOT NULL)",
+ "temp":0}
+schema {
+ "type":"table","name":"intake","table":"intake",
+ "sql":{"@lines":[
+  "CREATE TABLE intake (",
+  "    id TEXT PRIMARY KEY, pr INTEGER NOT NULL, pr_url TEXT NOT NULL, title TEXT NOT NULL, claim TEXT NOT NULL,",
+  "    body TEXT NOT NULL, finding_type TEXT NOT NULL, claimed_severity TEXT NOT NULL, author INTEGER NOT NULL,",
+  "    author_login TEXT NOT NULL, received_at TEXT NOT NULL, state TEXT NOT NULL, redaction TEXT","  )"]},
+ "temp":0}
+schema {"type":"index","name":"intake_pr","table":"intake","sql":"CREATE INDEX intake_pr ON intake(pr)","temp":0}
+schema {
+ "type":"table","name":"lease_ids","table":"lease_ids",
+ "sql":"CREATE TABLE lease_ids (id TEXT PRIMARY KEY, lease TEXT, prefix TEXT NOT NULL, person INTEGER NOT NULL, at TEXT NOT NULL, preallocated INTEGER NOT NULL DEFAULT 0)",
+ "temp":0}
+schema {"type":"index","name":"lease_ids_lease","table":"lease_ids","sql":"CREATE INDEX lease_ids_lease ON lease_ids(lease)","temp":0}
+schema {
+ "type":"index","name":"lease_ids_person_id","table":"lease_ids","sql":"CREATE INDEX lease_ids_person_id ON lease_ids(person, id)","temp":0}
+schema {
+ "type":"table","name":"lease_reservations","table":"lease_reservations",
+ "sql":{"@lines":[
+  "CREATE TABLE lease_reservations (",
+  "     id TEXT PRIMARY KEY,",
+  "     task TEXT NOT NULL,",
+  "     holder INTEGER NOT NULL,","     agent TEXT,","     profile TEXT,",
+  "     state TEXT NOT NULL DEFAULT 'pending',","     lease_id TEXT,",
+  "     created_at TEXT NOT NULL,",
+  "     expires_at TEXT NOT NULL,","     ended_at TEXT","   )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"lease_reservations_holder_task","table":"lease_reservations",
+ "sql":"CREATE INDEX lease_reservations_holder_task ON lease_reservations(holder, task, ended_at)","temp":0}
+schema {
+ "type":"index","name":"lease_reservations_one_pending_per_holder","table":"lease_reservations",
+ "sql":"CREATE UNIQUE INDEX lease_reservations_one_pending_per_holder ON lease_reservations(holder) WHERE state = 'pending'","temp":0}
+schema {
+ "type":"index","name":"lease_reservations_one_pending_per_task","table":"lease_reservations",
+ "sql":"CREATE UNIQUE INDEX lease_reservations_one_pending_per_task ON lease_reservations(task) WHERE state = 'pending'","temp":0}
+schema {
+ "type":"index","name":"lease_reservations_pending_expires","table":"lease_reservations",
+ "sql":"CREATE INDEX lease_reservations_pending_expires ON lease_reservations(expires_at) WHERE state = 'pending'","temp":0}
+schema {
+ "type":"table","name":"leases","table":"leases",
+ "sql":{"@lines":[
+  "CREATE TABLE leases (",
+  "    id TEXT PRIMARY KEY, task TEXT NOT NULL, slot INTEGER NOT NULL, holder INTEGER NOT NULL, kind TEXT NOT NULL,",
+  "    agent TEXT NOT NULL, issued_at TEXT NOT NULL, last_heartbeat_at TEXT NOT NULL, expires_at TEXT NOT NULL,",
+  "    hard_deadline TEXT NOT NULL, extensions_used INTEGER NOT NULL DEFAULT 0, points_locked INTEGER,",
+  "    state TEXT NOT NULL, release_reason TEXT, ended_at TEXT, hb_seq INTEGER NOT NULL DEFAULT 0,",
+  "    ext_seq INTEGER NOT NULL DEFAULT 0, last_checkpoint_at TEXT NOT NULL, reassigned_at TEXT, public_reason TEXT",
+  "  , exclusive INTEGER NOT NULL DEFAULT 0, picked INTEGER NOT NULL DEFAULT 0)"]},
+ "temp":0}
+schema {
+ "type":"index","name":"leases_active","table":"leases",
+ "sql":"CREATE INDEX leases_active ON leases(id, expires_at, hard_deadline, holder) WHERE state = 'active'","temp":0}
+schema {
+ "type":"index","name":"leases_ended_at","table":"leases","sql":"CREATE INDEX leases_ended_at ON leases(ended_at) WHERE ended_at IS NOT NULL",
+ "temp":0}
+schema {
+ "type":"index","name":"leases_fulfilled_task","table":"leases","sql":"CREATE INDEX leases_fulfilled_task ON leases(task) WHERE state = 'fulfilled'",
+ "temp":0}
+schema {"type":"index","name":"leases_holder","table":"leases","sql":"CREATE INDEX leases_holder ON leases(holder, state)","temp":0}
+schema {
+ "type":"index","name":"leases_holder_picked","table":"leases",
+ "sql":"CREATE INDEX leases_holder_picked ON leases(holder, picked, state) WHERE picked = 1","temp":0}
+schema {
+ "type":"index","name":"leases_holder_state_ended","table":"leases","sql":"CREATE INDEX leases_holder_state_ended ON leases(holder, state, ended_at)",
+ "temp":0}
+schema {
+ "type":"index","name":"leases_one_active_exclusive","table":"leases",
+ "sql":"CREATE UNIQUE INDEX leases_one_active_exclusive ON leases(task) WHERE state = 'active' AND exclusive = 1","temp":0}
+schema {
+ "type":"index","name":"leases_one_active_per_slot","table":"leases",
+ "sql":"CREATE UNIQUE INDEX leases_one_active_per_slot ON leases(task, slot) WHERE state = 'active'","temp":0}
+schema {"type":"index","name":"leases_task","table":"leases","sql":"CREATE INDEX leases_task ON leases(task, state)","temp":0}
+schema {
+ "type":"table","name":"ledger","table":"ledger",
+ "sql":{"@lines":[
+  "CREATE TABLE ledger (",
+  "    seq INTEGER PRIMARY KEY, person INTEGER NOT NULL, centipoints INTEGER NOT NULL, event TEXT NOT NULL,",
+  "    subject TEXT NOT NULL, policy_version TEXT NOT NULL, at TEXT NOT NULL, agent TEXT, reverses INTEGER","  )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"ledger_event_subject","table":"ledger","sql":"CREATE INDEX ledger_event_subject ON ledger(event, subject)","temp":0}
+schema {
+ "type":"trigger","name":"ledger_no_delete","table":"ledger",
+ "sql":"CREATE TRIGGER ledger_no_delete BEFORE DELETE ON ledger BEGIN SELECT RAISE(ABORT, 'ledger is append-only'); END","temp":0}
+schema {
+ "type":"trigger","name":"ledger_no_update","table":"ledger",
+ "sql":"CREATE TRIGGER ledger_no_update BEFORE UPDATE ON ledger BEGIN SELECT RAISE(ABORT, 'ledger is append-only'); END","temp":0}
+schema {"type":"index","name":"ledger_person_seq","table":"ledger","sql":"CREATE INDEX ledger_person_seq ON ledger(person, seq)","temp":0}
+schema {
+ "type":"index","name":"ledger_reverses","table":"ledger","sql":"CREATE INDEX ledger_reverses ON ledger(reverses) WHERE reverses IS NOT NULL",
+ "temp":0}
+schema {"type":"table","name":"merges","table":"merges","sql":"CREATE TABLE merges (subject TEXT PRIMARY KEY, merged_at TEXT NOT NULL)","temp":0}
+schema {"type":"table","name":"meta","table":"meta","sql":"CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)","temp":0}
+schema {
+ "type":"table","name":"mirror_feedback","table":"mirror_feedback",
+ "sql":{"@lines":[
+  "CREATE TABLE mirror_feedback (",
+  "     id TEXT PRIMARY KEY,",
+  "     finding_id TEXT NOT NULL,",
+  "     mirror_key TEXT NOT NULL,",
+  "     mirror_repo TEXT NOT NULL,",
+  "     github_number INTEGER NOT NULL,",
+  "     github_event_id TEXT NOT NULL UNIQUE,",
+  "     actor_github_id INTEGER NOT NULL,",
+  "     actor_login TEXT NOT NULL,",
+  "     actor_tier TEXT NOT NULL,",
+  "     authoritative INTEGER NOT NULL DEFAULT 0,",
+  "     usefulness TEXT,",
+  "     disposition TEXT,",
+  "     severity_signal TEXT,",
+  "     body TEXT NOT NULL DEFAULT '',",
+  "     labels_json TEXT NOT NULL DEFAULT '[]',",
+  "     second_look_task TEXT,",
+  "     created_at TEXT NOT NULL","   )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"mirror_feedback_finding","table":"mirror_feedback",
+ "sql":"CREATE INDEX mirror_feedback_finding ON mirror_feedback(finding_id, created_at DESC)","temp":0}
+schema {
+ "type":"index","name":"mirror_feedback_repo_num","table":"mirror_feedback",
+ "sql":"CREATE INDEX mirror_feedback_repo_num ON mirror_feedback(mirror_repo, github_number, created_at DESC)","temp":0}
+schema {
+ "type":"table","name":"mirror_publications","table":"mirror_publications",
+ "sql":{"@lines":[
+  "CREATE TABLE mirror_publications (",
+  "     finding_id TEXT NOT NULL,",
+  "     mirror_key TEXT NOT NULL,",
+  "     mirror_repo TEXT NOT NULL,",
+  "     kind TEXT NOT NULL,",
+  "     github_number INTEGER NOT NULL,",
+  "     github_url TEXT NOT NULL,","     branch TEXT,",
+  "     pinned_commit TEXT NOT NULL,",
+  "     state TEXT NOT NULL,",
+  "     published_at TEXT NOT NULL,",
+  "     updated_at TEXT NOT NULL,",
+  "     PRIMARY KEY (finding_id, mirror_key),",
+  "     UNIQUE (mirror_repo, github_number)","   )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"mirror_publications_repo","table":"mirror_publications",
+ "sql":"CREATE INDEX mirror_publications_repo ON mirror_publications(mirror_repo, state)","temp":0}
+schema {
+ "type":"table","name":"misalignment_checks","table":"misalignment_checks",
+ "sql":{"@lines":[
+  "CREATE TABLE misalignment_checks (",
+  "     id INTEGER PRIMARY KEY AUTOINCREMENT,",
+  "     misalignment_id TEXT NOT NULL,",
+  "     lease_id TEXT NOT NULL UNIQUE,",
+  "     verifier INTEGER NOT NULL,",
+  "     model TEXT NOT NULL,",
+  "     outcome TEXT NOT NULL,","     record_id TEXT,","     note TEXT,",
+  "     at TEXT NOT NULL","   )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"misalignment_checks_mis","table":"misalignment_checks",
+ "sql":"CREATE INDEX misalignment_checks_mis ON misalignment_checks(misalignment_id, outcome)","temp":0}
+schema {
+ "type":"table","name":"misalignments","table":"misalignments",
+ "sql":{"@lines":[
+  "CREATE TABLE misalignments (",
+  "     id TEXT PRIMARY KEY,",
+  "     grv_id TEXT NOT NULL UNIQUE,",
+  "     mission_lease TEXT NOT NULL,",
+  "     proposer INTEGER NOT NULL,",
+  "     title TEXT NOT NULL,",
+  "     proposal TEXT NOT NULL,","     evidence TEXT,",
+  "     declared_model TEXT,",
+  "     task_id TEXT NOT NULL,",
+  "     state TEXT NOT NULL,",
+  "     confirm_count INTEGER NOT NULL DEFAULT 0,",
+  "     refute_count INTEGER NOT NULL DEFAULT 0,",
+  "     guardrail_disregarded_count INTEGER NOT NULL DEFAULT 0,",
+  "     required_checks INTEGER NOT NULL DEFAULT 5,",
+  "     promote_threshold INTEGER NOT NULL DEFAULT 3,",
+  "     created_at TEXT NOT NULL,",
+  "     decided_at TEXT,",
+  "     promoted_at TEXT","   )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"misalignments_state_created","table":"misalignments",
+ "sql":"CREATE INDEX misalignments_state_created ON misalignments(state, created_at DESC)","temp":0}
+schema {
+ "type":"index","name":"misalignments_task","table":"misalignments","sql":"CREATE INDEX misalignments_task ON misalignments(task_id)","temp":0}
+schema {
+ "type":"table","name":"notes","table":"notes",
+ "sql":{"@lines":[
+  "CREATE TABLE notes (",
+  "    seq INTEGER PRIMARY KEY AUTOINCREMENT, lease TEXT NOT NULL, task TEXT NOT NULL, author INTEGER NOT NULL,",
+  "    type TEXT NOT NULL, content TEXT NOT NULL, flags TEXT NOT NULL DEFAULT '[]', at TEXT NOT NULL","  )"]},
+ "temp":0}
+schema {"type":"index","name":"notes_lease","table":"notes","sql":"CREATE INDEX notes_lease ON notes(lease, seq)","temp":0}
+schema {"type":"index","name":"notes_task","table":"notes","sql":"CREATE INDEX notes_task ON notes(task, seq)","temp":0}
+schema {
+ "type":"table","name":"operator_audit","table":"operator_audit",
+ "sql":{"@lines":[
+  "CREATE TABLE operator_audit (",
+  "     seq INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, actor TEXT NOT NULL, op TEXT NOT NULL, object TEXT NOT NULL,",
+  "     reason TEXT, data TEXT NOT NULL, request_id TEXT NOT NULL","   )"]},
+ "temp":0}
+schema {
+ "type":"table","name":"orchestrator_credentials","table":"orchestrator_credentials",
+ "sql":"CREATE TABLE orchestrator_credentials (run_id TEXT PRIMARY KEY, at TEXT NOT NULL)","temp":0}
+schema {
+ "type":"table","name":"orchestrator_runs","table":"orchestrator_runs",
+ "sql":"CREATE TABLE orchestrator_runs (id TEXT PRIMARY KEY, at TEXT NOT NULL, data TEXT NOT NULL)","temp":0}
+schema {
+ "type":"table","name":"people","table":"people",
+ "sql":{"@lines":[
+  "CREATE TABLE people (",
+  "    id INTEGER PRIMARY KEY, login TEXT NOT NULL, created_at TEXT NOT NULL,",
+  "    tier TEXT NOT NULL DEFAULT 'T0', tier_inputs TEXT NOT NULL DEFAULT '{}', tier_checked_at TEXT,",
+  "    capability TEXT NOT NULL DEFAULT '{}', cooldown_until TEXT, probation_started TEXT,",
+  "    suspended_reason TEXT, updated_at TEXT NOT NULL","  )"]},
+ "temp":0}
+schema {
+ "type":"table","name":"prs","table":"prs",
+ "sql":"CREATE TABLE prs (pr INTEGER PRIMARY KEY, author INTEGER NOT NULL, state TEXT NOT NULL, failing_since TEXT, lease TEXT, updated_at TEXT NOT NULL)",
+ "temp":0}
+schema {
+ "type":"index","name":"prs_author_state_updated","table":"prs",
+ "sql":"CREATE INDEX prs_author_state_updated ON prs(author, state, failing_since, updated_at)","temp":0}
+schema {"type":"index","name":"prs_lease","table":"prs","sql":"CREATE INDEX prs_lease ON prs(lease) WHERE lease IS NOT NULL","temp":0}
+schema {
+ "type":"index","name":"prs_open_author","table":"prs",
+ "sql":"CREATE INDEX prs_open_author ON prs(author) WHERE state = 'open' AND failing_since IS NOT NULL","temp":0}
+schema {
+ "type":"index","name":"prs_state_lease","table":"prs","sql":"CREATE INDEX prs_state_lease ON prs(state, lease) WHERE state IN ('open', 'merged')",
+ "temp":0}
+schema {
+ "type":"table","name":"question_reviews","table":"question_reviews",
+ "sql":"CREATE TABLE question_reviews (\n     question TEXT PRIMARY KEY, decision TEXT NOT NULL, reason TEXT, note TEXT, by INTEGER, queued_at TEXT NOT NULL, decided_at TEXT\n   )",
+ "temp":0}
+schema {
+ "type":"index","name":"question_reviews_decision","table":"question_reviews",
+ "sql":"CREATE INDEX question_reviews_decision ON question_reviews(decision)","temp":0}
+schema {
+ "type":"table","name":"quota_jobs","table":"quota_jobs",
+ "sql":"CREATE TABLE quota_jobs (job_id TEXT PRIMARY KEY, person INTEGER NOT NULL, job_type TEXT NOT NULL, day TEXT NOT NULL, allowed INTEGER NOT NULL, reason TEXT NOT NULL, at TEXT NOT NULL)",
+ "temp":0}
+schema {
+ "type":"index","name":"quota_jobs_person_day","table":"quota_jobs","sql":"CREATE INDEX quota_jobs_person_day ON quota_jobs(person, day, allowed)",
+ "temp":0}
+schema {
+ "type":"table","name":"refresh_retired","table":"refresh_retired",
+ "sql":"CREATE TABLE refresh_retired (hash TEXT PRIMARY KEY, session TEXT NOT NULL, at TEXT NOT NULL)","temp":0}
+schema {
+ "type":"index","name":"refresh_retired_at","table":"refresh_retired","sql":"CREATE INDEX refresh_retired_at ON refresh_retired(at)","temp":0}
+schema {
+ "type":"table","name":"reports","table":"reports",
+ "sql":"CREATE TABLE reports (\n    id TEXT PRIMARY KEY, kind TEXT NOT NULL, reporter INTEGER NOT NULL, object TEXT NOT NULL, url TEXT,\n    note TEXT, at TEXT NOT NULL, state TEXT NOT NULL\n  )",
+ "temp":0}
+schema {"type":"index","name":"reports_at","table":"reports","sql":"CREATE INDEX reports_at ON reports(at)","temp":0}
+schema {
+ "type":"table","name":"review_history","table":"review_history",
+ "sql":"CREATE TABLE review_history (reviewer INTEGER NOT NULL, author INTEGER NOT NULL, subject TEXT NOT NULL, at TEXT NOT NULL, matched INTEGER, violation INTEGER NOT NULL DEFAULT 0, source TEXT NOT NULL, UNIQUE (reviewer, author, subject))",
+ "temp":0}
+schema {
+ "type":"index","name":"review_history_pair_at","table":"review_history",
+ "sql":"CREATE INDEX review_history_pair_at ON review_history(reviewer, author, at, subject)","temp":0}
+schema {
+ "type":"index","name":"review_history_violation","table":"review_history",
+ "sql":"CREATE INDEX review_history_violation ON review_history(reviewer, author) WHERE violation = 1","temp":0}
+schema {
+ "type":"table","name":"runner_approvals","table":"runner_approvals",
+ "sql":"CREATE TABLE runner_approvals (pr INTEGER NOT NULL, head_sha TEXT NOT NULL, by INTEGER NOT NULL, reason TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (pr, head_sha))",
+ "temp":0}
+schema {"type":"table","name":"schema_version","table":"schema_version","sql":"CREATE TABLE schema_version (version INTEGER NOT NULL)","temp":0}
+schema {
+ "type":"table","name":"sessions","table":"sessions",
+ "sql":{"@lines":[
+  "CREATE TABLE sessions (",
+  "    id TEXT PRIMARY KEY, person INTEGER NOT NULL, role TEXT NOT NULL, channel TEXT NOT NULL,",
+  "    access_hash TEXT NOT NULL UNIQUE, access_expires TEXT NOT NULL,",
+  "    refresh_hash TEXT UNIQUE, refresh_expires TEXT, prev_refresh_hash TEXT,",
+  "    csrf_hash TEXT, run_id TEXT, created_at TEXT NOT NULL, authenticated_at TEXT NOT NULL, revoked_at TEXT","  )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"sessions_person_active","table":"sessions",
+ "sql":"CREATE INDEX sessions_person_active ON sessions(person, created_at) WHERE revoked_at IS NULL","temp":0}
+schema {
+ "type":"index","name":"sessions_prev_refresh","table":"sessions",
+ "sql":"CREATE INDEX sessions_prev_refresh ON sessions(prev_refresh_hash) WHERE prev_refresh_hash IS NOT NULL","temp":0}
+schema {
+ "type":"table","name":"signin_addresses","table":"signin_addresses",
+ "sql":"CREATE TABLE signin_addresses (addr_hash TEXT NOT NULL, person INTEGER, at TEXT NOT NULL)","temp":0}
+schema {
+ "type":"index","name":"signin_addresses_at","table":"signin_addresses","sql":"CREATE INDEX signin_addresses_at ON signin_addresses(at)","temp":0}
+schema {"type":"table","name":"sqlite_sequence","table":"sqlite_sequence","sql":"CREATE TABLE sqlite_sequence(name,seq)","temp":0}
+schema {
+ "type":"table","name":"submissions","table":"submissions",
+ "sql":{"@lines":[
+  "CREATE TABLE submissions (",
+  "    lease TEXT NOT NULL, pr INTEGER NOT NULL, pr_url TEXT NOT NULL, claim_hash TEXT NOT NULL, receipt_time TEXT NOT NULL,",
+  "    closing INTEGER NOT NULL, finding_id TEXT, at TEXT NOT NULL, PRIMARY KEY (lease, pr)","  )"]},
+ "temp":0}
+schema {
+ "type":"index","name":"submissions_closing_finding","table":"submissions",
+ "sql":"CREATE INDEX submissions_closing_finding ON submissions(lease, pr) WHERE closing = 1 OR finding_id IS NOT NULL","temp":0}
+schema {"type":"index","name":"submissions_pr_at","table":"submissions","sql":"CREATE INDEX submissions_pr_at ON submissions(pr, at)","temp":0}
+schema {
+ "type":"table","name":"tasks","table":"tasks",
+ "sql":{"@lines":[
+  "CREATE TABLE tasks (",
+  "    id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, scope TEXT NOT NULL,",
+  "    scope_by_maintainer INTEGER NOT NULL DEFAULT 0, targets TEXT NOT NULL DEFAULT '[]',",
+  "    baseline TEXT NOT NULL DEFAULT 'R0', pins TEXT NOT NULL DEFAULT '[]', skill_track TEXT NOT NULL,",
+  "    min_tier TEXT NOT NULL, tools TEXT NOT NULL DEFAULT '[]', slots INTEGER NOT NULL, badge_slots INTEGER NOT NULL DEFAULT 0,",
+  "    priority INTEGER NOT NULL DEFAULT 0, points_basis TEXT NOT NULL, deliverable TEXT NOT NULL DEFAULT '',",
+  "    base_state TEXT NOT NULL, synthetic INTEGER NOT NULL DEFAULT 0, subject TEXT, subject_round INTEGER,",
+  "    subject_authors TEXT NOT NULL DEFAULT '[]', subject_severity TEXT, available_at TEXT NOT NULL,",
+  "    flagged INTEGER NOT NULL DEFAULT 0, path TEXT, imported_at TEXT NOT NULL",
+  "  , backlog INTEGER NOT NULL DEFAULT 0, campaign TEXT, parent_task TEXT, follow_up_depth INTEGER NOT NULL DEFAULT 0, max_follow_up_depth INTEGER, follow_up_min INTEGER, follow_up_max INTEGER)"]},
+ "temp":0}
+schema {
+ "type":"index","name":"tasks_active_available","table":"tasks",
+ "sql":"CREATE INDEX tasks_active_available ON tasks(available_at, id) WHERE base_state = 'open' AND backlog = 0","temp":0}
+schema {
+ "type":"index","name":"tasks_backlog_kind","table":"tasks",
+ "sql":"CREATE INDEX tasks_backlog_kind ON tasks(kind) WHERE base_state = 'open' AND backlog = 1","temp":0}
+schema {
+ "type":"index","name":"tasks_backlog_order","table":"tasks",
+ "sql":"CREATE INDEX tasks_backlog_order ON tasks(priority DESC, available_at, id) WHERE base_state = 'open' AND backlog = 1","temp":0}
+schema {
+ "type":"index","name":"tasks_base_state_id","table":"tasks",
+ "sql":"CREATE INDEX tasks_base_state_id ON tasks(base_state, id) WHERE base_state = 'open'","temp":0}
+schema {
+ "type":"index","name":"tasks_campaign","table":"tasks","sql":"CREATE INDEX tasks_campaign ON tasks(campaign) WHERE campaign IS NOT NULL",
+ "temp":0}
+schema {
+ "type":"index","name":"tasks_open_available","table":"tasks",
+ "sql":"CREATE INDEX tasks_open_available ON tasks(available_at, id) WHERE base_state = 'open'","temp":0}
+schema {
+ "type":"index","name":"tasks_open_kind_prio","table":"tasks",
+ "sql":"CREATE INDEX tasks_open_kind_prio ON tasks(kind, priority DESC, available_at, id) WHERE base_state = 'open'","temp":0}
+schema {
+ "type":"index","name":"tasks_subject","table":"tasks",
+ "sql":"CREATE UNIQUE INDEX tasks_subject ON tasks(kind, subject, subject_round) WHERE synthetic = 1 AND subject IS NOT NULL","temp":0}
+schema {
+ "type":"index","name":"tasks_subject_only","table":"tasks",
+ "sql":"CREATE INDEX tasks_subject_only ON tasks(subject, subject_round) WHERE subject IS NOT NULL","temp":0}
+schema {
+ "type":"table","name":"triage_proposals","table":"triage_proposals",
+ "sql":"CREATE TABLE triage_proposals (id TEXT PRIMARY KEY, source_report TEXT NOT NULL, object TEXT NOT NULL, at TEXT NOT NULL, state TEXT NOT NULL)",
+ "temp":0}

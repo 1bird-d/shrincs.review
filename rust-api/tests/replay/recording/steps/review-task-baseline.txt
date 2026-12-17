@@ -1,0 +1,184 @@
+trace xUkj6iMSHnzImx1V "review-task-baseline > review task baseline and pins > a done task keeps the baseline it was reviewed at; a spec without pins leaves pins alone"
+let args-9f87 {
+ "@like":"@repo-f6dc",
+ "nodes":[
+  "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+  "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+  "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc",
+  {
+   "@like":"@nodes-graph-spec-SPC-c1-md-04b6","path":"graph/spec/SPC-b948.md","data.id":"SPC-b948",
+   "data.pins":[{"pin":"PIN-R1-bip","path":"SHRINCS.md","blob":"1111111111111111111111111111111111111111","lines":"1-2"}]}]}
+let call-eed6 {"fn":"tasks.importRepo","args":["r1","system:import","@args-9f87"]}
+let loaded-f387 {"repo":"@args-9f87"}
+let audit-object-review-33c7 {
+ "actor":"system:import","op":"task.synthesize","object":"TASK-900010","new_state":"open","reason":"object-review for SPC-b948 round 1",
+ "request_id":"r1","data":{"@json":{"kind":"object-review","subject":"SPC-b948","round":1,"slots":3,"available_at":"{now}"}}}
+let tasks-TASK-900010-d706 {
+ "id":"TASK-900010","kind":"object-review","title":"Object review of SPC-b948",
+ "scope":"Assigned object-review of SPC-b948 (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"SPC-b948\"]","baseline":"R1",
+ "pins":"[\"PIN-R1-bip\"]","slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md","subject":"SPC-b948","subject_round":1,
+ "subject_authors":"[7001]"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-eed6"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-f387"
+ row + audit "@audit-object-review-33c7"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-d706"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"tasks.ensureSynthetic",
+  "args":[
+   {
+    "kind":"object-review","subject":"SPC-b948","round":1,"title":"x","slots":3,"badgeSlots":0,"minTier":"T1","track":"general",
+    "authors":[7001],"severity":null,"targets":["SPC-b948"],"baseline":"R2"},
+   "r2","test"]}
+ returns {"ok":false}
+ row + audit {
+  "actor":"test","op":"task.rebaseline","object":"TASK-900010","prior_state":"open","new_state":"open","reason":"subject baseline or pins changed",
+  "request_id":"r2","data":{"@json":{"baseline":"R2","pins":["PIN-R1-bip"],"prior":{"baseline":"R1","pins":["PIN-R1-bip"]}}}}
+ row ~ tasks ["TASK-900010"] {"baseline":"R2"}
+step 2 2026-12-10T12:00:00.000Z
+ given ~ tasks ["TASK-900010"] {"base_state":"done"}
+ drawn 0
+ call {
+  "fn":"tasks.ensureSynthetic",
+  "args":[
+   {
+    "kind":"object-review","subject":"SPC-b948","round":1,"title":"x","slots":3,"badgeSlots":0,"minTier":"T1","track":"general",
+    "authors":[7001],"severity":null,"targets":["SPC-b948"],"baseline":"R3","pins":[]},
+   "r3","test"]}
+ returns {"ok":false}
+
+trace TwFPsMJDz_XwyDyx "review-task-baseline > review task baseline and pins > are the subject's at synthesis"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-eed6"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-f387"
+ row + audit "@audit-object-review-33c7"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-d706"
+
+trace vCV6CwFcSYnP9VIx "review-task-baseline > review task baseline and pins > follow the subject when it moves to a new baseline, once, with an audit entry"
+let args-958f {
+ "@like":"@repo-f6dc",
+ "nodes":[
+  "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+  "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+  "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc",
+  {"@like":"@nodes-graph-spec-SPC-c1-md-04b6","path":"graph/spec/SPC-b948.md","data.id":"SPC-b948","data.baseline":"R0"}]}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-958f"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded {"repo":"@args-958f"}
+ row + audit "@audit-object-review-33c7"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-f03b"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"@like":"@call-eed6","args.0":"r2"}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded "@loaded-f387"
+ row + audit {
+  "actor":"system:import","op":"task.rebaseline","object":"TASK-900010","prior_state":"open","new_state":"open",
+  "reason":"subject baseline or pins changed","request_id":"r2",
+  "data":{"@json":{"baseline":"R1","pins":["PIN-R1-bip"],"prior":{"baseline":"R0","pins":[]}}}}
+ row ~ tasks ["TASK-900010"] {"baseline":"R1","pins":"[\"PIN-R1-bip\"]"}
+
+trace DkcKCA3pP10H1c6Y "review-task-baseline > review task baseline and pins > keeps completed earlier-baseline file tasks done, marks tasks whose pin moved stale-baseline, and keeps unchanged-commit tasks open"
+let args-9a98 {"@like":"@repo-f6dc","baselineCurrent":"R4"}
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ tasks ["TASK-000001"] {"base_state":"done"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r4-empty","system:import","@args-9a98"]}
+ returns {"ok":{"imported":0,"changed":2,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-9a98"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-000002","prior_state":"open","new_state":"stale-baseline","reason":"reimport",
+  "request_id":"r4-empty"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-000003","prior_state":"open","new_state":"stale-baseline","reason":"reimport",
+  "request_id":"r4-empty"}
+ row + audit {
+  "actor":"system:import","op":"task.rebaseline","object":"TASK-900003","prior_state":"open","new_state":"open",
+  "reason":"subject baseline or pins changed","request_id":"r4-empty","data":{"@json":{"baseline":"R4","pins":[],"prior":{"baseline":"R0","pins":[]}}}}
+ row + audit {
+  "actor":"system:import","op":"task.rebaseline","object":"TASK-900004","prior_state":"open","new_state":"open",
+  "reason":"subject baseline or pins changed","request_id":"r4-empty","data":{"@json":{"baseline":"R4","pins":[],"prior":{"baseline":"R0","pins":[]}}}}
+ row + audit {
+  "actor":"system:import","op":"task.rebaseline","object":"TASK-900006","prior_state":"open","new_state":"open",
+  "reason":"subject baseline or pins changed","request_id":"r4-empty","data":{"@json":{"baseline":"R4","pins":[],"prior":{"baseline":"R0","pins":[]}}}}
+ row + audit {
+  "actor":"system:import","op":"task.rebaseline","object":"TASK-900007","prior_state":"open","new_state":"open",
+  "reason":"subject baseline or pins changed","request_id":"r4-empty","data":{"@json":{"baseline":"R4","pins":[],"prior":{"baseline":"R0","pins":[]}}}}
+ row ~ tasks ["TASK-000002"] {"base_state":"stale-baseline"}
+ row ~ tasks ["TASK-000003"] {"base_state":"stale-baseline"}
+ row ~ tasks ["TASK-900003"] {"baseline":"R4"}
+ row ~ tasks ["TASK-900004"] {"baseline":"R4"}
+ row ~ tasks ["TASK-900006"] {"baseline":"R4"}
+ row ~ tasks ["TASK-900007"] {"baseline":"R4"}
+let args-77be {
+ "root":"/repo/tests/fixtures/content","baselineCurrent":"R4",
+ "pins":[
+  "@pins-baseline-R0-PIN-R0-bip-i-ce45","@pins-baseline-R0-PIN-R0-bip-m-f8b9","@pins-baseline-R0-PIN-R0-csm-m-699d",
+  "@pins-baseline-R0-PIN-R0-impl-8d11",
+  {"@like":"@pins-baseline-R0-PIN-R0-bip-i-ce45","path":"baseline/R4/PIN-R4-bip-impl.md","data.id":"PIN-R4-bip-impl","data.baseline":"R4"},
+  {"@like":"@pins-baseline-R0-PIN-R0-bip-m-f8b9","path":"baseline/R4/PIN-R4-bip.md","data.id":"PIN-R4-bip","data.baseline":"R4"},
+  {"@like":"@pins-baseline-R0-PIN-R0-csm-m-699d","path":"baseline/R4/PIN-R4-csm.md","data.id":"PIN-R4-csm","data.baseline":"R4"},
+  {"@like":"@pins-baseline-R0-PIN-R0-impl-8d11","path":"baseline/R4/PIN-R4-impl-yuvadm.md","data.id":"PIN-R4-impl-yuvadm","data.baseline":"R4"}],
+ "tasks":"@tasks-tasks-TASK-000001-md-8607","findings":"@findings-findings-FND-000001-d464","reviews":"@reviews-reviews-REV-000100-md-4314",
+ "decisions":"@decisions-decisions-DEC-000002-md-7add","leads":"@leads-leads-LEAD-000001-md-30a2",
+ "graveyard":"@graveyard-graveyard-GRV-000001-md-df5e","nodes":"@nodes-graph-code-COD-bip-impl-b25f",
+ "coverage":"@coverage-findings-coverage-COV-LS-fe0e","people":"@people-people-u9000001-md-c4a5","governance":"@governance-a009","campaigns":[]}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r4-carried","system:import","@args-77be"]}
+ returns {"ok":{"imported":0,"changed":2,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-77be"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-000002","prior_state":"stale-baseline","new_state":"open","reason":"reimport",
+  "request_id":"r4-carried"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-000003","prior_state":"stale-baseline","new_state":"open","reason":"reimport",
+  "request_id":"r4-carried"}
+ row ~ tasks ["TASK-000002"] {"base_state":"open"}
+ row ~ tasks ["TASK-000003"] {"base_state":"open"}

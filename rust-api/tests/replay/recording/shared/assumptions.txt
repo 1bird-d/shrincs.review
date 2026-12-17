@@ -1,0 +1,60 @@
+let assumptions-3907 [
+ {
+  "_untrusted":true,"boundary":"{hex1}","object_id":"FND-000001#assumption-0","author_id":9000005,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nThe signer follows the spec text literally.\n<<<END_UNTRUSTED_{hex1}>>>"},
+ {
+  "_untrusted":true,"boundary":"{hex1}","object_id":"FND-000001#assumption-1","author_id":9000005,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nNo external state oracle exists.\n<<<END_UNTRUSTED_{hex1}>>>"}]
+let assumptions-A-contributor-extends-co-5310 [
+ "A contributor extends contrib/p2mr/gen_hybrid_secp256k1_vectors.py with an add(..., 'pqc', SIGHASH_DEFAULT, ...) vector (for example to test 0xc2 rejection of hash_type 0x00).",
+ "Static audit of shrincsnet/bitcoin-dev at commit d8b78453361927175ce9c3c4465bd9294659f26a."]
+let assumptions-A-standard-depth-1-P2MR-eb6c [
+ "A standard depth >= 1 P2MR transaction spends a script leaf containing an OP_0 OP_IF 0x6f7264 ... OP_ENDIF inscription envelope.",
+ "Static audit of shrincsnet/mempool at commit 8423dac7a6d3fa7ab3f7f04fa17844443a944d8e against shrincsnet/bitcoin-dev at d8b78453361927175ce9c3c4465bd9294659f26a; explorer code is paraphrased only (license: NOASSERTION) and was not executed."]
+let assumptions-Block-acceptance-not-mem-7f0b [
+ "Block acceptance, not mempool standardness, is the boundary being pinned; the discourage flag is policy.",
+ "A masked leaf version of 0xc4 under witness v1 means control byte 0xc4 or 0xc5 with a verifying Taproot commitment."]
+let assumptions-Comparing-PIN-R4-libshri-7e3f [
+ "Comparing PIN-R4-libshrincs-hgrind (SHRINCS/libshrincs@db679c5747bb) against canonical R4 PIN-R4-bip (SHRINCS/bips@7bfbd444c4dd) and PIN-R4-bip-impl.",
+ "Static source inspection only; no upstream code was compiled or executed."]
+let assumptions-Nodes-validate-and-disco-2a56 [
+ "Nodes validate and disconnect full 4M-WU blocks containing standard P2MR 0xc2 stateless SHRINCS transactions (~5,778 B witnesses) on 64-bit platforms.",
+ "Static source inspection of shrincsnet/bitcoin-dev at commit d8b78453361927175ce9c3c4465bd9294659f26a; no upstream code was compiled or executed."]
+let assumptions-One-key-and-the-two-shap-1ae1 [
+ "One key and the two shapes implemented by the pinned reference key generator.",
+ "The rationale's hypothetical throughput of one billion SHA-256 compressions per second and five signatures consumed per second."]
+let assumptions-One-seed-is-used-with-mo-3d08 [
+ "One seed is used with more than one structure, for example to regenerate a key with a larger stateful tree.",
+ "The wallet does not derive a fresh seed for each key."]
+let assumptions-P2MR-is-active-on-SHRINC-7728 [
+ "P2MR is active (on SHRINCSNET from height 1; on regtest only with -testactivationheight=p2mr@N, since P2MRHeight defaults to the maximum integer).",
+ "The mining client builds or modifies blocks from the template and relies on the rules array to learn which consensus rules beyond the ones it knows apply, as BIP 9's getblocktemplate changes intend."]
+let assumptions-Readers-and-implementers-3bd6 [
+ "Readers and implementers commonly apply RFC 2119 conventions to BIP drafts, and many BIPs declare them explicitly.",
+ "No text elsewhere at R0 declares how requirement words are to be read; a search for RFC 2119, RFC 8174, BCP 14 and key words finds none."]
+let assumptions-Rejecting-non-32-byte-v2-4235 "Rejecting non-32-byte v2 at decode time is acceptable because v2 is assigned to P2MR in this fork; non-32 v2 remains an upgradable witness program at consensus."
+let assumptions-SP-800-208-LMS-HSS-XMSS-38f0 "SP 800-208 (LMS/HSS, XMSS and XMSS^MT with SHA-256 and SHA-256/192) counts as a standardized hash-based signature scheme; RFC 8554 and RFC 8391 specify the encodings."
+let assumptions-SecretKey-from-bytes-and-2d06 [
+ "SecretKey::from_bytes and ShrincsSigner::new are the crate's import path for a serialized key, for example one read back from storage or a backup.",
+ "Recomputing at import costs a full key generation, from about 3 x 10^5 compressions (UXMSS) to 5.5 x 10^8 (BXMSS depth 20, SHRINCS.md L136-145). The spec makes no exception for that cost."]
+let assumptions-The-0xc0-leaf-requires-o-3d25 [
+ "The 0xc0 leaf requires only BIP 340 signatures (no hash lock or SHRINCS check alongside).",
+ "The adversary learns the 0xc0 leaf script and its position in the tree. Leaf scripts are hidden behind the Merkle root until revealed, so this needs descriptor disclosure, a prior script-path spend from the same tree, or a standard wallet template."]
+let assumptions-The-explorer-is-run-agai-68ae [
+ "The explorer is run against a regtest network and a user opens any confirmed P2MR transaction page.",
+ "Static audit of shrincsnet/mempool at commit 8423dac7a6d3fa7ab3f7f04fa17844443a944d8e; explorer code is paraphrased only (license: NOASSERTION) and was not executed."]
+let assumptions-The-guard-at-init-cpp-L1-2e6b [
+ "The guard at init.cpp L1185-1192 ('Prevent setting deployment parameters on mainnet') shows the intent that deployment options do not apply on mainnet.",
+ "The option is meant for test networks, as doc/p2mr-pqc.md ('Running a signet with it') and its help text ('test-only') say."]
+let assumptions-The-mempool-had-a-nonzer-4f77 [
+ "The mempool had a nonzero rollingMinimumFeeRate from an earlier TrimToSize, and the Tripwire sweep leaves DynamicMemoryUsage() below one quarter of the configured mempool size.",
+ "Read-only static inspection of shrincsnet/bitcoin-dev at commit d8b78453361927175ce9c3c4465bd9294659f26a; no node was run."]
+let assumptions-The-observer-sees-the-fu-2c0e [
+ "The observer sees the full signature (it is in the spending witness) and knows the public constants FXMSS_HEIGHT = 255 and BXMSS_MAX_DEPTH = 64.",
+ "SHRINCS does not promise to hide the UXMSS depth; this corrects the scope of a project record, not a SHRINCS security claim."]
+let assumptions-Use-the-two-endpoint-sub-b577 [
+ "Use the two endpoint substitutions of Lemma 13(ii) as described on p. 37, with h = 1, k = 2, t = 16, r = 24 and q at least two. The example concerns the numerical recipe alone."]
+let assumptions-ccac [
+ {
+  "_untrusted":true,"boundary":"{hex1}","object_id":"FND-000001#assumption-0","author_id":9001,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nwallet restores from backup\n<<<END_UNTRUSTED_{hex1}>>>"}]

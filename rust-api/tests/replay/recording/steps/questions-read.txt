@@ -1,0 +1,1118 @@
+trace 8TycxC3VqZ1Zltuy "questions-read > filters by id and combines it with target before paging, refusing malformed values"
+let policy-a9ee {"@like":"@policy-16c7","rates.questions.priority":5,"dispatch":"@dispatch-62b6"}
+let audit-68c1 {
+ "actor":"u7300001","op":"person.tier","object":"u7300001","new_state":"T1","reason":"sign-in","request_id":"req_D54SukqlGtcz","data":"@data-0e50"}
+let data-question-32ee {"@json":{
+ "kind":"question","subject":"general","author":7300001,"version":1,"supersedes":null,"category":null,
+ "body":"State anchor beacon\n\nDoes anchor protect beacon when cipher crosses drift?","link":null,"round_task":null}}
+let audit-question-1248 {
+ "actor":"u7300001","op":"question.ask","object":"ASK-000001","new_state":"general","request_id":"req_3-TWPNUJxkPs","data":"@data-question-32ee"}
+let data-question-d8e6 {"@json":{
+ "kind":"question","subject":"general","author":7300001,"version":1,"supersedes":null,"category":null,
+ "body":"State ember fjord\n\nDoes ember protect fjord when glint crosses harbor?","link":null,"round_task":null}}
+let audit-question-f629 {
+ "actor":"u7300001","op":"question.ask","object":"ASK-000002","new_state":"general","request_id":"req_b0j7zOVhJ1S3","data":"@data-question-d8e6"}
+let data-question-cf19 {"@json":{
+ "kind":"question","subject":"general","author":7300001,"version":1,"supersedes":null,"category":null,
+ "body":"State ivory juniper\n\nDoes ivory protect juniper when kelp crosses lantern?","link":null,"round_task":null}}
+let audit-question-da77 {
+ "actor":"u7300001","op":"question.ask","object":"ASK-000003","new_state":"general","request_id":"req_1AghXKsDujpM","data":"@data-question-cf19"}
+let data-question-7515 {"@json":{
+ "kind":"question","subject":"general","author":7300001,"version":1,"supersedes":null,"category":null,
+ "body":"State marble nebula\n\nDoes marble protect nebula when opal crosses prairie?","link":null,"round_task":null}}
+let audit-question-c782 {
+ "actor":"u7300001","op":"question.ask","object":"ASK-000004","new_state":"general","request_id":"req_9ZWybMHCQV8e","data":"@data-question-7515"}
+let idempotency-241d {
+ "identity":"u7300001","key":"12cb4a92-94cb-4128-a83d-89a1f7f7a9b2","input_hash":"960fb289a688a83d530ce3bee222d58c509dec770c9c517a84dcd71fc31273b0",
+ "body":{"@json":{
+  "@like":"@body-TASK-900002-0375","question.asker":7300001,"question.priority":5,"question.title.boundary":"127943776f6eff2072992826c56825d5",
+  "question.title.author_id":7300001,
+  "question.title.content":"<<<UNTRUSTED_127943776f6eff2072992826c56825d5>>>\nState anchor beacon\n<<<END_UNTRUSTED_127943776f6eff2072992826c56825d5>>>",
+  "question.question.boundary":"127943776f6eff2072992826c56825d5","question.question.author_id":7300001,
+  "question.question.content":"<<<UNTRUSTED_127943776f6eff2072992826c56825d5>>>\nDoes anchor protect beacon when cipher crosses drift?\n<<<END_UNTRUSTED_127943776f6eff2072992826c56825d5>>>"}}}
+let idempotency-4a98 {
+ "identity":"u7300001","key":"09467e07-429c-415d-8fe5-e8790dc2cd9f","input_hash":"e6004711004182036b67a575c07708b4bfa5178a3277661465762796c1105133",
+ "body":{"@json":{
+  "@like":"@body-TASK-900003-c0b4","question.asker":7300001,"question.title.boundary":"48ac4039a43dbf61678b12acb95dea3b",
+  "question.title.author_id":7300001,
+  "question.title.content":"<<<UNTRUSTED_48ac4039a43dbf61678b12acb95dea3b>>>\nState ember fjord\n<<<END_UNTRUSTED_48ac4039a43dbf61678b12acb95dea3b>>>",
+  "question.question.boundary":"48ac4039a43dbf61678b12acb95dea3b","question.question.author_id":7300001,
+  "question.question.content":"<<<UNTRUSTED_48ac4039a43dbf61678b12acb95dea3b>>>\nDoes ember protect fjord when glint crosses harbor?\n<<<END_UNTRUSTED_48ac4039a43dbf61678b12acb95dea3b>>>"}}}
+let idempotency-478a {
+ "identity":"u7300001","key":"0744ca09-2895-44fa-a20d-3b0323331ccf","input_hash":"ac3de6afb6047f6d0aef00e347a4ec454320dec0502b087b5a499646be2cc935",
+ "body":{"@json":{
+  "question":{
+   "id":"ASK-000003","label":"Question","asker":7300001,"asker_login":"asker","at":"{now}","targets":[],"task":"TASK-900004","task_state":"open",
+   "state":"open","priority":5,
+   "title":{
+    "_untrusted":true,"boundary":"50d0fa03465caf1068630ec41609a669","object_id":"ASK-000003","author_id":7300001,
+    "content":"<<<UNTRUSTED_50d0fa03465caf1068630ec41609a669>>>\nState ivory juniper\n<<<END_UNTRUSTED_50d0fa03465caf1068630ec41609a669>>>"},
+   "question":{
+    "_untrusted":true,"boundary":"50d0fa03465caf1068630ec41609a669","object_id":"ASK-000003","author_id":7300001,
+    "content":"<<<UNTRUSTED_50d0fa03465caf1068630ec41609a669>>>\nDoes ivory protect juniper when kelp crosses lantern?\n<<<END_UNTRUSTED_50d0fa03465caf1068630ec41609a669>>>"},
+   "why":null},
+  "state":"open","task":"TASK-900004","approval":"none needed: the task is open for the swarm to claim",
+  "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}}}
+let question-ASK-000004-f7f9 {
+ "id":"ASK-000004","label":"Question","asker":7300001,"asker_login":"asker","at":"{now}","targets":[],"task":"TASK-900005","task_state":"open",
+ "state":"open","priority":5,
+ "title":{
+  "_untrusted":true,"boundary":"4ed8548c8c05f03afbe1a6b4c7a3121d","object_id":"ASK-000004","author_id":7300001,
+  "content":"<<<UNTRUSTED_4ed8548c8c05f03afbe1a6b4c7a3121d>>>\nState marble nebula\n<<<END_UNTRUSTED_4ed8548c8c05f03afbe1a6b4c7a3121d>>>"},
+ "question":{
+  "_untrusted":true,"boundary":"4ed8548c8c05f03afbe1a6b4c7a3121d","object_id":"ASK-000004","author_id":7300001,
+  "content":"<<<UNTRUSTED_4ed8548c8c05f03afbe1a6b4c7a3121d>>>\nDoes marble protect nebula when opal crosses prairie?\n<<<END_UNTRUSTED_4ed8548c8c05f03afbe1a6b4c7a3121d>>>"},
+ "why":null}
+let idempotency-d62f {
+ "identity":"u7300001","key":"1e43580e-2e4a-4946-b3e2-5ff7839c8937","input_hash":"28c82b37608ec65a7b5ba40b86afbf9a70c0d3d3fc45e80634c40e42b7736dff",
+ "body":{"@json":{
+  "question":"@question-ASK-000004-f7f9","state":"open","task":"TASK-900005","approval":"none needed: the task is open for the swarm to claim",
+  "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}}}
+let implementer-entr-ASK-000001-c589 {
+ "id":"ASK-000001","subject":"general","author":7300001,"body":"State anchor beacon\n\nDoes anchor protect beacon when cipher crosses drift?",
+ "round_task":"TASK-900002"}
+let implementer-entr-ASK-000002-d82f {
+ "id":"ASK-000002","subject":"general","author":7300001,"body":"State ember fjord\n\nDoes ember protect fjord when glint crosses harbor?",
+ "round_task":"TASK-900003"}
+let implementer-entr-ASK-000003-ec79 {
+ "id":"ASK-000003","subject":"general","author":7300001,"body":"State ivory juniper\n\nDoes ivory protect juniper when kelp crosses lantern?",
+ "round_task":"TASK-900004"}
+let implementer-entr-ASK-000004-767d {
+ "id":"ASK-000004","subject":"general","author":7300001,"body":"State marble nebula\n\nDoes marble protect nebula when opal crosses prairie?",
+ "round_task":"TASK-900005"}
+let tasks-TASK-900002-b19d {"@like":"@tasks-TASK-900002-445b","priority":5,"subject_authors":"[7300001]"}
+let tasks-TASK-900003-2cf3 {
+ "@like":"@tasks-TASK-900002-445b","id":"TASK-900003","title":"Question: ASK-000002","scope":"@scope-Research-the-question-AS-5e35","priority":5,
+ "subject":"ASK-000002#question","subject_authors":"[7300001]"}
+let tasks-TASK-900004-a42a {
+ "@like":"@tasks-TASK-900002-445b","id":"TASK-900004","title":"Question: ASK-000003","scope":"@scope-Research-the-question-AS-0ded","priority":5,
+ "subject":"ASK-000003#question","subject_authors":"[7300001]"}
+let tasks-TASK-900005-d951 {
+ "@like":"@tasks-TASK-900002-445b","id":"TASK-900005","title":"Question: ASK-000004","scope":"@scope-Research-the-question-AS-d84c","priority":5,
+ "subject":"ASK-000004#question","subject_authors":"[7300001]"}
+let title-3856 {
+ "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":7300001,
+ "content":"<<<UNTRUSTED_{hex1}>>>\nState anchor beacon\n<<<END_UNTRUSTED_{hex1}>>>"}
+let question-52ec {
+ "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":7300001,
+ "content":"<<<UNTRUSTED_{hex1}>>>\nDoes anchor protect beacon when cipher crosses drift?\n<<<END_UNTRUSTED_{hex1}>>>"}
+let questions-ASK-000001-63c5 {
+ "id":"ASK-000001","label":"Question","asker":7300001,"asker_login":"asker","at":"{now}","targets":[],"task":"TASK-900002","task_state":"open",
+ "state":"open","priority":5,"title":"@title-3856","question":"@question-52ec","why":null}
+let questions-ASK-000002-876f {
+ "@like":"@questions-ASK-000001-63c5","id":"ASK-000002","task":"TASK-900003","title.object_id":"ASK-000002",
+ "title.content":"<<<UNTRUSTED_{hex1}>>>\nState ember fjord\n<<<END_UNTRUSTED_{hex1}>>>","question.object_id":"ASK-000002",
+ "question.content":"<<<UNTRUSTED_{hex1}>>>\nDoes ember protect fjord when glint crosses harbor?\n<<<END_UNTRUSTED_{hex1}>>>"}
+let title-e08c {
+ "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000003","author_id":7300001,
+ "content":"<<<UNTRUSTED_{hex1}>>>\nState ivory juniper\n<<<END_UNTRUSTED_{hex1}>>>"}
+let question-3d35 {
+ "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000003","author_id":7300001,
+ "content":"<<<UNTRUSTED_{hex1}>>>\nDoes ivory protect juniper when kelp crosses lantern?\n<<<END_UNTRUSTED_{hex1}>>>"}
+let questions-ASK-000003-1d8a {
+ "id":"ASK-000003","label":"Question","asker":7300001,"asker_login":"asker","at":"{now}","targets":[],"task":"TASK-900004","task_state":"open",
+ "state":"open","priority":5,"title":"@title-e08c","question":"@question-3d35","why":null}
+let questions-ASK-000004-9104 {
+ "@like":"@question-ASK-000004-f7f9","title.boundary":"{hex1}",
+ "title.content":"<<<UNTRUSTED_{hex1}>>>\nState marble nebula\n<<<END_UNTRUSTED_{hex1}>>>","question.boundary":"{hex1}",
+ "question.content":"<<<UNTRUSTED_{hex1}>>>\nDoes marble protect nebula when opal crosses prairie?\n<<<END_UNTRUSTED_{hex1}>>>"}
+step 6 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8f2b"
+ set policy "@policy-a9ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:55958c9249329e4c","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_JaIEYn0osxCy"}
+ given + audit "@audit-68c1"
+ given + audit {
+  "actor":"u7300001","op":"auth.session.create","object":"ses_RBpqc9ZfeYY6w8OW","new_state":"contributor","reason":"device",
+  "request_id":"req_D54SukqlGtcz"}
+ given + audit "@audit-question-1248"
+ given + audit {"@like":"@audit-lead-research-b413","actor":"u7300001","request_id":"req_3-TWPNUJxkPs","data.@json.slots":2}
+ given + audit "@audit-question-f629"
+ given + audit {"@like":"@audit-lead-research-426f","actor":"u7300001","object":"TASK-900003","request_id":"req_b0j7zOVhJ1S3"}
+ given + audit "@audit-question-da77"
+ given + audit {"@like":"@audit-lead-research-a389","actor":"u7300001","request_id":"req_1AghXKsDujpM"}
+ given + audit "@audit-question-c782"
+ given + audit "@audit-lead-research-1975"
+ given ~ counters ["TASKGEN"] {"next":900006}
+ given + counters {"prefix":"ASK","next":5}
+ given + device_flows {"poll_hash":"55958c9249329e4ce038c2af6d9450f42cb68290e44377df6b98bacc5648b342","device_code":"","done":1}
+ given + idempotency "@idempotency-241d"
+ given + idempotency "@idempotency-4a98"
+ given + idempotency "@idempotency-478a"
+ given + idempotency "@idempotency-d62f"
+ given + implementer_entries "@implementer-entr-ASK-000001-c589"
+ given + implementer_entries "@implementer-entr-ASK-000002-d82f"
+ given + implementer_entries "@implementer-entr-ASK-000003-ec79"
+ given + implementer_entries "@implementer-entr-ASK-000004-767d"
+ given + people {"id":7300001,"login":"asker"}
+ given + sessions {
+  "id":"ses_RBpqc9ZfeYY6w8OW","person":7300001,"access_hash":"436749217f36e88f03ce39e147353e6b8118d7e28527c7bdf0c75fc18d683150",
+  "refresh_hash":"1f41c74793ab4a4f36f9e5c69a39649c0777d533fb6ddcec3c6b32076341e443"}
+ given + signin_addresses {"addr_hash":"061674bd0d1e53cdee84378b9ec33dde","person":7300001}
+ given + tasks "@tasks-TASK-900002-b19d"
+ given + tasks "@tasks-TASK-900003-2cf3"
+ given + tasks "@tasks-TASK-900004-a42a"
+ given + tasks "@tasks-TASK-900005-d951"
+ drawn 2
+ request GET "/api/v1/questions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}",
+  "questions":["@questions-ASK-000001-63c5","@questions-ASK-000002-876f","@questions-ASK-000003-1d8a","@questions-ASK-000004-9104"],"ask":"@ok-8b19"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions?id=ASK-999999"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-84e6"
+let body-4916 {"generated_at":"{now}","questions":[{"@like":"@questions-ASK-000003-1d8a","targets":["SPC-counter"]}],"ask":"@ok-8b19"}
+step 10 2026-12-10T12:00:00.000Z
+ given ~ implementer_entries ["ASK-000003"] {"link":"SPC-counter"}
+ drawn 2
+ request GET "/api/v1/questions?id=ASK-000003&target=SPC-counter"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-4916"
+step 11 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions?id=ASK-000003&target=SPC-other"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-84e6"
+step 12 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions?target=SPC-counter&limit=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-4916"
+step 13 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions?id=ASK-000003&limit=1&offset=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-84e6"
+step 14 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?id=ASK-1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"id: a question ID (ASK-000001)"}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?id=not-a-question"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"id: a question ID (ASK-000001)"}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?id=ASK-000001x"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"id: a question ID (ASK-000001)"}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?limit=0"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"limit: integer 1..500"}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?limit=-1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"limit: integer 1..500"}
+step 23 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?limit=+1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"limit: integer 1..500"}
+step 25 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?offset=-1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"offset: integer >= 0"}
+step 28 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?offset=1e2"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"offset: integer >= 0"}
+step 29 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?offset=9007199254740992"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 400
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"offset: integer >= 0"}
+
+trace T1fHStX6z-WncoQ_ "questions-read > filters by target and paginates in SQL before projecting the kept page"
+let data-question-4c0b {"@json":{
+ "kind":"question","subject":"general","author":7300001,"version":1,"supersedes":null,"category":null,
+ "body":"State quartz ripple\n\nDoes quartz protect ripple when sable crosses thistle?","link":null,"round_task":null}}
+let audit-question-48df {
+ "actor":"u7300001","op":"question.ask","object":"ASK-000005","new_state":"general","request_id":"req_xDt7uLaEsf6q","data":"@data-question-4c0b"}
+let data-question-d887 {"@json":{
+ "kind":"question","subject":"general","author":7300001,"version":1,"supersedes":null,"category":null,
+ "body":"State umbra vapor\n\nDoes umbra protect vapor when willow crosses xenon?","link":null,"round_task":null}}
+let audit-question-34eb {
+ "actor":"u7300001","op":"question.ask","object":"ASK-000006","new_state":"general","request_id":"req_gn2j_3eJj2M3","data":"@data-question-d887"}
+let data-question-563d {"@json":{
+ "kind":"question","subject":"general","author":7300001,"version":1,"supersedes":null,"category":null,
+ "body":"State yarrow zenith\n\nDoes yarrow protect zenith when acorn crosses bramble?","link":null,"round_task":null}}
+let audit-question-4652 {
+ "actor":"u7300001","op":"question.ask","object":"ASK-000007","new_state":"general","request_id":"req_1ELIKkZru5Lb","data":"@data-question-563d"}
+let question-ASK-000005-9a38 {
+ "id":"ASK-000005","label":"Question","asker":7300001,"asker_login":"asker","at":"{now}","targets":[],"task":"TASK-900006","task_state":"open",
+ "state":"open","priority":5,
+ "title":{
+  "_untrusted":true,"boundary":"6b6766a1c875857585f66cec05ecb317","object_id":"ASK-000005","author_id":7300001,
+  "content":"<<<UNTRUSTED_6b6766a1c875857585f66cec05ecb317>>>\nState quartz ripple\n<<<END_UNTRUSTED_6b6766a1c875857585f66cec05ecb317>>>"},
+ "question":{
+  "_untrusted":true,"boundary":"6b6766a1c875857585f66cec05ecb317","object_id":"ASK-000005","author_id":7300001,
+  "content":"<<<UNTRUSTED_6b6766a1c875857585f66cec05ecb317>>>\nDoes quartz protect ripple when sable crosses thistle?\n<<<END_UNTRUSTED_6b6766a1c875857585f66cec05ecb317>>>"},
+ "why":null}
+let idempotency-0a29 {
+ "identity":"u7300001","key":"d305e33b-5ea4-4756-8779-6e3b532c2f2e","input_hash":"8db6521e2be6a4121d1fddc6478fcf5caf963e83382410de827651bb69d0bf20",
+ "body":{"@json":{
+  "question":"@question-ASK-000005-9a38","state":"open","task":"TASK-900006","approval":"none needed: the task is open for the swarm to claim",
+  "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}}}
+let question-ASK-000006-3391 {
+ "id":"ASK-000006","label":"Question","asker":7300001,"asker_login":"asker","at":"{now}","targets":[],"task":"TASK-900007","task_state":"open",
+ "state":"open","priority":5,
+ "title":{
+  "_untrusted":true,"boundary":"c4de59c807cfdce713d3b60a697fd402","object_id":"ASK-000006","author_id":7300001,
+  "content":"<<<UNTRUSTED_c4de59c807cfdce713d3b60a697fd402>>>\nState umbra vapor\n<<<END_UNTRUSTED_c4de59c807cfdce713d3b60a697fd402>>>"},
+ "question":{
+  "_untrusted":true,"boundary":"c4de59c807cfdce713d3b60a697fd402","object_id":"ASK-000006","author_id":7300001,
+  "content":"<<<UNTRUSTED_c4de59c807cfdce713d3b60a697fd402>>>\nDoes umbra protect vapor when willow crosses xenon?\n<<<END_UNTRUSTED_c4de59c807cfdce713d3b60a697fd402>>>"},
+ "why":null}
+let idempotency-662c {
+ "identity":"u7300001","key":"040a2037-0526-49b1-93d0-3daa3893e44f","input_hash":"4dec7eb122cebc8305dbb6934f4ec87910d3107e2a5659ff0a8aa188aabe9698",
+ "body":{"@json":{
+  "question":"@question-ASK-000006-3391","state":"open","task":"TASK-900007","approval":"none needed: the task is open for the swarm to claim",
+  "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}}}
+let question-ASK-000007-1d19 {
+ "id":"ASK-000007","label":"Question","asker":7300001,"asker_login":"asker","at":"{now}","targets":[],"task":"TASK-900008","task_state":"open",
+ "state":"open","priority":5,
+ "title":{
+  "_untrusted":true,"boundary":"45def6a6fa161b319966a4de529b4dc6","object_id":"ASK-000007","author_id":7300001,
+  "content":"<<<UNTRUSTED_45def6a6fa161b319966a4de529b4dc6>>>\nState yarrow zenith\n<<<END_UNTRUSTED_45def6a6fa161b319966a4de529b4dc6>>>"},
+ "question":{
+  "_untrusted":true,"boundary":"45def6a6fa161b319966a4de529b4dc6","object_id":"ASK-000007","author_id":7300001,
+  "content":"<<<UNTRUSTED_45def6a6fa161b319966a4de529b4dc6>>>\nDoes yarrow protect zenith when acorn crosses bramble?\n<<<END_UNTRUSTED_45def6a6fa161b319966a4de529b4dc6>>>"},
+ "why":null}
+let idempotency-8c76 {
+ "identity":"u7300001","key":"e3b11d32-ee6b-4c6d-97ad-b82f07f15463","input_hash":"3e4d075b4326525dec6c61f133a857f795dd9f6fad9c5c5a9b006448cd2ed0e3",
+ "body":{"@json":{
+  "question":"@question-ASK-000007-1d19","state":"open","task":"TASK-900008","approval":"none needed: the task is open for the swarm to claim",
+  "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}}}
+let implementer-entr-ASK-000005-6bed {
+ "id":"ASK-000005","subject":"general","author":7300001,"body":"State quartz ripple\n\nDoes quartz protect ripple when sable crosses thistle?",
+ "round_task":"TASK-900006"}
+let implementer-entr-ASK-000007-3c53 {
+ "id":"ASK-000007","subject":"general","author":7300001,"body":"State yarrow zenith\n\nDoes yarrow protect zenith when acorn crosses bramble?",
+ "round_task":"TASK-900008"}
+let tasks-TASK-900006-3961 {
+ "@like":"@tasks-TASK-900002-445b","id":"TASK-900006","title":"Question: ASK-000005","scope":"@scope-Research-the-question-AS-bb2a","priority":5,
+ "subject":"ASK-000005#question","subject_authors":"[7300001]"}
+let tasks-TASK-900007-c15e {
+ "@like":"@tasks-TASK-900002-445b","id":"TASK-900007","title":"Question: ASK-000006","scope":"@scope-Research-the-question-AS-df9e","priority":5,
+ "subject":"ASK-000006#question","subject_authors":"[7300001]"}
+let tasks-TASK-900008-28cd {
+ "@like":"@tasks-TASK-900002-445b","id":"TASK-900008","title":"Question: ASK-000007","scope":"@scope-Research-the-question-AS-4965","priority":5,
+ "subject":"ASK-000007#question","subject_authors":"[7300001]"}
+let returns-c4d6 {
+ "ok":[
+  {
+   "@like":"@question-ASK-000006-3391","targets":["SPC-b","SPC-target"],"title.boundary":"{hex0}",
+   "title.content":"<<<UNTRUSTED_{hex0}>>>\nState umbra vapor\n<<<END_UNTRUSTED_{hex0}>>>","question.boundary":"{hex0}",
+   "question.content":"<<<UNTRUSTED_{hex0}>>>\nDoes umbra protect vapor when willow crosses xenon?\n<<<END_UNTRUSTED_{hex0}>>>"}]}
+step 10 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c7c7"
+ set policy "@policy-a9ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:2985cfe8bc4528f9","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_CqmiKuN-DUwT"}
+ given + audit {"@like":"@audit-68c1","request_id":"req_IR8zh-2V7okh"}
+ given + audit {
+  "actor":"u7300001","op":"auth.session.create","object":"ses_70C0rBLoOO9l91O5","new_state":"contributor","reason":"device",
+  "request_id":"req_IR8zh-2V7okh"}
+ given + audit {"@like":"@audit-question-1248","request_id":"req_vJkNqXoM1Lo7"}
+ given + audit {"@like":"@audit-lead-research-b413","actor":"u7300001","request_id":"req_vJkNqXoM1Lo7","data.@json.slots":2}
+ given + audit {"@like":"@audit-question-f629","request_id":"req_nFMlU3OSymZX"}
+ given + audit {"@like":"@audit-lead-research-426f","actor":"u7300001","object":"TASK-900003","request_id":"req_nFMlU3OSymZX"}
+ given + audit {"@like":"@audit-question-da77","request_id":"req_ea2j9bgE0Atk"}
+ given + audit {"@like":"@audit-lead-research-a389","actor":"u7300001","request_id":"req_ea2j9bgE0Atk"}
+ given + audit {"@like":"@audit-question-c782","request_id":"req_gV0Yld_vzcrp"}
+ given + audit {"@like":"@audit-lead-research-1975","request_id":"req_gV0Yld_vzcrp"}
+ given + audit "@audit-question-48df"
+ given + audit {
+  "@like":"@audit-lead-research-1975","object":"TASK-900006","reason":"lead-research for ASK-000005#question round 1","request_id":"req_xDt7uLaEsf6q",
+  "data.@json.subject":"ASK-000005#question"}
+ given + audit "@audit-question-34eb"
+ given + audit {
+  "@like":"@audit-lead-research-1975","object":"TASK-900007","reason":"lead-research for ASK-000006#question round 1","request_id":"req_gn2j_3eJj2M3",
+  "data.@json.subject":"ASK-000006#question"}
+ given + audit "@audit-question-4652"
+ given + audit {
+  "@like":"@audit-lead-research-1975","object":"TASK-900008","reason":"lead-research for ASK-000007#question round 1","request_id":"req_1ELIKkZru5Lb",
+  "data.@json.subject":"ASK-000007#question"}
+ given ~ counters ["TASKGEN"] {"next":900009}
+ given + counters {"prefix":"ASK","next":8}
+ given + device_flows {"poll_hash":"2985cfe8bc4528f90432aa05d706c3dc8722e727f4689371aa67c1908d7e5747","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-241d","key":"5002b4d8-bae4-42c2-9dec-0618866f2496","body.@json.question.title.boundary":"a9c44b712ebcb566aa165e35785904d6",
+  "body.@json.question.title.content":"<<<UNTRUSTED_a9c44b712ebcb566aa165e35785904d6>>>\nState anchor beacon\n<<<END_UNTRUSTED_a9c44b712ebcb566aa165e35785904d6>>>",
+  "body.@json.question.question.boundary":"a9c44b712ebcb566aa165e35785904d6",
+  "body.@json.question.question.content":"<<<UNTRUSTED_a9c44b712ebcb566aa165e35785904d6>>>\nDoes anchor protect beacon when cipher crosses drift?\n<<<END_UNTRUSTED_a9c44b712ebcb566aa165e35785904d6>>>"}
+ given + idempotency {
+  "@like":"@idempotency-4a98","key":"165d95f3-89c3-4ddd-948f-02a306bf5e4a","body.@json.question.title.boundary":"9d3bc56b37776e8c349bdef32417a83f",
+  "body.@json.question.title.content":"<<<UNTRUSTED_9d3bc56b37776e8c349bdef32417a83f>>>\nState ember fjord\n<<<END_UNTRUSTED_9d3bc56b37776e8c349bdef32417a83f>>>",
+  "body.@json.question.question.boundary":"9d3bc56b37776e8c349bdef32417a83f",
+  "body.@json.question.question.content":"<<<UNTRUSTED_9d3bc56b37776e8c349bdef32417a83f>>>\nDoes ember protect fjord when glint crosses harbor?\n<<<END_UNTRUSTED_9d3bc56b37776e8c349bdef32417a83f>>>"}
+ given + idempotency {
+  "@like":"@idempotency-478a","key":"0ef77ec1-1f19-459c-b56e-8e076699fa64","body.@json.question.title.boundary":"f4c2f5bb0f4d7aa9cd662bc8371580b6",
+  "body.@json.question.title.content":"<<<UNTRUSTED_f4c2f5bb0f4d7aa9cd662bc8371580b6>>>\nState ivory juniper\n<<<END_UNTRUSTED_f4c2f5bb0f4d7aa9cd662bc8371580b6>>>",
+  "body.@json.question.question.boundary":"f4c2f5bb0f4d7aa9cd662bc8371580b6",
+  "body.@json.question.question.content":"<<<UNTRUSTED_f4c2f5bb0f4d7aa9cd662bc8371580b6>>>\nDoes ivory protect juniper when kelp crosses lantern?\n<<<END_UNTRUSTED_f4c2f5bb0f4d7aa9cd662bc8371580b6>>>"}
+ given + idempotency {
+  "@like":"@idempotency-d62f","key":"815bb6da-5aac-4ef5-9843-25b132aa0668","body.@json.question.title.boundary":"ba7187b9b493016dc5852ba742201913",
+  "body.@json.question.title.content":"<<<UNTRUSTED_ba7187b9b493016dc5852ba742201913>>>\nState marble nebula\n<<<END_UNTRUSTED_ba7187b9b493016dc5852ba742201913>>>",
+  "body.@json.question.question.boundary":"ba7187b9b493016dc5852ba742201913",
+  "body.@json.question.question.content":"<<<UNTRUSTED_ba7187b9b493016dc5852ba742201913>>>\nDoes marble protect nebula when opal crosses prairie?\n<<<END_UNTRUSTED_ba7187b9b493016dc5852ba742201913>>>"}
+ given + idempotency "@idempotency-0a29"
+ given + idempotency "@idempotency-662c"
+ given + idempotency "@idempotency-8c76"
+ given + implementer_entries {
+  "id":"ASK-000001","subject":"general","author":7300001,"body":"State anchor beacon\n\nDoes anchor protect beacon when cipher crosses drift?",
+  "link":"SPC-a,SPC-target","round_task":"TASK-900002"}
+ given + implementer_entries {
+  "id":"ASK-000002","subject":"general","author":7300001,"body":"State ember fjord\n\nDoes ember protect fjord when glint crosses harbor?",
+  "link":"SPC-target-other","round_task":"TASK-900003"}
+ given + implementer_entries "@implementer-entr-ASK-000003-ec79"
+ given + implementer_entries "@implementer-entr-ASK-000004-767d"
+ given + implementer_entries "@implementer-entr-ASK-000005-6bed"
+ given + implementer_entries {
+  "id":"ASK-000006","subject":"general","author":7300001,"body":"State umbra vapor\n\nDoes umbra protect vapor when willow crosses xenon?",
+  "link":"SPC-b,SPC-target","round_task":"TASK-900007"}
+ given + implementer_entries "@implementer-entr-ASK-000007-3c53"
+ given + people {"id":7300001,"login":"asker"}
+ given + sessions {
+  "id":"ses_70C0rBLoOO9l91O5","person":7300001,"access_hash":"98c37afcba8e1f2bf5469b2315cb3f0872c0154db1ba57ffffcf4f51c11c52fc",
+  "refresh_hash":"9d8d1365e3bd0fb1faa3faba9b7db32c5990ce8b67b6da15fe9773297dabbf0e"}
+ given + signin_addresses {"addr_hash":"2134bc096b12ea5dfb094324adb7fa67","person":7300001}
+ given + tasks "@tasks-TASK-900002-b19d"
+ given + tasks "@tasks-TASK-900003-2cf3"
+ given + tasks "@tasks-TASK-900004-a42a"
+ given + tasks "@tasks-TASK-900005-d951"
+ given + tasks "@tasks-TASK-900006-3961"
+ given + tasks "@tasks-TASK-900007-c15e"
+ given + tasks "@tasks-TASK-900008-28cd"
+ drawn 1
+ call {"fn":"questions.questionViewsPage","args":[{"$":"undefined"},{"target":"SPC-target","offset":1,"limit":1}]}
+ returns "@returns-c4d6"
+step 11 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"questions.questionViewsPage","args":[{"$":"undefined"},{"target":"SPC-target","offset":1}]}
+ returns "@returns-c4d6"
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"questions.questionViewsPage","args":[{"$":"undefined"},{"target":"SPC-target","id":"ASK-000002"}]}
+ returns {"ok":[]}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"questions.questionViewsPage","args":[{"$":"undefined"},{"target":"SPC-target","id":"ASK-000001","limit":1,"offset":1}]}
+ returns {"ok":[]}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"questions.questionViewsPage","args":[{"$":"undefined"},{"offset":7}]}
+ returns {"ok":[]}
+
+trace G9Mdq-jmHLe7OsUh "questions-read > keeps the unfiltered list contract when id, limit and offset are absent or empty"
+let body-TASK-900004-5606 {
+ "question":"@questions-ASK-000003-1d8a","state":"open","task":"TASK-900004","approval":"none needed: the task is open for the swarm to claim",
+ "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-a9ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:461dd811b6585188","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_C_twyU4x6nZm"}
+ given + audit {"@like":"@audit-68c1","request_id":"req_zhY9gv4BMZad"}
+ given + audit {
+  "actor":"u7300001","op":"auth.session.create","object":"ses_4hWpA2yJ36zT5XTy","new_state":"contributor","reason":"device",
+  "request_id":"req_zhY9gv4BMZad"}
+ given + audit {"@like":"@audit-question-1248","request_id":"req_JsTX2Ih6ynOp"}
+ given + audit {"@like":"@audit-lead-research-b413","actor":"u7300001","request_id":"req_JsTX2Ih6ynOp","data.@json.slots":2}
+ given + audit {"@like":"@audit-question-f629","request_id":"req_rp2IDbbWOkiv"}
+ given + audit {"@like":"@audit-lead-research-426f","actor":"u7300001","object":"TASK-900003","request_id":"req_rp2IDbbWOkiv"}
+ given ~ counters ["TASKGEN"] {"next":900004}
+ given + counters {"prefix":"ASK","next":3}
+ given + device_flows {"poll_hash":"461dd811b6585188564243a619279d936c1e6b94085cd71db99d6198d498eaa2","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-241d","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","body.@json.question.title.boundary":"8f6b3a0a612b95f53d249d56d8314fa3",
+  "body.@json.question.title.content":"<<<UNTRUSTED_8f6b3a0a612b95f53d249d56d8314fa3>>>\nState anchor beacon\n<<<END_UNTRUSTED_8f6b3a0a612b95f53d249d56d8314fa3>>>",
+  "body.@json.question.question.boundary":"8f6b3a0a612b95f53d249d56d8314fa3",
+  "body.@json.question.question.content":"<<<UNTRUSTED_8f6b3a0a612b95f53d249d56d8314fa3>>>\nDoes anchor protect beacon when cipher crosses drift?\n<<<END_UNTRUSTED_8f6b3a0a612b95f53d249d56d8314fa3>>>"}
+ given + idempotency {
+  "@like":"@idempotency-4a98","key":"61ad0188-81b6-426d-900a-8e3fcb223078","body.@json.question.title.boundary":"6e36e8714f29f6bd1c38113a5b5d72a5",
+  "body.@json.question.title.content":"<<<UNTRUSTED_6e36e8714f29f6bd1c38113a5b5d72a5>>>\nState ember fjord\n<<<END_UNTRUSTED_6e36e8714f29f6bd1c38113a5b5d72a5>>>",
+  "body.@json.question.question.boundary":"6e36e8714f29f6bd1c38113a5b5d72a5",
+  "body.@json.question.question.content":"<<<UNTRUSTED_6e36e8714f29f6bd1c38113a5b5d72a5>>>\nDoes ember protect fjord when glint crosses harbor?\n<<<END_UNTRUSTED_6e36e8714f29f6bd1c38113a5b5d72a5>>>"}
+ given + implementer_entries "@implementer-entr-ASK-000001-c589"
+ given + implementer_entries "@implementer-entr-ASK-000002-d82f"
+ given + people {"id":7300001,"login":"asker"}
+ given + sessions {
+  "id":"ses_4hWpA2yJ36zT5XTy","person":7300001,"access_hash":"c7b9e2ea8445a8fa0df33c12f791ac23a658727846b7646bfb4b5c348f717464",
+  "refresh_hash":"251744d9eb329b716fa436f8f687814d50a5d56f01488ecb44904cbf3de46dea"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":7300001}
+ given + tasks "@tasks-TASK-900002-b19d"
+ given + tasks "@tasks-TASK-900003-2cf3"
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_GrY8vHskEseq6ANgdDCBnIZtXVy55sDEC3B4dZFyAcc"],["content-type","application/json"],
+  ["idempotency-key","0eea1086-0536-4c67-ba23-6990870512e8"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":"State ivory juniper","question":"Does ivory protect juniper when kelp crosses lantern?"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900004-5606"
+ row + audit {"@like":"@audit-question-da77","request_id":"{request}"}
+ row + audit {"@like":"@audit-lead-research-a389","actor":"u7300001","request_id":"{request}"}
+ row ~ counters ["TASKGEN"] {"next":900005}
+ row ~ counters ["ASK"] {"next":4}
+ row + idempotency {
+  "identity":"u7300001","key":"0eea1086-0536-4c67-ba23-6990870512e8","input_hash":"ac3de6afb6047f6d0aef00e347a4ec454320dec0502b087b5a499646be2cc935",
+  "body":{"@json":"@body-TASK-900004-5606"}}
+ row + implementer_entries "@implementer-entr-ASK-000003-ec79"
+ row + tasks "@tasks-TASK-900004-a42a"
+let body-2fd5 {
+ "generated_at":"{now}","questions":["@questions-ASK-000001-63c5","@questions-ASK-000002-876f","@questions-ASK-000003-1d8a"],"ask":"@ok-8b19"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-2fd5"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions?id=&limit=&offset="
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-2fd5"
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/questions?q=ignored&skip=2&page=2"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@body-2fd5","questions.0.title.boundary":"d138584d9a4f3f1b095740e114b9c33c",
+  "questions.0.title.content":"<<<UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>\nState anchor beacon\n<<<END_UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>",
+  "questions.0.question.boundary":"d138584d9a4f3f1b095740e114b9c33c",
+  "questions.0.question.content":"<<<UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>\nDoes anchor protect beacon when cipher crosses drift?\n<<<END_UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>",
+  "questions.1.title.boundary":"d138584d9a4f3f1b095740e114b9c33c",
+  "questions.1.title.content":"<<<UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>\nState ember fjord\n<<<END_UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>",
+  "questions.1.question.boundary":"d138584d9a4f3f1b095740e114b9c33c",
+  "questions.1.question.content":"<<<UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>\nDoes ember protect fjord when glint crosses harbor?\n<<<END_UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>",
+  "questions.2.title.boundary":"d138584d9a4f3f1b095740e114b9c33c",
+  "questions.2.title.content":"<<<UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>\nState ivory juniper\n<<<END_UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>",
+  "questions.2.question.boundary":"d138584d9a4f3f1b095740e114b9c33c",
+  "questions.2.question.content":"<<<UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>\nDoes ivory protect juniper when kelp crosses lantern?\n<<<END_UNTRUSTED_d138584d9a4f3f1b095740e114b9c33c>>>"}
+
+trace lb8ZXSP6-CRQyz2F "questions-read > keys the public cache on id, limit, offset and target and serves concurrent pages completely"
+let implementer-entr-ASK-000006-876f {
+ "id":"ASK-000006","subject":"general","author":7300001,"body":"State umbra vapor\n\nDoes umbra protect vapor when willow crosses xenon?",
+ "round_task":"TASK-900007"}
+let question-ASK-000007-734f {
+ "@like":"@question-ASK-000007-1d19","title.boundary":"{hex1}",
+ "title.content":"<<<UNTRUSTED_{hex1}>>>\nState yarrow zenith\n<<<END_UNTRUSTED_{hex1}>>>","question.boundary":"{hex1}",
+ "question.content":"<<<UNTRUSTED_{hex1}>>>\nDoes yarrow protect zenith when acorn crosses bramble?\n<<<END_UNTRUSTED_{hex1}>>>"}
+let body-TASK-900008-38b7 {
+ "question":"@question-ASK-000007-734f","state":"open","task":"TASK-900008","approval":"none needed: the task is open for the swarm to claim",
+ "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}
+step 8 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-4016"
+ set policy "@policy-a9ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:657513f7e68842f0","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_oxh5uiEb1EiG"}
+ given + audit {"@like":"@audit-68c1","request_id":"req_A9Lx1NrXvKMQ"}
+ given + audit {
+  "actor":"u7300001","op":"auth.session.create","object":"ses_gIgUXvaEKiYGkpF8","new_state":"contributor","reason":"device",
+  "request_id":"req_A9Lx1NrXvKMQ"}
+ given + audit {"@like":"@audit-question-1248","request_id":"req_Z74RxB1mvbch"}
+ given + audit {"@like":"@audit-lead-research-b413","actor":"u7300001","request_id":"req_Z74RxB1mvbch","data.@json.slots":2}
+ given + audit {"@like":"@audit-question-f629","request_id":"req_Lb-p-ZdgKxtE"}
+ given + audit {"@like":"@audit-lead-research-426f","actor":"u7300001","object":"TASK-900003","request_id":"req_Lb-p-ZdgKxtE"}
+ given + audit {"@like":"@audit-question-da77","request_id":"req_RAQegODOSZZN"}
+ given + audit {"@like":"@audit-lead-research-a389","actor":"u7300001","request_id":"req_RAQegODOSZZN"}
+ given + audit {"@like":"@audit-question-c782","request_id":"req_Ly1lE6cVtnpR"}
+ given + audit {"@like":"@audit-lead-research-1975","request_id":"req_Ly1lE6cVtnpR"}
+ given + audit {"@like":"@audit-question-48df","request_id":"req_cv3I1iKwJQ3g"}
+ given + audit {
+  "@like":"@audit-lead-research-1975","object":"TASK-900006","reason":"lead-research for ASK-000005#question round 1","request_id":"req_cv3I1iKwJQ3g",
+  "data.@json.subject":"ASK-000005#question"}
+ given + audit {"@like":"@audit-question-34eb","request_id":"req_nH6dwg8msfSy"}
+ given + audit {
+  "@like":"@audit-lead-research-1975","object":"TASK-900007","reason":"lead-research for ASK-000006#question round 1","request_id":"req_nH6dwg8msfSy",
+  "data.@json.subject":"ASK-000006#question"}
+ given ~ counters ["TASKGEN"] {"next":900008}
+ given + counters {"prefix":"ASK","next":7}
+ given + device_flows {"poll_hash":"657513f7e68842f0806d366c945ada0a73fc2203d1479d8509c414fd2001924c","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-241d","key":"4fc19af4-16e1-49e0-9bcf-5b84daa4c326","body.@json.question.title.boundary":"2b3457b568adc0ade129b4cfb1bdea19",
+  "body.@json.question.title.content":"<<<UNTRUSTED_2b3457b568adc0ade129b4cfb1bdea19>>>\nState anchor beacon\n<<<END_UNTRUSTED_2b3457b568adc0ade129b4cfb1bdea19>>>",
+  "body.@json.question.question.boundary":"2b3457b568adc0ade129b4cfb1bdea19",
+  "body.@json.question.question.content":"<<<UNTRUSTED_2b3457b568adc0ade129b4cfb1bdea19>>>\nDoes anchor protect beacon when cipher crosses drift?\n<<<END_UNTRUSTED_2b3457b568adc0ade129b4cfb1bdea19>>>"}
+ given + idempotency {
+  "@like":"@idempotency-4a98","key":"0df681cf-0444-4606-ad2e-caf53d38cea1","body.@json.question.title.boundary":"ab4519fa327ea63dc56920b682104284",
+  "body.@json.question.title.content":"<<<UNTRUSTED_ab4519fa327ea63dc56920b682104284>>>\nState ember fjord\n<<<END_UNTRUSTED_ab4519fa327ea63dc56920b682104284>>>",
+  "body.@json.question.question.boundary":"ab4519fa327ea63dc56920b682104284",
+  "body.@json.question.question.content":"<<<UNTRUSTED_ab4519fa327ea63dc56920b682104284>>>\nDoes ember protect fjord when glint crosses harbor?\n<<<END_UNTRUSTED_ab4519fa327ea63dc56920b682104284>>>"}
+ given + idempotency {
+  "@like":"@idempotency-478a","key":"bdebb9ff-6b3e-4ea3-9c6b-f44f8793d72b","body.@json.question.title.boundary":"613884428c0c9d816c14a76ed5920332",
+  "body.@json.question.title.content":"<<<UNTRUSTED_613884428c0c9d816c14a76ed5920332>>>\nState ivory juniper\n<<<END_UNTRUSTED_613884428c0c9d816c14a76ed5920332>>>",
+  "body.@json.question.question.boundary":"613884428c0c9d816c14a76ed5920332",
+  "body.@json.question.question.content":"<<<UNTRUSTED_613884428c0c9d816c14a76ed5920332>>>\nDoes ivory protect juniper when kelp crosses lantern?\n<<<END_UNTRUSTED_613884428c0c9d816c14a76ed5920332>>>"}
+ given + idempotency {
+  "@like":"@idempotency-d62f","key":"98318ace-5c4c-4175-8ae1-9db39d584aee","body.@json.question.title.boundary":"9568319baf9c5e17b61d619861fd2a0a",
+  "body.@json.question.title.content":"<<<UNTRUSTED_9568319baf9c5e17b61d619861fd2a0a>>>\nState marble nebula\n<<<END_UNTRUSTED_9568319baf9c5e17b61d619861fd2a0a>>>",
+  "body.@json.question.question.boundary":"9568319baf9c5e17b61d619861fd2a0a",
+  "body.@json.question.question.content":"<<<UNTRUSTED_9568319baf9c5e17b61d619861fd2a0a>>>\nDoes marble protect nebula when opal crosses prairie?\n<<<END_UNTRUSTED_9568319baf9c5e17b61d619861fd2a0a>>>"}
+ given + idempotency {
+  "@like":"@idempotency-0a29","key":"e14bd1b5-4820-406a-90e4-fcdc1eaff31a","body.@json.question.title.boundary":"c54e28395c61bf7e008033b435e4abc1",
+  "body.@json.question.title.content":"<<<UNTRUSTED_c54e28395c61bf7e008033b435e4abc1>>>\nState quartz ripple\n<<<END_UNTRUSTED_c54e28395c61bf7e008033b435e4abc1>>>",
+  "body.@json.question.question.boundary":"c54e28395c61bf7e008033b435e4abc1",
+  "body.@json.question.question.content":"<<<UNTRUSTED_c54e28395c61bf7e008033b435e4abc1>>>\nDoes quartz protect ripple when sable crosses thistle?\n<<<END_UNTRUSTED_c54e28395c61bf7e008033b435e4abc1>>>"}
+ given + idempotency {
+  "@like":"@idempotency-662c","key":"ab3759e4-a8cc-4da4-aec0-86b818a66cf6","body.@json.question.title.boundary":"a7eb9a51ec28177f2cd72fe4edc95939",
+  "body.@json.question.title.content":"<<<UNTRUSTED_a7eb9a51ec28177f2cd72fe4edc95939>>>\nState umbra vapor\n<<<END_UNTRUSTED_a7eb9a51ec28177f2cd72fe4edc95939>>>",
+  "body.@json.question.question.boundary":"a7eb9a51ec28177f2cd72fe4edc95939",
+  "body.@json.question.question.content":"<<<UNTRUSTED_a7eb9a51ec28177f2cd72fe4edc95939>>>\nDoes umbra protect vapor when willow crosses xenon?\n<<<END_UNTRUSTED_a7eb9a51ec28177f2cd72fe4edc95939>>>"}
+ given + implementer_entries "@implementer-entr-ASK-000001-c589"
+ given + implementer_entries "@implementer-entr-ASK-000002-d82f"
+ given + implementer_entries "@implementer-entr-ASK-000003-ec79"
+ given + implementer_entries "@implementer-entr-ASK-000004-767d"
+ given + implementer_entries "@implementer-entr-ASK-000005-6bed"
+ given + implementer_entries "@implementer-entr-ASK-000006-876f"
+ given + people {"id":7300001,"login":"asker"}
+ given + sessions {
+  "id":"ses_gIgUXvaEKiYGkpF8","person":7300001,"access_hash":"3b6fc9c22dd421bc537427dd651b3a372ddef114deaf5844a275cdc9598ef0b3",
+  "refresh_hash":"eac3e387deeb1d3e0f5c3e6d15a8fc5b053ed00ffb24c177f9b9d3a64b4da746"}
+ given + signin_addresses {"addr_hash":"7b8855c198bae9fcb553ccb5ad828adf","person":7300001}
+ given + tasks "@tasks-TASK-900002-b19d"
+ given + tasks "@tasks-TASK-900003-2cf3"
+ given + tasks "@tasks-TASK-900004-a42a"
+ given + tasks "@tasks-TASK-900005-d951"
+ given + tasks "@tasks-TASK-900006-3961"
+ given + tasks "@tasks-TASK-900007-c15e"
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_7S9OtJ4_mEI6Pp5TFzpptHLGJaDkkyklZ8JPokXRWts"],["content-type","application/json"],
+  ["idempotency-key","0b194144-f6fa-4fcf-ae99-d4759879f594"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":"State yarrow zenith","question":"Does yarrow protect zenith when acorn crosses bramble?"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900008-38b7"
+ row + audit {"@like":"@audit-question-4652","request_id":"{request}"}
+ row + audit {
+  "@like":"@audit-lead-research-426f","actor":"u7300001","object":"TASK-900008","reason":"lead-research for ASK-000007#question round 1",
+  "data.@json.subject":"ASK-000007#question"}
+ row ~ counters ["TASKGEN"] {"next":900009}
+ row ~ counters ["ASK"] {"next":8}
+ row + idempotency {
+  "identity":"u7300001","key":"0b194144-f6fa-4fcf-ae99-d4759879f594","input_hash":"3e4d075b4326525dec6c61f133a857f795dd9f6fad9c5c5a9b006448cd2ed0e3",
+  "body":{"@json":"@body-TASK-900008-38b7"}}
+ row + implementer_entries "@implementer-entr-ASK-000007-3c53"
+ row + tasks "@tasks-TASK-900008-28cd"
+let question-ASK-000008-0671 {
+ "@like":"@questions-ASK-000001-63c5","id":"ASK-000008","task":"TASK-900009","title.object_id":"ASK-000008",
+ "title.content":"<<<UNTRUSTED_{hex1}>>>\nState cedar dune\n<<<END_UNTRUSTED_{hex1}>>>","question.object_id":"ASK-000008",
+ "question.content":"<<<UNTRUSTED_{hex1}>>>\nDoes cedar protect dune when anchor crosses beacon?\n<<<END_UNTRUSTED_{hex1}>>>"}
+let body-TASK-900009-6cbf {
+ "question":"@question-ASK-000008-0671","state":"open","task":"TASK-900009","approval":"none needed: the task is open for the swarm to claim",
+ "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}
+step 9 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_7S9OtJ4_mEI6Pp5TFzpptHLGJaDkkyklZ8JPokXRWts"],["content-type","application/json"],
+  ["idempotency-key","75afceb3-d067-495e-a51a-03c1a1e2383e"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":"State cedar dune","question":"Does cedar protect dune when anchor crosses beacon?"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900009-6cbf"
+ row + audit {
+  "@like":"@audit-question-1248","object":"ASK-000008","request_id":"{request}",
+  "data.@json.body":"State cedar dune\n\nDoes cedar protect dune when anchor crosses beacon?"}
+ row + audit {
+  "@like":"@audit-lead-research-426f","actor":"u7300001","object":"TASK-900009","reason":"lead-research for ASK-000008#question round 1",
+  "data.@json.subject":"ASK-000008#question"}
+ row ~ counters ["TASKGEN"] {"next":900010}
+ row ~ counters ["ASK"] {"next":9}
+ row + idempotency {
+  "identity":"u7300001","key":"75afceb3-d067-495e-a51a-03c1a1e2383e","input_hash":"a736f6696b401015f9364eca04d8a81889d1f8e0bf0580bc7e176d1eaef94eff",
+  "body":{"@json":"@body-TASK-900009-6cbf"}}
+ row + implementer_entries {
+  "id":"ASK-000008","subject":"general","author":7300001,"body":"State cedar dune\n\nDoes cedar protect dune when anchor crosses beacon?",
+  "round_task":"TASK-900009"}
+ row + tasks {
+  "@like":"@tasks-TASK-900002-445b","id":"TASK-900009","title":"Question: ASK-000008","scope":"@scope-Research-the-question-AS-1c8b","priority":5,
+  "subject":"ASK-000008#question","subject_authors":"[7300001]"}
+let questions-ASK-000005-96ca {
+ "@like":"@question-ASK-000005-9a38","title.boundary":"{hex1}",
+ "title.content":"<<<UNTRUSTED_{hex1}>>>\nState quartz ripple\n<<<END_UNTRUSTED_{hex1}>>>","question.boundary":"{hex1}",
+ "question.content":"<<<UNTRUSTED_{hex1}>>>\nDoes quartz protect ripple when sable crosses thistle?\n<<<END_UNTRUSTED_{hex1}>>>"}
+let questions-ASK-000006-4a69 {
+ "@like":"@question-ASK-000006-3391","title.boundary":"{hex1}","title.content":"<<<UNTRUSTED_{hex1}>>>\nState umbra vapor\n<<<END_UNTRUSTED_{hex1}>>>",
+ "question.boundary":"{hex1}",
+ "question.content":"<<<UNTRUSTED_{hex1}>>>\nDoes umbra protect vapor when willow crosses xenon?\n<<<END_UNTRUSTED_{hex1}>>>"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}",
+  "questions":[
+   "@questions-ASK-000001-63c5",
+   "@questions-ASK-000002-876f",
+   "@questions-ASK-000003-1d8a",
+   "@questions-ASK-000004-9104",
+   "@questions-ASK-000005-96ca",
+   "@questions-ASK-000006-4a69",
+   "@question-ASK-000007-734f",
+   "@question-ASK-000008-0671"],
+  "ask":"@ok-8b19"}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions?id=ASK-000006&limit=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"generated_at":"{now}","questions":["@questions-ASK-000006-4a69"],"ask":"@ok-8b19"}
+step 12 2026-12-10T12:00:02.000Z
+ drawn 1
+ request GET "/api/v1/questions?id=ASK-000006&limit=1&ignored=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=13"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"2026-12-10T12:00:00.000Z",
+  "questions":[
+   {
+    "id":"ASK-000006","label":"Question","asker":7300001,"asker_login":"asker","at":"2026-12-10T12:00:00.000Z","targets":[],"task":"TASK-900007",
+    "task_state":"open","state":"open","priority":5,
+    "title":{
+     "_untrusted":true,"boundary":"8a71a3367658bcab3f5edd8faaa070ef","object_id":"ASK-000006","author_id":7300001,
+     "content":"<<<UNTRUSTED_8a71a3367658bcab3f5edd8faaa070ef>>>\nState umbra vapor\n<<<END_UNTRUSTED_8a71a3367658bcab3f5edd8faaa070ef>>>"},
+    "question":{
+     "_untrusted":true,"boundary":"8a71a3367658bcab3f5edd8faaa070ef","object_id":"ASK-000006","author_id":7300001,
+     "content":"<<<UNTRUSTED_8a71a3367658bcab3f5edd8faaa070ef>>>\nDoes umbra protect vapor when willow crosses xenon?\n<<<END_UNTRUSTED_8a71a3367658bcab3f5edd8faaa070ef>>>"},
+    "why":null}],
+  "ask":"@ok-8b19"}
+
+trace l8Pp-FkWgu3vHvGp "questions-read > pages with limit and offset without changing the response fields and reconstructs the full list"
+let body-TASK-900005-9f39 {
+ "question":"@questions-ASK-000004-9104","state":"open","task":"TASK-900005","approval":"none needed: the task is open for the swarm to claim",
+ "you":"You cannot claim this task. If someone else's finding from it is accepted you earn the follow-up credit (ADR 0033)."}
+step 5 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c9a0"
+ set policy "@policy-a9ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:9a2f72f6646976c1","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_L2PMyimXFof8"}
+ given + audit {"@like":"@audit-68c1","request_id":"req_rWxoVWVh30zw"}
+ given + audit {
+  "actor":"u7300001","op":"auth.session.create","object":"ses_jsF-25ZzW1TxB_q1","new_state":"contributor","reason":"device",
+  "request_id":"req_rWxoVWVh30zw"}
+ given + audit {"@like":"@audit-question-1248","request_id":"req_VF1U0BzTgY9x"}
+ given + audit {"@like":"@audit-lead-research-b413","actor":"u7300001","request_id":"req_VF1U0BzTgY9x","data.@json.slots":2}
+ given + audit {"@like":"@audit-question-f629","request_id":"req_CrYIP_TVe6z-"}
+ given + audit {"@like":"@audit-lead-research-426f","actor":"u7300001","object":"TASK-900003","request_id":"req_CrYIP_TVe6z-"}
+ given + audit {"@like":"@audit-question-da77","request_id":"req_8vcVvNvCWYtx"}
+ given + audit {"@like":"@audit-lead-research-a389","actor":"u7300001","request_id":"req_8vcVvNvCWYtx"}
+ given ~ counters ["TASKGEN"] {"next":900005}
+ given + counters {"prefix":"ASK","next":4}
+ given + device_flows {"poll_hash":"9a2f72f6646976c11b7022ea2c9fea8fecc0060263706015d154196e74b4a4c8","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-241d","key":"5af18a94-0e1f-467c-a0ce-a35ad3f5f287","body.@json.question.title.boundary":"f318dabe4a81a03b318e082cfa88b18f",
+  "body.@json.question.title.content":"<<<UNTRUSTED_f318dabe4a81a03b318e082cfa88b18f>>>\nState anchor beacon\n<<<END_UNTRUSTED_f318dabe4a81a03b318e082cfa88b18f>>>",
+  "body.@json.question.question.boundary":"f318dabe4a81a03b318e082cfa88b18f",
+  "body.@json.question.question.content":"<<<UNTRUSTED_f318dabe4a81a03b318e082cfa88b18f>>>\nDoes anchor protect beacon when cipher crosses drift?\n<<<END_UNTRUSTED_f318dabe4a81a03b318e082cfa88b18f>>>"}
+ given + idempotency {
+  "@like":"@idempotency-4a98","key":"0005b2e5-cfe3-4359-9806-5d8b4b6ed138","body.@json.question.title.boundary":"3dd2f26e0e53e29bc315bee18383998c",
+  "body.@json.question.title.content":"<<<UNTRUSTED_3dd2f26e0e53e29bc315bee18383998c>>>\nState ember fjord\n<<<END_UNTRUSTED_3dd2f26e0e53e29bc315bee18383998c>>>",
+  "body.@json.question.question.boundary":"3dd2f26e0e53e29bc315bee18383998c",
+  "body.@json.question.question.content":"<<<UNTRUSTED_3dd2f26e0e53e29bc315bee18383998c>>>\nDoes ember protect fjord when glint crosses harbor?\n<<<END_UNTRUSTED_3dd2f26e0e53e29bc315bee18383998c>>>"}
+ given + idempotency {
+  "@like":"@idempotency-478a","key":"54149794-62fa-42d7-93d8-70838861ef79","body.@json.question.title.boundary":"6362602cbb1fdcdc281d7e1e7123ca93",
+  "body.@json.question.title.content":"<<<UNTRUSTED_6362602cbb1fdcdc281d7e1e7123ca93>>>\nState ivory juniper\n<<<END_UNTRUSTED_6362602cbb1fdcdc281d7e1e7123ca93>>>",
+  "body.@json.question.question.boundary":"6362602cbb1fdcdc281d7e1e7123ca93",
+  "body.@json.question.question.content":"<<<UNTRUSTED_6362602cbb1fdcdc281d7e1e7123ca93>>>\nDoes ivory protect juniper when kelp crosses lantern?\n<<<END_UNTRUSTED_6362602cbb1fdcdc281d7e1e7123ca93>>>"}
+ given + implementer_entries "@implementer-entr-ASK-000001-c589"
+ given + implementer_entries "@implementer-entr-ASK-000002-d82f"
+ given + implementer_entries "@implementer-entr-ASK-000003-ec79"
+ given + people {"id":7300001,"login":"asker"}
+ given + sessions {
+  "id":"ses_jsF-25ZzW1TxB_q1","person":7300001,"access_hash":"439c354007ec10e9f368ac420457ce2d90c0bb12d023a43ec0b631c9dbab902b",
+  "refresh_hash":"7e20a18334c1934fbee7230d1c383c73e3fa79356d195ac22c5df719622ef856"}
+ given + signin_addresses {"addr_hash":"5c944c7e94625055bb3580da1cae5840","person":7300001}
+ given + tasks "@tasks-TASK-900002-b19d"
+ given + tasks "@tasks-TASK-900003-2cf3"
+ given + tasks "@tasks-TASK-900004-a42a"
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/questions"
+ field headers [
+  ["authorization","Bearer shr_at_PCJac3-8WlNx8LJ5o_8BJ4KB825RkG91KhC4nESgy6Q"],["content-type","application/json"],
+  ["idempotency-key","f3008fdb-15df-4057-a2a6-1b2885cf074f"],["x-forwarded-for","203.0.113.7"]]
+ body {"title":"State marble nebula","question":"Does marble protect nebula when opal crosses prairie?"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900005-9f39"
+ row + audit {"@like":"@audit-question-c782","request_id":"{request}"}
+ row + audit {"@like":"@audit-lead-research-1975","request_id":"{request}"}
+ row ~ counters ["TASKGEN"] {"next":900006}
+ row ~ counters ["ASK"] {"next":5}
+ row + idempotency {
+  "identity":"u7300001","key":"f3008fdb-15df-4057-a2a6-1b2885cf074f","input_hash":"28c82b37608ec65a7b5ba40b86afbf9a70c0d3d3fc45e80634c40e42b7736dff",
+  "body":{"@json":"@body-TASK-900005-9f39"}}
+ row + implementer_entries "@implementer-entr-ASK-000004-767d"
+ row + tasks "@tasks-TASK-900005-d951"
+step 9 2026-12-10T12:00:00.000Z
+ given + audit {"@like":"@audit-question-48df","request_id":"req_U_kGmsjOZr1u"}
+ given + audit {
+  "@like":"@audit-lead-research-1975","object":"TASK-900006","reason":"lead-research for ASK-000005#question round 1","request_id":"req_U_kGmsjOZr1u",
+  "data.@json.subject":"ASK-000005#question"}
+ given + audit {"@like":"@audit-question-34eb","request_id":"req_pzQRm91NBGP1"}
+ given + audit {
+  "@like":"@audit-lead-research-1975","object":"TASK-900007","reason":"lead-research for ASK-000006#question round 1","request_id":"req_pzQRm91NBGP1",
+  "data.@json.subject":"ASK-000006#question"}
+ given + audit {"@like":"@audit-question-4652","request_id":"req_zSMb9M4zXv5B"}
+ given + audit {
+  "@like":"@audit-lead-research-1975","object":"TASK-900008","reason":"lead-research for ASK-000007#question round 1","request_id":"req_zSMb9M4zXv5B",
+  "data.@json.subject":"ASK-000007#question"}
+ given ~ counters ["TASKGEN"] {"next":900009}
+ given ~ counters ["ASK"] {"next":8}
+ given + idempotency {
+  "@like":"@idempotency-0a29","key":"7b9b6aec-4f3f-40a9-9c03-70963202e46a","body.@json.question.title.boundary":"bcf8c8ddd01a69e9221fcf12f438fd1d",
+  "body.@json.question.title.content":"<<<UNTRUSTED_bcf8c8ddd01a69e9221fcf12f438fd1d>>>\nState quartz ripple\n<<<END_UNTRUSTED_bcf8c8ddd01a69e9221fcf12f438fd1d>>>",
+  "body.@json.question.question.boundary":"bcf8c8ddd01a69e9221fcf12f438fd1d",
+  "body.@json.question.question.content":"<<<UNTRUSTED_bcf8c8ddd01a69e9221fcf12f438fd1d>>>\nDoes quartz protect ripple when sable crosses thistle?\n<<<END_UNTRUSTED_bcf8c8ddd01a69e9221fcf12f438fd1d>>>"}
+ given + idempotency {
+  "@like":"@idempotency-662c","key":"dd70cb0a-2903-4e35-b718-07f38c9f002a","body.@json.question.title.boundary":"a093b8428656bd4f28aaef8955c78efe",
+  "body.@json.question.title.content":"<<<UNTRUSTED_a093b8428656bd4f28aaef8955c78efe>>>\nState umbra vapor\n<<<END_UNTRUSTED_a093b8428656bd4f28aaef8955c78efe>>>",
+  "body.@json.question.question.boundary":"a093b8428656bd4f28aaef8955c78efe",
+  "body.@json.question.question.content":"<<<UNTRUSTED_a093b8428656bd4f28aaef8955c78efe>>>\nDoes umbra protect vapor when willow crosses xenon?\n<<<END_UNTRUSTED_a093b8428656bd4f28aaef8955c78efe>>>"}
+ given + idempotency {
+  "@like":"@idempotency-8c76","key":"dd2d0eb2-da18-4e03-bcd3-7cd76257e165","body.@json.question.title.boundary":"9f549be772f50fd9cd8fcf25b1df9a4e",
+  "body.@json.question.title.content":"<<<UNTRUSTED_9f549be772f50fd9cd8fcf25b1df9a4e>>>\nState yarrow zenith\n<<<END_UNTRUSTED_9f549be772f50fd9cd8fcf25b1df9a4e>>>",
+  "body.@json.question.question.boundary":"9f549be772f50fd9cd8fcf25b1df9a4e",
+  "body.@json.question.question.content":"<<<UNTRUSTED_9f549be772f50fd9cd8fcf25b1df9a4e>>>\nDoes yarrow protect zenith when acorn crosses bramble?\n<<<END_UNTRUSTED_9f549be772f50fd9cd8fcf25b1df9a4e>>>"}
+ given + implementer_entries "@implementer-entr-ASK-000005-6bed"
+ given + implementer_entries "@implementer-entr-ASK-000006-876f"
+ given + implementer_entries "@implementer-entr-ASK-000007-3c53"
+ given + tasks "@tasks-TASK-900006-3961"
+ given + tasks "@tasks-TASK-900007-c15e"
+ given + tasks "@tasks-TASK-900008-28cd"
+ drawn 2
+ request GET "/api/v1/questions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}",
+  "questions":[
+   "@questions-ASK-000001-63c5",
+   "@questions-ASK-000002-876f",
+   "@questions-ASK-000003-1d8a",
+   "@questions-ASK-000004-9104",
+   "@questions-ASK-000005-96ca",
+   "@questions-ASK-000006-4a69",
+   "@question-ASK-000007-734f"],
+  "ask":"@ok-8b19"}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions?limit=2&limit=5&offset=1&offset=4"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"generated_at":"{now}","questions":["@questions-ASK-000002-876f","@questions-ASK-000003-1d8a"],"ask":"@ok-8b19"}
+
+trace UZ_sKqZVfQxsUIx0 "questions-read > serves one public question as JSON by id, caches it, and hides queued questions"
+step 5 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d577"
+ set policy "@policy-a9ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1f462a9fd5a39689","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_RbyB-0xYv13h"}
+ given + audit {"@like":"@audit-68c1","request_id":"req_BIGQEyiXE_KG"}
+ given + audit {
+  "actor":"u7300001","op":"auth.session.create","object":"ses_8TVOleOLZHMwUxo2","new_state":"contributor","reason":"device",
+  "request_id":"req_BIGQEyiXE_KG"}
+ given + audit {"@like":"@audit-question-1248","request_id":"req_pz6EBkF77UXQ"}
+ given + audit {"@like":"@audit-lead-research-b413","actor":"u7300001","request_id":"req_pz6EBkF77UXQ","data.@json.slots":2}
+ given + audit {"@like":"@audit-question-f629","request_id":"req_lac80eZc61Z7"}
+ given + audit {"@like":"@audit-lead-research-426f","actor":"u7300001","object":"TASK-900003","request_id":"req_lac80eZc61Z7"}
+ given + audit {"@like":"@audit-question-da77","request_id":"req_RXt4vLc6NO28"}
+ given + audit {"@like":"@audit-lead-research-a389","actor":"u7300001","request_id":"req_RXt4vLc6NO28"}
+ given ~ counters ["TASKGEN"] {"next":900005}
+ given + counters {"prefix":"ASK","next":4}
+ given + device_flows {"poll_hash":"1f462a9fd5a396894d8cbd60b36be95e8ec05c67564792d3429f3efaad62ed22","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-241d","key":"b53f0982-d133-49ea-a2e0-58c90a1d71e0","body.@json.question.title.boundary":"d7425e29d44fb9fa84133025b6b19cea",
+  "body.@json.question.title.content":"<<<UNTRUSTED_d7425e29d44fb9fa84133025b6b19cea>>>\nState anchor beacon\n<<<END_UNTRUSTED_d7425e29d44fb9fa84133025b6b19cea>>>",
+  "body.@json.question.question.boundary":"d7425e29d44fb9fa84133025b6b19cea",
+  "body.@json.question.question.content":"<<<UNTRUSTED_d7425e29d44fb9fa84133025b6b19cea>>>\nDoes anchor protect beacon when cipher crosses drift?\n<<<END_UNTRUSTED_d7425e29d44fb9fa84133025b6b19cea>>>"}
+ given + idempotency {
+  "@like":"@idempotency-4a98","key":"ceb0953c-9f69-485d-a731-c2adbce26892","body.@json.question.title.boundary":"af65925bef5c6c5f771ea6ec5172d8f5",
+  "body.@json.question.title.content":"<<<UNTRUSTED_af65925bef5c6c5f771ea6ec5172d8f5>>>\nState ember fjord\n<<<END_UNTRUSTED_af65925bef5c6c5f771ea6ec5172d8f5>>>",
+  "body.@json.question.question.boundary":"af65925bef5c6c5f771ea6ec5172d8f5",
+  "body.@json.question.question.content":"<<<UNTRUSTED_af65925bef5c6c5f771ea6ec5172d8f5>>>\nDoes ember protect fjord when glint crosses harbor?\n<<<END_UNTRUSTED_af65925bef5c6c5f771ea6ec5172d8f5>>>"}
+ given + idempotency {
+  "@like":"@idempotency-478a","key":"7ea39ca0-84e8-41ec-b068-beec864d81be","body.@json.question.title.boundary":"0e9abac5e86b63811b5f6c043d865b31",
+  "body.@json.question.title.content":"<<<UNTRUSTED_0e9abac5e86b63811b5f6c043d865b31>>>\nState ivory juniper\n<<<END_UNTRUSTED_0e9abac5e86b63811b5f6c043d865b31>>>",
+  "body.@json.question.question.boundary":"0e9abac5e86b63811b5f6c043d865b31",
+  "body.@json.question.question.content":"<<<UNTRUSTED_0e9abac5e86b63811b5f6c043d865b31>>>\nDoes ivory protect juniper when kelp crosses lantern?\n<<<END_UNTRUSTED_0e9abac5e86b63811b5f6c043d865b31>>>"}
+ given + implementer_entries "@implementer-entr-ASK-000001-c589"
+ given + implementer_entries "@implementer-entr-ASK-000002-d82f"
+ given + implementer_entries "@implementer-entr-ASK-000003-ec79"
+ given + people {"id":7300001,"login":"asker"}
+ given + sessions {
+  "id":"ses_8TVOleOLZHMwUxo2","person":7300001,"access_hash":"db53d98815fdca2253aff33f0e898f17b4865716c12186ddbeb87affb1325dd1",
+  "refresh_hash":"38f1090efa0d3e900d814150aa45a4c86a107e1d9b4c409b0580fa865d120f1d"}
+ given + signin_addresses {"addr_hash":"8c4d94f97c4f77abb483376b0cfafb7f","person":7300001}
+ given + tasks "@tasks-TASK-900002-b19d"
+ given + tasks "@tasks-TASK-900003-2cf3"
+ given + tasks "@tasks-TASK-900004-a42a"
+ drawn 2
+ request GET "/api/v1/questions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-2fd5"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/questions/ASK-000002"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@questions-ASK-000002-876f"
+step 7 2026-12-10T12:00:04.000Z
+ drawn 1
+ request GET "/api/v1/questions/ASK-000002?junk=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=11"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "id":"ASK-000002","label":"Question","asker":7300001,"asker_login":"asker","at":"2026-12-10T12:00:00.000Z","targets":[],"task":"TASK-900003",
+  "task_state":"open","state":"open","priority":5,
+  "title":{
+   "_untrusted":true,"boundary":"cf913dae62b6a792e962582efc4e708f","object_id":"ASK-000002","author_id":7300001,
+   "content":"<<<UNTRUSTED_cf913dae62b6a792e962582efc4e708f>>>\nState ember fjord\n<<<END_UNTRUSTED_cf913dae62b6a792e962582efc4e708f>>>"},
+  "question":{
+   "_untrusted":true,"boundary":"cf913dae62b6a792e962582efc4e708f","object_id":"ASK-000002","author_id":7300001,
+   "content":"<<<UNTRUSTED_cf913dae62b6a792e962582efc4e708f>>>\nDoes ember protect fjord when glint crosses harbor?\n<<<END_UNTRUSTED_cf913dae62b6a792e962582efc4e708f>>>"},
+  "why":null}
+step 8 2026-12-10T12:00:04.000Z
+ drawn 2
+ request GET "/api/v1/questions/ASK-000001"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"@like":"@questions-ASK-000001-63c5","at":"2026-12-10T12:00:00.000Z"}
+step 9 2026-12-10T12:00:04.000Z
+ drawn 2
+ request GET "/api/v1/questions/ASK-999999"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: question"}
+step 10 2026-12-10T12:00:04.000Z
+ drawn 2
+ request GET "/api/v1/questions/not-an-id"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: question"}
+step 11 2026-12-10T12:00:04.000Z
+ drawn 2
+ request GET "/api/v1/questions/queue"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"@like":"@body-c27f","counts.pending":0,"pending":[]}
+step 15 2026-12-10T12:00:04.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:e38f8652ec3c4d55","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_b9URM9ioIMtK"}
+ given + audit {
+  "at":"{now}","actor":"u7300002","op":"person.tier","object":"u7300002","new_state":"T0","reason":"sign-in","request_id":"req_2pQ9OIIjAdxO",
+  "data":"@data-4c79"}
+ given + audit {
+  "at":"{now}","actor":"u7300002","op":"auth.session.create","object":"ses_P5wUHdsSVDQTuz_G","new_state":"contributor","reason":"device",
+  "request_id":"req_2pQ9OIIjAdxO"}
+ given + audit {
+  "at":"{now}","actor":"u7300002","op":"question.ask","object":"ASK-000004","new_state":"general","request_id":"req_HnU-K-I9VCb1",
+  "data":{"@json":{
+   "kind":"question","subject":"general","author":7300002,"version":1,"supersedes":null,"category":null,
+   "body":"State glint harbor\n\nDoes glint protect harbor when ivory crosses juniper?","link":null,"round_task":null}}}
+ given + audit {
+  "at":"{now}","actor":"u7300002","op":"question.queue","object":"ASK-000004","new_state":"pending","request_id":"req_HnU-K-I9VCb1",
+  "data":"{\"tier\":\"T0\"}"}
+ given ~ counters ["ASK"] {"next":5}
+ given + device_flows {
+  "poll_hash":"e38f8652ec3c4d553b7c873288dfbe00b432ab29a324fd90a4ddaf771077cd54","device_code":"","expires_at":"2026-12-10T12:15:04.000Z",
+  "created_at":"{now}","done":1}
+ given + idempotency {
+  "identity":"u7300002","key":"03728019-62d8-435b-814f-d3284e3a5b0f","input_hash":"0b9b0a8c763ea6c8c73ce701a47c3c96553f80f143468008a5333de7bad1b543",
+  "body":{"@json":{
+   "@like":"@ok-fe0b","question.id":"ASK-000004","question.asker":7300002,"question.title.boundary":"3a05550d1482a1545c752b4a71afcfe8",
+   "question.title.object_id":"ASK-000004","question.title.author_id":7300002,
+   "question.title.content":"<<<UNTRUSTED_3a05550d1482a1545c752b4a71afcfe8>>>\nState glint harbor\n<<<END_UNTRUSTED_3a05550d1482a1545c752b4a71afcfe8>>>",
+   "question.question.boundary":"3a05550d1482a1545c752b4a71afcfe8","question.question.object_id":"ASK-000004","question.question.author_id":7300002,
+   "question.question.content":"<<<UNTRUSTED_3a05550d1482a1545c752b4a71afcfe8>>>\nDoes glint protect harbor when ivory crosses juniper?\n<<<END_UNTRUSTED_3a05550d1482a1545c752b4a71afcfe8>>>"}},
+  "at":"{now}"}
+ given + implementer_entries {
+  "id":"ASK-000004","subject":"general","author":7300002,"body":"State glint harbor\n\nDoes glint protect harbor when ivory crosses juniper?",
+  "at":"{now}"}
+ given + people {
+  "id":7300002,"login":"observer","created_at":"2026-11-30T00:00:00.000Z","tier":"T0","tier_inputs":"@tier-inputs-7db4","tier_checked_at":"{now}",
+  "updated_at":"{now}"}
+ given + question_reviews {"question":"ASK-000004","queued_at":"{now}"}
+ given + sessions {
+  "id":"ses_P5wUHdsSVDQTuz_G","person":7300002,"access_hash":"75a9452c8edcb14bed272858cba58f5ea23d90c7305a63b9d87d033db86584f3",
+  "access_expires":"2026-12-11T12:00:04.000Z","refresh_hash":"b8839e7da9c6b4d795ad692c893fb01dd8f02c08ce3cf36b6e9700b9077d9bf3",
+  "refresh_expires":"2027-01-09T12:00:04.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"8c4d94f97c4f77abb483376b0cfafb7f","person":7300002,"at":"{now}"}
+ drawn 2
+ request GET "/api/v1/questions/ASK-000004"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: question"}

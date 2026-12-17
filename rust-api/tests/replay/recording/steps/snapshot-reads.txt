@@ -1,0 +1,122 @@
+trace _o9SVZPjdasrcdKG "snapshot-reads > includes the first profile grant in the same snapshot audit tail and respects outer rollback"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance {
+  "@like":"@governance-71a3",
+  "throughput":[{"id":500,"login":"pat","profile":"partner","reason":"test","granted_by":"admin","granted_at":"2026-12-01","expires":"2027-01-01"}]}
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:5764167611215928","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_yVzbBMgsre65"}
+ given + audit "@audit-ff35"
+ given + audit {
+  "actor":"u500","op":"auth.session.create","object":"ses_7ZuZuMONNDqvOy9l","new_state":"contributor","reason":"device",
+  "request_id":"req_T0WtQGLSN7Zr"}
+ given + audit "@audit-ab71"
+ given + device_flows {"poll_hash":"57641676112159280c7b363197ab98dc086c18ec22040902a4028ca118285928","device_code":"","done":1}
+ given + people {"id":500,"login":"pat"}
+ given + sessions {
+  "id":"ses_7ZuZuMONNDqvOy9l","person":500,"access_hash":"286f64e85d35c0b1270c7ac8bc5a73ed7fed50659fec1375b0707b8a540ca152",
+  "refresh_hash":"d0c395a0f7dfbbe72ff680576cf9f530444ffe162729f2e992e6146d23201e67"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":500}
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[1]}
+ returns {"@like":"@returns-b0e4","ok.audit":["@audit-029e"],"ok.people":["@people-a0fd"],"ok.require_final_auto_review":false}
+let type-88f1 {
+ "~effect/Schema":"~effect/Schema",
+ "checks":[
+  {
+   "_tag":"Filter",
+   "annotations":{"expected":"an integer","representation":{"id":"effect/schema/isInt","payload":null},"arbitraryConstraint":{"number":"integer"}},
+   "aborted":false}],
+ "_tag":"Number"}
+let rest-c30f {
+ "~effect/Schema":"~effect/Schema","_tag":"Objects",
+ "propertySignatures":[
+  {"name":"id","type":{"~effect/Schema":"~effect/Schema","_tag":"String"}},
+  {"name":"base_state","type":{"~effect/Schema":"~effect/Schema","_tag":"String"}},
+  {"name":"slots","type":"@type-88f1"},
+  {"name":"flagged","type":"@type-88f1"},
+  {"name":"backlog","type":"@type-88f1"},
+  {"name":"kind","type":{"~effect/Schema":"~effect/Schema","_tag":"String"}},
+  {"name":"title","type":{"~effect/Schema":"~effect/Schema","_tag":"String"}},
+  {"name":"skill_track","type":{"~effect/Schema":"~effect/Schema","_tag":"String"}},
+  {"name":"min_tier","type":{"~effect/Schema":"~effect/Schema","_tag":"String"}},
+  {
+   "name":"priority",
+   "type":{
+    "~effect/Schema":"~effect/Schema","_tag":"Union",
+    "types":[
+     {
+      "~effect/Schema":"~effect/Schema",
+      "checks":[
+       {
+        "_tag":"Filter",
+        "annotations":{
+         "expected":"a finite number","representation":{"id":"effect/schema/isFinite","payload":null},"arbitraryConstraint":{"number":"finite"}},
+        "aborted":false}],
+      "_tag":"Number"},
+     {"~effect/Schema":"~effect/Schema","_tag":"String"}]}},
+  {"name":"targets","type":{"~effect/Schema":"~effect/Schema","_tag":"String"}},
+  {"name":"synthetic","type":"@type-88f1"},
+  {
+   "name":"subject",
+   "type":{
+    "~effect/Schema":"~effect/Schema","_tag":"Union",
+    "types":[{"~effect/Schema":"~effect/Schema","_tag":"String"},{"~effect/Schema":"~effect/Schema","_tag":"Null"}]}}],
+ "indexSignatures":[]}
+step 3 2026-12-10T12:00:00.000Z
+ given - audit [9]
+ given ~ tasks ["TASK-000001"] {"slots":"broken"}
+ drawn 0
+ call {"fn":"snapshot.exportData","args":["/tmp/snapshot-rollback-JS6EVM"]}
+ returns {
+  "err":{
+   "name":"SchemaError","message":"Expected number\n  at [0][\"slots\"]",
+   "issue":{
+    "~effect/SchemaIssue/Issue":"~effect/SchemaIssue/Issue","_tag":"Composite",
+    "ast":{"~effect/Schema":"~effect/Schema","_tag":"Arrays","isMutable":false,"elements":[],"rest":["@rest-c30f"]},
+    "issues":[
+     {
+      "~effect/SchemaIssue/Issue":"~effect/SchemaIssue/Issue","_tag":"Pointer","path":[0],
+      "issue":{
+       "~effect/SchemaIssue/Issue":"~effect/SchemaIssue/Issue","_tag":"Composite","ast":"@rest-c30f",
+       "issues":[
+        {
+         "~effect/SchemaIssue/Issue":"~effect/SchemaIssue/Issue","_tag":"Pointer","path":["slots"],
+         "issue":{"~effect/SchemaIssue/Issue":"~effect/SchemaIssue/Issue","_tag":"InvalidType","ast":"@type-88f1"}}]}}]},
+   "_tag":"SchemaError","~effect/Schema/SchemaError":"~effect/Schema/SchemaError"}}
+
+trace fOl0f8aw62avpbWL "snapshot-reads > uses one cutoff and exports all lease history once, in manifest and wire order"
+step 0 2026-12-10T12:00:01.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + leases {
+  "id":"L-2","task":"TASK-000001","holder":1,"kind":"review","agent":"{}","issued_at":"","last_heartbeat_at":"","expires_at":"",
+  "hard_deadline":"","state":"expired","ended_at":"2026-12-03T12:00:00.000Z","last_checkpoint_at":""}
+ given + leases {
+  "id":"L-1","task":"TASK-000001","holder":1,"kind":"review","agent":"{}","issued_at":"","last_heartbeat_at":"","expires_at":"",
+  "hard_deadline":"","state":"expired","ended_at":"2026-12-03T11:59:59.999Z","last_checkpoint_at":""}
+ drawn 0
+ call {"fn":"snapshot.snapshotLeases","args":[{"all":true}]}
+ returns {
+  "ok":[
+   {
+    "id":"L-1","task":"TASK-000001","slot":1,"holder":1,"holder_login":"","kind":"review","agent_declared":{},"issued_at":"",
+    "last_heartbeat_at":"","expires_at":"","hard_deadline":"","extensions_used":0,"points_locked":null,"state":"expired","release_reason":null,
+    "reserved_ids":[],"submissions":[],"notes":[]},
+   {
+    "id":"L-2","task":"TASK-000001","slot":1,"holder":1,"holder_login":"","kind":"review","agent_declared":{},"issued_at":"",
+    "last_heartbeat_at":"","expires_at":"","hard_deadline":"","extensions_used":0,"points_locked":null,"state":"expired","release_reason":null,
+    "reserved_ids":[],"submissions":[],"notes":[]}]}

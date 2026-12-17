@@ -1,0 +1,56 @@
+trace rq873Zgw_656L9sc "http-history > reports the last intact hash and first bad sequence even with a page cursor"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {"actor":"test","op":"history.verify","object":"batch","request_id":"history"}
+ given + audit {"actor":"test","op":"history.verify","object":"batch","request_id":"history","hash":"invalid"}
+ drawn 1
+ request GET "/api/v1/audit/verify?after=7"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"ok":false,"bad_seq":7,"head":"81018615da484195eff23a11d3cee35af6cc727207a3c3d4699d380d76166209"}
+
+trace BjMnCDxACse_P_qR "http-history > uses the first audit filters and cursor, preserving replay JSON bytes on cache hits"
+let entries-c9ef {
+ "seq":9,"at":"{now}","actor":"test","op":"history.list","object":"it's quoted; --","prior_state":null,"new_state":null,"reason":null,
+ "request_id":"history","data":{"z":[null,{"nested":false}],"a":"text"},"prev_hash":"76a2f36e1b1a5d8f74f475566e994c3babb8aa5513d518fc0a707af46e8606cc",
+ "hash":"38eabac0463b27e9ae1e3ddf571f05d0cb5d69540650ebc8c88d06c3e4131dcc"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {"actor":"test","op":"history.list","object":"it's quoted; --","request_id":"history","data":"{\"z\":[null,{\"nested\":false}],\"a\":\"text\"}"}
+ given + audit {"actor":"test","op":"other","object":"it's quoted; --","request_id":"history","data":"{\"z\":[null,{\"nested\":false}],\"a\":\"text\"}"}
+ given + audit {"actor":"test","op":"history.list","object":"other","request_id":"history","data":"{\"z\":[null,{\"nested\":false}],\"a\":\"text\"}"}
+ given + audit {"actor":"test","op":"history.list","object":"it's quoted; --","request_id":"history","data":"{\"z\":[null,{\"nested\":false}],\"a\":\"text\"}"}
+ drawn 1
+ request GET "/api/v1/audit?after=6.5&limit=1.9&object=it%27s+quoted%3B+--&op=history.list&after=0&limit=2&object=other&op=other"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"entries":["@entries-c9ef"],"next_after":9}
+step 1 2026-12-10T12:00:01.000Z
+ drawn 1
+ request GET "/api/v1/audit?after=6.5&limit=1.9&object=it%27s+quoted%3B+--&op=history.list"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=14"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"entries":[{"@like":"@entries-c9ef","at":"2026-12-10T12:00:00.000Z"}],"next_after":9}

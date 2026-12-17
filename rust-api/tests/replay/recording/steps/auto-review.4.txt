@@ -1,0 +1,50 @@
+trace 7JsIS-KcSkVxgvx6 "auto-review > two-stage cumulative swarm + Claude review & scaling guards (2026-12-13) > the operator CLI's context applies the same gate without an auto-review runtime (autoReviewGate)"
+step 10 2026-12-10T12:00:00.000Z
+ set flags {"autoReviewGate":true,"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[]}
+ returns {
+  "@like":"@returns-da9a","ok.ledger_entry_count":15,"ok.ledger_max_seq":15,"ok.status":"@status-6811","ok.tasks":"@tasks-TASK-000001-db95",
+  "ok.leases":[],"ok.audit":"@audit-tasks-TASK-000001-md-f049","ok.ledger":"@ledger-7b80","ok.people":[],
+  "ok.follow_ups":"@follow-ups-LEAD-auto-FND-000001-1-8113","ok.require_final_auto_review":true,"ok.research.omitted":0}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[9000002]}
+ returns {"ok":{"$":"undefined"}}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[9000002]}
+ returns {"ok":false}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[9000002]}
+ returns {"ok":false}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[9000003]}
+ returns {"ok":{"$":"undefined"}}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[9000003]}
+ returns {"ok":false}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[9000003]}
+ returns {"ok":false}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[9000004]}
+ returns {"ok":{"$":"undefined"}}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[9000004]}
+ returns {"ok":true}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[9000004]}
+ returns {"ok":false}
+step 20 2026-12-10T12:00:00.000Z
+ set policy "@policy-d2a5"
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[]}
+ returns "@returns-43a5"

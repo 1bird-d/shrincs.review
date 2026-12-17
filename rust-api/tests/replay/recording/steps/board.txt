@@ -1,0 +1,90 @@
+trace _x8QVGIOGaulRtgL "board > task views agree with the board after a lease deadline (issue 13279) > before the sweep runs, all three views drop a lease past its hard deadline"
+let data-aaff {"@json":{"login":"board-holder","inputs":"@inputs-2b51"}}
+let audit-dd31 {
+ "actor":"u41","op":"person.tier","object":"u41","new_state":"T1","reason":"sign-in","request_id":"req_mw2UpNCcjRAQ","data":"@data-aaff"}
+let body-4f0a {
+ "schema":"shrincs-board/1","generated_at":"{now}","ledger_entry_count":0,"ledger_max_seq":null,
+ "tasks":[
+  {"id":"TASK-000001","state":"full","slots":1,"active":1,"fulfilled":0,"holders":["board-holder"]},
+  {"id":"TASK-000002","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[]},
+  {"id":"TASK-000003","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[]},
+  {"id":"TASK-900001","state":"open","slots":3,"active":0,"fulfilled":0,"holders":[]},
+  {"id":"unsolicited-finding","state":"open","slots":0,"active":0,"fulfilled":0,"holders":[]}]}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:b1e043200c10a7c3","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_0KNjL5K-4g2S"}
+ given + audit "@audit-dd31"
+ given + audit {
+  "actor":"u41","op":"auth.session.create","object":"ses_6oKBSoDPfngKz-q-","new_state":"contributor","reason":"device",
+  "request_id":"req_mw2UpNCcjRAQ"}
+ given + device_flows {"poll_hash":"b1e043200c10a7c3ab6b580b017f3231afc1412d3a1938cf994713976649de2b","device_code":"","done":1}
+ given + leases {
+  "id":"LSE-000901","task":"TASK-000001","holder":41,"kind":"review","agent":"{}","expires_at":"2026-12-10T12:01:00.000Z",
+  "hard_deadline":"2026-12-10T12:00:01.000Z"}
+ given + people {"id":41,"login":"board-holder"}
+ given + sessions {
+  "id":"ses_6oKBSoDPfngKz-q-","person":41,"access_hash":"40f19f827bde424d67e8f2ef47fcb432e055210ef868e30dd6926f535807570a",
+  "refresh_hash":"889b1d4e5257f7a5d94c816d12d428deea5328313facc544d4ac5b96c3242b4a"}
+ given + signin_addresses {"addr_hash":"1c02e63ba1c23600844e471679e8bfb1","person":41}
+ given ~ tasks ["TASK-000001"] {"slots":1}
+ drawn 1
+ request GET "/api/v1/board"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-4f0a"
+
+trace OTyrDd-xRpsbUrD_ "board > task views agree with the board after a lease deadline (issue 13279) > before the sweep runs, all three views drop a lease past its heartbeat deadline"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:bb19759ba459c6b3","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_vv8ZWta9CWvw"}
+ given + audit {"@like":"@audit-dd31","request_id":"req_IMiFy6WB-b5Y"}
+ given + audit {
+  "actor":"u41","op":"auth.session.create","object":"ses_D1geIBj_f8_vTIif","new_state":"contributor","reason":"device",
+  "request_id":"req_IMiFy6WB-b5Y"}
+ given + device_flows {"poll_hash":"bb19759ba459c6b310995c3f3cff66c0ffc8a673333c9910bb241c5fa5244a6f","device_code":"","done":1}
+ given + leases {
+  "id":"LSE-000901","task":"TASK-000001","holder":41,"kind":"review","agent":"{}","expires_at":"2026-12-10T12:00:01.000Z",
+  "hard_deadline":"2026-12-10T12:01:00.000Z"}
+ given + people {"id":41,"login":"board-holder"}
+ given + sessions {
+  "id":"ses_D1geIBj_f8_vTIif","person":41,"access_hash":"ccc85dc787b359c9585f9e834908b0befa40f41d6933cc153849e2eb32b38b67",
+  "refresh_hash":"52d6a3d00c029aad93d27f9a57f56200e212d078bc0d1eadb1a83984c20ec1cc"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":41}
+ given ~ tasks ["TASK-000001"] {"slots":1}
+ drawn 1
+ request GET "/api/v1/board"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-4f0a"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?state=open"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-efcb"
+ body "@body-4229"

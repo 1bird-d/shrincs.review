@@ -1,0 +1,32 @@
+let question-5abe {
+ "_untrusted":true,"boundary":"{hex0}","object_id":"ASK-000001","author_id":701,
+ "content":"<<<UNTRUSTED_{hex0}>>>\nExplain whether WOTS+C checksum bounds prevent forgery when chain lengths are truncated.\n<<<END_UNTRUSTED_{hex0}>>>"}
+let question-6bea {
+ "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":7200001,
+ "content":"<<<UNTRUSTED_{hex1}>>>\nWhich signer paths re-read the counter from durable storage before the next signature?\n<<<END_UNTRUSTED_{hex1}>>>"}
+let question-A-4097-byte-control-bloc-d4cd "A 4097-byte control block is the maximum the parser allows and the mempool accepted it. Does the standard transaction weight limit bind before the control-size limit for a realistic number of such inputs, or can a standard transaction carry several?"
+let question-ASK-000001-5385 {
+ "id":"ASK-000001","label":"Question","asker":7200001,"asker_login":"observer","at":"{now}","targets":[],"title":"@title-98d9",
+ "question":"@question-6bea",
+ "why":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"ASK-000001","author_id":7200001,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nDecides whether reuse is reachable.\n<<<END_UNTRUSTED_{hex1}>>>"},
+ "state":"pending-review","queued_at":"{now}"}
+let question-ASK-000001-a0cb {
+ "id":"ASK-000001","label":"Question","asker":701,"asker_login":"observer","at":"{now}","targets":[],"title":"@title-00f7",
+ "question":"@question-5abe","why":null,"state":"pending-review","queued_at":"{now}"}
+let question-ASK-000002-fca6 {
+ "id":"ASK-000002","label":"Question","asker":701,"asker_login":"observer","at":"{now}","targets":[],
+ "title":{
+  "_untrusted":true,"boundary":"{hex0}","object_id":"ASK-000002","author_id":701,
+  "content":"<<<UNTRUSTED_{hex0}>>>\nHow does P2MR control block parity interact with annex presence?\n<<<END_UNTRUSTED_{hex0}>>>"},
+ "question":{
+  "_untrusted":true,"boundary":"{hex0}","object_id":"ASK-000002","author_id":701,
+  "content":"<<<UNTRUSTED_{hex0}>>>\nCheck whether P2MR control block parity validation changes when an annex is present.\n<<<END_UNTRUSTED_{hex0}>>>"},
+ "why":null,"state":"pending-review","queued_at":"{now}"}
+let question-Every-recorded-ctgrind-r-a3fb "Every recorded ctgrind run of libshrincs at e33b4a6 (the -O1/-O2 rules, and the -O3, -Os, LTO and -march=x86-64-v3 variants) is on x86-64. Do the gcc and clang -O2 builds of libshrincs.a for aarch64 pass test/ctgrind/ctgrind.c under valgrind memcheck with no report, in particular in sha256_compress_words, load_be32/store_be32 lowering and the shrincs_memcpy loops?"
+let question-IMN-000001-706d {"id":"IMN-000001","kind":"focus","author":7000001,"targets":["SPC-wots-c"],"at":"{now}","body":"@body-1177"}
+let question-In-VerifyWitnessProgram-1ee3 "In VerifyWitnessProgram (src/script/interpreter.cpp L2281, L2289), validation weight is initialized to GetSerializeSize(witness.stack) + 50, which counts the full 4097-byte depth-128 control block. Since 128 SHA-256 TapBranch hashes cost far less than P-521 Schnorr verification (0.9 ms per check per doc/p2mr-pqc.md L309), can an attacker pad a P2MR spend with a 4097-byte depth-128 control block to fund up to 81 additional P-521 checks in an ECC leaf without adding corresponding signature bytes, worsening block CPU validation time?"
+let question-In-bitcoin-dev-VerifyWit-7c52 "In bitcoin-dev VerifyWitnessProgram (L2247-2250), a 2-item witness whose last element starts with 0x50 is rejected as an invalid annex (SCRIPT_ERR_WITNESS_PROGRAM_MISMATCH) before control-block validation, whereas bdk-dev verify_p2mr_input (src/p2mr/mod.rs L719) checks annex only when items.len() >= 3 and forwards a 2-item 0x50 witness to verify_p2mr_commitment. Are all 2-item and annexed boundary cases (including empty annex bytes [0x50] and control blocks starting with 0x51) handled equivalently across bitcoin-dev, bdk-dev, and rust-miniscript-dev?"
+let question-MaySpendP2MREccLeaf-clas-ec44 "MaySpendP2MREccLeaf classifies by the last witness item alone; prevouts are available in the same loop. Should the eviction resolve each input's spent output and require a witness v2 program before removing the transaction, so a future standardness change that admits a P2TR 0xc4 leaf cannot make it drop a valid transaction?"
+let question-The-field-says-active-fo-88f3 "The field says 'active for the next block', but at tip H-1 the mempool still refuses a spend that block H accepts. Would one sentence in the help, or a rename to next_block_active, save a caller from reading it as tip state?"

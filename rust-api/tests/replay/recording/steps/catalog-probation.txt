@@ -1,0 +1,132 @@
+trace lf0V-hVp6hh_C-Ba "catalog-probation > catalog guardrail holds use effective probation (#40960) > withholds the task in catalog, detail and claim on the fallback path without single-answer kinds"
+let data-2c4d {"@json":{"login":"claude-checker","inputs":"@inputs-2b51"}}
+let audit-0d52 {
+ "actor":"u9700011","op":"person.tier","object":"u9700011","new_state":"T1","reason":"sign-in","request_id":"req_jd51cFB3KTCh","data":"@data-2c4d"}
+let people-0610 {
+ "id":9700010,"login":"u9700010","created_at":"2020-01-01T00:00:00Z","tier_inputs":"{}","tier_checked_at":null,
+ "probation_started":"2026-12-01T00:00:00Z","updated_at":"2026-12-10T00:00:00Z"}
+let people-07b6 {
+ "id":9700011,"login":"claude-checker",
+ "capability":{"@json":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let tasks-TASK-970001-9270 {
+ "id":"TASK-970001","kind":"lead-research","title":"Question","scope":"s","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]","slots":1,
+ "priority":90,"deliverable":"d","subject":"ASK-970001#question","subject_round":1,"available_at":"2026-01-01T00:00:00Z",
+ "imported_at":"2026-01-01T00:00:00Z"}
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy {"@like":"@policy-887f","leases.guardrail.hold_after_releases":1,"dispatch":"@dispatch-a35c"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:a37b0d7902f0984e","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_JWiGW_zc6YI2"}
+ given + audit "@audit-0d52"
+ given + audit {
+  "actor":"u9700011","op":"auth.session.create","object":"ses_ToN5coPuBJMzakr_","new_state":"contributor","reason":"device",
+  "request_id":"req_jd51cFB3KTCh"}
+ given + audit {"@like":"@audit-6dd6","actor":"u9700011","object":"u9700011","request_id":"req_-yVoqxpeK6wi"}
+ given + device_flows {"poll_hash":"a37b0d7902f0984e770489c60cd5709503f2149e265bcab9aca1d518d052e9d0","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9700011","key":"116de8ce-85f7-4d47-877b-522157c3307b","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + leases "@leases-LSE-9700010-c4bb"
+ given + people "@people-0610"
+ given + people "@people-07b6"
+ given + sessions {
+  "id":"ses_ToN5coPuBJMzakr_","person":9700011,"access_hash":"e888f2db475e0a6ca899846cf7c92d396ed0a8f1054507618fcf925b7a06abf0",
+  "refresh_hash":"22b834b9e6ff49943c9e0272cf188314d2413ebf9dea9f541e90eb4fbcbbd368"}
+ given + signin_addresses {"addr_hash":"1a2e8a775d68eb3be5c74b6af9e5fdd1","person":9700011}
+ given + tasks "@tasks-TASK-970001-9270"
+ drawn 1
+ request GET "/api/v1/tasks"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"d85640d077617d6fea439062ded71557656db007703658f068d0b0c7f0332f76\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}",
+  "tasks":[
+   "@tasks-TASK-000001-bfd9",
+   "@tasks-TASK-000002-79fd",
+   "@tasks-TASK-000003-3a6b",
+   "@tasks-TASK-900001-0fbf",
+   "@tasks-TASK-970001-99ca",
+   "@tasks-unsolicited-finding-7948"]}
+let idempotency-4cdf {
+ "identity":"u9700011","key":"5af18a94-0e1f-467c-a0ce-a35ad3f5f287","input_hash":"9b7aa1118613f9c76e60f986287c747c9c30dcaf88aec91248cc833dadadcd99",
+ "status":403,"body":"@body-70e2","at":"{now}"}
+step 5 2026-12-10T12:00:11.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_f_EjiKFiUReSo8V12jLEQIFmDOlg2VoEDaBvgkBxfF8"],["content-type","application/json"],
+  ["idempotency-key","5af18a94-0e1f-467c-a0ce-a35ad3f5f287"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-970001"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "error":"not-eligible",
+  "reason":"guardrail-held: another model stopped on this task; it waits for a model the hold does not cover (GET /api/v1/guardrails)"}
+ row + idempotency "@idempotency-4cdf"
+
+trace b7aAvf4WnNiFn9TU "catalog-probation > catalog guardrail holds use effective probation (#40960) > withholds the task in catalog, detail and claim on the strict single-answer path"
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-e70a"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:0440933fad20ef3d","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_TTY-KD4flaz2"}
+ given + audit {"@like":"@audit-0d52","request_id":"req_q-Bd5XXL8nFI"}
+ given + audit {
+  "actor":"u9700011","op":"auth.session.create","object":"ses_txNJnF7t4_sEmHYQ","new_state":"contributor","reason":"device",
+  "request_id":"req_q-Bd5XXL8nFI"}
+ given + audit {"@like":"@audit-6dd6","actor":"u9700011","object":"u9700011","request_id":"req_oDAuWlHxu6G3"}
+ given + device_flows {"poll_hash":"0440933fad20ef3da646361642a01082327d5c0c6f7ce0b9f61da581381e93bb","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9700011","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"e79784c8b874a08b4f313278c79ab1ce00c2c28ccfe3a2431f4a4e6ffee04430",
+  "body":{"@json":{"capability":{"tracks":["general","cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + leases "@leases-LSE-9700010-c4bb"
+ given + people "@people-0610"
+ given + people "@people-07b6"
+ given + sessions {
+  "id":"ses_txNJnF7t4_sEmHYQ","person":9700011,"access_hash":"29aa6d5ff4b1944484ddf9cb82d518fadacf3c9683fb167c640d409665db4adf",
+  "refresh_hash":"40170235e5e2574abf7b61f16b864797058a5d5fc6c9c30346975de8ab67ea09"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":9700011}
+ given + tasks "@tasks-TASK-970001-9270"
+ drawn 1
+ request GET "/api/v1/tasks/TASK-970001"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@tasks-TASK-970001-99ca"
+step 5 2026-12-10T12:00:11.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_QrZjdVlEC0mizV9INsTNlYY-7qvhwlF7MJkDUZVUUaI"],["content-type","application/json"],
+  ["idempotency-key","61ad0188-81b6-426d-900a-8e3fcb223078"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"claude-opus-5-5","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-970001"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "error":"not-eligible",
+  "reason":"guardrail-held: another model stopped on this task; it waits for a model the hold does not cover (GET /api/v1/guardrails)"}
+ row + idempotency {"@like":"@idempotency-4cdf","key":"61ad0188-81b6-426d-900a-8e3fcb223078"}

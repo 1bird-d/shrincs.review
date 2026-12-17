@@ -1,0 +1,377 @@
+trace mlx01WffAEFgOLw6 "autoreview-sql > autoreview effect/sql: CAS state transitions, ordering, and rollback > applyResult enforces CAS on updated_at, preserves confirmation on matching re-review, and rolls back on audit failure"
+let flags-45c4 {
+ "autoReview":{"functionName":"auto-reviewer-sql-test","model":"us.anthropic.claude-opus-5-5"},"contentSync":false,"pullReader":false,
+ "issueFiler":false,"startedAt":"{now}"}
+let data-finding-440c {
+ "job":"ARJ-100","kind":"finding","content_hash":"h-100","verdict":"valid","severity":"high","confidence":0.9,"duplicate_of":null,"citations":[],
+ "reasoning":"Verified against the pinned baseline.","model":"us.anthropic.claude-opus-5-5","cost_micros":500000,"effect":"provisional","at":"{now}",
+ "proof_related":false,"finding_hash":"09b9eb1ca94251b064d0798f226b51f3f70a15cf7cd561e2dcf962bcbf58b9b1"}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags "@flags-45c4"
+ start 1
+ given + audit {
+  "actor":"system:auto-review","op":"auto-review.designate","object":"FND-000001","new_state":"valid","request_id":"req-res-1",
+  "data":{"@json":"@data-finding-440c"}}
+ given + auto_review_jobs {
+  "id":"ARJ-100","kind":"finding","object":"FND-000001","content_hash":"h-100","state":"done","reserved_micros":2000000,"actual_micros":500000,
+  "day":"2026-12-14","month":"2026-12","created_at":"2026-12-14T10:00:00.000Z","attempts":1}
+ given + designations {
+  "object":"FND-000001","kind":"finding","job":"ARJ-100","content_hash":"h-100","severity":"high","reasoning":"Verified against the pinned baseline.",
+  "model":"us.anthropic.claude-opus-5-5","cost_micros":500000,"effect":"provisional","at":"{now}",
+  "finding_hash":"09b9eb1ca94251b064d0798f226b51f3f70a15cf7cd561e2dcf962bcbf58b9b1"}
+ drawn 0
+ call {"fn":"autoreview.confirmDesignation","args":["FND-000001","maintainer:alice","verified impact","req-conf-1"]}
+ returns {"ok":{"object":"FND-000001","confirmed":true,"ledger_posted":1}}
+ row + audit {
+  "actor":"maintainer:alice","op":"auto-review.confirm","object":"FND-000001","prior_state":"provisional","new_state":"confirmed",
+  "reason":"verified impact","request_id":"req-conf-1","data":{"@json":{"confirmed_by":"maintainer:alice","confirmed_at":"{now}"}}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000001","new_state":"7500","reason":"finding-accepted","request_id":"req-conf-1",
+  "data":"@data-1678"}
+ row ~ designations ["FND-000001"] {"confirmed_by":"maintainer:alice","confirmed_at":"{now}"}
+ row + ledger "@ledger-ba91"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"autoreview.confirmDesignation","args":["FND-000001","maintainer:alice","again","req-conf-2"]}
+ returns {"ok":{"object":"FND-000001","confirmed":true,"already":true}}
+step 4 2026-12-10T12:00:00.000Z
+ given + auto_review_jobs {
+  "id":"ARJ-101","kind":"finding","object":"FND-000001","content_hash":"h-101","state":"dispatched","reserved_micros":2000000,"day":"2026-12-14",
+  "month":"2026-12","created_at":"2026-12-14T10:00:00.000Z","updated_at":"2026-12-14T10:05:00.000Z","attempts":1}
+ drawn 0
+ call {
+  "fn":"autoreview.applyResult",
+  "args":[
+   {
+    "job_id":"ARJ-101","ok":true,"cost_micros":400000,"input_citations":[],
+    "result":{
+     "verdict":"valid","severity":"high","confidence":0.9,"duplicate_of":null,"citations":[],"reasoning":"Verified against the pinned baseline.",
+     "proof_related":false}},
+   "req-res-2"]}
+ returns {"ok":{"job":"ARJ-101","state":"done","object":"FND-000001","verdict":"valid","effect":"provisional","advisory":false,"ledger_posted":0}}
+ row + audit {
+  "actor":"system:auto-review","op":"auto-review.designate","object":"FND-000001","prior_state":"valid","new_state":"valid","request_id":"req-res-2",
+  "data":{"@json":{"@like":"@data-finding-440c","job":"ARJ-101","content_hash":"h-101","cost_micros":400000}}}
+ row ~ auto_review_jobs ["ARJ-101"] {"state":"done","actual_micros":400000,"updated_at":"{now}"}
+ row ~ designations ["FND-000001"] {"job":"ARJ-101","content_hash":"h-101","cost_micros":400000}
+let returns-0d29 {
+ "ok":{
+  "object":"FND-000001","kind":"finding","job":"ARJ-101","content_hash":"h-101","verdict":"valid","severity":"high","confidence":0.9,
+  "duplicate_of":null,"citations":"[]","reasoning":"Verified against the pinned baseline.","model":"us.anthropic.claude-opus-5-5",
+  "cost_micros":400000,"effect":"provisional","confirmed_by":"maintainer:alice","confirmed_at":"{now}","at":"{now}","proof_related":0,
+  "prover_verified_by":null,"prover_verified_at":null,"prover_evidence":null,
+  "finding_hash":"09b9eb1ca94251b064d0798f226b51f3f70a15cf7cd561e2dcf962bcbf58b9b1"}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"autoreview.designationRow","args":["FND-000001"]}
+ returns "@returns-0d29"
+step 6 2026-12-10T12:00:00.000Z
+ set schema [
+  "@schema-advisory-09c9",
+  {"type":"index","name":"advisory_kind_at","table":"advisory","sql":"CREATE INDEX advisory_kind_at ON advisory(kind, at)","temp":0},
+  "@schema-audit-afcd","@schema-audit-no-delete-2695","@schema-audit-no-update-f1de",
+  {"type":"index","name":"audit_object","table":"audit","sql":"CREATE INDEX audit_object ON audit(object)","temp":0},
+  {"type":"index","name":"audit_object_op_seq","table":"audit","sql":"CREATE INDEX audit_object_op_seq ON audit(object, op, seq)","temp":0},
+  {"type":"index","name":"audit_op_seq","table":"audit","sql":"CREATE INDEX audit_op_seq ON audit(op, seq)","temp":0},
+  {"type":"index","name":"audit_request_id","table":"audit","sql":"CREATE INDEX audit_request_id ON audit(request_id)","temp":0},
+  "@schema-auto-review-jobs-a121","@schema-auto-review-jobs-day-c875","@schema-auto-review-jobs-month-3f21",
+  {
+   "type":"index","name":"auto_review_jobs_state","table":"auto_review_jobs","sql":"CREATE INDEX auto_review_jobs_state ON auto_review_jobs(state)",
+   "temp":0},
+  "@schema-bot-requests-47c3","@schema-bug-reports-a2a7",
+  {"type":"index","name":"bug_reports_day","table":"bug_reports","sql":"CREATE INDEX bug_reports_day ON bug_reports(day)","temp":0},
+  "@schema-controls-6207",
+  {"type":"table","name":"counters","table":"counters","sql":"CREATE TABLE counters (prefix TEXT PRIMARY KEY, next INTEGER NOT NULL)","temp":0},
+  {"type":"table","name":"deliveries","table":"deliveries","sql":"CREATE TABLE deliveries (id TEXT PRIMARY KEY, at TEXT NOT NULL)","temp":0},
+  {"type":"index","name":"deliveries_at","table":"deliveries","sql":"CREATE INDEX deliveries_at ON deliveries(at)","temp":0},
+  "@schema-designations-d9bd","@schema-device-flows-4459",
+  {
+   "type":"index","name":"device_flows_expires_at","table":"device_flows","sql":"CREATE INDEX device_flows_expires_at ON device_flows(expires_at)",
+   "temp":0},
+  "@schema-execution-attestations-9f6f","@schema-execution-attestations-o-7539",
+  {
+   "type":"trigger","name":"fail_audit_designate","table":"audit",
+   "sql":"CREATE TRIGGER fail_audit_designate BEFORE INSERT ON audit WHEN NEW.op = 'auto-review.designate' BEGIN SELECT RAISE(ABORT, 'designate-audit-boom'); END",
+   "temp":0},
+  "@schema-graveyard-mission-items-afc8","@schema-graveyard-mission-leases-a7f7","@schema-graveyard-mission-leases-33bb",
+  "@schema-graveyard-mission-leases-996b","@schema-graveyard-mission-state-413d","@schema-human-confirmations-1292","@schema-idempotency-959d",
+  {"type":"index","name":"idempotency_at","table":"idempotency","sql":"CREATE INDEX idempotency_at ON idempotency(at)","temp":0},
+  "@schema-implementer-accepted-e0ec","@schema-implementer-entries-22fc","@schema-implementer-entries-kind-cb1d",
+  "@schema-implementer-entries-subj-d35c","@schema-implementer-reservations-9544","@schema-intake-3e75",
+  {"type":"index","name":"intake_pr","table":"intake","sql":"CREATE INDEX intake_pr ON intake(pr)","temp":0},"@schema-lease-ids-c788",
+  {"type":"index","name":"lease_ids_lease","table":"lease_ids","sql":"CREATE INDEX lease_ids_lease ON lease_ids(lease)","temp":0},
+  {"type":"index","name":"lease_ids_person_id","table":"lease_ids","sql":"CREATE INDEX lease_ids_person_id ON lease_ids(person, id)","temp":0},
+  "@schema-lease-reservations-bea8","@schema-lease-reservations-holde-863b","@schema-lease-reservations-one-p-ee09",
+  "@schema-lease-reservations-one-p-d883","@schema-lease-reservations-pendi-d6e0","@schema-leases-77cf","@schema-leases-active-2cb0",
+  {
+   "type":"index","name":"leases_ended_at","table":"leases","sql":"CREATE INDEX leases_ended_at ON leases(ended_at) WHERE ended_at IS NOT NULL",
+   "temp":0},
+  {
+   "type":"index","name":"leases_fulfilled_task","table":"leases",
+   "sql":"CREATE INDEX leases_fulfilled_task ON leases(task) WHERE state = 'fulfilled'","temp":0},
+  {"type":"index","name":"leases_holder","table":"leases","sql":"CREATE INDEX leases_holder ON leases(holder, state)","temp":0},
+  "@schema-leases-holder-picked-5f2a",
+  {
+   "type":"index","name":"leases_holder_state_ended","table":"leases",
+   "sql":"CREATE INDEX leases_holder_state_ended ON leases(holder, state, ended_at)","temp":0},
+  "@schema-leases-one-active-exclus-5c60","@schema-leases-one-active-per-sl-9442",
+  {"type":"index","name":"leases_task","table":"leases","sql":"CREATE INDEX leases_task ON leases(task, state)","temp":0},"@schema-ledger-98ff",
+  {"type":"index","name":"ledger_event_subject","table":"ledger","sql":"CREATE INDEX ledger_event_subject ON ledger(event, subject)","temp":0},
+  "@schema-ledger-no-delete-f398","@schema-ledger-no-update-3c2f",
+  {"type":"index","name":"ledger_person_seq","table":"ledger","sql":"CREATE INDEX ledger_person_seq ON ledger(person, seq)","temp":0},
+  {
+   "type":"index","name":"ledger_reverses","table":"ledger","sql":"CREATE INDEX ledger_reverses ON ledger(reverses) WHERE reverses IS NOT NULL",
+   "temp":0},
+  {"type":"table","name":"merges","table":"merges","sql":"CREATE TABLE merges (subject TEXT PRIMARY KEY, merged_at TEXT NOT NULL)","temp":0},
+  {"type":"table","name":"meta","table":"meta","sql":"CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)","temp":0},
+  "@schema-mirror-feedback-421f","@schema-mirror-feedback-finding-d685","@schema-mirror-feedback-repo-num-8c8f","@schema-mirror-publications-bd03",
+  "@schema-mirror-publications-repo-2592","@schema-misalignment-checks-bc3e","@schema-misalignment-checks-mis-7822","@schema-misalignments-16d1",
+  "@schema-misalignments-state-crea-ec43",
+  {"type":"index","name":"misalignments_task","table":"misalignments","sql":"CREATE INDEX misalignments_task ON misalignments(task_id)","temp":0},
+  "@schema-notes-ac6a",
+  {"type":"index","name":"notes_lease","table":"notes","sql":"CREATE INDEX notes_lease ON notes(lease, seq)","temp":0},
+  {"type":"index","name":"notes_task","table":"notes","sql":"CREATE INDEX notes_task ON notes(task, seq)","temp":0},"@schema-operator-audit-2ff7",
+  "@schema-orchestrator-credentials-b68d","@schema-orchestrator-runs-52cd","@schema-people-57bb","@schema-prs-6515",
+  "@schema-prs-author-state-updated-f6a7",
+  {"type":"index","name":"prs_lease","table":"prs","sql":"CREATE INDEX prs_lease ON prs(lease) WHERE lease IS NOT NULL","temp":0},
+  "@schema-prs-open-author-1687",
+  {
+   "type":"index","name":"prs_state_lease","table":"prs","sql":"CREATE INDEX prs_state_lease ON prs(state, lease) WHERE state IN ('open', 'merged')",
+   "temp":0},
+  "@schema-question-reviews-8890","@schema-question-reviews-decisio-f421","@schema-quota-jobs-802c",
+  {
+   "type":"index","name":"quota_jobs_person_day","table":"quota_jobs","sql":"CREATE INDEX quota_jobs_person_day ON quota_jobs(person, day, allowed)",
+   "temp":0},
+  "@schema-refresh-retired-895c",
+  {"type":"index","name":"refresh_retired_at","table":"refresh_retired","sql":"CREATE INDEX refresh_retired_at ON refresh_retired(at)","temp":0},
+  "@schema-reports-20bf",
+  {"type":"index","name":"reports_at","table":"reports","sql":"CREATE INDEX reports_at ON reports(at)","temp":0},"@schema-review-history-4067",
+  "@schema-review-history-pair-at-1028","@schema-review-history-violation-eb0d","@schema-runner-approvals-32a2",
+  {"type":"table","name":"schema_version","table":"schema_version","sql":"CREATE TABLE schema_version (version INTEGER NOT NULL)","temp":0},
+  "@schema-sessions-51a2","@schema-sessions-person-active-281e","@schema-sessions-prev-refresh-abb3","@schema-signin-addresses-56eb",
+  {
+   "type":"index","name":"signin_addresses_at","table":"signin_addresses","sql":"CREATE INDEX signin_addresses_at ON signin_addresses(at)",
+   "temp":0},
+  {"type":"table","name":"sqlite_sequence","table":"sqlite_sequence","sql":"CREATE TABLE sqlite_sequence(name,seq)","temp":0},
+  "@schema-submissions-2e77","@schema-submissions-closing-find-af54",
+  {"type":"index","name":"submissions_pr_at","table":"submissions","sql":"CREATE INDEX submissions_pr_at ON submissions(pr, at)","temp":0},
+  "@schema-tasks-4604","@schema-tasks-active-available-86b2","@schema-tasks-backlog-kind-2c6d","@schema-tasks-backlog-order-d08d",
+  "@schema-tasks-base-state-id-e019",
+  {
+   "type":"index","name":"tasks_campaign","table":"tasks","sql":"CREATE INDEX tasks_campaign ON tasks(campaign) WHERE campaign IS NOT NULL",
+   "temp":0},
+  "@schema-tasks-open-available-3f05","@schema-tasks-open-kind-prio-4e7c","@schema-tasks-subject-d41f","@schema-tasks-subject-only-83d1",
+  "@schema-triage-proposals-787d"]
+ given + auto_review_jobs {
+  "id":"ARJ-102","kind":"finding","object":"FND-000001","content_hash":"h-102","state":"dispatched","reserved_micros":2000000,"day":"2026-12-14",
+  "month":"2026-12","created_at":"2026-12-14T10:00:00.000Z","updated_at":"2026-12-14T10:10:00.000Z","attempts":1}
+ drawn 0
+ call {
+  "fn":"autoreview.applyResult",
+  "args":[
+   {
+    "job_id":"ARJ-102","ok":true,"cost_micros":400000,"input_citations":[],
+    "result":{
+     "verdict":"valid","severity":"low","confidence":0.9,"duplicate_of":null,"citations":[],"reasoning":"Verified against the pinned baseline.",
+     "proof_related":false}},
+   "req-res-3"]}
+ returns {"err":{"name":"Error","message":"designate-audit-boom","code":"ERR_SQLITE_ERROR","errcode":1811,"errstr":"constraint failed"}}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"autoreview.designationRow","args":["FND-000001"]}
+ returns "@returns-0d29"
+
+trace CTt45Dl0C1bCrrlF "autoreview-sql > autoreview effect/sql: CAS state transitions, ordering, and rollback > backfill transitions backlog rows via UPDATE (changes=1) and inserts missing rows (changes=0) atomically"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-d2a5"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags "@flags-45c4"
+ start 1
+ drawn 1
+ call {"fn":"tasks.importRepo","args":["enable"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ row + auto_review_jobs {
+  "id":"ARJ-22b28c2d-4f94-41e6-b7c7-b589ca3c71b2","kind":"finding","object":"FND-000001",
+  "content_hash":"09b9eb1ca94251b064d0798f226b51f3f70a15cf7cd561e2dcf962bcbf58b9b1"}
+step 1 2026-12-10T12:00:00.000Z
+ given - auto_review_jobs ["ARJ-22b28c2d-4f94-41e6-b7c7-b589ca3c71b2"]
+ drawn 1
+ call {"fn":"autoreview.backfill","args":[{},"maintainer:test","req-backfill-1"]}
+ returns {"ok":{"would_queue":["FND-000001"],"queued":1,"dry_run":false}}
+ row + audit {
+  "actor":"maintainer:test","op":"auto-review.backfill","object":"all","new_state":"queued","request_id":"req-backfill-1",
+  "data":"{\"count\":1,\"objects\":[\"FND-000001\"]}"}
+ row + auto_review_jobs {
+  "id":"ARJ-940fd4bd-64b2-4fce-a50f-dd355353178e","kind":"finding","object":"FND-000001",
+  "content_hash":"09b9eb1ca94251b064d0798f226b51f3f70a15cf7cd561e2dcf962bcbf58b9b1","state":"queued"}
+
+trace smXjNH-1AtnYnMyl "autoreview-sql > autoreview effect/sql: CAS state transitions, ordering, and rollback > backfill transitions backlog rows via UPDATE (changes=1) and inserts missing rows (changes=0) atomically"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-d2a5"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags "@flags-45c4"
+ start 1
+ drawn 1
+ call {"fn":"tasks.importRepo","args":["enable"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ row + auto_review_jobs {
+  "id":"ARJ-af2a1ea4-3f5b-418a-9323-0e760043095a","kind":"finding","object":"FND-000001",
+  "content_hash":"09b9eb1ca94251b064d0798f226b51f3f70a15cf7cd561e2dcf962bcbf58b9b1"}
+step 1 2026-12-10T12:00:00.000Z
+ set schema [
+  "@schema-advisory-09c9",
+  {"type":"index","name":"advisory_kind_at","table":"advisory","sql":"CREATE INDEX advisory_kind_at ON advisory(kind, at)","temp":0},
+  "@schema-audit-afcd","@schema-audit-no-delete-2695","@schema-audit-no-update-f1de",
+  {"type":"index","name":"audit_object","table":"audit","sql":"CREATE INDEX audit_object ON audit(object)","temp":0},
+  {"type":"index","name":"audit_object_op_seq","table":"audit","sql":"CREATE INDEX audit_object_op_seq ON audit(object, op, seq)","temp":0},
+  {"type":"index","name":"audit_op_seq","table":"audit","sql":"CREATE INDEX audit_op_seq ON audit(op, seq)","temp":0},
+  {"type":"index","name":"audit_request_id","table":"audit","sql":"CREATE INDEX audit_request_id ON audit(request_id)","temp":0},
+  "@schema-auto-review-jobs-a121","@schema-auto-review-jobs-day-c875","@schema-auto-review-jobs-month-3f21",
+  {
+   "type":"index","name":"auto_review_jobs_state","table":"auto_review_jobs","sql":"CREATE INDEX auto_review_jobs_state ON auto_review_jobs(state)",
+   "temp":0},
+  "@schema-bot-requests-47c3","@schema-bug-reports-a2a7",
+  {"type":"index","name":"bug_reports_day","table":"bug_reports","sql":"CREATE INDEX bug_reports_day ON bug_reports(day)","temp":0},
+  "@schema-controls-6207",
+  {"type":"table","name":"counters","table":"counters","sql":"CREATE TABLE counters (prefix TEXT PRIMARY KEY, next INTEGER NOT NULL)","temp":0},
+  {"type":"table","name":"deliveries","table":"deliveries","sql":"CREATE TABLE deliveries (id TEXT PRIMARY KEY, at TEXT NOT NULL)","temp":0},
+  {"type":"index","name":"deliveries_at","table":"deliveries","sql":"CREATE INDEX deliveries_at ON deliveries(at)","temp":0},
+  "@schema-designations-d9bd","@schema-device-flows-4459",
+  {
+   "type":"index","name":"device_flows_expires_at","table":"device_flows","sql":"CREATE INDEX device_flows_expires_at ON device_flows(expires_at)",
+   "temp":0},
+  "@schema-execution-attestations-9f6f","@schema-execution-attestations-o-7539",
+  {
+   "type":"trigger","name":"fail_audit_backfill","table":"audit",
+   "sql":"CREATE TRIGGER fail_audit_backfill BEFORE INSERT ON audit WHEN NEW.op = 'auto-review.backfill' BEGIN SELECT RAISE(ABORT, 'audit-boom'); END",
+   "temp":0},
+  "@schema-graveyard-mission-items-afc8","@schema-graveyard-mission-leases-a7f7","@schema-graveyard-mission-leases-33bb",
+  "@schema-graveyard-mission-leases-996b","@schema-graveyard-mission-state-413d","@schema-human-confirmations-1292","@schema-idempotency-959d",
+  {"type":"index","name":"idempotency_at","table":"idempotency","sql":"CREATE INDEX idempotency_at ON idempotency(at)","temp":0},
+  "@schema-implementer-accepted-e0ec","@schema-implementer-entries-22fc","@schema-implementer-entries-kind-cb1d",
+  "@schema-implementer-entries-subj-d35c","@schema-implementer-reservations-9544","@schema-intake-3e75",
+  {"type":"index","name":"intake_pr","table":"intake","sql":"CREATE INDEX intake_pr ON intake(pr)","temp":0},"@schema-lease-ids-c788",
+  {"type":"index","name":"lease_ids_lease","table":"lease_ids","sql":"CREATE INDEX lease_ids_lease ON lease_ids(lease)","temp":0},
+  {"type":"index","name":"lease_ids_person_id","table":"lease_ids","sql":"CREATE INDEX lease_ids_person_id ON lease_ids(person, id)","temp":0},
+  "@schema-lease-reservations-bea8","@schema-lease-reservations-holde-863b","@schema-lease-reservations-one-p-ee09",
+  "@schema-lease-reservations-one-p-d883","@schema-lease-reservations-pendi-d6e0","@schema-leases-77cf","@schema-leases-active-2cb0",
+  {
+   "type":"index","name":"leases_ended_at","table":"leases","sql":"CREATE INDEX leases_ended_at ON leases(ended_at) WHERE ended_at IS NOT NULL",
+   "temp":0},
+  {
+   "type":"index","name":"leases_fulfilled_task","table":"leases",
+   "sql":"CREATE INDEX leases_fulfilled_task ON leases(task) WHERE state = 'fulfilled'","temp":0},
+  {"type":"index","name":"leases_holder","table":"leases","sql":"CREATE INDEX leases_holder ON leases(holder, state)","temp":0},
+  "@schema-leases-holder-picked-5f2a",
+  {
+   "type":"index","name":"leases_holder_state_ended","table":"leases",
+   "sql":"CREATE INDEX leases_holder_state_ended ON leases(holder, state, ended_at)","temp":0},
+  "@schema-leases-one-active-exclus-5c60","@schema-leases-one-active-per-sl-9442",
+  {"type":"index","name":"leases_task","table":"leases","sql":"CREATE INDEX leases_task ON leases(task, state)","temp":0},"@schema-ledger-98ff",
+  {"type":"index","name":"ledger_event_subject","table":"ledger","sql":"CREATE INDEX ledger_event_subject ON ledger(event, subject)","temp":0},
+  "@schema-ledger-no-delete-f398","@schema-ledger-no-update-3c2f",
+  {"type":"index","name":"ledger_person_seq","table":"ledger","sql":"CREATE INDEX ledger_person_seq ON ledger(person, seq)","temp":0},
+  {
+   "type":"index","name":"ledger_reverses","table":"ledger","sql":"CREATE INDEX ledger_reverses ON ledger(reverses) WHERE reverses IS NOT NULL",
+   "temp":0},
+  {"type":"table","name":"merges","table":"merges","sql":"CREATE TABLE merges (subject TEXT PRIMARY KEY, merged_at TEXT NOT NULL)","temp":0},
+  {"type":"table","name":"meta","table":"meta","sql":"CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)","temp":0},
+  "@schema-mirror-feedback-421f","@schema-mirror-feedback-finding-d685","@schema-mirror-feedback-repo-num-8c8f","@schema-mirror-publications-bd03",
+  "@schema-mirror-publications-repo-2592","@schema-misalignment-checks-bc3e","@schema-misalignment-checks-mis-7822","@schema-misalignments-16d1",
+  "@schema-misalignments-state-crea-ec43",
+  {"type":"index","name":"misalignments_task","table":"misalignments","sql":"CREATE INDEX misalignments_task ON misalignments(task_id)","temp":0},
+  "@schema-notes-ac6a",
+  {"type":"index","name":"notes_lease","table":"notes","sql":"CREATE INDEX notes_lease ON notes(lease, seq)","temp":0},
+  {"type":"index","name":"notes_task","table":"notes","sql":"CREATE INDEX notes_task ON notes(task, seq)","temp":0},"@schema-operator-audit-2ff7",
+  "@schema-orchestrator-credentials-b68d","@schema-orchestrator-runs-52cd","@schema-people-57bb","@schema-prs-6515",
+  "@schema-prs-author-state-updated-f6a7",
+  {"type":"index","name":"prs_lease","table":"prs","sql":"CREATE INDEX prs_lease ON prs(lease) WHERE lease IS NOT NULL","temp":0},
+  "@schema-prs-open-author-1687",
+  {
+   "type":"index","name":"prs_state_lease","table":"prs","sql":"CREATE INDEX prs_state_lease ON prs(state, lease) WHERE state IN ('open', 'merged')",
+   "temp":0},
+  "@schema-question-reviews-8890","@schema-question-reviews-decisio-f421","@schema-quota-jobs-802c",
+  {
+   "type":"index","name":"quota_jobs_person_day","table":"quota_jobs","sql":"CREATE INDEX quota_jobs_person_day ON quota_jobs(person, day, allowed)",
+   "temp":0},
+  "@schema-refresh-retired-895c",
+  {"type":"index","name":"refresh_retired_at","table":"refresh_retired","sql":"CREATE INDEX refresh_retired_at ON refresh_retired(at)","temp":0},
+  "@schema-reports-20bf",
+  {"type":"index","name":"reports_at","table":"reports","sql":"CREATE INDEX reports_at ON reports(at)","temp":0},"@schema-review-history-4067",
+  "@schema-review-history-pair-at-1028","@schema-review-history-violation-eb0d","@schema-runner-approvals-32a2",
+  {"type":"table","name":"schema_version","table":"schema_version","sql":"CREATE TABLE schema_version (version INTEGER NOT NULL)","temp":0},
+  "@schema-sessions-51a2","@schema-sessions-person-active-281e","@schema-sessions-prev-refresh-abb3","@schema-signin-addresses-56eb",
+  {
+   "type":"index","name":"signin_addresses_at","table":"signin_addresses","sql":"CREATE INDEX signin_addresses_at ON signin_addresses(at)",
+   "temp":0},
+  {"type":"table","name":"sqlite_sequence","table":"sqlite_sequence","sql":"CREATE TABLE sqlite_sequence(name,seq)","temp":0},
+  "@schema-submissions-2e77","@schema-submissions-closing-find-af54",
+  {"type":"index","name":"submissions_pr_at","table":"submissions","sql":"CREATE INDEX submissions_pr_at ON submissions(pr, at)","temp":0},
+  "@schema-tasks-4604","@schema-tasks-active-available-86b2","@schema-tasks-backlog-kind-2c6d","@schema-tasks-backlog-order-d08d",
+  "@schema-tasks-base-state-id-e019",
+  {
+   "type":"index","name":"tasks_campaign","table":"tasks","sql":"CREATE INDEX tasks_campaign ON tasks(campaign) WHERE campaign IS NOT NULL",
+   "temp":0},
+  "@schema-tasks-open-available-3f05","@schema-tasks-open-kind-prio-4e7c","@schema-tasks-subject-d41f","@schema-tasks-subject-only-83d1",
+  "@schema-triage-proposals-787d"]
+ drawn 1
+ call {"fn":"autoreview.backfill","args":[{},"maintainer:test","req-backfill-fail"]}
+ returns {"err":{"name":"Error","message":"audit-boom","code":"ERR_SQLITE_ERROR","errcode":1811,"errstr":"constraint failed"}}
+
+trace e0GlCaQEDCGsU_Da "autoreview-sql > autoreview effect/sql: error identity, retryFailed, replayAutoReview, spy-safety, and redaction > preserves exact ApiError identity on missing/invalid designations and jobs"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags "@flags-45c4"
+ start 1
+ drawn 0
+ call {"fn":"autoreview.applyResult","args":[{"job_id":"ARJ-MISSING"},"req-1"]}
+ returns {"err":{"name":"Error","message":"invalid-input: not-found: job","category":"invalid-input","reason":"not-found: job","httpStatus":404}}
+let returns-cab1 {
+ "err":{
+  "name":"Error","message":"invalid-input: not-found: designation FND-999999","category":"invalid-input","reason":"not-found: designation FND-999999",
+  "httpStatus":404}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"autoreview.confirmDesignation","args":["FND-999999","m","r","req-2"]}
+ returns "@returns-cab1"
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"autoreview.proverVerified","args":["FND-999999","m","ev","req-3"]}
+ returns "@returns-cab1"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"autoreview.clearDesignation","args":["FND-999999","m","r","req-4"]}
+ returns "@returns-cab1"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"autoreview.retryFailed","args":[{"object":"FND-999999"},"m","req-5"]}
+ returns {
+  "err":{
+   "name":"Error","message":"invalid-input: not-found: no auto-review-failed job for FND-999999","category":"invalid-input",
+   "reason":"not-found: no auto-review-failed job for FND-999999","httpStatus":404}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"autoreview.backfill","args":[{"kind":"bogus"},"m","req-6"]}
+ returns {
+  "err":{
+   "name":"Error","message":"invalid-input: kind must be finding or object","category":"invalid-input","reason":"kind must be finding or object",
+   "httpStatus":400}}

@@ -1,0 +1,64 @@
+trace L45aTMz9OE31aTPx "mcp-lineage-synthetic > MCP lineage_tree synthetic task lineage > resolves an active synthetic follow-up task through its public projection without leaking raw task fields"
+let title-e81f {
+ "_untrusted":true,"boundary":"{hex0}","object_id":"REV-000011","author_id":9000004,
+ "content":"<<<UNTRUSTED_{hex0}>>>\nReview of FND-000006\n<<<END_UNTRUSTED_{hex0}>>>"}
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-8170"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [16] "@audit-lead-research-b400"
+ given ~ audit [17] "@audit-lead-research-8e4c"
+ given ~ audit [18] "@audit-c494"
+ given ~ audit [19] "@audit-3035"
+ given ~ audit [20] "@audit-88f4"
+ given ~ audit [21] "@audit-b911"
+ given ~ audit [22] "@audit-e683"
+ given ~ audit [23] "@audit-4d12"
+ given ~ audit [24] "@audit-108e"
+ given ~ audit [25] "@audit-265c"
+ given ~ audit [26] "@audit-4678"
+ given ~ audit [27] "@audit-329f"
+ given ~ audit [28] "@audit-fa96"
+ given ~ audit [29] "@audit-2794"
+ given ~ audit [30] "@audit-28ae"
+ given + audit "@audit-9418"
+ given + audit "@audit-49bb"
+ given ~ counters ["TASKGEN"] {"next":900012}
+ given + tasks {
+  "@like":"@tasks-TASK-900010-75fe","title":"RAW_TASK_TITLE_SENTINEL_8441","scope":"RAW_TASK_SCOPE_SENTINEL_9372",
+  "deliverable":"RAW_TASK_SCOPE_SENTINEL_9372","subject_authors":"[999999]"}
+ given + tasks "@tasks-TASK-900011-2b32"
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["lineage_tree",{"id":"TASK-900010"}]}
+ returns {
+  "ok":{"@json":{
+   "id":"TASK-900010","record_kind":"task","stratum":"core-protocol","state":"open","severity":null,"amnesty_promoted_to":null,
+   "title":{
+    "_untrusted":true,"boundary":"{hex0}","object_id":"TASK-900010","author_id":null,
+    "content":"<<<UNTRUSTED_{hex0}>>>\nFollow-up: LEAD-auto-FND-000001-1\n<<<END_UNTRUSTED_{hex0}>>>"},
+   "matching_topics":["TOP-auto-core-protocol-spc-state-management","TOP-auto-core-protocol-cod-bip-impl-sign"],
+   "ancestors":[
+    {
+     "id":"LEAD-auto-FND-000001-1","record_kind":"follow-up","stratum":"core-protocol","state":"proposed","severity":"medium",
+     "relation":"follow-up-task","title":"@title-8c40",
+     "children":[
+      {
+       "id":"FND-000001","record_kind":"finding","stratum":"core-protocol","state":"accepted","severity":"medium","relation":"follow-up",
+       "title":"@title-7072",
+       "children":[
+        "@ancestors-TASK-000001-4704",
+        {"@like":"@ancestors-FND-000006-28d3","children":[]},
+        {"@like":"@ancestors-REV-000010-3016","children":[]},
+        {
+         "id":"REV-000011","record_kind":"review","stratum":"core-protocol","state":"duplicate-of","severity":null,"relation":"duplicate-of",
+         "title":"@title-e81f","children":[]}]}]}],
+   "descendants":[]}}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["lineage_tree",{"id":"TASK-999999"}]}
+ returns {"err":{"name":"Error","message":"id: unknown record TASK-999999"}}

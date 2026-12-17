@@ -1,0 +1,407 @@
+trace Zrjfp1Th_oYfFEpR "replenish-window-sql > replenish.ts effect/sql migration > closes declined sourcing tasks via sql.in, restores sourcing tasks idempotently, and never leaks SQL/params on error"
+let replenish-4e35 {
+ "@like":"@replenish-3ccb","target":6,"max_open_sourcing_tasks":2,"area_pool":2,"min_area_lines":5,"recycle_productive_areas":false}
+let policy-e577 {"@like":"@policy-0ed9","points":"@points-c802","dispatch.replenish":"@replenish-4e35"}
+let leases-LSE-830001-d8d2 {
+ "id":"LSE-830001","task":"TASK-830001","holder":301,"kind":"lead-research","issued_at":"2026-12-13T10:00:00.000Z",
+ "last_heartbeat_at":"2026-12-13T10:00:00.000Z","expires_at":"2026-12-13T12:00:00.000Z","hard_deadline":"2026-12-13T14:00:00.000Z","state":"released",
+ "release_reason":"already-reported","last_checkpoint_at":"2026-12-13T10:00:00.000Z"}
+let tasks-TASK-830001-3939 {
+ "id":"TASK-830001","kind":"lead-research","title":"Title TASK-830001","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+ "slots":1,"priority":66,"deliverable":"d","subject":"SPC-z#sourcing","subject_round":1,"available_at":"2026-12-01T00:00:00.000Z",
+ "imported_at":"2026-12-01T00:00:00.000Z"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-e577"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + leases "@leases-LSE-830001-d8d2"
+ given + leases {"@like":"@leases-LSE-830001-d8d2","id":"LSE-830002","holder":302,"release_reason":"out-of-scope"}
+ given + tasks "@tasks-TASK-830001-3939"
+ drawn 0
+ call {"fn":"replenish.replenish","args":["req-close-declined",{"force":true}]}
+ returns {"ok":{"ran":true,"pool":0,"opened":[],"closed":["TASK-830001"],"paid":0}}
+ row + audit {
+  "actor":"system:replenish","op":"task.state","object":"TASK-830001","prior_state":"open","new_state":"done","reason":"sourcing-exhausted",
+  "request_id":"req-close-declined","data":"{\"declined_by\":2}"}
+ row ~ tasks ["TASK-830001"] {"base_state":"done"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.restoreSourcingTask","args":["TASK-830001",{"subject":"SPC-z#sourcing","round":1}]}
+ returns {"ok":{"$":"undefined"}}
+step 2 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 0
+ call {"fn":"replenish.restoreSourcingTask","args":["TASK-830099",{"subject":"SPC-y#sourcing","round":1,"title":"Restored sourcing"}]}
+ returns {"ok":{"$":"undefined"}}
+ row + audit {
+  "actor":"system:rebuild","op":"task.synthesize","object":"TASK-830099","new_state":"open","reason":"lead-research for SPC-y#sourcing round 1",
+  "request_id":"rebuild","data":{"@json":{"kind":"lead-research","subject":"SPC-y#sourcing","round":1,"slots":1,"available_at":"{now}"}}}
+ row ~ counters ["TASK"] {"next":830100}
+ row + tasks {
+  "id":"TASK-830099","kind":"lead-research","title":"Restored sourcing","scope":"","targets":"[]","pins":"[]","slots":1,"priority":0,
+  "deliverable":"","subject":"SPC-y#sourcing","subject_round":1}
+
+trace Ia0QR6ToLuVl1dCw "replenish-window-sql > replenish.ts effect/sql migration > parameterizes sourcing suffixes, prefixes, and IN clauses across reads and writes"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-e577"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + implementer_entries {
+  "id":"ASK-810001","subject":"sourcing:LSE-810001","author":1,"body":"Unique question title\n\nUnique body about state counters?","link":"SPC-a",
+  "at":"2026-12-13T08:05:00.000Z"}
+ given + leases {
+  "id":"LSE-810001","task":"TASK-810001","holder":101,"kind":"lead-research","issued_at":"2026-12-13T08:00:00.000Z",
+  "last_heartbeat_at":"2026-12-13T08:00:00.000Z","expires_at":"2026-12-13T12:00:00.000Z","hard_deadline":"2026-12-13T14:00:00.000Z",
+  "last_checkpoint_at":"2026-12-13T08:00:00.000Z"}
+ given + tasks {"@like":"@tasks-TASK-830001-3939","id":"TASK-810001","title":"Title TASK-810001","subject":"SPC-a#sourcing"}
+ drawn 0
+ call {"fn":"replenish.sourcedUnderTask","args":["TASK-810001"]}
+ returns {"ok":1}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.sourcedUnderLease","args":["LSE-810001"]}
+ returns {"ok":1}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.sourcingProgress","args":["LSE-810001"]}
+ returns {"ok":["2026-12-13T08:05:00.000Z"]}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"replenish.sourcingRefusal",
+  "args":[
+   101,
+   {
+    "@like":"@args-TASK-010006-b994","id":"TASK-810001","title":"Title TASK-810001","synthetic":1,"subject":"SPC-a#sourcing",
+    "subject_round":1,"available_at":"2026-12-01T00:00:00.000Z","path":null,"backlog":0}]}
+ returns {"ok":"sourcing:concurrent-cap"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.sourcedDuplicateOf","args":["Unique question title","Something else"]}
+ returns {"ok":"ASK-810001"}
+
+trace aEOdwLS4WxWrEMm9 "replenish-window-sql > replenish.ts effect/sql migration > preserves ApiError identity in sourcingLeaseFor/sourcingDone and atomic rollback on outer tx abort"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-e577"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + leases {
+  "id":"LSE-820001","task":"TASK-820001","holder":201,"kind":"lead-research","issued_at":"2026-12-13T10:00:00.000Z",
+  "last_heartbeat_at":"2026-12-13T10:00:00.000Z","expires_at":"2026-12-13T12:00:00.000Z","hard_deadline":"2026-12-13T14:00:00.000Z",
+  "last_checkpoint_at":"2026-12-13T10:00:00.000Z"}
+ given + leases {
+  "id":"LSE-820002","task":"TASK-820002","holder":201,"kind":"lead-research","issued_at":"2026-12-13T10:00:00.000Z",
+  "last_heartbeat_at":"2026-12-13T10:00:00.000Z","expires_at":"2026-12-13T12:00:00.000Z","hard_deadline":"2026-12-13T14:00:00.000Z",
+  "last_checkpoint_at":"2026-12-13T10:00:00.000Z"}
+ given + leases {
+  "id":"LSE-820003","task":"TASK-820001","holder":201,"kind":"lead-research","issued_at":"2026-12-13T10:00:00.000Z",
+  "last_heartbeat_at":"2026-12-13T10:00:00.000Z","expires_at":"2026-12-13T12:00:00.000Z","hard_deadline":"2026-12-13T14:00:00.000Z",
+  "state":"released","last_checkpoint_at":"2026-12-13T10:00:00.000Z"}
+ given + tasks {"@like":"@tasks-TASK-830001-3939","id":"TASK-820001","title":"Title TASK-820001","subject":"SPC-a#sourcing"}
+ given + tasks {
+  "id":"TASK-820002","kind":"lead-research","title":"Title TASK-820002","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z"}
+ drawn 0
+ call {"fn":"replenish.sourcingLeaseFor","args":[201,123]}
+ returns {
+  "err":{
+   "name":"Error","message":"invalid-input: lease: the ID of your question-sourcing lease","category":"invalid-input",
+   "reason":"lease: the ID of your question-sourcing lease","httpStatus":400}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.sourcingLeaseFor","args":[999,"LSE-820001"]}
+ returns {
+  "err":{
+   "name":"Error","message":"invalid-input: not-found: LSE-820001","category":"invalid-input","reason":"not-found: LSE-820001","httpStatus":404}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.sourcingLeaseFor","args":[201,"LSE-820002"]}
+ returns {
+  "err":{
+   "name":"Error","message":"invalid-input: lease: not a question-sourcing lease; leave the field out to ask a question of your own",
+   "category":"invalid-input","reason":"lease: not a question-sourcing lease; leave the field out to ask a question of your own","httpStatus":400}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.sourcingLeaseFor","args":[201,"LSE-820003"]}
+ returns {"err":{"name":"Error","message":"invalid-input: lease-released","category":"invalid-input","reason":"lease-released","httpStatus":400}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.sourcingDone","args":[201,"LSE-820001","req-empty-done"]}
+ returns {
+  "err":{
+   "name":"Error",
+   "message":"invalid-input: no-questions: nothing was accepted under this lease; release it instead (reason already-reported when everything worth asking is already asked)",
+   "category":"invalid-input",
+   "reason":"no-questions: nothing was accepted under this lease; release it instead (reason already-reported when everything worth asking is already asked)",
+   "httpStatus":409}}
+let audit-3dd2 {
+ "actor":"system:replenish","op":"ledger.post","object":"LSE-820001","new_state":"62","reason":"question-batch","request_id":"req-done-rollback",
+ "data":{"@json":{
+  "seq":1,"person":201,"centipoints":62,"event":"question-batch","subject":"LSE-820001","policy_version":"points-11","at":"{now}",
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}}
+step 5 2026-12-10T12:00:00.000Z
+ given + implementer_entries {
+  "id":"ASK-820001","subject":"sourcing:LSE-820001","author":1,"body":"Question title\n\nQuestion body?","link":"SPC-a",
+  "at":"2026-12-13T10:10:00.000Z"}
+ drawn 0
+ call {"fn":"replenish.sourcingDone","args":[201,"LSE-820001","req-done-rollback"]}
+ returns {"ok":{"lease":"LSE-820001","task":"TASK-820001","lease_state":"fulfilled","accepted_under_lease":1,"paid_centipoints":62}}
+ row + audit {
+  "actor":"u201","op":"lease.fulfill","object":"LSE-820001","prior_state":"active","new_state":"fulfilled","reason":"sourcing-exhausted",
+  "request_id":"req-done-rollback","data":"{\"sourcing\":true,\"questions\":1}"}
+ row + audit {
+  "actor":"system:replenish","op":"task.state","object":"TASK-820001","prior_state":"open","new_state":"done","reason":"sourcing-exhausted",
+  "request_id":"req-done-rollback","data":"{\"lease\":\"LSE-820001\",\"questions\":1}"}
+ row + audit "@audit-3dd2"
+ row ~ leases ["LSE-820001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + ledger {
+  "seq":1,"person":201,"centipoints":62,"event":"question-batch","subject":"LSE-820001",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ tasks ["TASK-820001"] {"base_state":"done"}
+let ok-TASK-820001-5b77 {
+ "lease":{
+  "id":"LSE-820001","task":"TASK-820001","holder":201,"state":"active","issued_at":"2026-12-13T10:00:00.000Z",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}},
+ "task":{
+  "@like":"@args-TASK-010006-b994","id":"TASK-820001","title":"Title TASK-820001","synthetic":1,"subject":"SPC-a#sourcing","subject_round":1,
+  "available_at":"2026-12-01T00:00:00.000Z","path":null,"backlog":0},
+ "area":"SPC-a","pol":"@replenish-4e35"}
+step 7 2026-12-10T12:00:00.000Z
+ given - audit [6]
+ given - audit [7]
+ given - audit [8]
+ given + implementer_entries {
+  "id":"ASK-820002","subject":"sourcing:LSE-820001","author":1,"body":"Question title\n\nQuestion body?","link":"SPC-a",
+  "at":"2026-12-13T10:11:00.000Z"}
+ given ~ leases ["LSE-820001"] {"state":"active","ended_at":null}
+ given - ledger [1]
+ given ~ tasks ["TASK-820001"] {"base_state":"open"}
+ drawn 0
+ call {"fn":"replenish.sourcingLeaseFor","args":[201,"LSE-820001"]}
+ returns {"ok":"@ok-TASK-820001-5b77"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.afterSourcedQuestion","args":["@ok-TASK-820001-5b77","req-batch-full"]}
+ returns {
+  "ok":{
+   "lease":"LSE-820001","task":"TASK-820001","accepted_under_lease":2,"accepted_under_task":2,"remaining":0,"lease_state":"fulfilled",
+   "paid_centipoints":125,"next":"The batch is in and the lease is fulfilled. Nothing else to send."}}
+ row + audit {
+  "actor":"u201","op":"lease.fulfill","object":"LSE-820001","prior_state":"active","new_state":"fulfilled","reason":"sourcing-complete",
+  "request_id":"req-batch-full","data":"{\"sourcing\":true,\"questions\":2}"}
+ row + audit {
+  "actor":"system:replenish","op":"task.state","object":"TASK-820001","prior_state":"open","new_state":"done","reason":"sourcing-complete",
+  "request_id":"req-batch-full","data":"{\"lease\":\"LSE-820001\",\"questions\":2}"}
+ row + audit {"@like":"@audit-3dd2","new_state":"125","request_id":"req-batch-full","data.@json.centipoints":125}
+ row ~ leases ["LSE-820001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + ledger {
+  "seq":1,"person":201,"centipoints":125,"event":"question-batch","subject":"LSE-820001",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ tasks ["TASK-820001"] {"base_state":"done"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"replenish.settleSourcingPay","args":["req-settle-again"]}
+ returns {"ok":0}
+
+trace LpDtoNvrfAPzV3LV "replenish-window-sql > window.ts effect/sql migration > handles empty kinds arrays safely via sql.in and static branches, and returns exact release/demote counts"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy {"@like":"@policy-887f","dispatch.active_window.size":2,"dispatch.active_window.refill_below":1,"dispatch.active_window.kinds":[]}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + tasks {
+  "id":"TASK-801001","kind":"lead-research","title":"Title TASK-801001","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ given + tasks {
+  "id":"TASK-801002","kind":"area-review","title":"Title TASK-801002","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ drawn 0
+ call {"fn":"window.windowStatus","args":[]}
+ returns {"ok":{"$":"undefined"}}
+step 3 2026-12-10T12:00:00.000Z
+ set policy "@policy-62bf"
+ drawn 0
+ call {"fn":"window.refillWindow","args":["req-kinds-shrink",{"force":true}]}
+ returns {"ok":{"ran":true,"on_offer":0,"promoted":["TASK-801001"],"demoted":0,"released":1}}
+ row + audit {
+  "actor":"system:window","op":"window.release","object":"task-window","new_state":"on","reason":"kinds-changed","request_id":"req-kinds-shrink",
+  "data":"{\"kinds\":[\"lead-research\"],\"released\":1}"}
+ row + audit {
+  "actor":"system:window","op":"window.promote","object":"task-window","new_state":"1","reason":"on-offer-below-refill-mark",
+  "request_id":"req-kinds-shrink",
+  "data":{"@json":{"on_offer_before":0,"refill_below":1,"size":2,"backlog_left":0,"tasks":["TASK-801001"]}}}
+ row ~ tasks ["TASK-801001"] {"backlog":0}
+ row ~ tasks ["TASK-801002"] {"backlog":0}
+step 6 2026-12-10T12:00:00.000Z
+ set policy "@policy-645d"
+ given + tasks {
+  "id":"TASK-801003","kind":"lead-research","title":"Title TASK-801003","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ given + tasks {
+  "id":"TASK-801004","kind":"lead-research","title":"Title TASK-801004","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ drawn 0
+ call {"fn":"window.refillWindow","args":["req-window-off",{"force":true}]}
+ returns {"ok":{"ran":true,"on_offer":null,"promoted":[],"demoted":0,"released":2}}
+ row + audit {
+  "actor":"system:window","op":"window.release","object":"task-window","new_state":"off","reason":"window-off","request_id":"req-window-off",
+  "data":"{\"kinds\":[],\"released\":2}"}
+ row ~ tasks ["TASK-801003"] {"backlog":0}
+ row ~ tasks ["TASK-801004"] {"backlog":0}
+
+trace hQFk7PRHzaxTB0Zk "replenish-window-sql > window.ts effect/sql migration > preserves INDEXED BY plans, exact PROMOTION_POOL_SQL text, and parameterized bindings"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-55f3"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + tasks {
+  "id":"TASK-800001","kind":"lead-research","title":"Title TASK-800001","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z"}
+ given + tasks {
+  "id":"TASK-800002","kind":"lead-research","title":"Title TASK-800002","scope":"Scope","targets":"[\"SPC-c\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":72,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:02:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ given + tasks {
+  "id":"TASK-800003","kind":"lead-research","title":"Title TASK-800003","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":73,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:03:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ given + tasks {
+  "id":"TASK-800004","kind":"lead-research","title":"Title TASK-800004","scope":"Scope","targets":"[\"SPC-b\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":74,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:04:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ given + tasks {
+  "id":"TASK-800005","kind":"lead-research","title":"Title TASK-800005","scope":"Scope","targets":"[\"SPC-c\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":75,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:05:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ given + tasks {
+  "id":"TASK-800006","kind":"lead-research","title":"Title TASK-800006","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":76,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:06:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ given + tasks {
+  "id":"TASK-800007","kind":"lead-research","title":"Title TASK-800007","scope":"Scope","targets":"[\"SPC-b\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":77,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:07:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ given + tasks {
+  "id":"TASK-800008","kind":"lead-research","title":"Title TASK-800008","scope":"Scope","targets":"[\"SPC-c\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":78,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:08:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ given + tasks {
+  "id":"TASK-800009","kind":"lead-research","title":"Title TASK-800009","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":79,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:09:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ given + tasks {
+  "id":"TASK-8000010","kind":"lead-research","title":"Title TASK-8000010","scope":"Scope","targets":"[\"SPC-b\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":80,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z","backlog":1}
+ drawn 0
+ call {"fn":"window.windowStatus","args":[]}
+ returns {"ok":{"enabled":true,"size":4,"refill_below":2,"kinds":["lead-research"],"on_offer":1,"active":1,"backlog":9}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"window.backlogCount","args":[]}
+ returns {"ok":9}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"window.backlogCount","args":[["lead-research","area-review"]]}
+ returns {"ok":9}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"window.refillWindow","args":["req-plan-check",{"force":true}]}
+ returns {"ok":{"ran":true,"on_offer":1,"promoted":["TASK-8000010","TASK-800009","TASK-800008"],"demoted":0,"released":0}}
+ row + audit {
+  "actor":"system:window","op":"window.promote","object":"task-window","new_state":"3","reason":"on-offer-below-refill-mark",
+  "request_id":"req-plan-check",
+  "data":{"@json":{"on_offer_before":1,"refill_below":2,"size":4,"backlog_left":6,"tasks":["TASK-8000010","TASK-800009","TASK-800008"]}}}
+ row ~ tasks ["TASK-800008"] {"backlog":0}
+ row ~ tasks ["TASK-800009"] {"backlog":0}
+ row ~ tasks ["TASK-8000010"] {"backlog":0}
+
+trace OxmmlLOp8lq5xnIS "replenish-window-sql > window.ts effect/sql migration > rolls back refillWindow, replayWindow, and replayPlacement atomically inside an outer db.tx without nested sql.withTransaction"
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-62bf"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 4
+ given + tasks {
+  "id":"TASK-802001","kind":"lead-research","title":"Title TASK-802001","scope":"Scope","targets":"[\"SPC-b\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z"}
+ given + tasks {
+  "id":"TASK-802002","kind":"lead-research","title":"Title TASK-802002","scope":"Scope","targets":"[\"SPC-c\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z"}
+ given + tasks {
+  "id":"TASK-802003","kind":"lead-research","title":"Title TASK-802003","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z"}
+ given + tasks {
+  "id":"TASK-802004","kind":"lead-research","title":"Title TASK-802004","scope":"Scope","targets":"[\"SPC-b\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z"}
+ given + tasks {
+  "id":"TASK-802005","kind":"lead-research","title":"Title TASK-802005","scope":"Scope","targets":"[\"SPC-c\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z"}
+ given + tasks {
+  "id":"TASK-802006","kind":"lead-research","title":"Title TASK-802006","scope":"Scope","targets":"[\"SPC-a\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z"}
+ given + tasks {
+  "id":"TASK-802007","kind":"lead-research","title":"Title TASK-802007","scope":"Scope","targets":"[\"SPC-b\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":1,"priority":66,"deliverable":"d","synthetic":0,"available_at":"2026-12-01T00:00:00.000Z",
+  "imported_at":"2026-12-01T00:00:00.000Z"}
+ given + tasks {"@like":"@tasks-TASK-830001-3939","id":"TASK-802098","title":"Title TASK-802098","subject":"SPC-a#sourcing"}
+ given + tasks {"@like":"@tasks-TASK-830001-3939","id":"TASK-802099","title":"Title TASK-802099","subject":"GRV-000001#misalignment"}
+ drawn 0
+ call {"fn":"window.replayPlacement","args":[{"op":"task.import","object":"TASK-802001","data":{"backlog":true}}]}
+ returns {"ok":true}
+ row ~ tasks ["TASK-802001"] {"backlog":1}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"window.replayWindow","args":[{"op":"window.promote","object":"task-window","data":{"tasks":["TASK-802001"]}}]}
+ returns {"ok":true}
+ row ~ tasks ["TASK-802001"] {"backlog":0}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"window.replayWindow","args":[{"op":"window.trim","object":"task-window","data":{"kinds":["lead-research"],"kept":["TASK-802001"]}}]}
+ returns {"ok":true}
+ row ~ tasks ["TASK-802002"] {"backlog":1}
+ row ~ tasks ["TASK-802003"] {"backlog":1}
+ row ~ tasks ["TASK-802004"] {"backlog":1}
+ row ~ tasks ["TASK-802005"] {"backlog":1}
+ row ~ tasks ["TASK-802006"] {"backlog":1}
+ row ~ tasks ["TASK-802007"] {"backlog":1}

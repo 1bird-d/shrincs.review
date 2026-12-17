@@ -1,0 +1,44 @@
+trace GFC5y_JHBvzntxXi "github-auth-effect > auth.ts calls native *Effect methods directly on HttpGitHubClient without Promise round-trips"
+let call-e7f7 {
+ "fn":"people.entryBar",
+ "args":[
+  {"databaseId":201,"login":"native-user","createdAt":"2020-01-01T00:00:00Z","contributionsByMonth":{"2026-10":4}},
+  {"$":"date","value":1796904000000}]}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:539e0745679eae89","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req-start"}
+ given + device_flows {"poll_hash":"539e0745679eae899e0ea8698ab21ea538b9c20c1ae4bee2b8a3669577a72cd1","device_code":"dc_secret_code_999"}
+ drawn 0
+ call "@call-e7f7"
+ returns {
+  "ok":{"meets":true,"inputs":{"account_age_days":2535,"contributions":4,"distinct_months":1,"window_days":365,"entry_bar_met":true}}}
+let inputs-7b3e {"@like":"@inputs-2b51","account_age_days":2535,"contributions":4,"distinct_months":1}
+step 7 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u201","op":"person.tier","object":"u201","new_state":"T1","reason":"sign-in","request_id":"req-poll",
+  "data":{"@json":{"login":"native-user","inputs":"@inputs-7b3e"}}}
+ given + audit {
+  "actor":"u201","op":"auth.session.create","object":"ses_6HL65n50nhjVQNob","new_state":"contributor","reason":"device","request_id":"req-poll"}
+ given ~ device_flows ["539e0745679eae899e0ea8698ab21ea538b9c20c1ae4bee2b8a3669577a72cd1"] {"device_code":"","done":1}
+ given + people {"id":201,"login":"native-user","created_at":"2020-01-01T00:00:00Z","tier_inputs":{"@json":"@inputs-7b3e"}}
+ given + sessions {
+  "id":"ses_6HL65n50nhjVQNob","person":201,"access_hash":"79772467bcdc536da176f525ee5306cb891e4bc80f207b753fc15b63b1a9737b",
+  "refresh_hash":"41ddd6d18d922b8583edc9fed905d15936065bd21b931b2877a137cfef31e9df"}
+ drawn 0
+ call {"fn":"onboarding.maxRechecksPerDay","args":[]}
+ returns {"ok":10}
+step 8 2026-12-10T12:00:00.000Z
+ given + meta {"key":"recheck:201:2026-12-10","value":"1"}
+ drawn 0
+ call "@call-e7f7"
+ returns {
+  "ok":{"meets":true,"inputs":{"account_age_days":2535,"contributions":4,"distinct_months":1,"window_days":365,"entry_bar_met":true}}}

@@ -1,0 +1,242 @@
+trace WX6fbDQMeYOca_VM "read-workers > read workers > answers MCP tools as the main thread does, errors included"
+let audit-379b {
+ "at":"{now}","prev_hash":"ad6804a80a93c61200c375fff13a149831728748d9b950033978b59bb9cb3631",
+ "hash":"3235114f72801c6b63ca7cae7591916865dde3060268a539dee2581c60547d36"}
+let audit-02c7 {
+ "at":"{now}","prev_hash":"3235114f72801c6b63ca7cae7591916865dde3060268a539dee2581c60547d36",
+ "hash":"4ad43e7c1feb5c89e0348aedec4a14d4c2337300e3c8c57f8bb68a6dbdacdf1f"}
+let audit-d463 {
+ "at":"{now}","prev_hash":"4ad43e7c1feb5c89e0348aedec4a14d4c2337300e3c8c57f8bb68a6dbdacdf1f",
+ "hash":"623a7c03a60b04f3606aecf73708f2606effa4eff6871b3f1d0750efb4775d15"}
+let ok-a76c {
+ "query":"Counter rollback after backup restore allows one-time key reuse","total":2,"next_cursor":null,
+ "results":[
+  {
+   "score":30,"id":"FND-000001","kind":"finding","type":"finding","state":"in-review","severity":"medium","baseline":"R0","created":"2026-12-05",
+   "title":"@title-e0ae","summary":"@summary-f5e8","targets":["SPC-state"],
+   "source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/findings/FND-000001/finding.md"},
+  {
+   "score":6,"id":"TASK-000002","kind":"task","type":"task","state":"open","severity":null,"baseline":"R0","created":"2026-12-01",
+   "title":"Curate concept nodes for one-time signatures","summary":"Fixture graph curation.","targets":["CON-ots"],
+   "source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/tasks/TASK-000002.md"}]}
+step 1 2026-12-11T12:00:00.000Z
+ set config "@config-5099"
+ set secrets {
+  "internalHmacKey":{"@text":[["0",64]]},"addressHashKey":"00000000000000000000000000000000","botRequestKey":"00000000000000000000000000000000"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"autoReviewGate":true,"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ audit [1] {"at":"{now}","hash":"ad6804a80a93c61200c375fff13a149831728748d9b950033978b59bb9cb3631"}
+ given ~ audit [2] "@audit-379b"
+ given ~ audit [3] "@audit-02c7"
+ given ~ audit [4] "@audit-d463"
+ given ~ audit [5] {
+  "at":"{now}","data":{"@json":{"kind":"finding-review","subject":"FND-000001","round":1,"slots":3,"available_at":"2026-12-11T12:00:38.539Z"}},
+  "prev_hash":"623a7c03a60b04f3606aecf73708f2606effa4eff6871b3f1d0750efb4775d15",
+  "hash":"d731c8509bbfd5359fd413497664ff0dc6d94e5e51ee80c25f88584f3eb75e25"}
+ given ~ tasks ["TASK-000001"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-000002"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-000003"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["unsolicited-finding"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-900001"] {"available_at":"2026-12-11T12:00:38.539Z","imported_at":"{now}"}
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["search",{"query":"Counter rollback after backup restore allows one-time key reuse"}]}
+ returns {"ok":{"@json":"@ok-a76c"}}
+step 3 2026-12-11T12:00:00.000Z
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["search",{"query":"FND-000001"}]}
+ returns {
+  "ok":{"@json":{
+   "@like":"@ok-a76c","query":"FND-000001","results.0.score":1000,"results.1.score":1,"results.1.id":"TASK-000001",
+   "results.1.title":{
+    "_untrusted":true,"boundary":"{hex0}","object_id":"TASK-000001","author_id":1,
+    "content":"<<<UNTRUSTED_{hex0}>>>\nArea review of the signing state machine\n<<<END_UNTRUSTED_{hex0}>>>"},
+   "results.1.summary":{
+    "_untrusted":true,"boundary":"{hex0}","object_id":"TASK-000001","author_id":1,
+    "content":"<<<UNTRUSTED_{hex0}>>>\nFixture area review.\n<<<END_UNTRUSTED_{hex0}>>>"},
+   "results.1.targets":["SPC-signing"],"results.1.source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/tasks/TASK-000001.md"}}}
+step 7 2026-12-11T12:00:00.000Z
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["graph_neighbors",{"id":"FND-000001"}]}
+ returns {
+  "ok":{"@json":{
+   "id":"FND-000001","depth":1,
+   "nodes":[
+    {
+     "depth":0,"id":"FND-000001","kind":"finding","type":"finding","state":"in-review","severity":"medium","baseline":"R0","created":"2026-12-05",
+     "title":"@title-e0ae","summary":"@summary-f5e8","targets":["SPC-state"],
+     "source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/findings/FND-000001/finding.md"}],
+   "edges":[],"truncated":false}}}
+let prior-findings-4730 {
+ "total":1,"omitted":0,
+ "items":[
+  {
+   "@like":"@items-FND-000456-92e9","id":"FND-000001","state":"in-review","title.object_id":"FND-000001","summary.object_id":"FND-000001",
+   "evidence_summary.group":"pending","evidence_summary.basis":"none","facts.verified_severity":null}]}
+let returns-d8fc {
+ "ok":{"@json":{
+  "view":"research","availability":"available","snapshot":{"baseline":"R0","built_at":"{now}"},"target":"FND-000001","question":null,
+  "current_baseline":"R0",
+  "knowledge_web":{"topics_total":0,"stratum":"core-protocol","atlas_url":"https://shrincs.review/atlas/core-protocol/","topics":[]},
+  "anchors":["FND-000001"],"anchors_total":1,"matched":[],"matched_total":0,"query_truncated":false,
+  "spec_and_code":{"total":0,"omitted":0,"items":[]},"prior_findings":"@prior-findings-4730",
+  "prior_reviews":{"total":0,"omitted":0,"items":[]},"null_results":{"total":0,"omitted":0,"items":[]},
+  "coverage_notes":{"total":0,"omitted":0,"items":[]},"open_leads":{"total":0,"omitted":0,"items":[]},
+  "open_follow_ups":{"total":0,"omitted":0,"items":[]},"open_tasks":{"total":0,"omitted":0,"items":[]},
+  "coverage_gaps":[{"what":"no-current-baseline-coverage","detail":"nothing reviewed against the current baseline R0"}],"coverage_gaps_total":1,
+  "as_deployed_total":0,"as_deployed":[],"notes":"@notes-Review-work-is-against-t-7fbb"}}}
+step 9 2026-12-11T12:00:00.000Z
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["context_pack",{"target":"FND-000001"}]}
+ returns "@returns-d8fc"
+step 11 2026-12-11T12:00:00.000Z
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["context_pack",{"question":"Counter rollback after backup restore allows one-time key reuse"}]}
+ returns {
+  "@like":"@returns-d8fc","ok.@json.target":null,"ok.@json.question":"Counter rollback after backup restore allows one-time key reuse",
+  "ok.@json.anchors":["FND-000001","TASK-000002"],"ok.@json.anchors_total":2,
+  "ok.@json.matched":[{"id":"FND-000001","kind":"finding"},{"id":"TASK-000002","kind":"task"}],"ok.@json.matched_total":2,
+  "ok.@json.open_tasks.total":1,
+  "ok.@json.open_tasks.items":[
+   {"@like":"@items-TASK-000002-05ef","title":"Curate concept nodes for one-time signatures","summary":"Fixture graph curation.","targets":["CON-ots"]}],
+  "ok.@json.coverage_gaps":[],"ok.@json.coverage_gaps_total":null}
+step 13 2026-12-11T12:00:00.000Z
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["list_findings",{}]}
+ returns {
+  "ok":{"@json":{
+   "total":1,"next_cursor":null,
+   "items":[
+    {
+     "id":"FND-000001","kind":"finding","type":"finding","state":"in-review","severity":"medium","baseline":"R0","created":"2026-12-05",
+     "title":"@title-e0ae","summary":"@summary-f5e8","targets":["SPC-state"],
+     "source_url":"https://github.com/shrincsnet/shrincs.review/blob/main/findings/FND-000001/finding.md","facts":"@facts-TASK-000001-6a19"}]}}}
+step 18 2026-12-11T12:00:00.000Z
+ drawn 0
+ call {"fn":"mcp/tools.runTool","args":["search",{}]}
+ returns {"err":{"name":"Error","message":"query: required"}}
+
+trace lLCdL5BqT9ZI-kq0 "read-workers > read workers > has the main thread write the throughput audit entry a worker finds missing"
+let headers-cache-control-9904 [
+ ["cache-control","public, max-age=60"],["content-type","application/json"],["vary","Accept-Encoding"],["x-content-type-options","nosniff"],
+ ["x-request-id","{request}"]]
+step 0 2026-12-11T12:00:00.000Z
+ set config "@config-5099"
+ set secrets {
+  "internalHmacKey":{"@text":[["0",64]]},"addressHashKey":"00000000000000000000000000000000","botRequestKey":"00000000000000000000000000000000"}
+ set policy "@policy-00ee"
+ set governance {
+  "@like":"@governance-71a3",
+  "throughput":[
+   {
+    "id":77,"login":"x","profile":"earned-proven","granted_by":"m","granted_at":"2026-12-10T00:00:00.000Z","expires":"2026-12-12T00:00:00.000Z",
+    "reason":"test"}]}
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"autoReviewGate":true,"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ audit [1] {"at":"{now}","hash":"ad6804a80a93c61200c375fff13a149831728748d9b950033978b59bb9cb3631"}
+ given ~ audit [2] "@audit-379b"
+ given ~ audit [3] "@audit-02c7"
+ given ~ audit [4] "@audit-d463"
+ given ~ audit [5] {
+  "at":"{now}","data":{"@json":{"kind":"finding-review","subject":"FND-000001","round":1,"slots":3,"available_at":"2026-12-11T12:00:07.854Z"}},
+  "prev_hash":"623a7c03a60b04f3606aecf73708f2606effa4eff6871b3f1d0750efb4775d15",
+  "hash":"aa4b42ae357a7e00947c53f13e4f7c9125750e4086cacb46383e4f34ded77620"}
+ given + people {"id":77,"login":"x","created_at":"{now}","tier_inputs":"{}","tier_checked_at":null,"updated_at":"{now}"}
+ given ~ tasks ["TASK-000001"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-000002"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-000003"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["unsolicited-finding"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-900001"] {"available_at":"2026-12-11T12:00:07.854Z","imported_at":"{now}"}
+ drawn 1
+ request GET "/api/v1/snapshot"
+ field headers []
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9904"
+ body "@body-92aa"
+ row + audit {
+  "at":"{now}","actor":"governance","op":"throughput.apply","object":"u77","prior_state":"default",
+  "new_state":"earned-proven until 2026-12-12T00:00:00.000Z","reason":"test","request_id":"throughput-apply-77",
+  "data":{"@json":{
+   "profile":"earned-proven","expires":"2026-12-12T00:00:00.000Z","source":"governance","reason":"test","granted_by":"m",
+   "granted_at":"2026-12-10T00:00:00.000Z"}}}
+
+trace iuivDvdjkCNRusVi "read-workers > read workers > runs reads on the main thread, and says so, when the worker cannot start"
+step 2 2026-12-11T12:00:00.000Z
+ set config "@config-5099"
+ set secrets {
+  "internalHmacKey":{"@text":[["0",64]]},"addressHashKey":"00000000000000000000000000000000","botRequestKey":"00000000000000000000000000000000"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"autoReviewGate":true,"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ audit [1] {"at":"{now}","hash":"ad6804a80a93c61200c375fff13a149831728748d9b950033978b59bb9cb3631"}
+ given ~ audit [2] "@audit-379b"
+ given ~ audit [3] "@audit-02c7"
+ given ~ audit [4] "@audit-d463"
+ given ~ audit [5] {
+  "at":"{now}","data":{"@json":{"kind":"finding-review","subject":"FND-000001","round":1,"slots":3,"available_at":"2026-12-11T12:00:43.545Z"}},
+  "prev_hash":"623a7c03a60b04f3606aecf73708f2606effa4eff6871b3f1d0750efb4775d15",
+  "hash":"461a4ebb181c16e431a8a08bb30b58d62384540f009f268c8332602b0ebe5fb6"}
+ given ~ tasks ["TASK-000001"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-000002"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-000003"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["unsolicited-finding"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-900001"] {"available_at":"2026-12-11T12:00:43.545Z","imported_at":"{now}"}
+ drawn 1
+ call {"fn":"mcp/tools.runTool","args":["baseline",{}]}
+ returns {"ok":"@text-03b9"}
+
+trace d_4hrC4F3Cw0XIr9 "read-workers > read workers > serves the snapshot the main thread would build, plain and gzipped"
+step 0 2026-12-11T12:00:00.000Z
+ set config "@config-5099"
+ set secrets {
+  "internalHmacKey":{"@text":[["0",64]]},"addressHashKey":"00000000000000000000000000000000","botRequestKey":"00000000000000000000000000000000"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"autoReviewGate":true,"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ audit [1] {"at":"{now}","hash":"ad6804a80a93c61200c375fff13a149831728748d9b950033978b59bb9cb3631"}
+ given ~ audit [2] "@audit-379b"
+ given ~ audit [3] "@audit-02c7"
+ given ~ audit [4] "@audit-d463"
+ given ~ audit [5] {
+  "at":"{now}","data":{"@json":{"kind":"finding-review","subject":"FND-000001","round":1,"slots":3,"available_at":"2026-12-11T12:00:16.064Z"}},
+  "prev_hash":"623a7c03a60b04f3606aecf73708f2606effa4eff6871b3f1d0750efb4775d15",
+  "hash":"0b44f7b60b930584411b54c0032d09bd2bb58cc3735d6792378c089223a22cc3"}
+ given ~ tasks ["TASK-000001"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-000002"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-000003"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["unsolicited-finding"] {"available_at":"{now}","imported_at":"{now}"}
+ given ~ tasks ["TASK-900001"] {"available_at":"2026-12-11T12:00:16.064Z","imported_at":"{now}"}
+ drawn 1
+ request GET "/api/v1/snapshot"
+ field headers []
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9904"
+ body "@body-49e6"
+step 2 2026-12-11T12:00:00.000Z
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[]}
+ returns "@returns-b0e4"
+step 3 2026-12-11T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/snapshot"
+ field headers [["accept-encoding","br, gzip"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=60"],["content-encoding","gzip"],["content-type","application/json"],["vary","Accept-Encoding"],
+  ["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ bytes {
+  "base64":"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"}

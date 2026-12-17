@@ -1,0 +1,496 @@
+trace 7h_hyUrM-xxhnx5s "hardening > input validation hardening > /api/v1/audit clamps negative, zero, NaN, and >500 limit and after safely"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-9454"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:aadd14f064540884","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_XL4fgiGpTcol"}
+ given + audit "@audit-ba55"
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_QY7VEZlkISDcGfka","new_state":"contributor","reason":"device",
+  "request_id":"req_iBij5RnmN20L"}
+ given + device_flows {"poll_hash":"aadd14f064540884fc563543e0a4d9e63c694861c98e0b321c6aa0fd5d122890","device_code":"","done":1}
+ given + people {"id":501,"login":"auditor"}
+ given + sessions {
+  "id":"ses_QY7VEZlkISDcGfka","person":501,"access_hash":"9a6c8f5b12a5764e3805a00961763a65ae623fcc9187339898bf7816e3c4a5fe",
+  "refresh_hash":"cbebe83b995f765e6f72a765940dd1588f759a02d33124c8d36d8ff8fd22de20"}
+ given + signin_addresses {"addr_hash":"23c82bcb31e6c8e0bdcfc6b54dd93efb","person":501}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_xbkuNeN12T3YwSDvOB5NgXR_YaM79HtFSp6vFkmi0Xk"],["content-type","application/json"],
+  ["idempotency-key","7b9b6aec-4f3f-40a9-9c03-70963202e46a"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography"],"tools":[]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}
+ row + audit "@audit-e920"
+ row + idempotency {
+  "identity":"u501","key":"7b9b6aec-4f3f-40a9-9c03-70963202e46a","input_hash":"b46b2d54f99dd1fa7d7ff284351282952985bbc0b191f2061ef912d39bdb10d3",
+  "body":{"@json":{"capability":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [501] {"capability":{"@json":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}}
+let body-58fd {
+ "entries":[
+  "@audit-tasks-TASK-000001-md-dffa","@audit-tasks-TASK-000002-md-fcf9","@audit-tasks-TASK-000003-md-c593","@audit-80ed","@audit-finding-review-498e",
+  {
+   "@like":"@audit-f353","object":"device:aadd14f064540884","request_id":"req_XL4fgiGpTcol",
+   "hash":"d79a19d7e8ac6eb125a7fb944334c421591b36ad7026fae0907116c92cbc20fb"},
+  {
+   "seq":7,"at":"{now}","actor":"u501","op":"person.tier","object":"u501","prior_state":null,"new_state":"T1","reason":"sign-in",
+   "request_id":"req_iBij5RnmN20L","data":"@data-3037","prev_hash":"d79a19d7e8ac6eb125a7fb944334c421591b36ad7026fae0907116c92cbc20fb",
+   "hash":"e59b883b3db1008b9e9c5f8ac47c487168b3ef21040d91f10c4f5c83f29dbbb0"},
+  {
+   "seq":8,"at":"{now}","actor":"u501","op":"auth.session.create","object":"ses_QY7VEZlkISDcGfka","prior_state":null,"new_state":"contributor",
+   "reason":"device","request_id":"req_iBij5RnmN20L","data":null,"prev_hash":"e59b883b3db1008b9e9c5f8ac47c487168b3ef21040d91f10c4f5c83f29dbbb0",
+   "hash":"b23121d4113848df1834aaa736d49e8340d1892a2ac46674d15f079e4d63a3be"},
+  {
+   "seq":9,"at":"{now}","actor":"u501","op":"person.profile","object":"u501","prior_state":"{}",
+   "new_state":{"@json":{"languages":[],"time_budget_minutes":null,"tools":[],"tracks":["cryptography"]}},"reason":null,"request_id":"req_i34fY5RvkfF7",
+   "data":{"capability":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}},
+   "prev_hash":"b23121d4113848df1834aaa736d49e8340d1892a2ac46674d15f079e4d63a3be",
+   "hash":"c0ef164827ee9ed0ecb66a62f660bce098687cc0578b515bb2ae8a9cce61e177"}],
+ "next_after":null}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/audit?limit=-1&after=-50"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-58fd"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/audit?limit=0"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-58fd"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/audit?limit=999"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-58fd"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/audit?limit=1&after=0"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"entries":["@audit-tasks-TASK-000001-md-dffa"],"next_after":1}
+
+trace 4Yc4Yk1IZBiG8doJ "hardening > input validation hardening > /internal/* routes return 400 on malformed JSON, primitives, and arrays without burning delivery IDs"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-5a36"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-1"],
+  ["x-shrincs-signature-256","sha256=698ac375468cd135397a447066aab13bd09ceb856c3447e45dc645d6dc3dbd7d"],
+  ["x-shrincs-signature-v2-256","sha256=02bef2b463c72d8b51c59d411b78119c246c8ef395359b3fc66cc83014907269"],["x-shrincs-timestamp","1796904000"]]
+ text "{not-json"
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-2"],
+  ["x-shrincs-signature-256","sha256=332e75d46f4c15b7fb034c994951fb9da5cb3bb86084f5f483fbf2199dbd7a7d"],
+  ["x-shrincs-signature-v2-256","sha256=5546eb48b2f55048e13abf2a4e224873d3371ef2e08a2161904948452035c27e"],["x-shrincs-timestamp","1796904000"]]
+ text "\"string\""
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-3"],
+  ["x-shrincs-signature-256","sha256=dfae013d57754ef4d5cdb60d1374dde5124544a00a7f91d64fa60a1b301840ef"],
+  ["x-shrincs-signature-v2-256","sha256=79f31135ec23adcc74069a747291b01c26775593deee84c9e2edf100af07f8b0"],["x-shrincs-timestamp","1796904000"]]
+ body 123
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-4"],
+  ["x-shrincs-signature-256","sha256=d2da48f0c1fe6bd1a4dc5954f8b003be81c2d9a7a4bd6c4267894736a52cde1a"],
+  ["x-shrincs-signature-v2-256","sha256=7cd3e6d481a819d47154eadb4999021e57820904da4f499a29a4ec7c3cb7008d"],["x-shrincs-timestamp","1796904000"]]
+ body null
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-5"],
+  ["x-shrincs-signature-256","sha256=2d8cb926f2090a88a5b8fb37eec41da94b5675c3973acec686dc9d452b2d290d"],
+  ["x-shrincs-signature-v2-256","sha256=12b77f739d9946fe5b7d5ae4c1f593a4b3353102807896d7884ca6571405863d"],["x-shrincs-timestamp","1796904000"]]
+ body []
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/quotas/consume"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-6"],
+  ["x-shrincs-signature-256","sha256=c8ac348b4fa4aef4c22b766cee0c5c3195b75019a83b618abf9680f452f32a8d"],
+  ["x-shrincs-signature-v2-256","sha256=b07d65a7904d63aa42b19b61a1fd4032fc0a6e5f4613e0dc74988e2e3572b3ac"],["x-shrincs-timestamp","1796904000"]]
+ text "{not-json"
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/quotas/consume"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-7"],
+  ["x-shrincs-signature-256","sha256=db4c6c7e7db659f3c0a770d2fe0ec6242bbf4b268beb3ec3c78a4f51f51bb24f"],
+  ["x-shrincs-signature-v2-256","sha256=dee7fcb45b05e63617cfdff8034924250eae78d90fc03831f762844db11a6a41"],["x-shrincs-timestamp","1796904000"]]
+ text "\"string\""
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/quotas/consume"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-8"],
+  ["x-shrincs-signature-256","sha256=500885438f6bd46ae394e6eddc4300a7b87de1f3f5ff6ec99695ba96bfb4e1ba"],
+  ["x-shrincs-signature-v2-256","sha256=c77f393260de380e5450ecc1de6f7c17d6e194b8289412fdae40694deeef9595"],["x-shrincs-timestamp","1796904000"]]
+ body 123
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/quotas/consume"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-9"],
+  ["x-shrincs-signature-256","sha256=836a41227690c4c5ab0683516bb5de64add8c54015dd5e29db913e72a85d9e9e"],
+  ["x-shrincs-signature-v2-256","sha256=26037d9dc5e09bec9d7f9818ad8cb4ca4b22c46cd0c34ca6754e15241ba17724"],["x-shrincs-timestamp","1796904000"]]
+ body null
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/quotas/consume"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-10"],
+  ["x-shrincs-signature-256","sha256=bb252bbff1c21b0881c2d885cb1c0ca04bfa6647c99908b91292a3731c1bdf14"],
+  ["x-shrincs-signature-v2-256","sha256=c3f7735661c0e81d65d2224aae6b3248a9f2ed92f629eaaead7e53b891ad944d"],["x-shrincs-timestamp","1796904000"]]
+ body []
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/approvals/involvement"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-11"],
+  ["x-shrincs-signature-256","sha256=1f4ef693da0affc52c0a2e02480d557e97ce39cab869618d23eec6edabfe1835"],
+  ["x-shrincs-signature-v2-256","sha256=ba56a86f6594557e1984711a26428a30392d27059e7fc1b5ff4acb0ac8c661f8"],["x-shrincs-timestamp","1796904000"]]
+ text "{not-json"
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/approvals/involvement"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-12"],
+  ["x-shrincs-signature-256","sha256=bd918d30466a3a61264b55e7681505901cdd754d070b69ea7a6661b2880a406c"],
+  ["x-shrincs-signature-v2-256","sha256=4e359674b5aa9d514f79ef8bc8e0258a2222db776b629fc632202c0b409bd5d3"],["x-shrincs-timestamp","1796904000"]]
+ text "\"string\""
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/approvals/involvement"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-13"],
+  ["x-shrincs-signature-256","sha256=9cfebdf4cada1a0e343237c98528c91ac73c12ce8fd87e5829f5a840d9c5be14"],
+  ["x-shrincs-signature-v2-256","sha256=407dafe5b9366263a75bd5666b5a0c603f505063d77c6209e136de4eb7b7cf5a"],["x-shrincs-timestamp","1796904000"]]
+ body 123
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/approvals/involvement"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-14"],
+  ["x-shrincs-signature-256","sha256=69446acb52f9d311c9857307231980add1dc237435cbd9b200a986fe2f9ef456"],
+  ["x-shrincs-signature-v2-256","sha256=b9875879a3a95f64d6574474ad5cc65f916e25c26e15fe85cb722922b30427b9"],["x-shrincs-timestamp","1796904000"]]
+ body null
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/approvals/involvement"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-15"],
+  ["x-shrincs-signature-256","sha256=fdb95f9e370fd549cff9440ab219f68a0b9f4ea851b94236bbf22d42edfd5d31"],
+  ["x-shrincs-signature-v2-256","sha256=54ff810e2e674eb46dd82925951b2047f8b36021380ce6695c9298dd9855cecb"],["x-shrincs-timestamp","1796904000"]]
+ body []
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-16"],
+  ["x-shrincs-signature-256","sha256=ebbe9b9e4b5e92392a9f6b541c71e643c17f9ee8d1787085a8a0dffb79c0ee42"],
+  ["x-shrincs-signature-v2-256","sha256=859efa01000e8c8411d6ca3c04fddeb2844176d81c03b3cf2ce841b4acf4e8a3"],["x-shrincs-timestamp","1796904000"]]
+ text "{not-json"
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-17"],
+  ["x-shrincs-signature-256","sha256=d155514551dca426f59403585ab86327a9084ed9d52775e109ebcefe087e335a"],
+  ["x-shrincs-signature-v2-256","sha256=1cfc84c06b76341151b90f1f46e85959f6d0c9d600322b87cc348592e50dc8d9"],["x-shrincs-timestamp","1796904000"]]
+ text "\"string\""
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-18"],
+  ["x-shrincs-signature-256","sha256=596a526cfe7b206191900f6bcf4b8274aeb41ab42f11bf421c8bfa811b32d230"],
+  ["x-shrincs-signature-v2-256","sha256=e691af59d32340248454a89382afaf545dfb68550c49573e13d6c493cf002c45"],["x-shrincs-timestamp","1796904000"]]
+ body 123
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-19"],
+  ["x-shrincs-signature-256","sha256=1529dcae9ce99413a35616bca2803d97c934bfabd09ceb60ad5fee0c73f7d193"],
+  ["x-shrincs-signature-v2-256","sha256=f0a216de9620b2744aea8501995309ad5e835feaba152e86c0b1d9f7fe617450"],["x-shrincs-timestamp","1796904000"]]
+ body null
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","bad-20"],
+  ["x-shrincs-signature-256","sha256=a66243be16e5481bf38592590fe4d6a17f791090197a7de9eba4ae78d83db294"],
+  ["x-shrincs-signature-v2-256","sha256=09d8af18b3217f394ec17dd7d40638f16856dab8a0cdd532dd5fa40baf278e72"],["x-shrincs-timestamp","1796904000"]]
+ body []
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 20 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","reuse-del-1"],
+  ["x-shrincs-signature-256","sha256=0479815d6142f944bd6cf996f4dcd6ff79f0ad8b6a7357eb0df661808aadc2a5"],
+  ["x-shrincs-signature-v2-256","sha256=85ed944e3a24ac03029e6e15c55b298db0fbef202616bc90de46af4e75ec77d3"],["x-shrincs-timestamp","1796904000"]]
+ text "{not-json"
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 21 2026-12-10T12:00:00.000Z
+ drawn 3
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","reuse-del-1"],
+  ["x-shrincs-signature-256","sha256=e2877f55ed5107b8f4b04c58f60d6f243d09d989b592a239c698bde3705fdc01"],
+  ["x-shrincs-signature-v2-256","sha256=eea777c78e102e4d49cf3751f88641ebb57ed824d3bb1e8c0ae96cb5268975c0"],["x-shrincs-timestamp","1796904000"]]
+ body {"run_id":"run-reuse-1"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "delivery":"reuse-del-1","access_token":"shr_at_Idfl3SMm0ShK8NE4Nkr_XObVDK2Yiw3SAEBTHNpTYTY","expires_at":"2026-12-10T13:00:00.000Z",
+  "session_id":"ses__hPp7NwXdimToVxI"}
+ row + deliveries {"id":"reuse-del-1"}
+ row + orchestrator_credentials {"run_id":"run-reuse-1","at":"{now}"}
+ row + sessions {
+  "id":"ses__hPp7NwXdimToVxI","person":0,"role":"orchestrator","channel":"run",
+  "access_hash":"1d24d791ceaf0753ba4ac9a47fc21e12a8f97c4ef5b96ff77f5248f0d4fb2726","access_expires":"2026-12-10T13:00:00.000Z",
+  "refresh_expires":null,"run_id":"run-reuse-1"}
+step 22 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/quotas/consume"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","empty-del-1"],
+  ["x-shrincs-signature-256","sha256=c337f65fa010c1220d431cb6baf6a10674bb0a5af5f3f40107a5880b6c1a06dc"],
+  ["x-shrincs-signature-v2-256","sha256=66867ca7f60b2c84e4f2313b9171033e83110ad88b42edf3a60bee034dc47b1f"],["x-shrincs-timestamp","1796904000"]]
+ text ""
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"job_id, person"}
+ row + deliveries {"id":"empty-del-1"}
+
+trace dY_EN9rpXmx9vhLq "hardening > input validation hardening > accept-answer rejects non-integer, non-decimal, < 1, or unsafe-integer discussion numbers with 400"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:7db7fd221bb33d52","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_2DYJGui5IOFd"}
+ given + device_flows {"poll_hash":"7db7fd221bb33d527613231736a7cc93711faf26d2feda86653fb6bf6a40060c","device_code":"dc_4cd6a506de4a"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_4cd6a506de4a"],"ok":{"status":"ok","token":"gh_expert_8b6e9046"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_expert_8b6e9046","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":2,"login":"expert","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_orrTrC2sfDxZJrObSqqXJgV2XdAEHNyk5Lr02YlzJrY"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_gbl0hmBwfhocQyDs5D0z1vF6Quo6f5QQg2Istb7x14o",
+  "refresh_token":"shr_rt_WN1bTFZHoHXbVwK_rNevGfqfP5bj9UExzlovRrBdMLM","session_id":"ses_hgGxTSYbKxBJP0LJ","tier_source":"maintainer",
+  "person.id":2,"person.login":"expert"}
+ row + audit "@audit-77bc"
+ row + audit {
+  "actor":"u2","op":"auth.session.create","object":"ses_hgGxTSYbKxBJP0LJ","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["7db7fd221bb33d527613231736a7cc93711faf26d2feda86653fb6bf6a40060c"] {"device_code":"","done":1}
+ row + people {"id":2,"login":"expert"}
+ row + sessions {
+  "id":"ses_hgGxTSYbKxBJP0LJ","person":2,"access_hash":"8ef9e6ae270fb53018d061f223ad8f7c23e6f690d9a595a4c5412d733c6e6d46",
+  "refresh_hash":"34da0282840b011ad1caa32ae268b86331f6b0f1073e30d8894b7274f1b261a0"}
+ row + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":2}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions/abc/accept-answer"
+ field headers [
+  ["authorization","Bearer shr_at_gbl0hmBwfhocQyDs5D0z1vF6Quo6f5QQg2Istb7x14o"],["content-type","application/json"],
+  ["idempotency-key","85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f"],["x-forwarded-for","203.0.113.7"]]
+ body {"comment_id":"DC_1"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"discussion"}
+ row + idempotency {
+  "identity":"u2","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"cb60f1f455d752966cc5c51e03008fd0ebab1fbed465d60fa557052538a48315",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"discussion\"}"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions/0/accept-answer"
+ field headers [
+  ["authorization","Bearer shr_at_gbl0hmBwfhocQyDs5D0z1vF6Quo6f5QQg2Istb7x14o"],["content-type","application/json"],
+  ["idempotency-key","61ad0188-81b6-426d-900a-8e3fcb223078"],["x-forwarded-for","203.0.113.7"]]
+ body {"comment_id":"DC_1"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"discussion"}
+ row + idempotency {
+  "identity":"u2","key":"61ad0188-81b6-426d-900a-8e3fcb223078","input_hash":"183b9c285dd02991e977d1b3a5f840a46534ed7aa5bf652d04f63819a3eb32e8",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"discussion\"}"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions/-5/accept-answer"
+ field headers [
+  ["authorization","Bearer shr_at_gbl0hmBwfhocQyDs5D0z1vF6Quo6f5QQg2Istb7x14o"],["content-type","application/json"],
+  ["idempotency-key","0eea1086-0536-4c67-ba23-6990870512e8"],["x-forwarded-for","203.0.113.7"]]
+ body {"comment_id":"DC_1"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"discussion"}
+ row + idempotency {
+  "identity":"u2","key":"0eea1086-0536-4c67-ba23-6990870512e8","input_hash":"0f8509d515f6aa6838670540d15b2ea09a494bc4e89dac8263a86e2ad5983b74",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"discussion\"}"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions/1.5/accept-answer"
+ field headers [
+  ["authorization","Bearer shr_at_gbl0hmBwfhocQyDs5D0z1vF6Quo6f5QQg2Istb7x14o"],["content-type","application/json"],
+  ["idempotency-key","ec0881f0-5657-404f-9be5-e5366279e0e0"],["x-forwarded-for","203.0.113.7"]]
+ body {"comment_id":"DC_1"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"discussion"}
+ row + idempotency {
+  "identity":"u2","key":"ec0881f0-5657-404f-9be5-e5366279e0e0","input_hash":"a0f7e67b2b969d34df605708cf760830b10fb1886463fd7db76ab40f7f62dc39",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"discussion\"}"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions/0x10/accept-answer"
+ field headers [
+  ["authorization","Bearer shr_at_gbl0hmBwfhocQyDs5D0z1vF6Quo6f5QQg2Istb7x14o"],["content-type","application/json"],
+  ["idempotency-key","92c106e2-79ce-4531-a3f0-84f492123c40"],["x-forwarded-for","203.0.113.7"]]
+ body {"comment_id":"DC_1"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"discussion"}
+ row + idempotency {
+  "identity":"u2","key":"92c106e2-79ce-4531-a3f0-84f492123c40","input_hash":"113b7440f1efbe9882e60a13e66cca3e6a2cece7d542cea5b542933d23ee7107",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"discussion\"}"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions/1e2/accept-answer"
+ field headers [
+  ["authorization","Bearer shr_at_gbl0hmBwfhocQyDs5D0z1vF6Quo6f5QQg2Istb7x14o"],["content-type","application/json"],
+  ["idempotency-key","c3e31456-bd7c-48c7-9955-124aa3f1e4f6"],["x-forwarded-for","203.0.113.7"]]
+ body {"comment_id":"DC_1"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"discussion"}
+ row + idempotency {
+  "identity":"u2","key":"c3e31456-bd7c-48c7-9955-124aa3f1e4f6","input_hash":"3e61d3031cb613bbd63c55aef3a8f2d8f05ef467e1514154597e5f134b45ba51",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"discussion\"}"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/questions/9007199254740993/accept-answer"
+ field headers [
+  ["authorization","Bearer shr_at_gbl0hmBwfhocQyDs5D0z1vF6Quo6f5QQg2Istb7x14o"],["content-type","application/json"],
+  ["idempotency-key","116de8ce-85f7-4d47-877b-522157c3307b"],["x-forwarded-for","203.0.113.7"]]
+ body {"comment_id":"DC_1"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"discussion"}
+ row + idempotency {
+  "identity":"u2","key":"116de8ce-85f7-4d47-877b-522157c3307b","input_hash":"73a7908260c4cfe78350048c6cb2e5887c5ee18a7c411c71ea39fabf1f4e568f",
+  "status":400,"body":"{\"error\":\"invalid-input\",\"reason\":\"discussion\"}"}

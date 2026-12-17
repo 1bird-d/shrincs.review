@@ -1,0 +1,109 @@
+trace HVb1Hu1m-SOhCc-L "http-snapshot-cache > never serves a cached path suffix as a query string"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks/TASK-000001?kind=foo"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@tasks-TASK-000001-bfd9"
+
+trace TAaasa_ocTU3IYoF "http-snapshot-cache > varies cache entries only by parameters read on that route"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-8652"
+ body "@body-c4d9"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/audit"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"entries":"@audit-tasks-TASK-000001-md-b107","next_after":null}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 3 2026-12-10T12:00:01.000Z
+ drawn 1
+ request GET "/api/v1/tasks?after=1&object=a&op=b"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=14"],["content-type","application/json"],
+  ["etag","W/\"11e18e86aa175bce5333cd1c59e6a5f7dd1769120f66a48b6179ba0a9ae0755d\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-438d"
+step 4 2026-12-10T12:00:01.000Z
+ drawn 1
+ request GET "/api/v1/audit?kind=x&state=y"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=14"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-836e"
+step 5 2026-12-10T12:00:01.000Z
+ drawn 1
+ request GET "/api/v1/status?kind=x&state=y&after=1&limit=3&object=a&op=b"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=14"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-cb84"
+step 7 2026-12-10T12:00:01.000Z
+ drawn 1
+ request GET "/api/v1/audit?limit=3"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"entries":["@audit-tasks-TASK-000001-md-3caa","@audit-tasks-TASK-000002-md-5035","@audit-tasks-TASK-000003-md-96d4"],"next_after":3}
+step 8 2026-12-10T12:00:01.000Z
+ drawn 1
+ request GET "/api/v1/audit?object=a"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"entries":[],"next_after":null}
+step 9 2026-12-10T12:00:01.000Z
+ drawn 1
+ request GET "/api/v1/audit?op=b"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"entries":[],"next_after":null}

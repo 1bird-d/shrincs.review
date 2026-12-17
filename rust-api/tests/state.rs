@@ -146,3 +146,26 @@ fn an_export_keeps_no_transaction_open() {
     assert_eq!(db.get::<(i64, i64, i64)>("PRAGMA wal_checkpoint(TRUNCATE)", []).unwrap(), Some((0, 0, 0)));
     drop(ctx);
 }
+
+/// Promotion gives each stratum its share, whatever the number of its areas. Without shares, every area counts the same.
+#[test]
+fn promotion_keeps_the_shares_of_the_strata() {
+    use shrincs_api::checker::{locus::classify_target_id_stratum, window::{WindowCandidate, pick_promotions, stratum_weights}};
+    let env = Env::new();
+    let policy = env.app.content.read().policy.clone();
+    let areas = ["SPC-a", "IMP-impl-a", "IMP-impl-b", "IMP-impl-c", "IMP-impl-d"];
+    let strata: Vec<_> = areas.iter().map(|a| classify_target_id_stratum(a, &policy).unwrap()).collect();
+    assert_eq!((strata[0], &strata[1..]), ("core-protocol", &["auxiliary-apps"; 4][..]));
+    let candidates: Vec<WindowCandidate> = (0..50).map(|i| WindowCandidate { id: format!("TASK-{i:06}"), priority: 10.0, since: "2026-12-01".into(), area: areas[i % 5].into() }).collect();
+    let core = |weights: Option<serde_json::Value>, load: &[(&str, i64)]| {
+        let load = load.iter().map(|(a, n)| ((*a).to_owned(), *n)).collect();
+        let picked = pick_promotions(&candidates, 8, &load, stratum_weights(weights.as_ref()).as_ref(), &policy).unwrap();
+        assert_eq!(picked.len(), 8);
+        picked.iter().filter(|id| candidates.iter().any(|c| c.id == **id && c.area == "SPC-a")).count()
+    };
+    let shares = || Some(serde_json::json!({ "core-protocol": 3, "auxiliary-apps": 1 }));
+    assert_eq!(core(None, &[]), 2);
+    assert_eq!(core(shares(), &[]), 6);
+    // What is on offer already counts.
+    assert_eq!(core(shares(), &[("SPC-a", 6)]), 4);
+}

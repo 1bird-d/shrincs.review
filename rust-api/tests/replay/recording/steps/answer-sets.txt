@@ -1,0 +1,48 @@
+trace 5_YVzrCl86Mr-Hfn "answer-sets > keeps submission order, overlapping answers and independent gate-linked PRs across all tasks"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + leases {
+  "id":"z","task":"z","holder":42,"kind":"question","agent":"{}","issued_at":"","last_heartbeat_at":"","expires_at":"","hard_deadline":"",
+  "state":"fulfilled","last_checkpoint_at":""}
+ given + leases {
+  "id":"a","task":"a","holder":42,"kind":"question","agent":"{}","issued_at":"","last_heartbeat_at":"","expires_at":"","hard_deadline":"",
+  "state":"fulfilled","last_checkpoint_at":""}
+ given + leases {
+  "id":"gate","task":"gate","holder":42,"kind":"question","agent":"{}","issued_at":"","last_heartbeat_at":"","expires_at":"","hard_deadline":"",
+  "state":"fulfilled","last_checkpoint_at":""}
+ given + leases {
+  "id":"ignored","task":"ignored","holder":42,"kind":"question","agent":"{}","issued_at":"","last_heartbeat_at":"","expires_at":"",
+  "hard_deadline":"","state":"fulfilled","last_checkpoint_at":""}
+ given + leases {
+  "id":"finding","task":"finding","holder":42,"kind":"question","agent":"{}","issued_at":"","last_heartbeat_at":"","expires_at":"",
+  "hard_deadline":"","state":"fulfilled","last_checkpoint_at":""}
+ given + leases {
+  "id":"closed","task":"closed","holder":42,"kind":"question","agent":"{}","issued_at":"","last_heartbeat_at":"","expires_at":"",
+  "hard_deadline":"","state":"fulfilled","last_checkpoint_at":""}
+ given + prs {"pr":1,"author":42,"state":"merged","updated_at":""}
+ given + prs {"pr":2,"author":42,"updated_at":""}
+ given + prs {"pr":3,"author":42,"state":"closed","lease":"closed","updated_at":""}
+ given + prs {"pr":4,"author":42,"lease":"gate","updated_at":""}
+ given + prs {"pr":5,"author":42,"state":"merged","lease":"gate","updated_at":""}
+ given + submissions {"lease":"z","pr":1,"pr_url":"","claim_hash":"","receipt_time":"","at":""}
+ given + submissions {"lease":"z","pr":99,"pr_url":"","claim_hash":"","receipt_time":"","at":""}
+ given + submissions {"lease":"ignored","pr":1,"pr_url":"","claim_hash":"","receipt_time":"","closing":2,"at":""}
+ given + submissions {"lease":"ignored","pr":2,"pr_url":"","claim_hash":"","receipt_time":"","closing":-1,"at":""}
+ given + submissions {"lease":"ignored","pr":98,"pr_url":"","claim_hash":"","receipt_time":"","closing":"true","at":""}
+ given + submissions {"lease":"ignored","pr":97,"pr_url":"","claim_hash":"","receipt_time":"","closing":1.5,"at":""}
+ given + submissions {"lease":"a","pr":1,"pr_url":"","claim_hash":"","receipt_time":"","closing":0,"finding_id":"","at":""}
+ given + submissions {"lease":"a","pr":2,"pr_url":"","claim_hash":"","receipt_time":"","at":""}
+ given + submissions {"lease":"finding","pr":2,"pr_url":"","claim_hash":"","receipt_time":"","closing":2,"finding_id":"FND-1","at":""}
+ given + submissions {"lease":"z","pr":2,"pr_url":"","claim_hash":"","receipt_time":"","at":""}
+ given + submissions {"lease":"closed","pr":3,"pr_url":"","claim_hash":"","receipt_time":"","finding_id":"FND-2","at":""}
+ given + submissions {"lease":"gate","pr":4,"pr_url":"","claim_hash":"","receipt_time":"","closing":0,"at":""}
+ drawn 0
+ call {"fn":"tasks.answeredOrPendingTaskIds","args":[]}
+ returns {"ok":{"answered":{"$":"set","values":["TASK-000001","z","a","gate"]},"pending":{"$":"set","values":["z","a","finding","gate"]}}}

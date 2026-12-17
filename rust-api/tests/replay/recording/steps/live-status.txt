@@ -1,0 +1,328 @@
+trace SVXN5nlRYS4l4nA- "live-status > GET /api/v1/status/live > aggregates rolling throughput windows, 5m buckets, and all six stuck-work triage detectors without leaking private fields"
+step 4 2026-12-12T12:00:03.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:5f5ce55dc29ddf9a","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_p8Sb2Ohat4ZG"}
+ given + audit {
+  "actor":"u71","op":"person.tier","object":"u71","new_state":"T1","reason":"sign-in","request_id":"req_CNz6gS_Zr0wg",
+  "data":{"@json":{"login":"alice-ops","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u71","op":"auth.session.create","object":"ses_sn5xHOIe9O9mLuxI","new_state":"contributor","reason":"device",
+  "request_id":"req_CNz6gS_Zr0wg"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:25222bd3fe15eb8f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_jsTWFQEjwAwK"}
+ given + audit {
+  "actor":"u72","op":"person.tier","object":"u72","new_state":"T1","reason":"sign-in","request_id":"req_7j31cx-17oC0",
+  "data":{"@json":{"login":"bob-reviewer","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u72","op":"auth.session.create","object":"ses_a_OMZy6W53NxKg-M","new_state":"contributor","reason":"device",
+  "request_id":"req_7j31cx-17oC0"}
+ given + audit {
+  "at":"2026-12-12T11:59:00.000Z","actor":"u71","op":"lease.heartbeat","object":"LSE-000702","new_state":"active","request_id":"req_live"}
+ given + auto_review_jobs {
+  "id":"ARJ-fail-1","kind":"finding","object":"FND-000001","content_hash":"hash1","state":"auto-review-failed","actual_micros":400000,
+  "day":"2026-12-12","month":"2026-12","error":"secret-internal-lambda-detail-do-not-leak","created_at":"2026-12-12T11:45:00.000Z",
+  "updated_at":"2026-12-12T11:48:00.000Z"}
+ given + auto_review_jobs {
+  "id":"ARJ-stall-1","kind":"finding","object":"FND-000002","content_hash":"hash2","state":"dispatched","reserved_micros":2000000,"day":"2026-12-12",
+  "month":"2026-12","created_at":"2026-12-12T11:46:00.000Z","updated_at":"2026-12-12T11:46:00.000Z"}
+ given + auto_review_jobs {
+  "id":"ARJ-done-1","object":"SPC-state-management","content_hash":"hash3","state":"done","actual_micros":350000,"day":"2026-12-12","month":"2026-12",
+  "created_at":"2026-12-12T11:56:00.000Z","updated_at":"2026-12-12T11:57:00.000Z"}
+ given + deliveries {"id":"del-1","at":"2026-12-12T11:57:00.000Z"}
+ given + deliveries {"id":"del-2","at":"2026-12-12T11:20:00.000Z"}
+ given + designations {
+  "object":"FND-000001","kind":"finding","job":"ARJ-done-0","content_hash":"hash0","verdict":"verified","severity":"high","confidence":0.91,
+  "reasoning":"sound","model":"claude","cost_micros":300000,"effect":"provisional","at":"2026-12-12T10:45:00.000Z","proof_related":1}
+ given + device_flows {"poll_hash":"5f5ce55dc29ddf9afc5eb4ae8cceb239765ab1845c63cf7fabcf13f1b177b510","device_code":"","done":1}
+ given + device_flows {"poll_hash":"25222bd3fe15eb8f94a1a8f48a5b22a8cb826da7c138d82797bfaec2461275b8","device_code":"","done":1}
+ given + implementer_entries {
+  "id":"QST-000777","subject":"SPC-state-management#question","author":71,"body":"Does recovery reject replay across restarts?\n\nDetails here.",
+  "at":"2026-12-12T11:10:00.000Z"}
+ given + implementer_reservations {"person":71,"scope":"SPC-*","note":"private-reservation-note-xyz","by":"maint","at":"2026-12-12T11:59:00.000Z"}
+ given + intake {
+  "id":"FND-000888","pr":401,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/401","title":"State counter wrap under reorg",
+  "claim":"claim","body":"private-intake-body-never-leak","finding_type":"sec","claimed_severity":"high","author":71,"author_login":"alice-ops",
+  "received_at":"2026-12-12T10:30:00.000Z","redaction":"private-redaction-note"}
+ given + leases {
+  "id":"LSE-000701","task":"TASK-000001","holder":71,"kind":"review","agent":"{}","issued_at":"2026-12-12T11:15:00.000Z",
+  "last_heartbeat_at":"2026-12-12T11:20:00.000Z","expires_at":"2026-12-12T13:00:00.000Z","hard_deadline":"2026-12-12T16:00:00.000Z",
+  "last_checkpoint_at":"2026-12-12T11:15:00.000Z"}
+ given + leases {
+  "id":"LSE-000702","task":"TASK-000001","slot":2,"holder":72,"kind":"review","agent":"{}","issued_at":"2026-12-12T11:40:00.000Z",
+  "last_heartbeat_at":"2026-12-12T11:58:00.000Z","expires_at":"2026-12-12T12:10:00.000Z","hard_deadline":"2026-12-12T14:00:00.000Z",
+  "last_checkpoint_at":"2026-12-12T11:40:00.000Z"}
+ given + leases {
+  "id":"LSE-000703","task":"TASK-000001","slot":3,"holder":72,"kind":"review","agent":"{}","issued_at":"2026-12-12T11:10:00.000Z",
+  "last_heartbeat_at":"2026-12-12T11:50:00.000Z","expires_at":"2026-12-12T12:30:00.000Z","hard_deadline":"2026-12-12T14:00:00.000Z",
+  "state":"fulfilled","ended_at":"2026-12-12T11:52:00.000Z","last_checkpoint_at":"2026-12-12T11:50:00.000Z"}
+ given + ledger {
+  "seq":9001,"person":71,"centipoints":2500,"event":"finding.accepted","subject":"FND-000101","policy_version":"1",
+  "at":"2026-12-12T11:56:00.000Z","agent":null}
+ given + merges {"subject":"FND-000101","merged_at":"2026-12-12T11:58:00.000Z"}
+ given + merges {"subject":"FND-000102","merged_at":"2026-12-12T11:35:00.000Z"}
+ given + merges {"subject":"FND-000103","merged_at":"2026-12-12T06:00:00.000Z"}
+ given + operator_audit {
+  "seq":1,"at":"2026-12-12T11:59:00.000Z","actor":"maint","op":"secret.op","object":"private-operator-secret-xyz","reason":"r","data":"{}",
+  "request_id":"req_1"}
+ given + people {"id":71,"login":"alice-ops"}
+ given + people {"id":72,"login":"bob-reviewer"}
+ given + prs {"pr":401,"author":71,"failing_since":"2026-12-11T06:00:00.000Z","lease":"LSE-000701","updated_at":"2026-12-12T11:50:00.000Z"}
+ given + prs {"pr":402,"author":72,"failing_since":"2026-12-12T11:40:00.000Z","updated_at":"2026-12-12T11:55:00.000Z"}
+ given + question_reviews {"question":"QST-000777","queued_at":"2026-12-12T11:10:00.000Z"}
+ given + reports {"id":"RPT-0001","reporter":72,"note":"private-reporter-note-do-not-leak","at":"2026-12-12T11:25:00.000Z"}
+ given + sessions {
+  "id":"ses_sn5xHOIe9O9mLuxI","person":71,"access_hash":"1ae43cfdf61fcf89d2179f87ad9bfea87ff6b16ad049cf5460c297ad4e80e053",
+  "refresh_hash":"89e0149fb78a229cf98bf6f5d9376f42f74287f754c74ba4d10e1498e8b383e9"}
+ given + sessions {
+  "id":"ses_a_OMZy6W53NxKg-M","person":72,"access_hash":"1fdf98c9f8d9a4c56e5c24aff819b4902951fc468bb2c78c49b775ac55e2b090",
+  "refresh_hash":"686c839c32cc8e34cedb1a3b48940589014163257b36d5941aab1572709bc290"}
+ given + signin_addresses {"addr_hash":"7f013fffae15938b0aa55214aa6b7981","person":71}
+ given + signin_addresses {"addr_hash":"7f013fffae15938b0aa55214aa6b7981","person":72}
+ given + submissions {
+  "lease":"LSE-000703","pr":403,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/403","claim_hash":"h1",
+  "receipt_time":"2026-12-12T11:51:00.000Z","at":"2026-12-12T11:51:00.000Z"}
+ drawn 1
+ request GET "/api/v1/status/live"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [["cache-control","no-store"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "schema":"shrincs-live-status/1","generated_at":"{now}",
+  "service":{
+   "@like":"@service-6264","uptime_seconds":172803,"memory.rss_mb":185.2,"memory.heap_used_mb":81,"memory.heap_total_mb":101.2,
+   "audit.total_entries":12,"audit.latest_at":"2026-12-12T11:59:00.000Z","audit.age_seconds":63},
+  "throughput":{
+   "windows":{
+    "5m":{
+     "leases_claimed":0,"leases_fulfilled":0,"leases_released":0,"leases_expired":0,"prs_merged":1,"submissions":0,
+     "ledger_entries":1,"points_awarded":25,"webhook_deliveries":1,"auto_reviews_done":1,"audit_events":1},
+    "15m":{
+     "leases_claimed":0,"leases_fulfilled":1,"leases_released":0,"leases_expired":0,"prs_merged":1,"submissions":1,
+     "ledger_entries":1,"points_awarded":25,"webhook_deliveries":1,"auto_reviews_done":1,"audit_events":1},
+    "1h":{
+     "leases_claimed":3,"leases_fulfilled":1,"leases_released":0,"leases_expired":0,"prs_merged":2,"submissions":1,
+     "ledger_entries":1,"points_awarded":25,"webhook_deliveries":2,"auto_reviews_done":1,"audit_events":1},
+    "24h":{
+     "leases_claimed":3,"leases_fulfilled":1,"leases_released":0,"leases_expired":0,"prs_merged":3,"submissions":1,
+     "ledger_entries":1,"points_awarded":25,"webhook_deliveries":2,"auto_reviews_done":1,"audit_events":1}},
+   "buckets_5m":[
+    "@buckets-5m-1b69",
+    {
+     "start":"2026-12-12T11:05:03.000Z","end":"2026-12-12T11:10:03.000Z","claims":1,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-12T11:10:03.000Z","end":"2026-12-12T11:15:03.000Z","claims":1,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-12T11:15:03.000Z","end":"2026-12-12T11:20:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":1,"auto_reviews":0},
+    "@buckets-5m-d497","@buckets-5m-88bf",
+    {
+     "start":"2026-12-12T11:30:03.000Z","end":"2026-12-12T11:35:03.000Z","claims":0,"fulfilled":0,"merges":1,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-12T11:35:03.000Z","end":"2026-12-12T11:40:03.000Z","claims":1,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    "@buckets-5m-7684","@buckets-5m-e4ec",
+    {
+     "start":"2026-12-12T11:50:03.000Z","end":"2026-12-12T11:55:03.000Z","claims":0,"fulfilled":1,"merges":0,"submissions":1,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-12T11:55:03.000Z","end":"{now}","claims":0,"fulfilled":0,"merges":1,"submissions":0,"settlements":1,
+     "deliveries":1,"auto_reviews":1}],
+   "budgets":{
+    "auto_review":{"enabled":false,"day_usd":2.75,"day_cap_usd":2000,"month_usd":2.75,"month_cap_usd":30000},
+    "bug_reports_today":{"day":"2026-12-12","new_issues":0,"new_issue_cap":500,"plus_ones":0,"manual_fallbacks":0}}},
+  "queues":{
+   "@like":"@queues-8e07","tasks.open_slots":5,"tasks.active_leases":2,"tasks.kinds.0.kind":"finding-review","tasks.kinds.0.open_slots":3,
+   "tasks.kinds.1.kind":"graph-curation","tasks.kinds.1.open_slots":1,"tasks.kinds.2.kind":"proof-new","tasks.kinds.2.open_tasks":1,
+   "tasks.kinds.2.open_slots":1,"tasks.kinds.2.active_leases":0,"tasks.kinds.3.kind":"review","tasks.kinds.3.open_tasks":0,
+   "tasks.kinds.3.open_slots":0,"tasks.kinds.3.active_leases":2,"prs.open_total":2,"prs.open_failing":2,"prs.open_blocking":1,
+   "intake.pending":1,"auto_review.dispatched":1,"auto_review.done":1,"auto_review.failed":1,"question_reviews.pending":1},
+  "stuck":{
+   "summary":{"total_attention":11,"blocking_count":1,"categories_flagged":6},
+   "failing_prs":{
+    "count":2,"blocking_count":1,
+    "items":[
+     {
+      "pr":401,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/401","author_login":"alice-ops","lease":"LSE-000701",
+      "task":"TASK-000001","failing_since":"2026-12-11T06:00:00.000Z","age_minutes":1800,"blocks_leasing":true},
+     {
+      "pr":402,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/402","author_login":"bob-reviewer","lease":null,"task":null,
+      "failing_since":"2026-12-12T11:40:00.000Z","age_minutes":20,"blocks_leasing":false}]},
+   "stale_leases":{
+    "count":2,"overdue_count":0,
+    "items":[
+     {
+      "id":"LSE-000701","task":"TASK-000001","kind":"review","holder_login":"alice-ops","reason":"heartbeat-stale",
+      "issued_at":"2026-12-12T11:15:00.000Z","last_heartbeat_at":"2026-12-12T11:20:00.000Z","expires_at":"2026-12-12T13:00:00.000Z",
+      "heartbeat_age_minutes":40,"expires_in_minutes":59,"stuck_since":null,"release_at":null,"has_submission":false},
+     {
+      "id":"LSE-000702","task":"TASK-000001","kind":"review","holder_login":"bob-reviewer","reason":"expiring-soon",
+      "issued_at":"2026-12-12T11:40:00.000Z","last_heartbeat_at":"2026-12-12T11:58:00.000Z","expires_at":"2026-12-12T12:10:00.000Z",
+      "heartbeat_age_minutes":2,"expires_in_minutes":9,"stuck_since":null,"release_at":null,"has_submission":false}]},
+   "auto_review":{
+    "failed_count":1,"stalled_dispatched_count":1,"provisional_unconfirmed_count":1,"prover_unverified_count":1,
+    "failed_jobs":[
+     {
+      "id":"ARJ-stall-1","object":"FND-000002","kind":"finding","state":"dispatched","updated_at":"2026-12-12T11:46:00.000Z","age_minutes":14,
+      "error_kind":"stalled-in-flight"},
+     {
+      "id":"ARJ-fail-1","object":"FND-000001","kind":"finding","state":"auto-review-failed","updated_at":"2026-12-12T11:48:00.000Z",
+      "age_minutes":12,"error_kind":"reviewer-error"}],
+    "awaiting_confirmation":[
+     {
+      "object":"FND-000001","kind":"finding","verdict":"verified","severity":"high","confidence":0.91,"model":"claude",
+      "at":"2026-12-12T10:45:00.000Z","age_minutes":75}],
+    "awaiting_prover":[
+     {"object":"FND-000001","kind":"finding","verdict":"verified","severity":"high","at":"2026-12-12T10:45:00.000Z","age_minutes":75}]},
+   "pending_questions":{
+    "count":1,"oldest_age_minutes":50,
+    "items":[
+     {
+      "id":"QST-000777","title":"Does recovery reject replay across restarts?","author_login":"alice-ops","queued_at":"2026-12-12T11:10:00.000Z",
+      "age_minutes":50}]},
+   "aging_intake":{
+    "total_in_intake":1,"aging_count":1,
+    "items":[
+     {
+      "id":"FND-000888","pr":401,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/401","title":"State counter wrap under reorg",
+      "claimed_severity":"high","author_login":"alice-ops","received_at":"2026-12-12T10:30:00.000Z","age_minutes":90,"pr_failing":true}]},
+   "open_reports":{
+    "count":1,"items":[{"id":"RPT-0001","kind":"content-concern","object":"FND-000001","at":"2026-12-12T11:25:00.000Z","age_minutes":35}]}},
+  "recent_events":[
+   {"seq":12,"at":"2026-12-12T11:59:00.000Z","actor":"alice-ops","op":"lease.heartbeat","object":"LSE-000702","new_state":"active"},
+   {
+    "seq":11,"at":"2026-12-10T12:00:00.000Z","actor":"bob-reviewer","op":"auth.session.create","object":"ses_a_OMZy6W53NxKg-M",
+    "new_state":"contributor"},
+   {"seq":10,"at":"2026-12-10T12:00:00.000Z","actor":"bob-reviewer","op":"person.tier","object":"u72","new_state":"T1"},
+   {"seq":9,"at":"2026-12-10T12:00:00.000Z","actor":"public","op":"auth.device.start","object":"device:25222bd3fe15eb8f","new_state":"pending"},
+   {
+    "seq":8,"at":"2026-12-10T12:00:00.000Z","actor":"alice-ops","op":"auth.session.create","object":"ses_sn5xHOIe9O9mLuxI",
+    "new_state":"contributor"},
+   {"seq":7,"at":"2026-12-10T12:00:00.000Z","actor":"alice-ops","op":"person.tier","object":"u71","new_state":"T1"},
+   {"seq":6,"at":"2026-12-10T12:00:00.000Z","actor":"public","op":"auth.device.start","object":"device:5f5ce55dc29ddf9a","new_state":"pending"},
+   {"seq":5,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.synthesize","object":"TASK-900001","new_state":"open"},
+   {"seq":4,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.synthesize","object":"unsolicited-finding","new_state":"open"},
+   {"seq":3,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.import","object":"TASK-000003","new_state":"open"},
+   {"seq":2,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.import","object":"TASK-000002","new_state":"open"},
+   {"seq":1,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.import","object":"TASK-000001","new_state":"open"}],
+  "sitrep":{"@like":"@sitrep-0d56","free_task_slots":5,"active_leases":2,"contributors":5}}
+
+trace PxGo4piCYrHjWpWT "live-status > GET /api/v1/status/live > sitrep question counts leave out a task removed from main and count a question whose fulfilled lease merged as answered"
+let 5m-4fc8 {
+ "leases_claimed":1,"leases_fulfilled":1,"leases_released":0,"leases_expired":0,"prs_merged":0,"submissions":1,
+ "ledger_entries":0,"points_awarded":0,"webhook_deliveries":0,"auto_reviews_done":0,"audit_events":8}
+step 3 2026-12-10T12:00:03.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1ae0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:e420d8c66a9fde79","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_b6_oBfjukF3Q"}
+ given + audit {
+  "actor":"u81","op":"person.tier","object":"u81","new_state":"T1","reason":"sign-in","request_id":"req_oPgDcUcDUR1F",
+  "data":{"@json":{"login":"carol-researcher","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u81","op":"auth.session.create","object":"ses_QMMeqlekCzUnV6-a","new_state":"contributor","reason":"device",
+  "request_id":"req_oPgDcUcDUR1F"}
+ given + device_flows {"poll_hash":"e420d8c66a9fde796d0861a877538d875e1fe1daefd0b996f4a6b50766f5ff41","device_code":"","done":1}
+ given + leases {
+  "id":"LSE-009992","task":"TASK-109992","holder":81,"kind":"lead-research","agent":"{}","expires_at":"2026-12-10T12:00:00.000Z",
+  "hard_deadline":"2026-12-10T12:00:00.000Z","state":"fulfilled","ended_at":"2026-12-10T12:00:00.000Z"}
+ given + people {"id":81,"login":"carol-researcher"}
+ given + prs {"pr":9992,"author":81,"state":"merged","lease":"LSE-009992"}
+ given + sessions {
+  "id":"ses_QMMeqlekCzUnV6-a","person":81,"access_hash":"19f45da2b171d1ab1aede56afa6336d3a5e4163e61d260c703ab9be9b1109d07",
+  "refresh_hash":"be4b8299b32192409af6f8fb6bb2dacdf94e5631be65960fe5d881327d5c7c75"}
+ given + signin_addresses {"addr_hash":"c0003e6d7d7a90600d655136a408554d","person":81}
+ given + submissions {"lease":"LSE-009992","pr":9992,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/9992","claim_hash":"h9"}
+ given + tasks {
+  "id":"TASK-009991","kind":"area-review","title":"Removed task file","scope":"s","targets":"[]","pins":"[]","slots":1,"priority":0,
+  "points_basis":"fixed","deliverable":"d","base_state":"retired","synthetic":0,"path":"tasks/TASK-009991.md"}
+ given + tasks {
+  "id":"TASK-109992","kind":"lead-research","title":"Follow-up: LEAD-auto-1","scope":"s","targets":"[]","pins":"[]","slots":1,"priority":0,
+  "points_basis":"fixed","deliverable":"d","subject":"LEAD-auto-1"}
+ drawn 1
+ request GET "/api/v1/status/live"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [["cache-control","no-store"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "schema":"shrincs-live-status/1","generated_at":"{now}",
+  "service":{
+   "@like":"@service-6264","uptime_seconds":3,"memory.rss_mb":187.7,"memory.heap_used_mb":79.5,"memory.heap_total_mb":103.9,
+   "audit.total_entries":8,"audit.latest_at":"2026-12-10T12:00:00.000Z","audit.age_seconds":3},
+  "throughput":{
+   "windows":{"5m":"@5m-4fc8","15m":"@5m-4fc8","1h":"@5m-4fc8","24h":"@5m-4fc8"},
+   "buckets_5m":[
+    {
+     "start":"2026-12-10T11:00:03.000Z","end":"2026-12-10T11:05:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-10T11:05:03.000Z","end":"2026-12-10T11:10:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-10T11:10:03.000Z","end":"2026-12-10T11:15:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-10T11:15:03.000Z","end":"2026-12-10T11:20:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-10T11:20:03.000Z","end":"2026-12-10T11:25:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-10T11:25:03.000Z","end":"2026-12-10T11:30:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-10T11:30:03.000Z","end":"2026-12-10T11:35:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-10T11:35:03.000Z","end":"2026-12-10T11:40:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-10T11:40:03.000Z","end":"2026-12-10T11:45:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-10T11:45:03.000Z","end":"2026-12-10T11:50:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-10T11:50:03.000Z","end":"2026-12-10T11:55:03.000Z","claims":0,"fulfilled":0,"merges":0,"submissions":0,
+     "settlements":0,"deliveries":0,"auto_reviews":0},
+    {
+     "start":"2026-12-10T11:55:03.000Z","end":"{now}","claims":1,"fulfilled":1,"merges":0,"submissions":1,"settlements":0,
+     "deliveries":0,"auto_reviews":0}],
+   "budgets":"@budgets-46ab"},
+  "queues":{
+   "@like":"@queues-8e07","tasks.open_tasks":5,"tasks.open_slots":7,"tasks.active_leases":0,"tasks.kinds.2.open_tasks":1,
+   "tasks.kinds.2.open_slots":1,"tasks.kinds.2.active_leases":0,"task_window.active":1},
+  "stuck":"@stuck-b30f",
+  "recent_events":[
+   {
+    "seq":8,"at":"2026-12-10T12:00:00.000Z","actor":"carol-researcher","op":"auth.session.create","object":"ses_QMMeqlekCzUnV6-a",
+    "new_state":"contributor"},
+   {"seq":7,"at":"2026-12-10T12:00:00.000Z","actor":"carol-researcher","op":"person.tier","object":"u81","new_state":"T1"},
+   {"seq":6,"at":"2026-12-10T12:00:00.000Z","actor":"public","op":"auth.device.start","object":"device:e420d8c66a9fde79","new_state":"pending"},
+   {"seq":5,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.synthesize","object":"TASK-900001","new_state":"open"},
+   {"seq":4,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.synthesize","object":"unsolicited-finding","new_state":"open"},
+   {"seq":3,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.import","object":"TASK-000003","new_state":"open"},
+   {"seq":2,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.import","object":"TASK-000002","new_state":"open"},
+   {"seq":1,"at":"2026-12-10T12:00:00.000Z","actor":"system:import","op":"task.import","object":"TASK-000001","new_state":"open"}],
+  "sitrep":{"@like":"@sitrep-0d56","free_task_slots":7,"active_leases":0,"questions_asked":5,"questions_answered":1}}

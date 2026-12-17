@@ -1,0 +1,49 @@
+trace YQTRElid7v2zvcgD "implementers-sql > implementers effect/sql reads > sees uncommitted writes synchronously inside tx and respects rollback"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance {
+  "@like":"@governance-71a3",
+  "implementers":[
+   {"id":7000101,"login":"impl-a","scope":["net-node"],"affiliation":"Synthetic","granted_by":"maint","granted_at":"2025-01-01","expires":"2999-01-01"}]}
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:acb6e04fac4d7736","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_0xmY3SnfvtoW"}
+ given + audit {
+  "actor":"u7000101","op":"person.tier","object":"u7000101","new_state":"T1","reason":"sign-in","request_id":"req_1hSGVxEVNVIx",
+  "data":{"@json":{"login":"impl-a","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u7000101","op":"auth.session.create","object":"ses_1-MnU-5k1W7v9W2x","new_state":"contributor","reason":"device",
+  "request_id":"req_1hSGVxEVNVIx"}
+ given + device_flows {"poll_hash":"acb6e04fac4d77364e93ffb488f93f19b63551cb67848aa21a6a01a7f98a8f1e","device_code":"","done":1}
+ given + people {"id":7000101,"login":"impl-a"}
+ given + sessions {
+  "id":"ses_1-MnU-5k1W7v9W2x","person":7000101,"access_hash":"f232f2839c9309a78493fb46be5f21c4f6076a7712c2ca8ef4a9d6e90eb35aa8",
+  "refresh_hash":"84ad1d6850b44cad0756480fc918b52d912c0ef1d8b1d6b3cdaae617772ec459"}
+ given + signin_addresses {"addr_hash":"1c02e63ba1c23600844e471679e8bfb1","person":7000101}
+ drawn 1
+ call {"fn":"implementers.allEntries","args":[{"kind":"all"}]}
+ returns {"ok":[]}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"implementers.addContext","args":[7000101,{"subject":"FND-000001","category":"pointers","body":"Uncommitted context note"},"req-rollback"]}
+ returns {
+  "@like":"@returns-da59","ok.entry.author":7000101,"ok.entry.author_login":"impl-a","ok.entry.body.author_id":7000101,
+  "ok.entry.body.content":"<<<UNTRUSTED_{hex0}>>>\nUncommitted context note\n<<<END_UNTRUSTED_{hex0}>>>"}
+ row + audit {
+  "@like":"@audit-context-974d","actor":"u7000101","request_id":"req-rollback","data.@json.author":7000101,"data.@json.body":"Uncommitted context note"}
+ row + counters {"prefix":"IMN","next":2}
+ row + implementer_entries {
+  "id":"IMN-000001","kind":"context","subject":"FND-000001","author":7000101,"category":"pointers","body":"Uncommitted context note"}
+step 5 2026-12-10T12:00:00.000Z
+ given - audit [9]
+ given - counters ["IMN"]
+ given - implementer_entries ["IMN-000001"]
+ drawn 1
+ call {"fn":"implementers.allEntries","args":[{"kind":"all"}]}
+ returns {"ok":[]}

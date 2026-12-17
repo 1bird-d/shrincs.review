@@ -1,0 +1,63 @@
+trace -ly954Tpa89avjzM "mcp-lineage-fixes > MCP lineage_tree byte cap > leaves a fitting lineage_tree unchanged without truncation metadata"
+let descendants-REV-000001-8095 {
+ "id":"REV-000001","record_kind":"review","stratum":"core-protocol","state":"valid","severity":"medium","relation":"reviewed-by",
+ "title":{
+  "_untrusted":true,"boundary":"{hex0}","object_id":"REV-000001","author_id":9000002,
+  "content":"<<<UNTRUSTED_{hex0}>>>\nReview of FND-000001\n<<<END_UNTRUSTED_{hex0}>>>"},
+ "children":[]}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["lineage_tree",{"id":"FND-000001","depth":2}]}
+ returns {
+  "ok":{"@json":{
+   "id":"FND-000001","record_kind":"finding","stratum":"core-protocol","state":"accepted","severity":"medium","amnesty_promoted_to":null,
+   "title":"@title-7072","matching_topics":["TOP-auto-core-protocol-spc-state-management"],
+   "ancestors":[
+    "@ancestors-TASK-000001-4704","@ancestors-FND-000006-28d3","@ancestors-REV-000010-3016",
+    {"@like":"@ancestors-REV-000010-3016","id":"REV-000011","title.object_id":"REV-000011","title.author_id":9000004}],
+   "descendants":[
+    "@descendants-REV-000001-8095",
+    {"@like":"@descendants-REV-000001-8095","id":"REV-000002","title.object_id":"REV-000002","title.author_id":9000003},
+    {"@like":"@descendants-REV-000001-8095","id":"REV-000003","title.object_id":"REV-000003","title.author_id":9000004},
+    {
+     "id":"LEAD-auto-FND-000001-1","record_kind":"follow-up","stratum":"core-protocol","state":"proposed","severity":"medium","relation":"follow-up",
+     "title":"@title-8c40","children":[]},
+    {
+     "id":"LEAD-auto-FND-000001-2","record_kind":"follow-up","stratum":"core-protocol","state":"proposed","severity":null,"relation":"follow-up",
+     "title":"@title-fae2","children":[]}]}}}
+
+trace uUzJ-9iv0zt_25Ug "mcp-lineage-fixes > MCP validate_draft text alias > accepts text as an unambiguous alias for content and rejects both (#52434, #50317)"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["validate_draft",{"path":"leads/LEAD-000123.md","text":"---\nid: LEAD-000123\ntype: lead\ntitle: x\n---\nbody"}]}
+ returns {"ok":"@text-leads-LEAD-000123-md-1432"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {
+  "fn":"mcp/tools.callTool",
+  "args":[
+   "validate_draft",
+   {
+    "path":"leads/LEAD-000123.md","content":"---\nid: LEAD-000123\ntype: lead\ntitle: x\n---\nbody",
+    "text":"---\nid: LEAD-000123\ntype: lead\ntitle: x\n---\nbody"}]}
+ returns {"err":{"name":"Error","message":"text: give either content or text, not both (content is canonical)"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["validate_draft",{"path":"leads/LEAD-000123.md"}]}
+ returns {"err":{"name":"Error","message":"content: required (or use its alias text)"}}

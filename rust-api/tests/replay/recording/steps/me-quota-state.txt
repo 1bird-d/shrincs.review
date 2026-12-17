@@ -1,0 +1,94 @@
+trace ceF_NUHRffIR5-FG "me-quota-state > reports sourcing counts and self-pick headroom"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1ab4c8dac0cb0ab8","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_PS3OFBMLjew3"}
+ given + audit {
+  "actor":"u7101001","op":"person.tier","object":"u7101001","new_state":"T1","reason":"sign-in","request_id":"req_zRdA315k8d3O",
+  "data":{"@json":{"login":"quota-reader","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u7101001","op":"auth.session.create","object":"ses_MgVQh6ixttIlJ-UY","new_state":"contributor","reason":"device",
+  "request_id":"req_zRdA315k8d3O"}
+ given + device_flows {"poll_hash":"1ab4c8dac0cb0ab8346cf2ffe846fbf973f93bb8552acc70b0b0a569eb578bbe","device_code":"","done":1}
+ given + lease_reservations {"id":"RES-q1","task":"TASK-971004","holder":7101001}
+ given + lease_reservations {"id":"RES-q2","task":"TASK-000005","holder":7101001,"state":"expired","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-q1","task":"TASK-971001","holder":7101001,"kind":"lead-research","agent":"{}","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T13:00:00.000Z"}
+ given + leases {
+  "id":"LSE-q2","task":"TASK-971002","holder":7101001,"kind":"lead-research","agent":"{}","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T13:00:00.000Z","state":"fulfilled"}
+ given + leases {
+  "id":"LSE-q3","task":"TASK-971003","holder":7101001,"kind":"lead-research","agent":"{}","issued_at":"2026-12-09T12:00:00.000Z",
+  "last_heartbeat_at":"2026-12-09T12:00:00.000Z","expires_at":"2026-12-10T13:00:00.000Z","hard_deadline":"2026-12-10T13:00:00.000Z",
+  "last_checkpoint_at":"2026-12-09T12:00:00.000Z"}
+ given + leases {
+  "id":"LSE-p1","task":"TASK-000001","holder":7101001,"kind":"lead-research","agent":"{}","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T13:00:00.000Z","picked":1}
+ given + leases {
+  "id":"LSE-p2","task":"TASK-000002","holder":7101001,"kind":"lead-research","agent":"{}","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T13:00:00.000Z","picked":1}
+ given + leases {
+  "id":"LSE-p3","task":"TASK-000003","holder":7101001,"kind":"lead-research","agent":"{}","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T13:00:00.000Z"}
+ given + people {"id":7101001,"login":"quota-reader","tier":"T2","tier_inputs":"{\"accepted_outputs\":5}"}
+ given + sessions {
+  "id":"ses_MgVQh6ixttIlJ-UY","person":7101001,"access_hash":"9304ce73d46f21c662450ac29b2a11274f9c6df1d5eee9496846c5ad8518e4f9",
+  "refresh_hash":"490d0f9b2525d29dae58e458910a63073420717d2e6b2951b73f34895402bbfb"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":7101001}
+ given + tasks {
+  "id":"TASK-971001","kind":"lead-research","title":"SPC-quota#sourcing","scope":"test","scope_by_maintainer":0,"targets":"[]","pins":"[]",
+  "slots":1,"priority":0,"points_basis":"fixed","deliverable":"","subject":"SPC-quota#sourcing","subject_round":1}
+ given + tasks {
+  "id":"TASK-971002","kind":"lead-research","title":"SPC-quota-2#sourcing","scope":"test","scope_by_maintainer":0,"targets":"[]","pins":"[]",
+  "slots":1,"priority":0,"points_basis":"fixed","deliverable":"","subject":"SPC-quota-2#sourcing","subject_round":1}
+ given + tasks {
+  "id":"TASK-971003","kind":"lead-research","title":"SPC-quota-3#sourcing","scope":"test","scope_by_maintainer":0,"targets":"[]","pins":"[]",
+  "slots":1,"priority":0,"points_basis":"fixed","deliverable":"","subject":"SPC-quota-3#sourcing","subject_round":1}
+ given + tasks {
+  "id":"TASK-971004","kind":"lead-research","title":"SPC-quota-4#sourcing","scope":"test","scope_by_maintainer":0,"targets":"[]","pins":"[]",
+  "slots":1,"priority":0,"points_basis":"fixed","deliverable":"","subject":"SPC-quota-4#sourcing","subject_round":1}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_QbCVoxYpVJ4WMQhy71pMCfQvPgx0b3J9rctK0_CXpZY"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {
+  "@like":"@body-50b6","id":7101001,"login":"quota-reader","tier":"T2","effective_tier":"T2","tier_inputs":{"accepted_outputs":5},
+  "counters.active_leases":5,"counters.fulfilled_leases":1,"quota_state.sourcing_tasks.used":2,
+  "quota_state.sourcing_tasks.concurrent_active":2,"quota_state.picked_leases.active":2,"quota_state.picked_leases.pending":1,
+  "quota_state.picked_leases.remaining":3}
+step 5 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:366debb54da360f9","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_bXUPxmBZbBPS"}
+ given + audit {
+  "actor":"u7101002","op":"person.tier","object":"u7101002","new_state":"T1","reason":"sign-in","request_id":"req_nOaiA6qBT-Fn",
+  "data":{"@json":{"login":"other-reader","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u7101002","op":"auth.session.create","object":"ses_smGFNAdsDJgUqpAM","new_state":"contributor","reason":"device",
+  "request_id":"req_nOaiA6qBT-Fn"}
+ given + device_flows {"poll_hash":"366debb54da360f990d8194ef766b49d1a5f968e762ff811a1bb303b15a31296","device_code":"","done":1}
+ given + people {"id":7101002,"login":"other-reader","tier":"T2","tier_inputs":"{\"accepted_outputs\":5}"}
+ given + sessions {
+  "id":"ses_smGFNAdsDJgUqpAM","person":7101002,"access_hash":"c91d34f45d26b3c6e287fcebbbe4d2bd0455184ae78d5807b9263ccceb8667a7",
+  "refresh_hash":"bf8482d40d48aab1b230c3539bc97758bc68f54c2c5c3bf527a07e6656170f93"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":7101002}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_BUGMgMkeukxKM88b9F0pRJ9WuYwgl28dVNMeWbySsgw"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {
+  "@like":"@body-50b6","id":7101002,"login":"other-reader","tier":"T2","effective_tier":"T2","tier_inputs":{"accepted_outputs":5},
+  "counters.fulfilled_leases":0}

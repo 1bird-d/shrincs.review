@@ -1,0 +1,821 @@
+trace C_2tb5NYbO1zVrI5 "tiers-t4-t5 > earned high-throughput tiers T4 and T5 (tiers-7) > preserves all existing permissions and limits for maintainers, Schnitzel, badge holders, and profile holders"
+step 1 2026-12-15T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-606c"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:ce4ac9b2201a6171","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_2ev1l43o_Ar2"}
+ given + device_flows {
+  "poll_hash":"ce4ac9b2201a6171bea51358116d230ff88451143c94b3d46338e0414dab9522","device_code":"dc_255634a013c4",
+  "expires_at":"2026-12-15T12:15:00.000Z","created_at":"{now}"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_255634a013c4"],"ok":{"status":"ok","token":"gh_Schnitzel_7b9b6aec"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_Schnitzel_7b9b6aec","2025-12-15T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":750999,"login":"Schnitzel","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_hZXNY4OX7-PoIhKatWvxjlXvdjX8iCTXwNGjtpkDMfo"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_DV7-7Fs6smN_tsVsy5V_1nt4A62BWIyZucvHK6dbjyU",
+  "refresh_token":"shr_rt_9q3lxBUkv9bh8jDpF6f3piatc6Okx-42c5jD67eEqFA","access_expires_at":"2026-12-16T12:00:00.000Z",
+  "refresh_expires_at":"2027-01-14T12:00:00.000Z","session_id":"ses_p9kJ3VV_AmQe6Pfw","person.id":750999,"person.login":"Schnitzel"}
+ row + audit {"@like":"@audit-316b","actor":"u750999","object":"u750999","request_id":"{request}","data.@json.login":"Schnitzel"}
+ row + audit {
+  "at":"{now}","actor":"u750999","op":"auth.session.create","object":"ses_p9kJ3VV_AmQe6Pfw","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row + audit {
+  "at":"{now}","actor":"governance","op":"throughput.apply","object":"u750999","prior_state":"default","new_state":"unrestricted until 2027-03-13",
+  "reason":"Owner decision: no capacity limits (leases, open PRs, rates) for this contributor.","request_id":"throughput-apply-750999",
+  "data":{"@json":{
+   "profile":"unrestricted","expires":"2027-03-13","source":"governance",
+   "reason":"Owner decision: no capacity limits (leases, open PRs, rates) for this contributor.","granted_by":"Rob1Ham","granted_at":"2026-12-13"}}}
+ row ~ device_flows ["ce4ac9b2201a6171bea51358116d230ff88451143c94b3d46338e0414dab9522"] {"device_code":"","done":1}
+ row + people {"@like":"@people-fa43","id":750999,"login":"Schnitzel"}
+ row + sessions {
+  "id":"ses_p9kJ3VV_AmQe6Pfw","person":750999,"access_hash":"7acc67ff872e4914b4caad44c73210723dfb8c4407e141c11a4d9e62dcdfe6a7",
+  "access_expires":"2026-12-16T12:00:00.000Z","refresh_hash":"821cf87e0d22c90d8714df2307f21a2c8e0359992b48e802854ff8e0369f1444",
+  "refresh_expires":"2027-01-14T12:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"1152eea4952281543cb3eeb2263568f5","person":750999,"at":"{now}"}
+let inputs-25ab {
+ "@like":"@tier-inputs-37f9","account_age_days":405,"accepted_outputs":1,"accepted_distinct_days":1,"reversal_last_30d":false,
+ "matched_reviews":60,"centipoints":500000,"findings_accepted":1,"computed_tier":"T4"}
+let tier-inputs-664b {"@json":"@inputs-25ab"}
+step 2 2026-12-15T12:00:00.000Z
+ given + ledger {
+  "seq":1,"person":750999,"centipoints":500000,"event":"finding-accepted","subject":"FND-S0","policy_version":"points-10",
+  "at":"2026-12-14T12:00:00Z","agent":null}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S1","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S2","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S3","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S4","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S5","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S6","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S7","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S8","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S9","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S10","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S11","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S12","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S13","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S14","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S15","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S16","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S17","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S18","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S19","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S20","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S21","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S22","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S23","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S24","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S25","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S26","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S27","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S28","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S29","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S30","at":"2026-12-13T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S31","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S32","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S33","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S34","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S35","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S36","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S37","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S38","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S39","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S40","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S41","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S42","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S43","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S44","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S45","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S46","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S47","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S48","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S49","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S50","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S51","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S52","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S53","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S54","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S55","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S56","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S57","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S58","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S59","at":"2026-12-14T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":750999,"author":9999,"subject":"FND-S60","at":"2026-12-14T12:00:00Z","source":"test"}
+ drawn 0
+ call {"fn":"people.refreshTier","args":[750999]}
+ returns {"ok":{"prior":"T1","tier":"T4","inputs":"@inputs-25ab"}}
+ row ~ people [750999] {"tier":"T4","tier_inputs":"@tier-inputs-664b"}
+let ok-5e2d {
+ "id":750999,"login":"Schnitzel","created_at":"2025-11-05T00:00:00.000Z","tier":"T4","tier_inputs":"@tier-inputs-664b","tier_checked_at":"{now}",
+ "capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"}
+step 3 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[750999]}
+ returns {"ok":"@ok-5e2d"}
+step 4 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"controls.getControl","args":["throughput:750999"]}
+ returns {"ok":null}
+step 5 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-5e2d"]}
+ returns {"ok":{"@like":"@ok-64d2","throughput.profile.expires":"2027-03-13"}}
+let returns-21d1 {"ok":{"prior":"T1","tier":"T1","inputs":"@inputs-0626"}}
+step 8 2026-12-15T12:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:0ddd3197b7bf3e0f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_eMP0Izx0w6hc"}
+ given + audit {
+  "at":"{now}","actor":"u6456095","op":"person.tier","object":"u6456095","new_state":"T1","reason":"sign-in","request_id":"req_4I61FG7vKBno",
+  "data":{"@json":{"login":"Rob1Ham","inputs":"@inputs-0626"}}}
+ given + audit {
+  "at":"{now}","actor":"u6456095","op":"auth.session.create","object":"ses_guYZAjAdg4oL4wqW","new_state":"contributor","reason":"device",
+  "request_id":"req_4I61FG7vKBno"}
+ given + device_flows {
+  "poll_hash":"0ddd3197b7bf3e0f021758f13f9cfbd9be2176bc6eb844b6f35165da0cfaae02","device_code":"","expires_at":"2026-12-15T12:15:00.000Z",
+  "created_at":"{now}","done":1}
+ given + people {"@like":"@people-fa43","id":6456095,"login":"Rob1Ham"}
+ given + sessions {
+  "id":"ses_guYZAjAdg4oL4wqW","person":6456095,"access_hash":"0f9a673153744d4c8058f3cc6c48ddd798ae396b776effeacce5c6010e5bb1f1",
+  "access_expires":"2026-12-16T12:00:00.000Z","refresh_hash":"e4854b8d723a9fdb2e5926ab1e5d35e2bbd53744995f4e2fffbaedbe826e49f8",
+  "refresh_expires":"2027-01-14T12:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"1152eea4952281543cb3eeb2263568f5","person":6456095,"at":"{now}"}
+ drawn 0
+ call {"fn":"people.refreshTier","args":[6456095]}
+ returns "@returns-21d1"
+let ok-c04d {"@like":"@ok-fbc3","id":6456095,"login":"Rob1Ham","tier_inputs.@json.account_age_days":405}
+step 9 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[6456095]}
+ returns {"ok":"@ok-c04d"}
+step 10 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isMaintainer","args":[6456095]}
+ returns {"ok":true}
+let args-6a48 ["@ok-c04d"]
+step 11 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.tierSource","args":"@args-6a48"}
+ returns {"ok":"maintainer"}
+step 12 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limitsKey","args":"@args-6a48"}
+ returns {"ok":"M"}
+step 13 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.effectiveTier","args":"@args-6a48"}
+ returns {"ok":"T3"}
+step 14 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":"@args-6a48"}
+ returns "@returns-8284"
+step 17 2026-12-15T12:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:aedbfc5a12d5b8bf","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_gU36-rkOZVzD"}
+ given + audit {
+  "at":"{now}","actor":"u3104223","op":"person.tier","object":"u3104223","new_state":"T1","reason":"sign-in","request_id":"req_0yO6oE4-6Ygd",
+  "data":{"@json":{"login":"portlandhodl","inputs":"@inputs-0626"}}}
+ given + audit {
+  "at":"{now}","actor":"u3104223","op":"auth.session.create","object":"ses_Dw5ePgo5ObKWnmcl","new_state":"contributor","reason":"device",
+  "request_id":"req_0yO6oE4-6Ygd"}
+ given + device_flows {
+  "poll_hash":"aedbfc5a12d5b8bfaecb2de4394839da9765c838467777820258d382715b7c58","device_code":"","expires_at":"2026-12-15T12:15:00.000Z",
+  "created_at":"{now}","done":1}
+ given + people 1 {"@like":"@people-fa43","id":3104223,"login":"portlandhodl"}
+ given + sessions {
+  "id":"ses_Dw5ePgo5ObKWnmcl","person":3104223,"access_hash":"c38df4b3cbfb69fbdbd1a1a665f5acf0594c467844e9357412715d3f95899db2",
+  "access_expires":"2026-12-16T12:00:00.000Z","refresh_hash":"7127a07e8a92ec9dc80aa72b4b72a514be711ee6d0a18378559d9d7a830449fe",
+  "refresh_expires":"2027-01-14T12:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"1152eea4952281543cb3eeb2263568f5","person":3104223,"at":"{now}"}
+ drawn 0
+ call {"fn":"people.refreshTier","args":[3104223]}
+ returns "@returns-21d1"
+let ok-bdf7 {"@like":"@ok-fbc3","id":3104223,"login":"portlandhodl","tier_inputs.@json.account_age_days":405}
+step 18 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[3104223]}
+ returns {"ok":"@ok-bdf7"}
+step 19 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isMaintainer","args":[3104223]}
+ returns {"ok":true}
+let args-e17a ["@ok-bdf7"]
+step 20 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.tierSource","args":"@args-e17a"}
+ returns {"ok":"maintainer"}
+step 21 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limitsKey","args":"@args-e17a"}
+ returns {"ok":"M"}
+step 22 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.effectiveTier","args":"@args-e17a"}
+ returns {"ok":"T3"}
+step 23 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":"@args-e17a"}
+ returns "@returns-8284"
+step 26 2026-12-15T12:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:51f7e824b0d5e51e","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_YsZTG_Bztngj"}
+ given + audit {
+  "at":"{now}","actor":"u86306035","op":"person.tier","object":"u86306035","new_state":"T1","reason":"sign-in","request_id":"req_4ZpDvGnu4h5q",
+  "data":{"@json":{"login":"nhamilton1","inputs":"@inputs-0626"}}}
+ given + audit {
+  "at":"{now}","actor":"u86306035","op":"auth.session.create","object":"ses_bLO9IEdzuE8Vbdin","new_state":"contributor","reason":"device",
+  "request_id":"req_4ZpDvGnu4h5q"}
+ given + device_flows {
+  "poll_hash":"51f7e824b0d5e51e2d8e4cbcfb6f6a1271f719f1cc9ac0d6f7faac475d0c0c02","device_code":"","expires_at":"2026-12-15T12:15:00.000Z",
+  "created_at":"{now}","done":1}
+ given + people {"@like":"@people-fa43","id":86306035,"login":"nhamilton1"}
+ given + sessions {
+  "id":"ses_bLO9IEdzuE8Vbdin","person":86306035,"access_hash":"3df1e70f1901ba71c2b5070bfd6df2629aae597c6934b3801bc417055360b01a",
+  "access_expires":"2026-12-16T12:00:00.000Z","refresh_hash":"00378cb30d443da79ec74fc6baffec7e3b21769d1a24d488e0bbd94ea5da84cf",
+  "refresh_expires":"2027-01-14T12:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"1152eea4952281543cb3eeb2263568f5","person":86306035,"at":"{now}"}
+ drawn 0
+ call {"fn":"people.refreshTier","args":[86306035]}
+ returns "@returns-21d1"
+let ok-c913 {"@like":"@ok-fbc3","id":86306035,"login":"nhamilton1","tier_inputs.@json.account_age_days":405}
+step 27 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[86306035]}
+ returns {"ok":"@ok-c913"}
+step 28 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isMaintainer","args":[86306035]}
+ returns {"ok":true}
+let args-125b ["@ok-c913"]
+step 29 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.tierSource","args":"@args-125b"}
+ returns {"ok":"maintainer"}
+step 30 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limitsKey","args":"@args-125b"}
+ returns {"ok":"M"}
+step 31 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.effectiveTier","args":"@args-125b"}
+ returns {"ok":"T3"}
+step 32 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":"@args-125b"}
+ returns "@returns-8284"
+let badges-dd8d [
+ "@badges-7400","@badges-2755",
+ {"id":8301,"login":"expert-t4","path":4,"reason":"crypto","granted_by":"Rob1Ham","date":"2026-12-12"}]
+let ok-75c3 {"@like":"@ok-fbc3","id":8301,"login":"expert-t4","tier_inputs.@json.account_age_days":405}
+step 35 2026-12-15T12:00:00.000Z
+ set governance {"@like":"@governance-606c","badges":"@badges-dd8d"}
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:7b16cccabedfc145","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_9lfXMQNct-sz"}
+ given + audit {
+  "at":"{now}","actor":"u8301","op":"person.tier","object":"u8301","new_state":"T1","reason":"sign-in","request_id":"req_EKsdLZq-smrN",
+  "data":{"@json":{"login":"expert-t4","inputs":"@inputs-0626"}}}
+ given + audit {
+  "at":"{now}","actor":"u8301","op":"auth.session.create","object":"ses_lhwL6lKJ46rjerpP","new_state":"contributor","reason":"device",
+  "request_id":"req_EKsdLZq-smrN"}
+ given + device_flows {
+  "poll_hash":"7b16cccabedfc1456b49858d8474f78d0c13414c5b9684d1d90bd18dacb7ecce","device_code":"","expires_at":"2026-12-15T12:15:00.000Z",
+  "created_at":"{now}","done":1}
+ given + people 0 {"@like":"@people-fa43","id":8301,"login":"expert-t4"}
+ given + sessions {
+  "id":"ses_lhwL6lKJ46rjerpP","person":8301,"access_hash":"31cdf38d8f55da398ccd0c2f74ed5fe5e664ec9b60b46d189e49c566ec746926",
+  "access_expires":"2026-12-16T12:00:00.000Z","refresh_hash":"8c37119bfa8e821f2e65fb6e0b4753f4b54a1b4c7ddeb31781c5acb1e6d94f7c",
+  "refresh_expires":"2027-01-14T12:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"1152eea4952281543cb3eeb2263568f5","person":8301,"at":"{now}"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[8301]}
+ returns {"ok":"@ok-75c3"}
+step 36 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limitsKey","args":["@ok-75c3"]}
+ returns {"ok":"E"}
+let inputs-d2f4 {"@like":"@inputs-2b51","account_age_days":405,"exception":{"tier":"T4","issue":3,"expires":"2027-03-12","granted_by":"Rob1Ham"}}
+let audit-9b4e {
+ "at":"{now}","actor":"system:tiers","op":"person.tier-exception.applied","object":"u8301","new_state":"T4",
+ "reason":"exception issue #3, expires 2027-03-12","request_id":"system",
+ "data":{"@json":{
+  "exception":{
+   "id":8301,"login":"expert-t4","tier":"T4","reason":"test","issue":3,"granted_by":"Rob1Ham","granted_at":"2026-12-12","expires":"2027-03-12"},
+  "prior_exception":null,"computed_tier":"T1"}}}
+let tier-inputs-45e8 {"@json":"@inputs-d2f4"}
+step 37 2026-12-15T12:00:00.000Z
+ set governance {
+  "@like":"@governance-01b2","badges":"@badges-dd8d","exceptions.25.id":8301,"exceptions.25.login":"expert-t4","exceptions.25.tier":"T4",
+  "exceptions.25.issue":3,"exceptions.25.granted_by":"Rob1Ham","exceptions.25.granted_at":"2026-12-12","exceptions.25.expires":"2027-03-12"}
+ drawn 0
+ call {"fn":"people.refreshTier","args":[8301]}
+ returns {"ok":{"prior":"T1","tier":"T4","inputs":"@inputs-d2f4"}}
+ row + audit "@audit-9b4e"
+ row ~ people [8301] {"tier":"T4","tier_inputs":"@tier-inputs-45e8"}
+let ok-18c8 {
+ "id":8301,"login":"expert-t4","created_at":"2025-11-05T00:00:00.000Z","tier":"T4","tier_inputs":"@tier-inputs-45e8","tier_checked_at":"{now}",
+ "capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"}
+let returns-6c0a {"ok":"@ok-18c8"}
+step 38 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[8301]}
+ returns "@returns-6c0a"
+let args-8f66 ["@ok-18c8"]
+step 39 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limitsKey","args":"@args-8f66"}
+ returns {"ok":"T4"}
+step 40 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[8301]}
+ returns "@returns-6c0a"
+step 41 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":"@args-8f66"}
+ returns "@returns-7116"
+step 42 2026-12-15T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_db6067f2dd23","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_iM6PCqfCoMFP0PK8CDwNws9GlOT6MUdEbBR__vW4rHA",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:e4d63e6d12885e81","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {
+  "poll_hash":"e4d63e6d12885e81f7f8ae194de06c1fad143e3e06ff85d6b6c9cf1a275051e6","device_code":"dc_db6067f2dd23",
+  "expires_at":"2026-12-15T12:15:00.000Z","created_at":"{now}"}
+step 43 2026-12-15T12:00:00.000Z
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_db6067f2dd23"],"ok":{"status":"ok","token":"gh_modl21_95c49d87"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_modl21_95c49d87","2025-12-15T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":50266466,"login":"modl21","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_iM6PCqfCoMFP0PK8CDwNws9GlOT6MUdEbBR__vW4rHA"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_1ItuvDcx4Uox2UBi0lyDTwyljY6IT9X2R3D11cj71S8",
+  "refresh_token":"shr_rt_RSxJ_BBaOu0oScA3WDj3Apu2CIRWMbT5xnih5-G3zwk","access_expires_at":"2026-12-16T12:00:00.000Z",
+  "refresh_expires_at":"2027-01-14T12:00:00.000Z","session_id":"ses_2Bh7vkTHTOMsKHar","person.id":50266466,"person.login":"modl21"}
+ row + audit {"@like":"@audit-316b","actor":"u50266466","object":"u50266466","request_id":"{request}","data.@json.login":"modl21"}
+ row + audit {
+  "at":"{now}","actor":"u50266466","op":"auth.session.create","object":"ses_2Bh7vkTHTOMsKHar","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row + audit {
+  "at":"{now}","actor":"governance","op":"throughput.apply","object":"u50266466","prior_state":"default","new_state":"high-volume until 2027-03-13",
+  "reason":"Asked to raise the open PR limit from 50 to 200 (issue 3737); granted by the owner.","request_id":"throughput-apply-50266466",
+  "data":{"@json":{
+   "profile":"high-volume","expires":"2027-03-13","source":"governance",
+   "reason":"Asked to raise the open PR limit from 50 to 200 (issue 3737); granted by the owner.","granted_by":"Rob1Ham","granted_at":"2026-12-13"}}}
+ row ~ device_flows ["e4d63e6d12885e81f7f8ae194de06c1fad143e3e06ff85d6b6c9cf1a275051e6"] {"device_code":"","done":1}
+ row + people 4 {"@like":"@people-fa43","id":50266466,"login":"modl21"}
+ row + sessions {
+  "id":"ses_2Bh7vkTHTOMsKHar","person":50266466,"access_hash":"c95f89c9b7b11c2f6cd56513240aa1984583654d6bc3365981ab1c326e8c71c7",
+  "access_expires":"2026-12-16T12:00:00.000Z","refresh_hash":"fe667bb19b80491073040e725ebfeac78d50030abe1753971e26b5d7c372feeb",
+  "refresh_expires":"2027-01-14T12:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"1152eea4952281543cb3eeb2263568f5","person":50266466,"at":"{now}"}
+let inputs-ab15 {"@like":"@inputs-2b51","account_age_days":405,"exception":{"tier":"T4","issue":4,"expires":"2027-03-12","granted_by":"Rob1Ham"}}
+let tier-inputs-d241 {"@json":"@inputs-ab15"}
+step 44 2026-12-15T12:00:00.000Z
+ set governance {
+  "@like":"@governance-fbf7","badges":"@badges-dd8d","exceptions.25.id":8301,"exceptions.25.login":"expert-t4","exceptions.25.tier":"T4",
+  "exceptions.25.issue":3,"exceptions.25.granted_by":"Rob1Ham","exceptions.25.granted_at":"2026-12-12","exceptions.25.expires":"2027-03-12",
+  "exceptions.26.id":50266466,"exceptions.26.login":"modl21","exceptions.26.tier":"T4","exceptions.26.issue":4,"exceptions.26.granted_by":"Rob1Ham",
+  "exceptions.26.granted_at":"2026-12-12","exceptions.26.expires":"2027-03-12"}
+ drawn 0
+ call {"fn":"people.refreshTier","args":[50266466]}
+ returns {"ok":{"prior":"T1","tier":"T4","inputs":"@inputs-ab15"}}
+ row + audit {
+  "@like":"@audit-9b4e","object":"u50266466","reason":"exception issue #4, expires 2027-03-12","data.@json.exception.id":50266466,
+  "data.@json.exception.login":"modl21","data.@json.exception.issue":4}
+ row ~ people [50266466] {"tier":"T4","tier_inputs":"@tier-inputs-d241"}
+let ok-bda1 {"@like":"@ok-18c8","id":50266466,"login":"modl21","tier_inputs.@json.exception.issue":4}
+step 45 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[50266466]}
+ returns {"ok":"@ok-bda1"}
+step 46 2026-12-15T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-bda1"]}
+ returns {
+  "@like":"@returns-cc5a","ok.leases":50,"ok.max_picked_leases":25,"ok.open_prs":1000,"ok.lease_penalty":false,
+  "ok.throughput.profile":{"name":"high-volume","expires":"2027-03-13","source":"governance"},"ok.throughput.limits.open_prs":1000}
+
+trace rW6gIJWEkQdQ_2PT "tiers-t4-t5 > earned high-throughput tiers T4 and T5 (tiers-7) > promotes high-accuracy contributors to T4 and T5 via review or hybrid volume while rejecting spam and negative-point accounts"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {
+  "fn":"people.computeTier",
+  "args":[
+   true,
+   {
+    "accepted_outputs":10,"accepted_distinct_days":2,"reversal_last_30d":true,"matched_reviews":55,"matched_distinct_days":2,
+    "match_rate":0.86,"independence_violations":0,"centipoints":3200,"findings_refuted":0,"findings_accepted":5}]}
+ returns {"ok":"T4"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.computeTier",
+  "args":[
+   true,
+   {
+    "accepted_outputs":67,"accepted_distinct_days":2,"reversal_last_30d":true,"matched_reviews":38,"matched_distinct_days":4,
+    "match_rate":0.884,"independence_violations":0,"centipoints":21761,"findings_refuted":0,"findings_accepted":5}]}
+ returns {"ok":"T4"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.computeTier",
+  "args":[
+   true,
+   {
+    "accepted_outputs":10,"accepted_distinct_days":2,"reversal_last_30d":true,"matched_reviews":163,"matched_distinct_days":3,
+    "match_rate":0.926,"independence_violations":0,"centipoints":14886,"findings_refuted":2,"findings_accepted":13}]}
+ returns {"ok":"T5"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.computeTier",
+  "args":[
+   true,
+   {
+    "accepted_outputs":254,"accepted_distinct_days":2,"reversal_last_30d":true,"matched_reviews":41,"matched_distinct_days":3,
+    "match_rate":0.911,"independence_violations":0,"centipoints":37087,"findings_refuted":18,"findings_accepted":230}]}
+ returns {"ok":"T5"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.computeTier",
+  "args":[
+   true,
+   {
+    "accepted_outputs":239,"accepted_distinct_days":2,"reversal_last_30d":true,"matched_reviews":133,"matched_distinct_days":2,
+    "match_rate":0.858,"independence_violations":0,"centipoints":-9547,"findings_refuted":168,"findings_accepted":182}]}
+ returns {"ok":"T3"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.computeTier",
+  "args":[
+   true,
+   {
+    "accepted_outputs":94,"accepted_distinct_days":2,"reversal_last_30d":true,"matched_reviews":95,"matched_distinct_days":2,
+    "match_rate":0.922,"independence_violations":0,"centipoints":5000,"findings_refuted":75,"findings_accepted":53}]}
+ returns {"ok":"T3"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.computeTier",
+  "args":[
+   true,
+   {
+    "accepted_outputs":10,"accepted_distinct_days":2,"reversal_last_30d":true,"matched_reviews":60,"matched_distinct_days":2,
+    "match_rate":0.85,"independence_violations":0,"centipoints":5000,"findings_refuted":2,"findings_accepted":2}]}
+ returns {"ok":"T3"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.computeTier",
+  "args":[
+   true,
+   {
+    "accepted_outputs":10,"accepted_distinct_days":2,"reversal_last_30d":true,"matched_reviews":160,"matched_distinct_days":3,
+    "match_rate":0.92,"independence_violations":0,"centipoints":15000,"findings_refuted":1,"findings_accepted":3}]}
+ returns {"ok":"T4"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.computeTier",
+  "args":[
+   true,
+   {
+    "accepted_outputs":10,"accepted_distinct_days":2,"reversal_last_30d":false,"matched_reviews":200,"matched_distinct_days":4,
+    "match_rate":0.95,"independence_violations":1,"centipoints":20000,"findings_refuted":0,"findings_accepted":5}]}
+ returns {"ok":"T2"}
+
+trace zt190SEuzLXI-mQv "tiers-t4-t5 > earned high-throughput tiers T4 and T5 (tiers-7) > scales concurrent leases, open PRs, and API rate limits at T4 and T5, and supports admin cap on T4/T5"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:369320481c633abc","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_HC0O5cub46oc"}
+ given + audit {
+  "actor":"u8104","op":"person.tier","object":"u8104","new_state":"T1","reason":"sign-in","request_id":"req_V5oLQ4q-DLUZ",
+  "data":{"@json":{"login":"tier4-op","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u8104","op":"auth.session.create","object":"ses_xgxkplwDpktq-ClU","new_state":"contributor","reason":"device",
+  "request_id":"req_V5oLQ4q-DLUZ"}
+ given + device_flows {"poll_hash":"369320481c633abc284829a964aa731c4628786f018dc060df3f61732777e663","device_code":"","done":1}
+ given + people {"id":8104,"login":"tier4-op"}
+ given + sessions {
+  "id":"ses_xgxkplwDpktq-ClU","person":8104,"access_hash":"41585d9d479729d9d38cbb5b7740eb0eb6ace742816ab0b51c475b9b29f52fee",
+  "refresh_hash":"38f44f3eacda024f572998725a58177df98af4debf2e98054c0999d9d8513d6f"}
+ given + signin_addresses {"addr_hash":"7f013fffae15938b0aa55214aa6b7981","person":8104}
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_ec852ef543ed","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_-4pDWG6fxDHqJDmwYaTMHD-myWpCVNM1ou1tQAAPSxw",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "actor":"public","op":"auth.device.start","object":"device:2651715ad9a9812c","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {"poll_hash":"2651715ad9a9812c2d48ae9ef0367b735fdd49955516098c07d63b7ef4e2286b","device_code":"dc_ec852ef543ed"}
+let inputs-72d9 {"@like":"@inputs-2b51","exception":{"tier":"T4","issue":1,"expires":"2027-03-01","granted_by":"Rob1Ham"}}
+let tier-inputs-59c2 {"@json":"@inputs-72d9"}
+step 4 2026-12-10T12:00:00.000Z
+ set governance {
+  "@like":"@governance-71a3",
+  "exceptions":[
+   {"id":8104,"login":"tier4-op","tier":"T4","reason":"test","issue":1,"granted_by":"Rob1Ham","granted_at":"2026-12-01","expires":"2027-03-01"},
+   {"id":8105,"login":"tier5-op","tier":"T5","reason":"test","issue":2,"granted_by":"Rob1Ham","granted_at":"2026-12-01","expires":"2027-03-01"}]}
+ given + audit {
+  "actor":"u8105","op":"person.tier","object":"u8105","new_state":"T1","reason":"sign-in","request_id":"req_ZdKdEhMHsIbW",
+  "data":{"@json":{"login":"tier5-op","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u8105","op":"auth.session.create","object":"ses_7BA2NLVj7V-7oikV","new_state":"contributor","reason":"device",
+  "request_id":"req_ZdKdEhMHsIbW"}
+ given ~ device_flows ["2651715ad9a9812c2d48ae9ef0367b735fdd49955516098c07d63b7ef4e2286b"] {"device_code":"","done":1}
+ given + people {"id":8105,"login":"tier5-op"}
+ given + sessions {
+  "id":"ses_7BA2NLVj7V-7oikV","person":8105,"access_hash":"345f2a08369d161f75c52a58eda5f8752c8c76b133d8dcd9e1e526bf31c5ef00",
+  "refresh_hash":"6223d95970354f44db516ee9176c9711d69a120f94f77e4867811c25aee1a665"}
+ given + signin_addresses {"addr_hash":"7f013fffae15938b0aa55214aa6b7981","person":8105}
+ drawn 0
+ call {"fn":"people.refreshTier","args":[8104]}
+ returns {"ok":{"prior":"T1","tier":"T4","inputs":"@inputs-72d9"}}
+ row + audit {
+  "actor":"system:tiers","op":"person.tier-exception.applied","object":"u8104","new_state":"T4","reason":"exception issue #1, expires 2027-03-01",
+  "request_id":"system",
+  "data":{"@json":{
+   "exception":{
+    "id":8104,"login":"tier4-op","tier":"T4","reason":"test","issue":1,"granted_by":"Rob1Ham","granted_at":"2026-12-01","expires":"2027-03-01"},
+   "prior_exception":null,"computed_tier":"T1"}}}
+ row ~ people [8104] {"tier":"T4","tier_inputs":"@tier-inputs-59c2"}
+let inputs-08a9 {"@like":"@inputs-2b51","exception":{"tier":"T5","issue":2,"expires":"2027-03-01","granted_by":"Rob1Ham"}}
+let tier-inputs-eb70 {"@json":"@inputs-08a9"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.refreshTier","args":[8105]}
+ returns {"ok":{"prior":"T1","tier":"T5","inputs":"@inputs-08a9"}}
+ row + audit {
+  "actor":"system:tiers","op":"person.tier-exception.applied","object":"u8105","new_state":"T5","reason":"exception issue #2, expires 2027-03-01",
+  "request_id":"system",
+  "data":{"@json":{
+   "exception":{
+    "id":8105,"login":"tier5-op","tier":"T5","reason":"test","issue":2,"granted_by":"Rob1Ham","granted_at":"2026-12-01","expires":"2027-03-01"},
+   "prior_exception":null,"computed_tier":"T1"}}}
+ row ~ people [8105] {"tier":"T5","tier_inputs":"@tier-inputs-eb70"}
+let ok-98a7 {
+ "id":8104,"login":"tier4-op","created_at":"2025-11-05T00:00:00.000Z","tier":"T4","tier_inputs":"@tier-inputs-59c2","tier_checked_at":"{now}",
+ "capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"}
+let returns-d804 {"ok":"@ok-98a7"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[8104]}
+ returns "@returns-d804"
+let call-a720 {"fn":"people.limits","args":["@ok-98a7"]}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-a720"
+ returns "@returns-7116"
+let ok-08e9 {
+ "@like":"@ok-98a7","id":8105,"login":"tier5-op","tier":"T5","tier_inputs.@json.exception.tier":"T5","tier_inputs.@json.exception.issue":2}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[8105]}
+ returns {"ok":"@ok-08e9"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":["@ok-08e9"]}
+ returns "@returns-4107"
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.control","args":["operator:ssm",{"action":"cap","scope":"tier:T4","leases":30,"reason":"test tier cap"},"req-t4"]}
+ returns {"ok":{"action":"cap","scope":"tier:T4","leases":30}}
+ row + audit {
+  "actor":"operator:ssm","op":"control.cap","object":"tier:T4","new_state":"30","reason":"test tier cap","request_id":"req-t4","data":"{\"leases\":30}"}
+ row + controls {"scope":"cap:tier:T4","value":"{\"leases\":30}","reason":"test tier cap","by":"operator:ssm"}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[8104]}
+ returns "@returns-d804"
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-a720"
+ returns {"ok":{"@like":"@ok-8c48","leases":30,"max_picked_leases":15}}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.control","args":["operator:ssm",{"action":"uncap","scope":"tier:T4","reason":"clear test tier cap"},"req-t4-u"]}
+ returns {"ok":{"action":"uncap","scope":"tier:T4"}}
+ row + audit {
+  "actor":"operator:ssm","op":"control.uncap","object":"tier:T4","prior_state":"capped","new_state":"default","reason":"clear test tier cap",
+  "request_id":"req-t4-u"}
+ row - controls ["cap:tier:T4"]
+step 14 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[8104]}
+ returns "@returns-d804"
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-a720"
+ returns "@returns-7116"
+
+trace pBgplSQSw2FVrZfs "tiers-t4-t5 > earned high-throughput tiers T4 and T5 (tiers-7) > treats T1+ eligibility exceptions as a floor rather than a ceiling when computed tier advances"
+let inputs-1962 {
+ "@like":"@inputs-2b51","account_age_days":10,"contributions":0,"distinct_months":0,"entry_bar_met":false,"computed_tier":"T0",
+ "exception":{"tier":"T1","issue":99,"expires":"2027-03-01","granted_by":"Rob1Ham"}}
+let tier-inputs-62df {"@json":"@inputs-1962"}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1ae0"
+ set policy "@policy-00ee"
+ set governance {
+  "@like":"@governance-71a3",
+  "exceptions":[
+   {
+    "id":8201,"login":"early-excepted","tier":"T1","reason":"new account","issue":99,"granted_by":"Rob1Ham","granted_at":"2026-12-01",
+    "expires":"2027-03-01"}]}
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:6d024b8dd5ce37a2","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_yYZmOrb5PVYw"}
+ given + audit {
+  "actor":"u8201","op":"person.tier","object":"u8201","new_state":"T0","reason":"sign-in","request_id":"req_3ZNBvfScTYro",
+  "data":{"@json":{"login":"early-excepted","inputs":"@inputs-1d83"}}}
+ given + audit {
+  "actor":"u8201","op":"auth.session.create","object":"ses_ih7RrIc-537ZSyHk","new_state":"contributor","reason":"device",
+  "request_id":"req_3ZNBvfScTYro"}
+ given + device_flows {"poll_hash":"6d024b8dd5ce37a2aed457206b174dce16f447b2ed5bf0b462b07b790505316f","device_code":"","done":1}
+ given + people {"@like":"@people-53a1","id":8201,"login":"early-excepted"}
+ given + sessions {
+  "id":"ses_ih7RrIc-537ZSyHk","person":8201,"access_hash":"92e06cd707a06807719e4f99b3c322777c126bff8867fa27d1ac9ac5e257103c",
+  "refresh_hash":"517420831bdd267ebf6b78454fb3d49e14d7326bed3f871c8933bf810f1467ea"}
+ given + signin_addresses {"addr_hash":"c0003e6d7d7a90600d655136a408554d","person":8201}
+ drawn 0
+ call {"fn":"people.refreshTier","args":[8201]}
+ returns {"ok":{"prior":"T0","tier":"T1","inputs":"@inputs-1962"}}
+ row + audit {
+  "actor":"system:tiers","op":"person.tier-exception.applied","object":"u8201","new_state":"T1","reason":"exception issue #99, expires 2027-03-01",
+  "request_id":"system",
+  "data":{"@json":{
+   "exception":{
+    "id":8201,"login":"early-excepted","tier":"T1","reason":"new account","issue":99,"granted_by":"Rob1Ham","granted_at":"2026-12-01",
+    "expires":"2027-03-01"},
+   "prior_exception":null,"computed_tier":"T0"}}}
+ row ~ people [8201] {"tier":"T1","tier_inputs":"@tier-inputs-62df"}
+let ok-3d00 {
+ "id":8201,"login":"early-excepted","created_at":"2026-11-30T00:00:00.000Z","tier":"T1","tier_inputs":"@tier-inputs-62df","tier_checked_at":"{now}",
+ "capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"}
+let returns-e9ba {"ok":"@ok-3d00"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[8201]}
+ returns "@returns-e9ba"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[8201]}
+ returns "@returns-e9ba"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.tierSource","args":["@ok-3d00"]}
+ returns {"ok":"exception"}
+let inputs-97f8 {
+ "account_age_days":2535,"contributions":0,"distinct_months":0,"window_days":365,"entry_bar_met":true,"accepted_outputs":1,
+ "accepted_distinct_days":1,"reversal_last_30d":false,"matched_reviews":55,"matched_distinct_days":2,"match_rate":1,
+ "independence_violations":0,"centipoints":3500,"findings_refuted":0,"findings_accepted":1,"computed_tier":"T4",
+ "exception":{"tier":"T1","issue":99,"expires":"2027-03-01","granted_by":"Rob1Ham"}}
+let tier-inputs-8567 {"@json":"@inputs-97f8"}
+step 6 2026-12-10T12:00:00.000Z
+ given + ledger {
+  "seq":1,"person":8201,"centipoints":3500,"event":"finding-accepted","subject":"FND-8201","policy_version":"points-10",
+  "at":"2026-12-09T12:00:00Z","agent":null}
+ given ~ people [8201] {"created_at":"2020-01-01T00:00:00Z"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-91","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-92","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-93","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-94","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-95","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-96","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-97","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-98","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-99","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-910","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-911","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-912","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-913","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-914","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-915","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-916","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-917","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-918","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-919","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-920","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-921","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-922","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-923","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-924","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-925","at":"2026-12-08T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-926","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-927","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-928","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-929","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-930","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-931","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-932","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-933","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-934","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-935","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-936","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-937","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-938","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-939","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-940","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-941","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-942","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-943","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-944","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-945","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-946","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-947","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-948","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-949","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-950","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-951","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-952","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-953","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-954","at":"2026-12-09T12:00:00Z","source":"test"}
+ given + review_history {"reviewer":8201,"author":9999,"subject":"FND-955","at":"2026-12-09T12:00:00Z","source":"test"}
+ drawn 0
+ call {"fn":"people.refreshTier","args":[8201]}
+ returns {"ok":{"prior":"T1","tier":"T4","inputs":"@inputs-97f8"}}
+ row ~ people [8201] {"tier":"T4","tier_inputs":"@tier-inputs-8567"}
+let ok-8803 {
+ "id":8201,"login":"early-excepted","created_at":"2020-01-01T00:00:00Z","tier":"T4","tier_inputs":"@tier-inputs-8567","tier_checked_at":"{now}",
+ "capability":"{}","cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[8201]}
+ returns {"ok":"@ok-8803"}
+let args-01f4 ["@ok-8803"]
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.tierSource","args":"@args-01f4"}
+ returns {"ok":"computed"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.limits","args":"@args-01f4"}
+ returns "@returns-7116"

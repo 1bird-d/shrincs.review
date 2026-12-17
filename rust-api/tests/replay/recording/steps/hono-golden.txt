@@ -1,0 +1,120 @@
+trace Hj-JOOgKYVTmM48l "hono-golden > matches the pre-migration Hono HTTP responses (b8127108)"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request HEAD "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-b22d"
+ text ""
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?kind=area-review&kind=unknown&state=open"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-83b7"
+ body "@body-da80"
+step 2 2026-12-10T12:00:05.000Z
+ drawn 1
+ request GET "/api/v1/tasks?state=open&kind=area-review&ignored=1"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=10"],["content-type","application/json"],
+  ["etag","W/\"96053a7e6ec5d664a3c8cccf4be6aebbfbc35455e5a4e10a22852ed406ae9877\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@body-4d02"
+step 3 2026-12-10T12:00:05.000Z
+ drawn 1
+ request GET "/api/v1/tasks/TASK%2D000001"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@tasks-TASK-000001-8b30"
+step 4 2026-12-10T12:00:05.000Z
+ drawn 1
+ request GET "/api/v1/tasks/TASK%2F000001"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: task"}
+step 5 2026-12-10T12:00:05.000Z
+ drawn 1
+ request HEAD "/api/v1/tasks/missing"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers "@headers-cache-control-b22d"
+ text ""
+step 6 2026-12-10T12:00:05.000Z
+ drawn 1
+ request POST "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: route"}
+step 7 2026-12-10T12:00:05.000Z
+ drawn 1
+ request GET "/api/v1/mcp"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 405
+ field headers [
+  ["allow","POST"],["cache-control","no-store"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"jsonrpc":"2.0","id":null,"error":{"code":-32000,"message":"method not allowed: POST JSON-RPC messages to this endpoint"}}
+step 8 2026-12-10T12:00:05.000Z
+ drawn 1
+ request POST "/api/v1/mcp"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"jsonrpc":"2.0","id":1,"method":"ping"}
+ answer 406
+ field headers "@headers-cache-control-08b5"
+ body {"jsonrpc":"2.0","error":{"code":-32000,"message":"Not Acceptable: Client must accept both application/json and text/event-stream"},"id":null}
+step 15 2026-12-10T12:00:05.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:f3762d74b5612872","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_Y2QqKrsQSBc4"}
+ given + audit {
+  "at":"{now}","actor":"u7000004","op":"person.tier","object":"u7000004","new_state":"T1","reason":"sign-in","request_id":"req_BnZeeBpavwdo",
+  "data":{"@json":{"login":"reader","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "at":"{now}","actor":"u7000004","op":"auth.session.create","object":"ses_TjBF-jd00rnVpYPR","new_state":"contributor","reason":"device",
+  "request_id":"req_BnZeeBpavwdo"}
+ given + audit "@audit-04f4"
+ given + device_flows {
+  "poll_hash":"f3762d74b561287227b91d3e50b7cf8dd15b834b059d434911375834c7daee75","device_code":"","expires_at":"2026-12-10T12:15:05.000Z",
+  "created_at":"{now}","done":1}
+ given + idempotency {
+  "identity":"u7000004","key":"profile-test-001","input_hash":"20a8d4825bbec55b8e36f79eaca4fd6de5554a1acf7eef0d77d83a151c5e3ec0",
+  "body":{"@json":{"capability":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}},"at":"{now}"}
+ given + people {
+  "id":7000004,"login":"reader","tier_checked_at":"{now}",
+  "capability":{"@json":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}},"updated_at":"{now}"}
+ given + sessions {
+  "id":"ses_TjBF-jd00rnVpYPR","person":7000004,"access_hash":"d16acfa8ff253ae39c1aa69904b0f811ea8dac8061ba4259ca02d67e4a171512",
+  "access_expires":"2026-12-11T12:00:05.000Z","refresh_hash":"1504c9b700062c7f96264106a37ef7728caee7dd7424ccf079db4483a34a0db3",
+  "refresh_expires":"2027-01-09T12:00:05.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":7000004,"at":"{now}"}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_prPyGDhSi-nL9pISF_MfDeUuZSOU7itFAlum8jLK9cc"],["content-type","application/json"],
+  ["idempotency-key","profile-test-001"],["x-forwarded-for","203.0.113.7"]]
+ body {"tracks":["writing"]}
+ answer 409
+ field headers "@headers-cache-control-e43e"
+ body {"error":"idempotency-conflict"}

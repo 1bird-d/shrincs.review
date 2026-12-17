@@ -1,0 +1,2138 @@
+trace IhIXVpR-AYXgP48J "task-terminal > (a) a task is done once every slot's pull request is merged > a pull request the API has no record of does not count as merged"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8532"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:9fbba66c097a4953","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_WdoCumIE0nPW"}
+ given + audit {
+  "actor":"u341","op":"person.tier","object":"u341","new_state":"T1","reason":"sign-in","request_id":"req_Ij9Go-rX4Jdz","data":"@data-f04b"}
+ given + audit {
+  "actor":"u341","op":"auth.session.create","object":"ses_xoP1hcQct1rlVPpf","new_state":"contributor","reason":"device",
+  "request_id":"req_Ij9Go-rX4Jdz"}
+ given + device_flows {"poll_hash":"9fbba66c097a4953d523df1fd1dbd64064bd7865553fc6da27f0443a930927f1","device_code":"","done":1}
+ given + people {"id":341,"login":"a"}
+ given + sessions {
+  "id":"ses_xoP1hcQct1rlVPpf","person":341,"access_hash":"5b72ebb2681038b5b8077095efdf624c6c6efefedf0b7860637a04099534af79",
+  "refresh_hash":"0924b2c538361765d79d3f49c3e98c7d144f620ba4ee2a84fb449004b557f057"}
+ given + signin_addresses {"addr_hash":"a9b959678c75ee790afa526ee6ce4598","person":341}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_LYW86aE91MbB2pMS1DEwp1jzUaAvyVzCKtKEC0VxSuw"],["content-type","application/json"],
+  ["idempotency-key","e14bd1b5-4820-406a-90e4-fcdc1eaff31a"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-c3eb","actor":"u341","object":"u341","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u341","key":"e14bd1b5-4820-406a-90e4-fcdc1eaff31a","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [341] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-000002-3013 {"@like":"@body-TASK-000002-49b7","lease.holder":341,"lease.holder_login":"a"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_LYW86aE91MbB2pMS1DEwp1jzUaAvyVzCKtKEC0VxSuw"],["content-type","application/json"],
+  ["idempotency-key","ab3759e4-a8cc-4da4-aec0-86b818a66cf6"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000002"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000002-3013"
+ row + audit {"@like":"@audit-TASK-000002-5e1d","actor":"u341","object":"LSE-000001","data.@json.holder":341}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u341","key":"ab3759e4-a8cc-4da4-aec0-86b818a66cf6","input_hash":"9d9badf22b9eda32be7caa9cdc2727886719346e049a9d2360f28e400c1ef2a3",
+  "body":{"@json":"@body-TASK-000002-3013"}}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000002","holder":341,"kind":"graph-curation","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T18:00:00.000Z","points_locked":300,"exclusive":1,"picked":1}
+let body-803a {
+ "lease":"LSE-000001","pr":51,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"7c1f11a6c7e712b53ea97c55239b151062d9282d41d151b45bd9d345b62a9f0b","closing":true,"flags":["quick-submission"]}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_LYW86aE91MbB2pMS1DEwp1jzUaAvyVzCKtKEC0VxSuw"],["content-type","application/json"],
+  ["idempotency-key","0b194144-f6fa-4fcf-ae99-d4759879f594"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":51,"claim":"c","evidence":"e"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-803a"
+ row + advisory {"kind":"quick-submission","object":"LSE-000001#pr51"}
+ row + audit {
+  "actor":"u341","op":"lease.submission","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":51,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/51",
+   "claim_hash":"7c1f11a6c7e712b53ea97c55239b151062d9282d41d151b45bd9d345b62a9f0b","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + audit {
+  "actor":"u341","op":"lease.fulfill","object":"LSE-000001","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":51}"}
+ row + idempotency {
+  "identity":"u341","key":"0b194144-f6fa-4fcf-ae99-d4759879f594","input_hash":"3a116e242876bc598406acdbcc74640ffd7eb71888f313075c926b78c07927cc",
+  "body":{"@json":"@body-803a"}}
+ row ~ leases ["LSE-000001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + submissions {
+  "lease":"LSE-000001","pr":51,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/51",
+  "claim_hash":"7c1f11a6c7e712b53ea97c55239b151062d9282d41d151b45bd9d345b62a9f0b"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","75afceb3-d067-495e-a51a-03c1a1e2383e"],
+  ["x-shrincs-signature-256","sha256=1ffc3812b8863990d4bc41cba169c0c10b603594a06d656eed5b601af862f71e"],
+  ["x-shrincs-signature-v2-256","sha256=aed8fff3c0c3a80a611aa0c40933cd9ec0a47070a823294946ff2b273706f6a7"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.merged","pr":51}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"75afceb3-d067-495e-a51a-03c1a1e2383e","result":{"pr":51,"state":"merged"}}
+ row + deliveries {"id":"75afceb3-d067-495e-a51a-03c1a1e2383e"}
+let returns-32f0 {"ok":"@args-TASK-000002-ed20"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000002"]}
+ returns "@returns-32f0"
+let call-bfd0 {"fn":"tasks.liveState","args":"@args-TASK-000002-1a34"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-bfd0"
+ returns {"ok":"awaiting-outcome"}
+
+trace f_bzK8aF6MwzL1DV "task-terminal > (a) a task is done once every slot's pull request is merged > a slot whose only pull request was closed unmerged keeps the task awaiting-outcome (no policy reopens it)"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-502b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1175c579594282b2","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_D4volofKm-zl"}
+ given + audit {
+  "actor":"u331","op":"person.tier","object":"u331","new_state":"T1","reason":"sign-in","request_id":"req_S2Motu6HWPz1","data":"@data-f04b"}
+ given + audit {
+  "actor":"u331","op":"auth.session.create","object":"ses_z-9BDUZtItfWI96t","new_state":"contributor","reason":"device",
+  "request_id":"req_S2Motu6HWPz1"}
+ given + device_flows {"poll_hash":"1175c579594282b29ddfea25283539dce9ebfe3ba03aa6244341478d0d32e5fc","device_code":"","done":1}
+ given + people {"id":331,"login":"a"}
+ given + sessions {
+  "id":"ses_z-9BDUZtItfWI96t","person":331,"access_hash":"aca0c7fa30d79705366019946450e66da2df772625a461501598c0e64306dbec",
+  "refresh_hash":"c70c7e5502f0669b280711805d7b7b85a4b9a09c0a5e579b899f5eee0670af7e"}
+ given + signin_addresses {"addr_hash":"90a389d76ef6bedb062808c841b8a5e0","person":331}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_p_XtDNvjz5-687MLw2qtPhwUvkdJ0UmVwl7IdjqmSHg"],["content-type","application/json"],
+  ["idempotency-key","815bb6da-5aac-4ef5-9843-25b132aa0668"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-c3eb","actor":"u331","object":"u331","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u331","key":"815bb6da-5aac-4ef5-9843-25b132aa0668","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [331] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-000002-a633 {"@like":"@body-TASK-000002-49b7","lease.holder":331,"lease.holder_login":"a"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_p_XtDNvjz5-687MLw2qtPhwUvkdJ0UmVwl7IdjqmSHg"],["content-type","application/json"],
+  ["idempotency-key","d305e33b-5ea4-4756-8779-6e3b532c2f2e"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000002"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000002-a633"
+ row + audit {"@like":"@audit-TASK-000002-5e1d","actor":"u331","object":"LSE-000001","data.@json.holder":331}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u331","key":"d305e33b-5ea4-4756-8779-6e3b532c2f2e","input_hash":"9d9badf22b9eda32be7caa9cdc2727886719346e049a9d2360f28e400c1ef2a3",
+  "body":{"@json":"@body-TASK-000002-a633"}}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000002","holder":331,"kind":"graph-curation","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T18:00:00.000Z","points_locked":300,"exclusive":1,"picked":1}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","040a2037-0526-49b1-93d0-3daa3893e44f"],
+  ["x-shrincs-signature-256","sha256=76a5d1a43b8bf457844f87e96c46bff16807e6e61932ae741b4a47bc301791c2"],
+  ["x-shrincs-signature-v2-256","sha256=e8230de30db5e45485a873d03bdc9631ee4d9fada2c964cc8099966eb9e20bae"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.opened","pr":41,"author":331,"lease":"LSE-000001"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"040a2037-0526-49b1-93d0-3daa3893e44f","result":{"pr":41,"recorded":true}}
+ row + deliveries {"id":"040a2037-0526-49b1-93d0-3daa3893e44f"}
+ row + prs {"pr":41,"author":331,"lease":"LSE-000001"}
+let body-3a39 {
+ "lease":"LSE-000001","pr":41,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"81860e35c51631fe6ac2d8dc194e78ff28bf3ff4a75bde472ad99d217d88a386","closing":true,"flags":["quick-submission"]}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_p_XtDNvjz5-687MLw2qtPhwUvkdJ0UmVwl7IdjqmSHg"],["content-type","application/json"],
+  ["idempotency-key","e3b11d32-ee6b-4c6d-97ad-b82f07f15463"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":41,"claim":"claim 41","evidence":"e"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-3a39"
+ row + advisory {"kind":"quick-submission","object":"LSE-000001#pr41"}
+ row + audit {
+  "actor":"u331","op":"lease.submission","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":41,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/41",
+   "claim_hash":"81860e35c51631fe6ac2d8dc194e78ff28bf3ff4a75bde472ad99d217d88a386","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + audit {
+  "actor":"u331","op":"lease.fulfill","object":"LSE-000001","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":41}"}
+ row + idempotency {
+  "identity":"u331","key":"e3b11d32-ee6b-4c6d-97ad-b82f07f15463","input_hash":"2674786eee7564f56ccc3925458a62b820f99c71661bacda725b4dfdf87627ef",
+  "body":{"@json":"@body-3a39"}}
+ row ~ leases ["LSE-000001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + submissions {
+  "lease":"LSE-000001","pr":41,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/41",
+  "claim_hash":"81860e35c51631fe6ac2d8dc194e78ff28bf3ff4a75bde472ad99d217d88a386"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","3f08f7ca-c11d-4525-b47c-9a96087bf21d"],
+  ["x-shrincs-signature-256","sha256=94215bf0a9ec010905c7d37b107f3fee18ec33cd7585ae8c87b29edb43b3074e"],
+  ["x-shrincs-signature-v2-256","sha256=983e61d84449ede8bdbc53bc0585ace04ef028f861c43840fc5fca3f1bdc450b"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.closed","pr":41}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"3f08f7ca-c11d-4525-b47c-9a96087bf21d","result":{"pr":41,"state":"closed"}}
+ row + deliveries {"id":"3f08f7ca-c11d-4525-b47c-9a96087bf21d"}
+ row ~ prs [41] {"state":"closed"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000002"]}
+ returns "@returns-32f0"
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-bfd0"
+ returns {"ok":"awaiting-outcome"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","b812ad8f-0e80-4a55-9dc4-d42ceccedcf2"],
+  ["x-shrincs-signature-256","sha256=8c20aeee34b01016e9699d950fe4e75c2e4eb19252627dba021781fcaf275a31"],
+  ["x-shrincs-signature-v2-256","sha256=ed02079836c894f186df8ddffb7d706dbf66f7d7216c857bc3b52736c046501d"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.opened","pr":42,"author":331,"lease":"LSE-000001"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"b812ad8f-0e80-4a55-9dc4-d42ceccedcf2","result":{"pr":42,"recorded":true}}
+ row + deliveries {"id":"b812ad8f-0e80-4a55-9dc4-d42ceccedcf2"}
+ row + prs {"pr":42,"author":331,"lease":"LSE-000001"}
+let body-f05a {
+ "lease":"LSE-000001","pr":42,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"d3b24ba8a3d3de7d383e10df4c73f67389313f5a5828200dfc63496b2caf4890","closing":true,"flags":["quick-submission"]}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_p_XtDNvjz5-687MLw2qtPhwUvkdJ0UmVwl7IdjqmSHg"],["content-type","application/json"],
+  ["idempotency-key","978fa055-f6f6-4807-800a-3f8bba1761f0"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":42,"claim":"claim 42","evidence":"e"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-f05a"
+ row + advisory {"kind":"quick-submission","object":"LSE-000001#pr42"}
+ row + audit {
+  "actor":"u331","op":"lease.submission","object":"LSE-000001","prior_state":"fulfilled","new_state":"fulfilled","request_id":"{request}",
+  "data":{"@json":{
+   "pr":42,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/42",
+   "claim_hash":"d3b24ba8a3d3de7d383e10df4c73f67389313f5a5828200dfc63496b2caf4890","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + idempotency {
+  "identity":"u331","key":"978fa055-f6f6-4807-800a-3f8bba1761f0","input_hash":"843b5c11f1dd72209f66fb8deec8473c9043be74d84e460ca748545cc28f84e3",
+  "body":{"@json":"@body-f05a"}}
+ row + submissions {
+  "lease":"LSE-000001","pr":42,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/42",
+  "claim_hash":"d3b24ba8a3d3de7d383e10df4c73f67389313f5a5828200dfc63496b2caf4890"}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000002"]}
+ returns "@returns-32f0"
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-bfd0"
+ returns {"ok":"awaiting-outcome"}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","5618ace5-be44-4c1a-a24f-ff5154c3ee97"],
+  ["x-shrincs-signature-256","sha256=d665fa3d9a643a788bcfead2f0f88fe437ac59d1717956eb01b7909ad04a6c36"],
+  ["x-shrincs-signature-v2-256","sha256=8dcffd44a5604ac84476e7d7fc90104a19c7e7f3e821b7da08f5462b512343db"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.merged","pr":42}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"5618ace5-be44-4c1a-a24f-ff5154c3ee97","result":{"pr":42,"state":"merged"}}
+ row + audit {
+  "@like":"@audit-d1d0","object":"TASK-000002","request_id":"delivery:5618ace5-be44-4c1a-a24f-ff5154c3ee97","data.@json.leases":["LSE-000001"],
+  "data.@json.answered_at":"{now}"}
+ row + deliveries {"id":"5618ace5-be44-4c1a-a24f-ff5154c3ee97"}
+ row ~ prs [42] {"state":"merged"}
+ row ~ tasks ["TASK-000002"] {"base_state":"done"}
+let ok-TASK-000002-4ca3 {
+ "@like":"@ok-TASK-000001-8d5c","id":"TASK-000002","kind":"graph-curation","title":"Curate concept nodes for one-time signatures",
+ "scope":"Add up to 10 concept nodes.","scope_by_maintainer":1,"targets":"[\"CON-ots\"]","skill_track":"general","slots":1,"priority":1,
+ "points_basis":"300","deliverable":"graph/concepts/CON-*.md","base_state":"done","flagged":0,"path":"tasks/TASK-000002.md"}
+let returns-9d9d {"ok":"@ok-TASK-000002-4ca3"}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000002"]}
+ returns "@returns-9d9d"
+let args-TASK-000002-f1e2 ["@ok-TASK-000002-4ca3"]
+let call-0ac5 {"fn":"tasks.liveState","args":"@args-TASK-000002-f1e2"}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-0ac5"
+ returns {"ok":"done"}
+
+trace HkfrhqjPVk3_mUiA "task-terminal > (a) a task is done once every slot's pull request is merged > an area review with a finding pull request still open is not done until that is merged too"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1e15"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:10d3ec5d1cdc237b","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_U0v_IZNnWifS"}
+ given + audit {
+  "actor":"u321","op":"person.tier","object":"u321","new_state":"T1","reason":"sign-in","request_id":"req_vzwoAQffs34A","data":"@data-f04b"}
+ given + audit {
+  "actor":"u321","op":"auth.session.create","object":"ses_4ufTT5WZD9ryAeAi","new_state":"contributor","reason":"device",
+  "request_id":"req_vzwoAQffs34A"}
+ given + device_flows {"poll_hash":"10d3ec5d1cdc237baa438151e83a7237e9fa5a8f226fc315aa7bc469df897cd1","device_code":"","done":1}
+ given + people {"id":321,"login":"a"}
+ given + sessions {
+  "id":"ses_4ufTT5WZD9ryAeAi","person":321,"access_hash":"0654407d08b26d8c19d3dd77e8aa1094a2dc3ace9ca1cae75b8f720dbd2f1efb",
+  "refresh_hash":"e5095dd9bb7521ffbc2fd0660a7e130931356e37108c94017823b81b613c190f"}
+ given + signin_addresses {"addr_hash":"54598426f403be654086a313f2a22b9d","person":321}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_iRxfc7QqOEIXQo2QpOEIG3gv1s7MsdpDiwUqvldZX6o"],["content-type","application/json"],
+  ["idempotency-key","0744ca09-2895-44fa-a20d-3b0323331ccf"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-c3eb","actor":"u321","object":"u321","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u321","key":"0744ca09-2895-44fa-a20d-3b0323331ccf","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [321] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+step 5 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:9e071188c748be93","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_zWA_nhM7np-Y"}
+ given + audit {
+  "actor":"u322","op":"person.tier","object":"u322","new_state":"T1","reason":"sign-in","request_id":"req_jU-hgJCyVzjO","data":"@data-946d"}
+ given + audit {
+  "actor":"u322","op":"auth.session.create","object":"ses_SNXZQX2jtcoUWdVs","new_state":"contributor","reason":"device",
+  "request_id":"req_jU-hgJCyVzjO"}
+ given + device_flows {"poll_hash":"9e071188c748be93df44c084a6073cde685db69c2d2b711db6c13bf810a89d95","device_code":"","done":1}
+ given + people {"id":322,"login":"b"}
+ given + sessions {
+  "id":"ses_SNXZQX2jtcoUWdVs","person":322,"access_hash":"a3e4f404b3e3de7178fffca616c2b6b94cc4d5daaabd1fd771ac8b2ac3f76edf",
+  "refresh_hash":"8c7c73e185831353961ac6a0f06221a87bcb563ecaddf4f7ddc2dc8b12be96b0"}
+ given + signin_addresses {"addr_hash":"54598426f403be654086a313f2a22b9d","person":322}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_t0fZPGYLeVVE9H2NAEXz4ksXFR27zjZl6MKRZP46yHA"],["content-type","application/json"],
+  ["idempotency-key","1463985f-7c0a-4c92-b6d0-edf03f73abc5"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-c3eb","actor":"u322","object":"u322","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u322","key":"1463985f-7c0a-4c92-b6d0-edf03f73abc5","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [322] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-000001-9e78 {"@like":"@body-TASK-000001-daa9","lease.id":"LSE-000001","lease.holder":321,"lease.holder_login":"a"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_iRxfc7QqOEIXQo2QpOEIG3gv1s7MsdpDiwUqvldZX6o"],["content-type","application/json"],
+  ["idempotency-key","daa78ca7-a46d-4081-878a-012c31c7106e"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000001"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000001-9e78"
+ row + audit {
+  "@like":"@audit-TASK-900002-d96e","actor":"u321","object":"LSE-000001","data.@json.task":"TASK-000001","data.@json.holder":321,
+  "data.@json.kind":"area-review"}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u321","key":"daa78ca7-a46d-4081-878a-012c31c7106e","input_hash":"a9addcf61af28a3adfe7fe7d084e3dfcb34883cfab7df349c9973738cd4d430e",
+  "body":{"@json":"@body-TASK-000001-9e78"}}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":321}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000001","holder":321,"kind":"area-review","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","picked":1}
+let body-TASK-000001-80de {
+ "@like":"@body-TASK-000001-daa9","lease.slot":2,"lease.holder":322,"lease.holder_login":"b","lease.reserved_ids":["FND-000003"],
+ "reserved_ids":["FND-000003"]}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_t0fZPGYLeVVE9H2NAEXz4ksXFR27zjZl6MKRZP46yHA"],["content-type","application/json"],
+  ["idempotency-key","dcca4df6-9a3e-4ce1-b8c2-cd01b16be431"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000001"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000001-80de"
+ row + audit {
+  "@like":"@audit-TASK-000001-72b9","actor":"u322","data.@json.holder":322,"data.@json.expires_at":"2026-12-10T13:00:00.000Z",
+  "data.@json.hard_deadline":"2026-12-11T12:00:00.000Z"}
+ row ~ counters ["FND"] {"next":4}
+ row ~ counters ["LSE"] {"next":3}
+ row + idempotency {
+  "identity":"u322","key":"dcca4df6-9a3e-4ce1-b8c2-cd01b16be431","input_hash":"a9addcf61af28a3adfe7fe7d084e3dfcb34883cfab7df349c9973738cd4d430e",
+  "body":{"@json":"@body-TASK-000001-80de"}}
+ row + lease_ids {"id":"FND-000003","lease":"LSE-000002","person":322}
+ row + leases {
+  "id":"LSE-000002","task":"TASK-000001","slot":2,"holder":322,"kind":"area-review","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","picked":1}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","baccb5cc-a350-4879-a43a-81ec61fb9867"],
+  ["x-shrincs-signature-256","sha256=5e872553584276f60b0c631b7d7b26122d3b8fec9815038bd80d8edafee53c18"],
+  ["x-shrincs-signature-v2-256","sha256=839d556db5c649de87ad2575dd3d58213f144056739a96f797b0d74bb81559b0"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.opened","pr":31,"author":321,"lease":"LSE-000001"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"baccb5cc-a350-4879-a43a-81ec61fb9867","result":{"pr":31,"recorded":true}}
+ row + deliveries {"id":"baccb5cc-a350-4879-a43a-81ec61fb9867"}
+ row + prs {"pr":31,"author":321,"lease":"LSE-000001"}
+let body-f064 {
+ "lease":"LSE-000001","pr":31,"state":"active","receipt_time":"{now}",
+ "claim_hash":"3c7e36bde61cbe339bf55b18382e88487b88ea7ae68d3ad5b333dee3cf69472b","closing":false,"flags":["quick-submission"]}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_iRxfc7QqOEIXQo2QpOEIG3gv1s7MsdpDiwUqvldZX6o"],["content-type","application/json"],
+  ["idempotency-key","b53f0982-d133-49ea-a2e0-58c90a1d71e0"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":31,"claim":"claim 31","evidence":"e","finding_id":"FND-000002","closing":false}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-f064"
+ row + advisory {"kind":"quick-submission","object":"LSE-000001#pr31"}
+ row + audit {
+  "actor":"u321","op":"lease.submission","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":31,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/31",
+   "claim_hash":"3c7e36bde61cbe339bf55b18382e88487b88ea7ae68d3ad5b333dee3cf69472b","receipt_time":"{now}","closing":false,"finding_id":"FND-000002"}}}
+ row + idempotency {
+  "identity":"u321","key":"b53f0982-d133-49ea-a2e0-58c90a1d71e0","input_hash":"4c354b244df57b2a5bb1797d7d35dad91a73fcdb060ebb523e4a5678880ec921",
+  "body":{"@json":"@body-f064"}}
+ row + submissions {
+  "lease":"LSE-000001","pr":31,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/31",
+  "claim_hash":"3c7e36bde61cbe339bf55b18382e88487b88ea7ae68d3ad5b333dee3cf69472b","closing":0,"finding_id":"FND-000002"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","ceb0953c-9f69-485d-a731-c2adbce26892"],
+  ["x-shrincs-signature-256","sha256=2e533b09effbf588d3061cd4065e0c9a7159fb5fb7cbf3f319fecdd69fe282b4"],
+  ["x-shrincs-signature-v2-256","sha256=9bc6c1931dbc42965390807ee66c11749f957cd337fbf5c981a5c22438cde26a"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.opened","pr":32,"author":321,"lease":"LSE-000001"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"ceb0953c-9f69-485d-a731-c2adbce26892","result":{"pr":32,"recorded":true}}
+ row + deliveries {"id":"ceb0953c-9f69-485d-a731-c2adbce26892"}
+ row + prs {"pr":32,"author":321,"lease":"LSE-000001"}
+let body-902a {
+ "lease":"LSE-000001","pr":32,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"6f4d388c6f233d3c0ff75350794d982e1420ed7d38f92f42e7a33a138bfc9768","closing":true,"flags":["quick-submission"]}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_iRxfc7QqOEIXQo2QpOEIG3gv1s7MsdpDiwUqvldZX6o"],["content-type","application/json"],
+  ["idempotency-key","7ea39ca0-84e8-41ec-b068-beec864d81be"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":32,"claim":"claim 32","evidence":"e","closing":true}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-902a"
+ row + advisory {"kind":"quick-submission","object":"LSE-000001#pr32"}
+ row + audit {
+  "actor":"u321","op":"lease.submission","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":32,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/32",
+   "claim_hash":"6f4d388c6f233d3c0ff75350794d982e1420ed7d38f92f42e7a33a138bfc9768","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + audit {
+  "actor":"u321","op":"lease.fulfill","object":"LSE-000001","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":32}"}
+ row + idempotency {
+  "identity":"u321","key":"7ea39ca0-84e8-41ec-b068-beec864d81be","input_hash":"daa97aadda9f8720a43b979b81a4e048fbdd0b3ddf85286794f1f9917afdf898",
+  "body":{"@json":"@body-902a"}}
+ row ~ leases ["LSE-000001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + submissions {
+  "lease":"LSE-000001","pr":32,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/32",
+  "claim_hash":"6f4d388c6f233d3c0ff75350794d982e1420ed7d38f92f42e7a33a138bfc9768"}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","b2bf8364-e724-428c-a538-3ea6140cead1"],
+  ["x-shrincs-signature-256","sha256=629200b715fffa766ebc23bea438ee0a82fb6fb65a17fcc0121a398e45113b4f"],
+  ["x-shrincs-signature-v2-256","sha256=abfedd7a024cbaa30963f3095dd6d02263709a3adf4a96658768e09ad9d79aab"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.opened","pr":33,"author":322,"lease":"LSE-000002"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"b2bf8364-e724-428c-a538-3ea6140cead1","result":{"pr":33,"recorded":true}}
+ row + deliveries {"id":"b2bf8364-e724-428c-a538-3ea6140cead1"}
+ row + prs {"pr":33,"author":322,"lease":"LSE-000002"}
+let body-5f91 {
+ "lease":"LSE-000002","pr":33,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"1274b6f3ec3491b6eb4f3f634cc5bcc2a1f0b88297b2cbc07154d5ff7fa9a84a","closing":true,"flags":["quick-submission"]}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000002/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_t0fZPGYLeVVE9H2NAEXz4ksXFR27zjZl6MKRZP46yHA"],["content-type","application/json"],
+  ["idempotency-key","03728019-62d8-435b-814f-d3284e3a5b0f"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":33,"claim":"claim 33","evidence":"e","closing":true}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-5f91"
+ row + advisory {"kind":"quick-submission","object":"LSE-000002#pr33"}
+ row + audit {
+  "actor":"u322","op":"lease.submission","object":"LSE-000002","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":33,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/33",
+   "claim_hash":"1274b6f3ec3491b6eb4f3f634cc5bcc2a1f0b88297b2cbc07154d5ff7fa9a84a","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + audit {
+  "actor":"u322","op":"lease.fulfill","object":"LSE-000002","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":33}"}
+ row + idempotency {
+  "identity":"u322","key":"03728019-62d8-435b-814f-d3284e3a5b0f","input_hash":"b1a5edecb59821c84bde55334536a869c0883e221ad7d88c61d581aa01267993",
+  "body":{"@json":"@body-5f91"}}
+ row ~ leases ["LSE-000002"] {"state":"fulfilled","ended_at":"{now}"}
+ row + submissions {
+  "lease":"LSE-000002","pr":33,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/33",
+  "claim_hash":"1274b6f3ec3491b6eb4f3f634cc5bcc2a1f0b88297b2cbc07154d5ff7fa9a84a"}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","646bedba-c84d-49a7-885f-ae4020f2b416"],
+  ["x-shrincs-signature-256","sha256=a30430242425d2662191f8739337219895b87828ebc1dbc3e04aab3afb9ff612"],
+  ["x-shrincs-signature-v2-256","sha256=8cf002d195fbc7082fa1f99cd2511573cc2815206954d83fa9cefee3aadedfeb"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.merged","pr":32}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"646bedba-c84d-49a7-885f-ae4020f2b416","result":{"pr":32,"state":"merged"}}
+ row + deliveries {"id":"646bedba-c84d-49a7-885f-ae4020f2b416"}
+ row ~ prs [32] {"state":"merged"}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","3c616bf0-9586-4d9e-9830-2ba9842539bb"],
+  ["x-shrincs-signature-256","sha256=65b067c4c3ad08e02a65d50736bda9ac081f7474b1ee2302e95c874ed74564dd"],
+  ["x-shrincs-signature-v2-256","sha256=f71fb688f7224c83cd7fee1086d7a9ac61daecab667ebb040b73e5ac0c060f7a"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.merged","pr":33}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"3c616bf0-9586-4d9e-9830-2ba9842539bb","result":{"pr":33,"state":"merged"}}
+ row + deliveries {"id":"3c616bf0-9586-4d9e-9830-2ba9842539bb"}
+ row ~ prs [33] {"state":"merged"}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000001"]}
+ returns "@returns-87c7"
+let call-ae3f {"fn":"tasks.liveState","args":"@args-TASK-000001-f8f8"}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-ae3f"
+ returns {"ok":"awaiting-outcome"}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","6767dffc-72ab-45fa-997c-30a813a00c7d"],
+  ["x-shrincs-signature-256","sha256=02ed53e37422c910ccec0d9c52c7a65b95ee0643b570e9741a8f9efb28f61ecb"],
+  ["x-shrincs-signature-v2-256","sha256=3e3063c6032f9ef67acd4c28738ab4f3c53015c2d588fa9201acc713248fe4f1"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.merged","pr":31}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"6767dffc-72ab-45fa-997c-30a813a00c7d","result":{"pr":31,"state":"merged"}}
+ row + deliveries {"id":"6767dffc-72ab-45fa-997c-30a813a00c7d"}
+ row ~ prs [31] {"state":"merged"}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000001"]}
+ returns "@returns-87c7"
+step 20 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-ae3f"
+ returns {"ok":"done"}
+
+trace JVrncQnSEnVZzac_ "task-terminal > (a) a task is done once every slot's pull request is merged > one slot: full, awaiting-outcome while the pull request is open, done when it is merged"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:a8df47fb050417da","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_DbTf0DXsVKMW"}
+ given + audit "@audit-963f"
+ given + audit {
+  "actor":"u301","op":"auth.session.create","object":"ses_hq8XiP7PWVs725UQ","new_state":"contributor","reason":"device",
+  "request_id":"req_GPA1Kf5IsHKs"}
+ given + device_flows {"poll_hash":"a8df47fb050417dafdccbe2904bc7708cc1bc0553e0d6f9ddfc8feeca28863d5","device_code":"","done":1}
+ given + people {"id":301,"login":"a"}
+ given + sessions {
+  "id":"ses_hq8XiP7PWVs725UQ","person":301,"access_hash":"674e7911bffe409c436aab727775b7c4f8d1414c43d48618b383d4df6105d018",
+  "refresh_hash":"3797a8a85f04badf7c81d6a0848bc54fdc9688ad16744b4ff3d667597feb416f"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":301}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_F9svEvSnGKaIERYAT3WDDm6V8yExiNJyzYo-xfwKmUE"],["content-type","application/json"],
+  ["idempotency-key","85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-c3eb","actor":"u301","object":"u301","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u301","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [301] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000002"]}
+ returns "@returns-32f0"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-bfd0"
+ returns {"ok":"open"}
+let body-TASK-000002-77de {"@like":"@body-TASK-000002-49b7","lease.holder":301,"lease.holder_login":"a"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_F9svEvSnGKaIERYAT3WDDm6V8yExiNJyzYo-xfwKmUE"],["content-type","application/json"],
+  ["idempotency-key","61ad0188-81b6-426d-900a-8e3fcb223078"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000002"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000002-77de"
+ row + audit "@audit-TASK-000002-4865"
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u301","key":"61ad0188-81b6-426d-900a-8e3fcb223078","input_hash":"9d9badf22b9eda32be7caa9cdc2727886719346e049a9d2360f28e400c1ef2a3",
+  "body":{"@json":"@body-TASK-000002-77de"}}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000002","holder":301,"kind":"graph-curation","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T18:00:00.000Z","points_locked":300,"exclusive":1,"picked":1}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000002"]}
+ returns "@returns-32f0"
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-bfd0"
+ returns {"ok":"full"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","0eea1086-0536-4c67-ba23-6990870512e8"],
+  ["x-shrincs-signature-256","sha256=acdd1364172f64c46489243908bd3b124b7296b374972d5f80a3bf382b44aece"],
+  ["x-shrincs-signature-v2-256","sha256=3f4d404b3dfeae79cc443a911b643decec81732b89bb52219625edff9c060b55"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.opened","pr":11,"author":301,"lease":"LSE-000001"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"0eea1086-0536-4c67-ba23-6990870512e8","result":{"pr":11,"recorded":true}}
+ row + deliveries {"id":"0eea1086-0536-4c67-ba23-6990870512e8"}
+ row + prs {"pr":11,"author":301,"lease":"LSE-000001"}
+let body-894e {
+ "lease":"LSE-000001","pr":11,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"c72e72b4ecf15fb9edca44f071332e8f51e522a4438bec65e355875dd999b082","closing":true,"flags":["quick-submission"]}
+let data-487b {
+ "pr":11,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/11",
+ "claim_hash":"c72e72b4ecf15fb9edca44f071332e8f51e522a4438bec65e355875dd999b082","receipt_time":"{now}","closing":true,"finding_id":null}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_F9svEvSnGKaIERYAT3WDDm6V8yExiNJyzYo-xfwKmUE"],["content-type","application/json"],
+  ["idempotency-key","ec0881f0-5657-404f-9be5-e5366279e0e0"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":11,"claim":"claim 11","evidence":"e"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-894e"
+ row + advisory {"kind":"quick-submission","object":"LSE-000001#pr11"}
+ row + audit {
+  "actor":"u301","op":"lease.submission","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":"@data-487b"}}
+ row + audit {
+  "actor":"u301","op":"lease.fulfill","object":"LSE-000001","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":11}"}
+ row + idempotency {
+  "identity":"u301","key":"ec0881f0-5657-404f-9be5-e5366279e0e0","input_hash":"baa979eb912a8a959af413e1ec9b73d9650bf3c1ecb813b97b1c7e3a878c04fb",
+  "body":{"@json":"@body-894e"}}
+ row ~ leases ["LSE-000001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + submissions {
+  "lease":"LSE-000001","pr":11,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/11",
+  "claim_hash":"c72e72b4ecf15fb9edca44f071332e8f51e522a4438bec65e355875dd999b082"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000002"]}
+ returns "@returns-32f0"
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-bfd0"
+ returns {"ok":"awaiting-outcome"}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.mergedSlots","args":["TASK-000002"]}
+ returns {"ok":0}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","92c106e2-79ce-4531-a3f0-84f492123c40"],
+  ["x-shrincs-signature-256","sha256=2d0ff25913e42633ce8b3610e6ca3efd808605fdc52b84a3d7c5a06a176c89a3"],
+  ["x-shrincs-signature-v2-256","sha256=a2f12c211886c244575d12affafbf256805eedaffad2b6d1f0a3d231b261919c"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.merged","pr":11}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"92c106e2-79ce-4531-a3f0-84f492123c40","result":{"pr":11,"state":"merged"}}
+ row + audit {
+  "@like":"@audit-d1d0","object":"TASK-000002","request_id":"delivery:92c106e2-79ce-4531-a3f0-84f492123c40","data.@json.leases":["LSE-000001"],
+  "data.@json.answered_at":"{now}"}
+ row + deliveries {"id":"92c106e2-79ce-4531-a3f0-84f492123c40"}
+ row ~ prs [11] {"state":"merged"}
+ row ~ tasks ["TASK-000002"] {"base_state":"done"}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000002"]}
+ returns "@returns-9d9d"
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-0ac5"
+ returns {"ok":"done"}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000002"]}
+ returns "@returns-9d9d"
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskPublic","args":"@args-TASK-000002-f1e2"}
+ returns {"@like":"@returns-ca35","ok.state":"done","ok.active":0,"ok.fulfilled":1,"ok.holders":[]}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[]}
+ returns {
+  "ok":{
+   "schema":"shrincs-api-snapshot/1","generated_at":"{now}","ledger_entry_count":0,"ledger_max_seq":null,"status":"@ok-7bf2",
+   "tasks":[
+    {"id":"TASK-000001","state":"open","slots":2,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+    {"id":"TASK-000002","state":"done","slots":1,"active":0,"fulfilled":1,"holders":[],"flagged":false},
+    {"id":"TASK-000003","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false},"@tasks-TASK-900001-fa7a",
+    "@tasks-unsolicited-finding-5909"],
+   "leases":[
+    {
+     "@like":"@leases-LSE-000001-a5cd","task":"TASK-000002","holder":301,"holder_login":"a","kind":"graph-curation",
+     "hard_deadline":"2026-12-10T18:00:00.000Z","points_locked":300,"state":"fulfilled","reserved_ids":[],
+     "submissions":["https://github.com/shrincsnet/shrincs.review/pull/11"]}],
+   "audit":[
+    "@audit-tasks-TASK-000001-md-dffa","@audit-tasks-TASK-000002-md-fcf9","@audit-tasks-TASK-000003-md-c593","@audit-80ed",
+    "@audit-finding-review-498e","@audit-c085",
+    {
+     "seq":7,"at":"{now}","actor":"u301","op":"person.tier","object":"u301","prior_state":null,"new_state":"T1","reason":"sign-in",
+     "request_id":"req_GPA1Kf5IsHKs","data":"@data-6994","prev_hash":"afcfbbf7e54bbdddc3857f7e4ebc761584999376bf62f5f513d43983d17ca040",
+     "hash":"42e36b25a4338c903c9d6c88c0ad4f78fe5ebc05853e4d6b4e6d50f6ef177846"},
+    {
+     "seq":8,"at":"{now}","actor":"u301","op":"auth.session.create","object":"ses_hq8XiP7PWVs725UQ","prior_state":null,"new_state":"contributor",
+     "reason":"device","request_id":"req_GPA1Kf5IsHKs","data":null,"prev_hash":"42e36b25a4338c903c9d6c88c0ad4f78fe5ebc05853e4d6b4e6d50f6ef177846",
+     "hash":"998ca60db461dce6607afc217dcc6f1e845743e8085dc5f4b20a1bc4d950c64f"},
+    {
+     "seq":9,"at":"{now}","actor":"u301","op":"person.profile","object":"u301","prior_state":"{}",
+     "new_state":{"@json":{"languages":[],"time_budget_minutes":null,"tools":["python"],"tracks":["cryptography","engineering","general"]}},"reason":null,
+     "request_id":"req_an9Xg5wfWJDM",
+     "data":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}},
+     "prev_hash":"998ca60db461dce6607afc217dcc6f1e845743e8085dc5f4b20a1bc4d950c64f",
+     "hash":"0873ceb06e26b44257ac5a4ae887f79d08d6a1fdb12753bbe06a5338de5fe132"},
+    {
+     "seq":10,"at":"{now}","actor":"u301","op":"lease.issue","object":"LSE-000001","prior_state":null,"new_state":"active","reason":null,
+     "request_id":"req_Gt3wsqzQoPQQ","data":"@data-TASK-000002-3600","prev_hash":"0873ceb06e26b44257ac5a4ae887f79d08d6a1fdb12753bbe06a5338de5fe132",
+     "hash":"49f56cce022ede2d4d45d33ee51edc0140f5a93baf140328e036a05c8591beb4"},
+    {
+     "seq":11,"at":"{now}","actor":"u301","op":"lease.submission","object":"LSE-000001","prior_state":"active","new_state":"active","reason":null,
+     "request_id":"req_6f9ZHgFjfyRN","data":"@data-487b","prev_hash":"49f56cce022ede2d4d45d33ee51edc0140f5a93baf140328e036a05c8591beb4",
+     "hash":"8360f826169ac043ddb7f37708cdf62b68b36af2f77d28ace0534d5057383ca6"},
+    {
+     "seq":12,"at":"{now}","actor":"u301","op":"lease.fulfill","object":"LSE-000001","prior_state":"active","new_state":"fulfilled","reason":null,
+     "request_id":"req_6f9ZHgFjfyRN","data":{"pr":11},"prev_hash":"8360f826169ac043ddb7f37708cdf62b68b36af2f77d28ace0534d5057383ca6",
+     "hash":"1811c638f1edf89ec97d24514cce75777757034fe9d4bd9d7171d79d60395495"},
+    {
+     "seq":13,"at":"{now}","actor":"system:dispatcher","op":"task.state","object":"TASK-000002","prior_state":"open","new_state":"done",
+     "reason":"answered-retired","request_id":"delivery:92c106e2-79ce-4531-a3f0-84f492123c40",
+     "data":{"rule":"answered-merged","already_reported_by":0,"retire_after":0,"answers":[],"leases":["LSE-000001"],"answered_at":"{now}"},
+     "prev_hash":"1811c638f1edf89ec97d24514cce75777757034fe9d4bd9d7171d79d60395495",
+     "hash":"1242014f3c179a3cbb2f9daa834d2d624a93965ec723918506ef83b795f75bd5"}],
+   "ledger":[],"people":[{"@like":"@people-67b2","id":301,"login":"a"}],"intake":[],"orchestrator_runs":[],"follow_ups":[],"escalations_closed":[],
+   "require_final_auto_review":false,"implementer":{"roster":[],"entries":[]},"designations":[],"execution_attestations":[],"questions":[],
+   "research":"@research-b263",
+   "guardrails":{
+    "@like":"@guardrails-9f07","total.ended":1,
+    "rows":[{"kind":"graph-curation","model":"acme/model-1","ended":1,"guardrail":0,"rate":0}]},
+   "mirrors":{"publications":[],"feedback":[]}}}
+step 19 2026-12-10T12:00:16.000Z
+ drawn 1
+ request GET "/api/v1/tasks?state=done"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"f1e6ed446be98333abf4fc6e1ff8ad4470a13bb9159388678af2b0eba417d714\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}",
+  "tasks":[{"@like":"@ok-TASK-000002-2dd5","state":"done","active":0,"fulfilled":1,"holders":[],"available_at":"2026-12-10T12:00:00.000Z"}]}
+step 22 2026-12-10T12:00:16.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:e4b00c96ce6c6e1f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_j-fi3dKb_jmP"}
+ given + audit {
+  "at":"{now}","actor":"u302","op":"person.tier","object":"u302","new_state":"T1","reason":"sign-in","request_id":"req_z0ILy66QZQCu",
+  "data":"@data-946d"}
+ given + audit {
+  "at":"{now}","actor":"u302","op":"auth.session.create","object":"ses_apQqO41Q69uzBXB-","new_state":"contributor","reason":"device",
+  "request_id":"req_z0ILy66QZQCu"}
+ given + device_flows {
+  "poll_hash":"e4b00c96ce6c6e1ff4011e162f43e6c7df9ed7664382d4859bc13d8ae5d63504","device_code":"","expires_at":"2026-12-10T12:15:16.000Z",
+  "created_at":"{now}","done":1}
+ given + people {"id":302,"login":"b","tier_checked_at":"{now}","updated_at":"{now}"}
+ given + sessions {
+  "id":"ses_apQqO41Q69uzBXB-","person":302,"access_hash":"558119379428512b0623d2d129d632529a82a7a70ab478ab8779f4693260567f",
+  "access_expires":"2026-12-11T12:00:16.000Z","refresh_hash":"85f9d40dbdc141e3e8961c92454be7cbdf2592d9e9ccef122b11b5e5374a14c5",
+  "refresh_expires":"2027-01-09T12:00:16.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":302,"at":"{now}"}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_TvgmNkGmR8_JQQAQg_-J-4s-aS3bo0Vy93cUEyPFFS4"],["content-type","application/json"],
+  ["idempotency-key","116de8ce-85f7-4d47-877b-522157c3307b"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-8aa8","actor":"u302","object":"u302"}
+ row + idempotency {
+  "identity":"u302","key":"116de8ce-85f7-4d47-877b-522157c3307b","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},
+  "at":"{now}"}
+ row ~ people [302] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+step 23 2026-12-10T12:00:16.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_TvgmNkGmR8_JQQAQg_-J-4s-aS3bo0Vy93cUEyPFFS4"],["content-type","application/json"],
+  ["idempotency-key","5af18a94-0e1f-467c-a0ce-a35ad3f5f287"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000002"}
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"task-not-open","reason":"done"}
+ row + idempotency {
+  "identity":"u302","key":"5af18a94-0e1f-467c-a0ce-a35ad3f5f287","input_hash":"9d9badf22b9eda32be7caa9cdc2727886719346e049a9d2360f28e400c1ef2a3",
+  "status":409,"body":"{\"error\":\"task-not-open\",\"reason\":\"done\"}","at":"{now}"}
+let ok-TASK-000002-f448 {
+ "@like":"@args-TASK-010006-b994","id":"TASK-000002","kind":"graph-curation","title":"Curate concept nodes for one-time signatures",
+ "scope":"Add up to 10 concept nodes.","targets":"[\"CON-ots\"]","pins":"[\"PIN-R0-bip\"]","tools":"[]","priority":1,"points_basis":"300",
+ "deliverable":"graph/concepts/CON-*.md","base_state":"done","available_at":"2026-12-10T12:00:00.000Z","path":"tasks/TASK-000002.md",
+ "imported_at":"2026-12-10T12:00:00.000Z","backlog":0}
+let returns-781a {"ok":"@ok-TASK-000002-f448"}
+step 24 2026-12-10T12:00:16.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000002"]}
+ returns "@returns-781a"
+step 25 2026-12-10T12:00:16.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["again"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ row + audit {
+  "at":"{now}","actor":"system:import","op":"task.answered","object":"TASK-000002","new_state":"answered","request_id":"again",
+  "data":"{\"answers\":[],\"leases\":[\"LSE-000001\"]}"}
+step 26 2026-12-10T12:00:16.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000002"]}
+ returns "@returns-781a"
+step 27 2026-12-10T12:00:16.000Z
+ drawn 0
+ call {"fn":"tasks.liveState","args":["@ok-TASK-000002-f448"]}
+ returns {"ok":"done"}
+
+trace 1XGu7GrDDAJo5W0Q "task-terminal > (a) a task is done once every slot's pull request is merged > two slots: done only when both are merged"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:e9f09fb8c83962cb","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_Zrhje5bAYDzK"}
+ given + audit {
+  "actor":"u311","op":"person.tier","object":"u311","new_state":"T1","reason":"sign-in","request_id":"req_oPgleDnSbWxI","data":"@data-f04b"}
+ given + audit {
+  "actor":"u311","op":"auth.session.create","object":"ses_QiMzc_JoPfE3a1pD","new_state":"contributor","reason":"device",
+  "request_id":"req_oPgleDnSbWxI"}
+ given + device_flows {"poll_hash":"e9f09fb8c83962cbd3f483767a35ad02dc51265b6676f1400806d123acd8c662","device_code":"","done":1}
+ given + people {"id":311,"login":"a"}
+ given + sessions {
+  "id":"ses_QiMzc_JoPfE3a1pD","person":311,"access_hash":"b1d9862726dee6fc65a6c85a33daf6aed7e3b2e88ca5e4cd362d77d161a07ae6",
+  "refresh_hash":"017da3a7f69d74c16e176a31191f6280e3325630c656b82bd24389979219e1a5"}
+ given + signin_addresses {"addr_hash":"1152eea4952281543cb3eeb2263568f5","person":311}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_Bbj_vb3ClIjgircvjPX4IrXL0tCz51uU74CHU6vvUfs"],["content-type","application/json"],
+  ["idempotency-key","dd70cb0a-2903-4e35-b718-07f38c9f002a"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-c3eb","actor":"u311","object":"u311","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u311","key":"dd70cb0a-2903-4e35-b718-07f38c9f002a","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [311] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+step 5 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:00ff7c1d14d17b7b","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_pzpjW3iMC_ou"}
+ given + audit {
+  "actor":"u312","op":"person.tier","object":"u312","new_state":"T1","reason":"sign-in","request_id":"req_GYsR-gLPaR10","data":"@data-946d"}
+ given + audit {
+  "actor":"u312","op":"auth.session.create","object":"ses_50RLpQHertXwwb6T","new_state":"contributor","reason":"device",
+  "request_id":"req_GYsR-gLPaR10"}
+ given + device_flows {"poll_hash":"00ff7c1d14d17b7bf2ae868f93b48eff2201b2f557a1049859d1d9c119028d47","device_code":"","done":1}
+ given + people {"id":312,"login":"b"}
+ given + sessions {
+  "id":"ses_50RLpQHertXwwb6T","person":312,"access_hash":"94908a1990e0984d05be715f1e73ee7bd4965bd091e9f7aafdd4b934f35289ae",
+  "refresh_hash":"099c4252c7c79c74242cc7793955d663a058bcf36fef79b3f051cf9e8870182d"}
+ given + signin_addresses {"addr_hash":"1152eea4952281543cb3eeb2263568f5","person":312}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_XZlINRHqnDLF2R5QKDdAbEXq1RWvjpxcnSdSJeiAOeQ"],["content-type","application/json"],
+  ["idempotency-key","0a11e105-8d42-456c-b591-7902db5a2143"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-c3eb","actor":"u312","object":"u312","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u312","key":"0a11e105-8d42-456c-b591-7902db5a2143","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [312] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-000001-da92 {"@like":"@body-TASK-000001-daa9","lease.id":"LSE-000001","lease.holder":311,"lease.holder_login":"a"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_Bbj_vb3ClIjgircvjPX4IrXL0tCz51uU74CHU6vvUfs"],["content-type","application/json"],
+  ["idempotency-key","63d918b6-62e0-4093-bb94-b0b9279aed7a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000001"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000001-da92"
+ row + audit {
+  "@like":"@audit-TASK-900002-d96e","actor":"u311","object":"LSE-000001","data.@json.task":"TASK-000001","data.@json.holder":311,
+  "data.@json.kind":"area-review"}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u311","key":"63d918b6-62e0-4093-bb94-b0b9279aed7a","input_hash":"a9addcf61af28a3adfe7fe7d084e3dfcb34883cfab7df349c9973738cd4d430e",
+  "body":{"@json":"@body-TASK-000001-da92"}}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":311}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000001","holder":311,"kind":"area-review","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","picked":1}
+let body-TASK-000001-2f53 {
+ "@like":"@body-TASK-000001-daa9","lease.slot":2,"lease.holder":312,"lease.holder_login":"b","lease.reserved_ids":["FND-000003"],
+ "reserved_ids":["FND-000003"]}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_XZlINRHqnDLF2R5QKDdAbEXq1RWvjpxcnSdSJeiAOeQ"],["content-type","application/json"],
+  ["idempotency-key","95c49d87-58d2-4465-87c3-a9690fc3751f"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000001"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000001-2f53"
+ row + audit {
+  "@like":"@audit-TASK-000001-72b9","actor":"u312","data.@json.holder":312,"data.@json.expires_at":"2026-12-10T13:00:00.000Z",
+  "data.@json.hard_deadline":"2026-12-11T12:00:00.000Z"}
+ row ~ counters ["FND"] {"next":4}
+ row ~ counters ["LSE"] {"next":3}
+ row + idempotency {
+  "identity":"u312","key":"95c49d87-58d2-4465-87c3-a9690fc3751f","input_hash":"a9addcf61af28a3adfe7fe7d084e3dfcb34883cfab7df349c9973738cd4d430e",
+  "body":{"@json":"@body-TASK-000001-2f53"}}
+ row + lease_ids {"id":"FND-000003","lease":"LSE-000002","person":312}
+ row + leases {
+  "id":"LSE-000002","task":"TASK-000001","slot":2,"holder":312,"kind":"area-review","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","picked":1}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","cf246467-4ac0-4cc7-98eb-eb9d8d8d9ca1"],
+  ["x-shrincs-signature-256","sha256=6e0f2f22a04b4fb4aec902c57932934023bc41ceda762df8c946690e257fbeae"],
+  ["x-shrincs-signature-v2-256","sha256=d4b624622058d52f4b45c3593cb1cdac5949a20eb3ef6fc36e8cb4a57a92eed5"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.opened","pr":21,"author":311,"lease":"LSE-000001"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"cf246467-4ac0-4cc7-98eb-eb9d8d8d9ca1","result":{"pr":21,"recorded":true}}
+ row + deliveries {"id":"cf246467-4ac0-4cc7-98eb-eb9d8d8d9ca1"}
+ row + prs {"pr":21,"author":311,"lease":"LSE-000001"}
+let body-aad2 {
+ "lease":"LSE-000001","pr":21,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"2f02645f83ec3ab5307cffa11eec54d3b20e93a500b34337e1ecb025ad66cdb2","closing":true,"flags":["quick-submission"]}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_Bbj_vb3ClIjgircvjPX4IrXL0tCz51uU74CHU6vvUfs"],["content-type","application/json"],
+  ["idempotency-key","223b55d0-0d16-4585-8349-f3f2ae61d3ea"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":21,"claim":"claim 21","evidence":"e","closing":true}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-aad2"
+ row + advisory {"kind":"quick-submission","object":"LSE-000001#pr21"}
+ row + audit {
+  "actor":"u311","op":"lease.submission","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":21,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/21",
+   "claim_hash":"2f02645f83ec3ab5307cffa11eec54d3b20e93a500b34337e1ecb025ad66cdb2","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + audit {
+  "actor":"u311","op":"lease.fulfill","object":"LSE-000001","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":21}"}
+ row + idempotency {
+  "identity":"u311","key":"223b55d0-0d16-4585-8349-f3f2ae61d3ea","input_hash":"dba13dbbdba8fc4478d33e19388ce5bc38039a3a64c0a3a817bf2542f8ba48a9",
+  "body":{"@json":"@body-aad2"}}
+ row ~ leases ["LSE-000001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + submissions {
+  "lease":"LSE-000001","pr":21,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/21",
+  "claim_hash":"2f02645f83ec3ab5307cffa11eec54d3b20e93a500b34337e1ecb025ad66cdb2"}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","1830e7cc-851c-40de-9abd-94003d0591fd"],
+  ["x-shrincs-signature-256","sha256=853007aeda18e186e23b0cfff85f3b50b0845224edce48cc7ccb9f87b7fb99f2"],
+  ["x-shrincs-signature-v2-256","sha256=679617b68512049d5e69c6c1fee7fc69aaba0d13284b389df4e39436cfb25fce"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.merged","pr":21}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"1830e7cc-851c-40de-9abd-94003d0591fd","result":{"pr":21,"state":"merged"}}
+ row + deliveries {"id":"1830e7cc-851c-40de-9abd-94003d0591fd"}
+ row ~ prs [21] {"state":"merged"}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000001"]}
+ returns "@returns-87c7"
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-ae3f"
+ returns {"ok":"full"}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","2d24340a-7a57-44ef-a8f4-d978f7449809"],
+  ["x-shrincs-signature-256","sha256=ce86257a2adc30c1cd13bc40dd8a391001834eb0270a3ad03da658714f2da145"],
+  ["x-shrincs-signature-v2-256","sha256=341fa735d0d0c3ed7004f04eb6d274f0cb7169bed31e760734485e79b7c2dd62"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.opened","pr":22,"author":312,"lease":"LSE-000002"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"2d24340a-7a57-44ef-a8f4-d978f7449809","result":{"pr":22,"recorded":true}}
+ row + deliveries {"id":"2d24340a-7a57-44ef-a8f4-d978f7449809"}
+ row + prs {"pr":22,"author":312,"lease":"LSE-000002"}
+let body-5084 {
+ "lease":"LSE-000002","pr":22,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"b35a1c251cc8fe3b4dc0d605d762014c473796c9af95812ccf1a659649a95805","closing":true,"flags":["quick-submission"]}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000002/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_XZlINRHqnDLF2R5QKDdAbEXq1RWvjpxcnSdSJeiAOeQ"],["content-type","application/json"],
+  ["idempotency-key","81832238-d08e-488d-84cc-c7098ce025ef"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":22,"claim":"claim 22","evidence":"e","closing":true}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-5084"
+ row + advisory {"kind":"quick-submission","object":"LSE-000002#pr22"}
+ row + audit {
+  "actor":"u312","op":"lease.submission","object":"LSE-000002","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":22,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/22",
+   "claim_hash":"b35a1c251cc8fe3b4dc0d605d762014c473796c9af95812ccf1a659649a95805","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + audit {
+  "actor":"u312","op":"lease.fulfill","object":"LSE-000002","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":22}"}
+ row + idempotency {
+  "identity":"u312","key":"81832238-d08e-488d-84cc-c7098ce025ef","input_hash":"a5c0f44b57c0ffbe0a5d8dd8b328c67f9c3dde9f9ccf7e11afc2e02ff28682c3",
+  "body":{"@json":"@body-5084"}}
+ row ~ leases ["LSE-000002"] {"state":"fulfilled","ended_at":"{now}"}
+ row + submissions {
+  "lease":"LSE-000002","pr":22,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/22",
+  "claim_hash":"b35a1c251cc8fe3b4dc0d605d762014c473796c9af95812ccf1a659649a95805"}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000001"]}
+ returns "@returns-87c7"
+step 16 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-ae3f"
+ returns {"ok":"awaiting-outcome"}
+let returns-4f99 {"ok":{"@like":"@body-39b7","tasks.0.state":"awaiting-outcome","tasks.0.fulfilled":2}}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"board.publicBoard","args":[]}
+ returns "@returns-4f99"
+step 18 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.mergedSlots","args":["TASK-000001"]}
+ returns {"ok":1}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","0fcd9cf4-d424-4630-9553-822660df0b6a"],
+  ["x-shrincs-signature-256","sha256=fa56c9b52919fa8d1583201372237bff558b5326770c06ec4b249e6aeb92904b"],
+  ["x-shrincs-signature-v2-256","sha256=cbce78f6c40f0cf2adeb96a013660530073134fa31d5595fc93921fd9c8bac20"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"pr.merged","pr":22}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"0fcd9cf4-d424-4630-9553-822660df0b6a","result":{"pr":22,"state":"merged"}}
+ row + deliveries {"id":"0fcd9cf4-d424-4630-9553-822660df0b6a"}
+ row ~ prs [22] {"state":"merged"}
+step 20 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000001"]}
+ returns "@returns-87c7"
+step 21 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-ae3f"
+ returns {"ok":"done"}
+step 22 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"board.publicBoard","args":[]}
+ returns {"@like":"@returns-4f99","ok.tasks.0.state":"done"}
+step 23 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000001"]}
+ returns "@returns-87c7"
+step 24 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["again"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+step 25 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-000001"]}
+ returns "@returns-87c7"
+step 26 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-ae3f"
+ returns {"ok":"done"}
+
+trace uda-u2zs58aLv_G- "task-terminal > (b) review tasks close when their subject is decided > a cleared designation makes the node a draft again and reopens its review task"
+let args-bec0 {"@like":"@repo-f6dc","nodes":"@nodes-graph-code-COD-bip-impl-df2f"}
+let call-9e3a {"fn":"tasks.importRepo","args":["r1","system:import","@args-bec0"]}
+let loaded-0eef {"repo":"@args-bec0"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-bf35"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-9e3a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-0eef"
+ row + audit "@audit-object-review-36e2"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-8cdf"
+step 1 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a","at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ row + audit "@audit-subject-CON-a-7f70"
+ row + audit "@audit-2d94"
+ row + ledger "@ledger-aba3"
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+let returns-3c3a {
+ "ok":{
+  "@like":"@args-TASK-900001-8cb2","id":"TASK-900010","kind":"object-review","title":"Object review of CON-a",
+  "scope":"Assigned object-review of CON-a (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"CON-a\"]","min_tier":"T1",
+  "priority":0,"deliverable":"One review file: reviews/<REV>.md","base_state":"done","subject":"CON-a","subject_authors":"[7001]",
+  "subject_severity":null}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900010"]}
+ returns "@returns-3c3a"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"autoreview.clearDesignation","args":["CON-a","operator:test","wrong","r3"]}
+ returns {"ok":{"object":"CON-a","cleared":true,"ledger_posted":1}}
+ row + audit {
+  "actor":"operator:test","op":"auto-review.clear","object":"CON-a","prior_state":"valid","new_state":"cleared","reason":"wrong","request_id":"r3"}
+ row + audit {
+  "@like":"@audit-df20","new_state":"-90","reason":"reversal","request_id":"r3","data.@json.seq":17,"data.@json.centipoints":-90,
+  "data.@json.event":"reversal","data.@json.reverses":16}
+ row - designations ["CON-a"]
+ row + ledger {
+  "seq":17,"person":7001,"centipoints":-90,"event":"reversal","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}},
+  "reverses":16}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r4","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900010","prior_state":"done","new_state":"open","reason":"subject-undecided",
+  "request_id":"r4","data":"{\"subject\":\"CON-a\"}"}
+ row ~ tasks ["TASK-900010"] {"base_state":"open"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900010"]}
+ returns {"@like":"@returns-3c3a","ok.base_state":"open"}
+
+trace bakAQDedAS1jX1es "task-terminal > (b) review tasks close when their subject is decided > a graveyard null result keeps its review task until it has the required reviews when required > 0, and closes when null_result_object_reviews_required is 0"
+let graveyard-graveyard-GRV-000001-md-b621 [
+ "@graveyard-graveyard-GRV-000001-md-c2ca",
+ {
+  "path":"graveyard/GRV-000901.md","body":"",
+  "data":{
+   "id":"GRV-000901","type":"graveyard","title":"GRV-000901","summary":"s","authors":[7001],
+   "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+   "created":"2026-12-01","updated":"2026-12-01","license":"MIT","kind":"null-result"}}]
+let args-f95b {"@like":"@repo-f6dc","graveyard":"@graveyard-graveyard-GRV-000001-md-b621"}
+let call-d4f6 {"fn":"tasks.importRepo","args":["r4","system:import","@args-f95b"]}
+let loaded-a27f {"repo":"@args-f95b"}
+let tasks-TASK-900011-5a3f {
+ "@like":"@tasks-TASK-900011-b717","title":"Object review of GRV-000901",
+ "scope":"Assigned object-review of GRV-000901 (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"GRV-000901\"]",
+ "subject":"GRV-000901"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-9dd9"
+ set policy "@policy-21b3"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [16] "@audit-object-review-159d"
+ given ~ audit [17] "@audit-689d"
+ given ~ audit [18] "@audit-a861"
+ given ~ audit [19] "@audit-f621"
+ given ~ audit [20] "@audit-5e8d"
+ given ~ audit [21] "@audit-b4ba"
+ given ~ audit [22] "@audit-93b8"
+ given ~ audit [23] "@audit-6cf9"
+ given ~ audit [24] "@audit-6f5a"
+ given ~ audit [25] "@audit-7b78"
+ given ~ audit [26] "@audit-9938"
+ given ~ audit [27] "@audit-c218"
+ given ~ audit [28] "@audit-a0d9"
+ given ~ audit [29] "@audit-08f8"
+ given ~ audit [30] "@audit-6432"
+ given ~ counters ["TASKGEN"] {"next":900011}
+ given - ledger [15]
+ given ~ ledger [5] {"centipoints":200,"event":"refutation-correct","subject":"FND-000002"}
+ given ~ ledger [6] {"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ given ~ ledger [7] {"centipoints":-40,"event":"review-mismatched","subject":"FND-000005"}
+ given ~ ledger [8] {"person":9000004,"centipoints":200,"event":"refutation-correct","subject":"FND-000002"}
+ given ~ ledger [9] {"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ given ~ ledger [10] {"centipoints":100,"subject":"FND-000006"}
+ given ~ ledger [11] {"person":9000005,"centipoints":1440,"event":"finding-accepted","subject":"FND-000001"}
+ given ~ ledger [12] {"centipoints":-600,"event":"finding-refuted","subject":"FND-000002"}
+ given ~ ledger [13] {"person":9000007,"centipoints":960,"event":"finding-accepted","subject":"FND-000001"}
+ given ~ ledger [14] {"centipoints":75,"subject":"FND-000005"}
+ given + tasks "@tasks-TASK-900010-38cb"
+ randoms [0]
+ drawn 0
+ call "@call-d4f6"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-a27f"
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900011","new_state":"open","reason":"object-review for GRV-000901 round 1",
+  "request_id":"r4","data":{"@json":{"kind":"object-review","subject":"GRV-000901","round":1,"slots":3,"available_at":"{now}"}}}
+ row ~ counters ["GRV"] {"next":902}
+ row ~ counters ["TASKGEN"] {"next":900012}
+ row + graveyard_mission_items {"grv_id":"GRV-000901","grv_num":901,"authors":"[7001]","original_model":"acme/model-1"}
+ row + tasks "@tasks-TASK-900011-5a3f"
+let data-90ce {"@json":{
+ "seq":15,"person":7001,"centipoints":60,"event":"null-result-accepted","subject":"GRV-000901","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}}
+let audit-4d33 {
+ "actor":"system:settle","op":"ledger.post","object":"GRV-000901","new_state":"60","reason":"null-result-accepted","request_id":"r5",
+ "data":"@data-90ce"}
+let ledger-3cef {
+ "seq":15,"person":7001,"centipoints":60,"event":"null-result-accepted","subject":"GRV-000901",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 1 2026-12-10T12:00:00.000Z
+ set policy "@policy-00ee"
+ drawn 0
+ call {"@like":"@call-d4f6","args.0":"r5"}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":2}}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900010","prior_state":"open","new_state":"done","reason":"subject-decided",
+  "request_id":"r5","data":"{\"subject\":\"GRV-000001\"}"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900011","prior_state":"open","new_state":"done","reason":"subject-decided",
+  "request_id":"r5","data":"{\"subject\":\"GRV-000901\"}"}
+ row + audit "@audit-4d33"
+ row + audit {
+  "@like":"@audit-4d33","object":"GRV-000001","data.@json.seq":16,"data.@json.person":9000003,"data.@json.subject":"GRV-000001",
+  "data.@json.agent.tool":"fixture-agent-cli","data.@json.agent.model":"fixture-model-a"}
+ row + ledger "@ledger-3cef"
+ row + ledger {"seq":16,"person":9000003,"centipoints":60,"event":"null-result-accepted","subject":"GRV-000001"}
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+ row ~ tasks ["TASK-900011"] {"base_state":"done"}
+let returns-49b9 {
+ "@like":"@returns-3c3a","ok.id":"TASK-900011","ok.title":"Object review of GRV-000901",
+ "ok.scope":"Assigned object-review of GRV-000901 (review round 1). Follow protocol/templates/object-review.md.","ok.targets":"[\"GRV-000901\"]",
+ "ok.subject":"GRV-000901"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900011"]}
+ returns "@returns-49b9"
+
+trace joV6wLtQCBlhfEmR "task-terminal > (b) review tasks close when their subject is decided > a graveyard null result keeps its review task until it has the required reviews when required > 0, and closes when null_result_object_reviews_required is 0"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-142c"
+ set policy "@policy-21b3"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ audit [16] "@audit-object-review-159d"
+ given ~ audit [17] "@audit-689d"
+ given ~ audit [18] "@audit-a861"
+ given ~ audit [19] "@audit-f621"
+ given ~ audit [20] "@audit-5e8d"
+ given ~ audit [21] "@audit-b4ba"
+ given ~ audit [22] "@audit-93b8"
+ given ~ audit [23] "@audit-6cf9"
+ given ~ audit [24] "@audit-6f5a"
+ given ~ audit [25] "@audit-7b78"
+ given ~ audit [26] "@audit-9938"
+ given ~ audit [27] "@audit-c218"
+ given ~ audit [28] "@audit-a0d9"
+ given ~ audit [29] "@audit-08f8"
+ given ~ audit [30] "@audit-6432"
+ given ~ counters ["TASKGEN"] {"next":900011}
+ given - ledger [15]
+ given ~ ledger [5] {"centipoints":200,"event":"refutation-correct","subject":"FND-000002"}
+ given ~ ledger [6] {"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ given ~ ledger [7] {"centipoints":-40,"event":"review-mismatched","subject":"FND-000005"}
+ given ~ ledger [8] {"person":9000004,"centipoints":200,"event":"refutation-correct","subject":"FND-000002"}
+ given ~ ledger [9] {"centipoints":450,"event":"review-matched","subject":"FND-000001"}
+ given ~ ledger [10] {"centipoints":100,"subject":"FND-000006"}
+ given ~ ledger [11] {"person":9000005,"centipoints":1440,"event":"finding-accepted","subject":"FND-000001"}
+ given ~ ledger [12] {"centipoints":-600,"event":"finding-refuted","subject":"FND-000002"}
+ given ~ ledger [13] {"person":9000007,"centipoints":960,"event":"finding-accepted","subject":"FND-000001"}
+ given ~ ledger [14] {"centipoints":75,"subject":"FND-000005"}
+ given + tasks "@tasks-TASK-900010-38cb"
+ randoms [0]
+ drawn 0
+ call {"@like":"@call-d4f6","args.0":"r1"}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-a27f"
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900011","new_state":"open","reason":"object-review for GRV-000901 round 1",
+  "request_id":"r1","data":{"@json":{"kind":"object-review","subject":"GRV-000901","round":1,"slots":3,"available_at":"{now}"}}}
+ row ~ counters ["GRV"] {"next":902}
+ row ~ counters ["TASKGEN"] {"next":900012}
+ row + graveyard_mission_items {"grv_id":"GRV-000901","grv_num":901,"authors":"[7001]","original_model":"acme/model-1"}
+ row + tasks "@tasks-TASK-900011-5a3f"
+let args-d28f {
+ "@like":"@repo-f6dc",
+ "reviews":[
+  "@reviews-reviews-REV-000100-md-b614",
+  {
+   "@like":"@reviews-reviews-REV-900801-md-d1e0","path":"reviews/REV-910007.md","data.id":"REV-910007","data.title":"REV-910007",
+   "data.created":"2026-12-05","data.updated":"2026-12-05","data.subject":"GRV-000901"}],
+ "graveyard":"@graveyard-graveyard-GRV-000001-md-b621"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-d28f"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-d28f"}
+ row ~ counters ["REV"] {"next":910008}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"GRV-000901","at":"2026-12-05","matched":null}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900011"]}
+ returns {
+  "@like":"@returns-3c3a","ok.id":"TASK-900011","ok.title":"Object review of GRV-000901",
+  "ok.scope":"Assigned object-review of GRV-000901 (review round 1). Follow protocol/templates/object-review.md.","ok.targets":"[\"GRV-000901\"]",
+  "ok.base_state":"open","ok.subject":"GRV-000901"}
+let args-68b2 {
+ "@like":"@args-07c2","reviews.1.path":"reviews/REV-910008.md","reviews.1.data.id":"REV-910008","reviews.1.data.title":"REV-910008",
+ "reviews.1.data.created":"2026-12-05","reviews.1.data.updated":"2026-12-05","reviews.1.data.subject":"GRV-000901",
+ "reviews.2.path":"reviews/REV-910009.md","reviews.2.data.id":"REV-910009","reviews.2.data.title":"REV-910009","reviews.2.data.created":"2026-12-05",
+ "reviews.2.data.updated":"2026-12-05","reviews.2.data.subject":"GRV-000901","graveyard.1.path":"graveyard/GRV-000901.md",
+ "graveyard.1.data":{
+  "id":"GRV-000901","type":"graveyard","title":"GRV-000901","summary":"s","authors":[7001],
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "created":"2026-12-01","updated":"2026-12-01","license":"MIT","kind":"null-result"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import","@args-68b2"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-68b2"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900011","prior_state":"open","new_state":"done","reason":"subject-decided",
+  "request_id":"r3","data":"{\"subject\":\"GRV-000901\"}"}
+ row + audit {"@like":"@audit-4d33","request_id":"r3"}
+ row + audit {"@like":"@audit-5577","object":"GRV-000901","request_id":"r3","data.@json.seq":16,"data.@json.subject":"GRV-000901"}
+ row + audit {"@like":"@audit-945e","object":"GRV-000901","request_id":"r3","data.@json.seq":17,"data.@json.subject":"GRV-000901"}
+ row ~ counters ["REV"] {"next":910010}
+ row + ledger "@ledger-3cef"
+ row + ledger {
+  "seq":16,"person":7101,"centipoints":25,"event":"object-review-matched","subject":"GRV-000901",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":17,"person":7102,"centipoints":25,"event":"object-review-matched","subject":"GRV-000901",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ review_history [7101,7001,"GRV-000901"] {"matched":1}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"GRV-000901","at":"2026-12-05"}
+ row ~ tasks ["TASK-900011"] {"base_state":"done"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900011"]}
+ returns "@returns-49b9"
+
+trace D0mXhrfKZ8a31Gou "task-terminal > (b) review tasks close when their subject is decided > a lease already active on the task is not cancelled: it heartbeats, submits and is fulfilled as before"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-7d72"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-9e3a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-0eef"
+ row + audit "@audit-object-review-36e2"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-8cdf"
+step 3 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:de461342fb7deeb8","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_ONXmhVrHOzO1"}
+ given + audit {
+  "actor":"u7101","op":"person.tier","object":"u7101","new_state":"T1","reason":"sign-in","request_id":"req_xO0Fd3rZYzjG","data":"@data-6fb7"}
+ given + audit {
+  "actor":"u7101","op":"auth.session.create","object":"ses_uEHLGZz8IIdNNzaz","new_state":"contributor","reason":"device",
+  "request_id":"req_xO0Fd3rZYzjG"}
+ given + device_flows {"poll_hash":"de461342fb7deeb8101f93553a258d600cb7a1f12ed51c518ecc57d2561a6783","device_code":"","done":1}
+ given + people {"id":7101,"login":"reviewer-one"}
+ given + sessions {
+  "id":"ses_uEHLGZz8IIdNNzaz","person":7101,"access_hash":"234022e0c4440c6bb1155d957f8a1ca768c302a507a8af1ea5b3b2b9aa71b79c",
+  "refresh_hash":"6a6701a3d559d0ec5a8d3a4b3f7f2bde70e89dfa51dbc0c3315e561e83107862"}
+ given + signin_addresses {"addr_hash":"82614fb10a2779027f758b0874add32d","person":7101}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_RM9o5lEt52gvCgUIOAz8BEGbJPyBz1DConvscNHzG2c"],["content-type","application/json"],
+  ["idempotency-key","b5be6d18-1797-4600-b153-45b3724e03f5"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit "@audit-57e2"
+ row + idempotency {
+  "identity":"u7101","key":"b5be6d18-1797-4600-b153-45b3724e03f5","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [7101] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+step 4 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a","at":"{now}"}
+ given + leases {
+  "id":"LSE-000901","task":"TASK-900010","holder":7101,"kind":"object-review","expires_at":"2026-12-10T18:00:00.000Z",
+  "hard_deadline":"2026-12-10T18:00:00.000Z"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ row + audit "@audit-subject-CON-a-7f70"
+ row + audit "@audit-2d94"
+ row + ledger "@ledger-aba3"
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900010"]}
+ returns "@returns-3c3a"
+let body-3778 {
+ "@like":"@body-6495","boundary":"{hex1}","lease.id":"LSE-000901","lease.task":"TASK-900010","lease.slot":1,"lease.holder":7101,
+ "lease.holder_login":"reviewer-one","lease.kind":"object-review","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-10T13:11:00.000Z","lease.hard_deadline":"2026-12-10T18:00:00.000Z","lease.reserved_ids":[],"task_warning.prs":[],
+ "task_warning.since":"2026-12-10T12:00:00.000Z"}
+step 6 2026-12-10T12:11:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000901/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_RM9o5lEt52gvCgUIOAz8BEGbJPyBz1DConvscNHzG2c"],["content-type","application/json"],
+  ["idempotency-key","95390866-4c28-4a61-bd91-e0075d555f33"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-3778"
+ row + idempotency {
+  "identity":"u7101","key":"95390866-4c28-4a61-bd91-e0075d555f33","input_hash":"454493d750305f5d079740c1117a921f74b767f9f837e351225bce1cb80fef38",
+  "body":{"@json":"@body-3778"},"at":"{now}"}
+ row ~ leases ["LSE-000901"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-10T13:11:00.000Z","hb_seq":1}
+step 7 2026-12-10T12:11:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","e7380418-0992-46cf-a9cc-734719a3ef29"],
+  ["x-shrincs-signature-256","sha256=ba35dca73ecc5fe55a24ef4d2089ef075fde4e2b87c6d0001a0b6995d5156e80"],
+  ["x-shrincs-signature-v2-256","sha256=119b7f0aff091154260c08c52c3e374ab1e7d98ef48fdf5fbb1ee6c85547c230"],["x-shrincs-timestamp","1796904660"]]
+ body {"type":"pr.opened","pr":61,"author":7101,"lease":"LSE-000901"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"delivery":"e7380418-0992-46cf-a9cc-734719a3ef29","result":{"pr":61,"recorded":true}}
+ row + deliveries {"id":"e7380418-0992-46cf-a9cc-734719a3ef29","at":"{now}"}
+ row + prs {"pr":61,"author":7101,"lease":"LSE-000901","updated_at":"{now}"}
+let body-3053 {
+ "lease":"LSE-000901","pr":61,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"96c8526959bafb6a2c81b3ac66c3072a1aa0521d111e0721f86e4dbc8629f159","closing":true}
+step 8 2026-12-10T12:11:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000901/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_RM9o5lEt52gvCgUIOAz8BEGbJPyBz1DConvscNHzG2c"],["content-type","application/json"],
+  ["idempotency-key","753a6f37-7182-49b2-970d-2f51d71a650d"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":61,"claim":"claim 61","evidence":"e"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-3053"
+ row + audit {
+  "at":"{now}","actor":"u7101","op":"lease.submission","object":"LSE-000901","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":61,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61",
+   "claim_hash":"96c8526959bafb6a2c81b3ac66c3072a1aa0521d111e0721f86e4dbc8629f159","receipt_time":"{now}","closing":true,"finding_id":null}}}
+ row + audit {
+  "at":"{now}","actor":"u7101","op":"lease.fulfill","object":"LSE-000901","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":61}"}
+ row + idempotency {
+  "identity":"u7101","key":"753a6f37-7182-49b2-970d-2f51d71a650d","input_hash":"89badb09d7ac0e02a734d86cf4fc13ff83cef92918488568e5a6a4866b14ef20",
+  "body":{"@json":"@body-3053"},"at":"{now}"}
+ row ~ leases ["LSE-000901"] {"state":"fulfilled","ended_at":"{now}"}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"CON-a","at":"{now}","matched":null,"source":"lease"}
+ row + submissions {
+  "lease":"LSE-000901","pr":61,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/61",
+  "claim_hash":"96c8526959bafb6a2c81b3ac66c3072a1aa0521d111e0721f86e4dbc8629f159","receipt_time":"{now}","at":"{now}"}
+step 11 2026-12-10T12:11:00.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:8a8ebee9183a7416","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_ljjBxJmIDmRJ"}
+ given + audit {
+  "at":"{now}","actor":"u7102","op":"person.tier","object":"u7102","new_state":"T1","reason":"sign-in","request_id":"req_59ToFpjhlgLm",
+  "data":{"@json":{"login":"reviewer-two","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "at":"{now}","actor":"u7102","op":"auth.session.create","object":"ses__1JrUud9aThcQNC3","new_state":"contributor","reason":"device",
+  "request_id":"req_59ToFpjhlgLm"}
+ given + device_flows {
+  "poll_hash":"8a8ebee9183a74164282ce51c907c61264a595b788d848ecb2eb9d3eca18a560","device_code":"","expires_at":"2026-12-10T12:26:00.000Z",
+  "created_at":"{now}","done":1}
+ given + people {"id":7102,"login":"reviewer-two","tier_checked_at":"{now}","updated_at":"{now}"}
+ given + sessions {
+  "id":"ses__1JrUud9aThcQNC3","person":7102,"access_hash":"9a0bf228abb442c9439a3eeb72b6e2145c04a1afbd7f318d4811537d581d6d4f",
+  "access_expires":"2026-12-11T12:11:00.000Z","refresh_hash":"5b089c00e3f0c0f26b1b5c3a27fc75934ec2e3e444ddd9642957a94fdc72e278",
+  "refresh_expires":"2027-01-09T12:11:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"82614fb10a2779027f758b0874add32d","person":7102,"at":"{now}"}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_olIVM-9ZQxRBPwF0sE2-s50xenE42fuXChilaGwm3ag"],["content-type","application/json"],
+  ["idempotency-key","5944756a-9263-4101-9c4d-b5eb04e981fd"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-8aa8","actor":"u7102","object":"u7102"}
+ row + idempotency {
+  "identity":"u7102","key":"5944756a-9263-4101-9c4d-b5eb04e981fd","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},
+  "at":"{now}"}
+ row ~ people [7102] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-900001-b708 {
+ "boundary":"{hex1}",
+ "lease":{
+  "@like":"@lease-LSE-000001-1bc9","task":"TASK-900001","slot":2,"holder":7102,"holder_login":"reviewer-two","kind":"finding-review",
+  "expires_at":"2026-12-10T13:13:00.000Z","hard_deadline":"2026-12-11T12:13:00.000Z","reserved_ids":["REV-000101"]},
+ "task":{
+  "@like":"@task-TASK-900001-e1fe","title":"Review FND-000004 (round 1)",
+  "scope":"Assigned finding-review of FND-000004 (review round 1). Follow protocol/templates/finding-review.md.","targets":["FND-000004"],
+  "pins":["PIN-R0-bip","PIN-R0-bip-impl"],"subject":"FND-000004"},
+ "subject":{
+  "finding":{
+   "id":"FND-000004","path":"findings/FND-000004/finding.md","subject_blob_sha":"6214a82d9c3172df0e73b993d724a260d7e16d3e","review_round":1,
+   "claimed_severity":"high","finding_type":"sec","authors":[9000002],"title":"@title-df5e","summary":"@summary-24fe",
+   "claim":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"FND-000004","author_id":9000002,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nUnder fixture condition X for SPC-state-management, behaviour Y occurs, contrary to Z.\n<<<END_UNTRUSTED_{hex1}>>>"},
+   "body":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"FND-000004","author_id":9000002,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nHigh-severity fixture claim with one supporting review so far.\n\n<<<END_UNTRUSTED_{hex1}>>>"},
+   "evidence":[]},
+  "implementer_context":[]},
+ "knowledge_context":{
+  "view":"independent","availability":"available","snapshot":{"baseline":"R0","built_at":"{now}"},"stratum":"core-protocol","total_graph_nodes":3,
+  "graph_nodes":[{"id":"PIN-R0-bip"},{"id":"PIN-R0-bip-impl"},{"id":"SPC-state-management"}],"topics":[],"prior_breaks":[],"prior_holds":[],"upstream_lineage":[],
+  "guidance":"@guidance-Check-the-subject-and-pi-8197","mcp_endpoint":"https://shrincs.review/api/v1/mcp",
+  "recommended_mcp_calls":[
+   {"tool":"context_pack","args":{"target":"FND-000004","review_subject":"FND-000004"}},
+   {"tool":"topic_synthesis","args":{"target":"FND-000004","review_subject":"FND-000004"}},
+   {"tool":"lineage_tree","args":{"id":"FND-000004","review_subject":"FND-000004"}},
+   {"tool":"graph_neighbors","args":{"id":"FND-000004","review_subject":"FND-000004"}}],
+  "mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"FND-000004\",\"review_subject\":\"FND-000004\"}}}'",
+  "comparison":{"tool":"context_pack","args":{"target":"FND-000004"}}},
+ "research_method":"@research-method-independent-review-d98c","reserved_ids":["REV-000101"],
+ "heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 12 2026-12-10T12:13:00.000Z
+ randoms [0]
+ drawn 2
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_olIVM-9ZQxRBPwF0sE2-s50xenE42fuXChilaGwm3ag"],["content-type","application/json"],
+  ["idempotency-key","e8f41380-ff61-4552-a6d7-31150eb111fe"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900001-b708"
+ row + audit {
+  "@like":"@audit-TASK-009650-316f","actor":"u7102","data.@json.task":"TASK-900001","data.@json.slot":2,"data.@json.holder":7102,
+  "data.@json.expires_at":"2026-12-10T13:13:00.000Z","data.@json.hard_deadline":"2026-12-11T12:13:00.000Z","data.@json.reserved_ids":["REV-000101"]}
+ row ~ counters ["REV"] {"next":102}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u7102","key":"e8f41380-ff61-4552-a6d7-31150eb111fe","input_hash":"9832566b8e1f2b16bc9a8a5f5e917f0d93ad17d986889eb4c1d7282b80efada6",
+  "body":{"@json":"@body-TASK-900001-b708"},"at":"{now}"}
+ row + lease_ids {"id":"REV-000101","lease":"LSE-000001","prefix":"REV","person":7102,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-900001","slot":2,"holder":7102,"kind":"finding-review","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:13:00.000Z","hard_deadline":"2026-12-11T12:13:00.000Z","last_checkpoint_at":"{now}"}
+
+trace bpwgNbtwUqQap8pf "task-terminal > (b) review tasks close when their subject is decided > a split vote leaves the node a draft and its review task open"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8bd9"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-9e3a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-0eef"
+ row + audit "@audit-object-review-36e2"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-8cdf"
+let args-0c65 {
+ "@like":"@args-07c2","reviews.1.path":"reviews/REV-910005.md","reviews.1.data.id":"REV-910005","reviews.1.data.title":"REV-910005",
+ "reviews.1.data.created":"2026-12-05","reviews.1.data.updated":"2026-12-05","reviews.1.data.subject":"CON-a",
+ "reviews.2.path":"reviews/REV-910006.md","reviews.2.data.id":"REV-910006","reviews.2.data.title":"REV-910006","reviews.2.data.created":"2026-12-05",
+ "reviews.2.data.updated":"2026-12-05","reviews.2.data.subject":"CON-a","reviews.2.data.verdict":"invalid",
+ "graveyard":"@graveyard-graveyard-GRV-000001-md-df5e","nodes":"@nodes-graph-code-COD-bip-impl-df2f"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-0c65"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-0c65"}
+ row ~ counters ["REV"] {"next":910007}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"CON-a","at":"2026-12-05","matched":null}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"CON-a","at":"2026-12-05","matched":null}
+
+trace vSnNX089f1acGuUF "task-terminal > (b) review tasks close when their subject is decided > an accepting designation closes the node's open review task and frees the queue of its slots"
+let args-ff6a {"@like":"@repo-f6dc","nodes":"@nodes-graph-code-COD-bip-impl-fae1"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8c95"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0,0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-ff6a"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":2,"ledger_posted":0}}
+ loaded {"repo":"@args-ff6a"}
+ row + audit "@audit-object-review-36e2"
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900011","new_state":"open","reason":"object-review for CON-b round 1",
+  "request_id":"r1","data":{"@json":{"kind":"object-review","subject":"CON-b","round":1,"slots":3,"available_at":"{now}"}}}
+ row ~ counters ["TASKGEN"] {"next":900012}
+ row + tasks "@tasks-TASK-900010-8cdf"
+ row + tasks {
+  "@like":"@tasks-TASK-900011-b717","title":"Object review of CON-b",
+  "scope":"Assigned object-review of CON-b (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"CON-b\"]","subject":"CON-b"}
+let returns-2e15 {
+ "ok":{
+  "generated_at":"{now}","mode":"normal","open_tasks":15,"open_slots":39,"active_leases":0,
+  "kinds":[
+   {"kind":"area-review","open_tasks":1,"open_slots":3,"unbounded_tasks":0},
+   {"kind":"crosstest-vectors","open_tasks":1,"open_slots":1,"unbounded_tasks":0},
+   {"kind":"finding-review","open_tasks":1,"open_slots":4,"unbounded_tasks":0},
+   {"kind":"graph-curation","open_tasks":1,"open_slots":1,"unbounded_tasks":0},
+   {"kind":"object-review","open_tasks":10,"open_slots":30,"unbounded_tasks":0},
+   {"kind":"unsolicited-finding","open_tasks":1,"open_slots":0,"unbounded_tasks":1}]}}
+step 1 2026-12-10T12:02:00.000Z
+ drawn 0
+ call {"fn":"internal.queueSnapshot","args":[]}
+ returns "@returns-2e15"
+step 2 2026-12-10T12:02:00.000Z
+ given + designations {"object":"CON-a","at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ row + audit {
+  "at":"{now}","actor":"system:import","op":"task.state","object":"TASK-900010","prior_state":"open","new_state":"done","reason":"subject-decided",
+  "request_id":"r2","data":"{\"subject\":\"CON-a\"}"}
+ row + audit {
+  "at":"{now}","actor":"system:settle","op":"ledger.post","object":"CON-a","new_state":"90","reason":"graph-accepted","request_id":"r2",
+  "data":"@data-7b1c"}
+ row + ledger {
+  "seq":16,"person":7001,"centipoints":90,"event":"graph-accepted","subject":"CON-a","at":"{now}",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+let ok-TASK-900010-9bcc {
+ "@like":"@args-TASK-900001-8cb2","id":"TASK-900010","kind":"object-review","title":"Object review of CON-a",
+ "scope":"Assigned object-review of CON-a (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"CON-a\"]","min_tier":"T1",
+ "priority":0,"deliverable":"One review file: reviews/<REV>.md","base_state":"done","subject":"CON-a","subject_authors":"[7001]",
+ "subject_severity":null,"available_at":"2026-12-10T12:00:00.000Z","imported_at":"2026-12-10T12:00:00.000Z"}
+step 3 2026-12-10T12:02:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900010"]}
+ returns {"ok":"@ok-TASK-900010-9bcc"}
+step 4 2026-12-10T12:02:00.000Z
+ drawn 0
+ call {"fn":"tasks.liveState","args":["@ok-TASK-900010-9bcc"]}
+ returns {"ok":"done"}
+step 5 2026-12-10T12:02:00.000Z
+ drawn 0
+ call {"fn":"internal.queueSnapshot","args":[]}
+ returns {"@like":"@returns-2e15","ok.open_tasks":14,"ok.open_slots":36,"ok.kinds.4.open_tasks":9,"ok.kinds.4.open_slots":27}
+step 6 2026-12-10T12:02:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace wSgUI3dqkr0OJIR5 "task-terminal > (b) review tasks close when their subject is decided > closes the review task of a node accepted by reviews"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-382c"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-9e3a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-0eef"
+ row + audit "@audit-object-review-36e2"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-8cdf"
+let args-955d {
+ "@like":"@args-07c2","reviews.1.path":"reviews/REV-910001.md","reviews.1.data.id":"REV-910001","reviews.1.data.title":"REV-910001",
+ "reviews.1.data.created":"2026-12-05","reviews.1.data.updated":"2026-12-05","reviews.1.data.subject":"CON-a",
+ "reviews.2.path":"reviews/REV-910002.md","reviews.2.data.id":"REV-910002","reviews.2.data.title":"REV-910002","reviews.2.data.created":"2026-12-05",
+ "reviews.2.data.updated":"2026-12-05","reviews.2.data.subject":"CON-a","graveyard":"@graveyard-graveyard-GRV-000001-md-df5e",
+ "nodes":"@nodes-graph-code-COD-bip-impl-df2f"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-955d"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-955d"}
+ row + audit "@audit-subject-CON-a-7f70"
+ row + audit "@audit-2d94"
+ row + audit "@audit-5577"
+ row + audit "@audit-cdf6"
+ row ~ counters ["REV"] {"next":910003}
+ row + ledger "@ledger-aba3"
+ row + ledger "@ledger-7dc9"
+ row + ledger "@ledger-c900"
+ row + review_history {"reviewer":7101,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900010"]}
+ returns "@returns-3c3a"
+
+trace GYyFeFvzgq94rec8 "task-terminal > (b) review tasks close when their subject is decided > closes the review task of a node rejected by reviews"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-df97"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-9e3a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-0eef"
+ row + audit "@audit-object-review-36e2"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-8cdf"
+let args-b6af {
+ "@like":"@args-07c2","reviews.1.path":"reviews/REV-910003.md","reviews.1.data.id":"REV-910003","reviews.1.data.title":"REV-910003",
+ "reviews.1.data.created":"2026-12-05","reviews.1.data.updated":"2026-12-05","reviews.1.data.subject":"CON-a","reviews.1.data.verdict":"invalid",
+ "reviews.2.path":"reviews/REV-910004.md","reviews.2.data.id":"REV-910004","reviews.2.data.title":"REV-910004","reviews.2.data.created":"2026-12-05",
+ "reviews.2.data.updated":"2026-12-05","reviews.2.data.subject":"CON-a","reviews.2.data.verdict":"invalid",
+ "graveyard":"@graveyard-graveyard-GRV-000001-md-df5e","nodes":"@nodes-graph-code-COD-bip-impl-df2f"}
+let audit-abe7 {
+ "@like":"@audit-df20","new_state":"-450","reason":"object-rejected","request_id":"r2","data.@json.centipoints":-450,
+ "data.@json.event":"object-rejected"}
+let ledger-0a0d {
+ "seq":16,"person":7001,"centipoints":-450,"event":"object-rejected","subject":"CON-a",
+ "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-b6af"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":3}}
+ loaded {"repo":"@args-b6af"}
+ row + audit "@audit-subject-CON-a-7f70"
+ row + audit "@audit-abe7"
+ row + audit {"@like":"@audit-5577","new_state":"225","data.@json.centipoints":225}
+ row + audit {"@like":"@audit-945e","new_state":"225","request_id":"r2","data.@json.seq":18,"data.@json.centipoints":225}
+ row ~ counters ["REV"] {"next":910005}
+ row + ledger "@ledger-0a0d"
+ row + ledger {
+  "seq":17,"person":7101,"centipoints":225,"event":"object-review-matched","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":18,"person":7102,"centipoints":225,"event":"object-review-matched","subject":"CON-a",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + review_history {"reviewer":7101,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row + review_history {"reviewer":7102,"author":7001,"subject":"CON-a","at":"2026-12-05"}
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900010"]}
+ returns "@returns-3c3a"
+
+trace 4VUsAZnlGsqehZFt "task-terminal > (b) review tasks close when their subject is decided > closes the review task of a node rejected by the designation"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-dc4f"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-9e3a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-0eef"
+ row + audit "@audit-object-review-36e2"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-8cdf"
+step 1 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a","verdict":"invalid","at":"{now}"}
+ drawn 0
+ call {"@like":"@call-9e3a","args.0":"r2"}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ row + audit "@audit-subject-CON-a-7f70"
+ row + audit "@audit-abe7"
+ row + ledger "@ledger-0a0d"
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900010"]}
+ returns "@returns-3c3a"
+
+trace vbgDi8kdwQv00uKb "task-terminal > (b) review tasks close when their subject is decided > reassigning an expired slot of a closed review task does not reopen it"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-0c9e"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-9e3a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-0eef"
+ row + audit "@audit-object-review-36e2"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-8cdf"
+step 1 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a","at":"{now}"}
+ given + leases {
+  "id":"LSE-000902","task":"TASK-900010","holder":7101,"kind":"object-review","expires_at":"2026-12-10T18:00:00.000Z",
+  "hard_deadline":"2026-12-10T18:00:00.000Z","state":"expired","ended_at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ row + audit "@audit-subject-CON-a-7f70"
+ row + audit "@audit-2d94"
+ row + ledger "@ledger-aba3"
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+step 2 2026-12-10T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["Lqh6L0dodHikbiZJmMaKqPLz"],
+  "ok":"https://github.com/login/oauth/authorize?state=Lqh6L0dodHikbiZJmMaKqPLz"}
+ drawn 2
+ request GET "/auth/github/login"
+ field headers []
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=Lqh6L0dodHikbiZJmMaKqPLz"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=Lqh6L0dodHikbiZJmMaKqPLz; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row + meta {"key":"oauth-state:71412693fdb12b32c319873bb6481154898da87100c33cc46da6b007922a495a"}
+step 3 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_maint_c8f275e7"],"ok":{"token":"gh_maint_c8f275e7"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_maint_c8f275e7","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":9000001,"login":"maint","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 5
+ request GET "/auth/github/callback?state=Lqh6L0dodHikbiZJmMaKqPLz&code=gh_maint_c8f275e7"
+ field headers [["cookie","__Host-shrincs_oauth=Lqh6L0dodHikbiZJmMaKqPLz"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_U0W7GGXj8TXf6xI998PHvOzgGwi3pJUvcyQXJKa5-hM; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],["x-content-type-options","nosniff"],
+  ["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"session_id":"ses_s8mVTbUOxZw5x7rq","role":"maintainer","csrf_token":"RFsDYphvL7vHyZu-YtTTG-6n1mOb6KYW","person":{"id":9000001,"login":"maint"}}
+ row + audit {
+  "actor":"u9000001","op":"person.tier","object":"u9000001","new_state":"T1","reason":"sign-in","request_id":"{request}","data":"@data-9db5"}
+ row + audit {
+  "actor":"u9000001","op":"auth.session.create","object":"ses_s8mVTbUOxZw5x7rq","new_state":"maintainer","reason":"browser","request_id":"{request}"}
+ row - meta ["oauth-state:71412693fdb12b32c319873bb6481154898da87100c33cc46da6b007922a495a"]
+ row + people {"id":9000001,"login":"maint"}
+ row + sessions {
+  "id":"ses_s8mVTbUOxZw5x7rq","person":9000001,"role":"maintainer","channel":"browser",
+  "access_hash":"386cde49f0d38d7a28560e0267f23673fa25d225015cb5729336e5a3104dbb5b",
+  "refresh_hash":"a2faeba7c99a202131a7a12dea86918eae3d2a9242b581c1c85c5835755a6fae",
+  "csrf_hash":"dee2aec022a028b017d41b84e0f5728b80ecf2f747d692f582b1b09488a69b6b"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/leases/LSE-000902/reassign"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_U0W7GGXj8TXf6xI998PHvOzgGwi3pJUvcyQXJKa5-hM"],
+  ["idempotency-key","ec7032f4-9a85-4bbe-8566-fce5cca9196a"],["origin","https://shrincs.review"],["x-csrf-token","RFsDYphvL7vHyZu-YtTTG-6n1mOb6KYW"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"requeue"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"lease":"LSE-000902","task":"TASK-900010","slot":1,"state":"requeued"}
+ row + audit {
+  "actor":"u9000001","op":"lease.reassign","object":"LSE-000902","prior_state":"expired","new_state":"expired","reason":"requeue",
+  "request_id":"{request}","data":"{\"task\":\"TASK-900010\",\"slot\":1}"}
+ row + idempotency {
+  "identity":"u9000001","key":"ec7032f4-9a85-4bbe-8566-fce5cca9196a","input_hash":"87afd3d8d5d9f742bee40428b9777f9121ad26faa0a8ee888a0e5ae6a1b6ad0b",
+  "body":{"@json":{"lease":"LSE-000902","task":"TASK-900010","slot":1,"state":"requeued"}}}
+ row ~ leases ["LSE-000902"] {"reassigned_at":"{now}"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900010"]}
+ returns "@returns-3c3a"
+
+trace BX80rkB3lYAnxk4d "task-terminal > (b) review tasks close when their subject is decided > second-look and other suffixed subjects are not matched by a node's closure"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c5a7"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-9e3a"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-0eef"
+ row + audit "@audit-object-review-36e2"
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900010-8cdf"
+step 1 2026-12-10T12:00:00.000Z
+ given + designations {"object":"CON-a","at":"{now}"}
+ given + tasks {
+  "id":"TASK-999001","kind":"object-review","title":"Object review of CON-a",
+  "scope":"Assigned object-review of CON-a (review round 1). Follow protocol/templates/object-review.md.","scope_by_maintainer":0,"targets":"[]",
+  "pins":"[]","slots":3,"priority":0,"deliverable":"","subject":"CON-a#second-look","subject_round":1}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":1}}
+ row + audit "@audit-subject-CON-a-7f70"
+ row + audit "@audit-2d94"
+ row ~ counters ["TASKGEN"] {"next":999002}
+ row + ledger "@ledger-aba3"
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900010"]}
+ returns "@returns-3c3a"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-999001"]}
+ returns {
+  "@like":"@returns-3c3a","ok.id":"TASK-999001","ok.scope_by_maintainer":0,"ok.targets":"[]","ok.deliverable":"","ok.base_state":"open",
+  "ok.subject":"CON-a#second-look","ok.subject_authors":"[]"}
+
+trace ZfQuRw5lFBa8heED "task-terminal > the snapshot labels a task that has no task file (issue 6058) > carries title, kind and minimum tier for generated tasks only, and leaves default values out"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-dce7"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + tasks {
+  "id":"TASK-900966","kind":"finding-review","title":"Review FND-005030 (round 1)","scope":"s","targets":"[\"FND-005030\"]","pins":"[]",
+  "skill_track":"engineering","min_tier":"T2","slots":4,"priority":50,"deliverable":"d","subject":"FND-005030","subject_round":1,
+  "available_at":"2026-01-01T00:00:00.000Z","imported_at":"2026-01-01T00:00:00.000Z"}
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[]}
+ returns {
+  "@like":"@returns-bd47",
+  "ok.tasks":[
+   {"id":"TASK-000001","state":"open","slots":2,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+   {"id":"TASK-000002","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+   {"id":"TASK-000003","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false},"@tasks-TASK-900001-fa7a",
+   {
+    "id":"TASK-900966","state":"open","slots":4,"active":0,"fulfilled":0,"holders":[],"flagged":false,"title":"Review FND-005030 (round 1)",
+    "kind":"finding-review","min_tier":"T2","skill_track":"engineering","targets":["FND-005030"],"priority":50},
+   "@tasks-unsolicited-finding-5909"]}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-1b19"
+ returns {"ok":"@tasks-TASK-900001-0fbf"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"tasks.taskPublic",
+  "args":[
+   {
+    "@like":"@args-TASK-900001-8cb2","id":"TASK-900966","title":"Review FND-005030 (round 1)","scope":"s","targets":"[\"FND-005030\"]",
+    "skill_track":"engineering","slots":4,"priority":50,"deliverable":"d","subject":"FND-005030","subject_authors":"[]",
+    "subject_severity":null,"available_at":"2026-01-01T00:00:00.000Z","imported_at":"2026-01-01T00:00:00.000Z"}]}
+ returns {
+  "ok":{
+   "id":"TASK-900966","kind":"finding-review","title":"Review FND-005030 (round 1)","state":"open","slots":4,"active":0,"fulfilled":0,
+   "holders":[],"flagged":false,"skill_track":"engineering","min_tier":"T2","tools_needed":[],"priority":50,"points_basis":"by-outcome",
+   "targets":["FND-005030"],"baseline":"R0","synthetic":true,"subject":"FND-005030","available_at":"2026-01-01T00:00:00.000Z","path":null}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"tasks.taskPublic",
+  "args":[
+   {
+    "@like":"@args-TASK-900001-8cb2","id":"unsolicited-finding","kind":"unsolicited-finding","title":"Unsolicited finding",
+    "scope":"Submit one out-of-band finding under a short lease.","targets":"[]","min_tier":"T1","slots":0,"priority":0,
+    "deliverable":"findings/<FND>/finding.md","subject":null,"subject_round":null,"subject_authors":"[]","subject_severity":null}]}
+ returns {"ok":"@tasks-unsolicited-finding-7948"}

@@ -1,0 +1,1655 @@
+trace o0ojS6Uik_zIxK6S "escalation > escalation slots close when every slot's review is submitted and on main > a split vote opens the escalation task and stays escalated-review while its slots are free"
+let finding-findings-FND-000900-find-5ba7 {
+ "path":"findings/FND-000900/finding.md",
+ "data":{
+  "id":"FND-000900","type":"finding","title":"Title of FND-000900","summary":"A short summary.","authors":[8001],
+  "agent":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "created":"2026-12-01","updated":"2026-12-01","license":"MIT","baseline":"R0","finding_type":"sec","claim":"Under X, Y happens, contrary to Z.",
+  "targets":["SPC-root"],"claimed_severity":"low","severity_argument":"Measurable margin loss.","assumptions":["none"],"evidence":"steps",
+  "finder_confidence":0.6,"prior_art":"searched","task":"TASK-000001","lease":"LSE-000001","links":[{"type":"about","target":"SPC-root"}]},
+ "body":""}
+let reviews-findings-FND-000900-revi-e1cb {
+ "path":"findings/FND-000900/reviews/REV-000101.md",
+ "data":{
+  "id":"REV-000101","type":"review","title":"Title of REV-000101","summary":"A short summary.","authors":[8101],
+  "agent":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "created":"2026-12-01","updated":"2026-12-01","license":"MIT","subject":"FND-000900","subject_blob_sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "review_round":1,"lease":"LSE-000002","verdict":"valid","severity_assessment":{"level":"low","definition":"low"},"reproduction":"not-applicable",
+  "reviewer_confidence":0.8,"links":[{"type":"reviews","target":"FND-000900"}]},
+ "body":""}
+let reviews-findings-FND-000900-revi-0ae3 {
+ "@like":"@reviews-findings-FND-000900-revi-e1cb","path":"findings/FND-000900/reviews/REV-000102.md","data.id":"REV-000102",
+ "data.title":"Title of REV-000102","data.authors":[8102],"data.verdict":"invalid"}
+let args-bf48 {
+ "@like":"@repo-f6dc",
+ "findings":[
+  "@findings-findings-FND-000001-231e","@findings-findings-FND-000002-341e","@findings-findings-FND-000003-5b2b","@findings-findings-FND-000004-b24e",
+  "@findings-findings-FND-000005-88a3","@findings-findings-FND-000006-28d4",
+  {
+   "dir":"findings/FND-000900","finding":"@finding-findings-FND-000900-find-5ba7",
+   "reviews":["@reviews-findings-FND-000900-revi-e1cb","@reviews-findings-FND-000900-revi-0ae3"],"decisions":[],"evidence":[]}]}
+let call-46d6 {"fn":"tasks.importRepo","args":["r1","system:import","@args-bf48"]}
+let loaded-cf0a {"repo":"@args-bf48"}
+let audit-finding-review-240f {
+ "actor":"system:import","op":"task.synthesize","object":"TASK-900010","new_state":"open","reason":"finding-review for FND-000900#escalation round 1",
+ "request_id":"r1","data":{"@json":{"kind":"finding-review","subject":"FND-000900#escalation","round":1,"slots":2,"available_at":"{now}"}}}
+let tasks-TASK-900010-1138 {
+ "id":"TASK-900010","kind":"finding-review","title":"Escalation review FND-000900 (round 1)",
+ "scope":"Assigned finding-review of FND-000900#escalation (review round 1). Follow protocol/templates/finding-review.md.","targets":"[\"FND-000900\"]",
+ "pins":"[]","min_tier":"T3","slots":2,"priority":60,"deliverable":"One review file: findings/<FND>/reviews/<REV>.md",
+ "subject":"FND-000900#escalation","subject_round":1,"subject_authors":"[8001]","subject_severity":"low"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-46d6"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-cf0a"
+ row + audit "@audit-finding-review-240f"
+ row ~ counters ["FND"] {"next":901}
+ row ~ counters ["REV"] {"next":103}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + review_history {"reviewer":8101,"author":8001,"subject":"FND-000900","matched":null}
+ row + review_history {"reviewer":8102,"author":8001,"subject":"FND-000900","matched":null}
+ row + tasks "@tasks-TASK-900010-1138"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.closedEscalations","args":[]}
+ returns {"ok":[]}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[]}
+ returns "@returns-08fe"
+
+trace b5u9tdcmF2WTBjb4 "escalation > escalation slots close when every slot's review is submitted and on main > closes and runs step 4 once both escalation reviews are on main (one each: no supermajority, a maintaine…)"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-46d6"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-cf0a"
+ row + audit "@audit-finding-review-240f"
+ row ~ counters ["FND"] {"next":901}
+ row ~ counters ["REV"] {"next":103}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + review_history {"reviewer":8101,"author":8001,"subject":"FND-000900","matched":null}
+ row + review_history {"reviewer":8102,"author":8001,"subject":"FND-000900","matched":null}
+ row + tasks "@tasks-TASK-900010-1138"
+let args-ddb5 {
+ "root":"/repo/tests/fixtures/content","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-i-7ede","tasks":"@tasks-tasks-TASK-000001-md-8607",
+ "findings":[
+  "@findings-findings-FND-000001-231e","@findings-findings-FND-000002-341e","@findings-findings-FND-000003-5b2b","@findings-findings-FND-000004-b24e",
+  "@findings-findings-FND-000005-88a3","@findings-findings-FND-000006-28d4",
+  {
+   "dir":"findings/FND-000900","finding":"@finding-findings-FND-000900-find-5ba7",
+   "reviews":[
+    "@reviews-findings-FND-000900-revi-e1cb","@reviews-findings-FND-000900-revi-0ae3",
+    {
+     "@like":"@reviews-findings-FND-000900-revi-e1cb","path":"findings/FND-000900/reviews/REV-000121.md","data.id":"REV-000121",
+     "data.title":"Title of REV-000121","data.authors":[8201],"data.lease":"LSE-000912"},
+    {
+     "@like":"@reviews-findings-FND-000900-revi-e1cb","path":"findings/FND-000900/reviews/REV-000122.md","data.id":"REV-000122",
+     "data.title":"Title of REV-000122","data.authors":[8202],"data.lease":"LSE-000913","data.verdict":"invalid"}],
+   "decisions":[],"evidence":[]}],
+ "reviews":"@reviews-reviews-REV-000100-md-4314","decisions":"@decisions-decisions-DEC-000002-md-7add","leads":"@leads-leads-LEAD-000001-md-30a2",
+ "graveyard":"@graveyard-graveyard-GRV-000001-md-df5e","nodes":"@nodes-graph-code-COD-bip-impl-b25f",
+ "coverage":"@coverage-findings-coverage-COV-LS-fe0e","people":"@people-people-u9000001-md-c4a5","governance":"@governance-a009","campaigns":[]}
+step 1 2026-12-10T12:00:00.000Z
+ given + leases {
+  "id":"LSE-000912","task":"TASK-900010","holder":8201,"kind":"finding-review","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-000913","task":"TASK-900010","slot":2,"holder":8202,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}","state":"fulfilled","ended_at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-ddb5"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-ddb5"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900010","prior_state":"open","new_state":"done","reason":"subject-decided",
+  "request_id":"r2"}
+ row ~ counters ["REV"] {"next":123}
+ row + review_history {"reviewer":8201,"author":8001,"subject":"FND-000900","matched":null}
+ row + review_history {"reviewer":8202,"author":8001,"subject":"FND-000900","matched":null}
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+let tasks-TASK-000001-b73a [
+ {"id":"TASK-000001","state":"open","slots":3,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+ {"id":"TASK-000002","state":"open","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+ {"id":"TASK-000003","state":"open","slots":2,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+ {"id":"TASK-000004","state":"paused","slots":2,"active":0,"fulfilled":0,"holders":[],"flagged":false},
+ {"id":"TASK-000005","state":"retired","slots":1,"active":0,"fulfilled":0,"holders":[],"flagged":false},"@tasks-TASK-900001-a780",
+ "@tasks-TASK-900002-6570","@tasks-TASK-900003-7769","@tasks-TASK-900004-1826","@tasks-TASK-900005-a85c","@tasks-TASK-900006-4ee1",
+ "@tasks-TASK-900007-edbd","@tasks-TASK-900008-5c03","@tasks-TASK-900009-ce37",
+ {
+  "id":"TASK-900010","state":"done","slots":2,"active":0,"fulfilled":2,"holders":[],"flagged":false,
+  "title":"Escalation review FND-000900 (round 1)","kind":"finding-review","min_tier":"T3","targets":["FND-000900"],"priority":60},
+ "@tasks-unsolicited-finding-5909"]
+let audit-bdd8 {
+ "seq":32,"at":"{now}","actor":"system:import","op":"task.state","object":"TASK-900010","prior_state":"open","new_state":"done",
+ "reason":"subject-decided","request_id":"r2","data":null,"prev_hash":"cc0e12174c84b3af2d194b71b5539b7b96380b0f4d78b62da6d7e4f376b44790",
+ "hash":"7136115add3557283dd3aa1a20e214cf79dd6759e73c925053359685c873a832"}
+let guardrails-4c5f {
+ "@like":"@guardrails-9f07","total.ended":2,"rows":[{"kind":"finding-review","model":"undeclared","ended":2,"guardrail":0,"rate":0}]}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[]}
+ returns {
+  "ok":{
+   "schema":"shrincs-api-snapshot/1","generated_at":"{now}","ledger_entry_count":15,"ledger_max_seq":15,"status":"@status-6811",
+   "tasks":"@tasks-TASK-000001-b73a",
+   "leases":[
+    {
+     "@like":"@leases-LSE-000001-a5cd","id":"LSE-000912","task":"TASK-900010","holder":8201,"holder_login":"","agent_declared":{},"expires_at":"{now}",
+     "hard_deadline":"{now}","state":"fulfilled","reserved_ids":[]},
+    "@leases-LSE-000913-42e1"],
+   "audit":[
+    "@audit-tasks-TASK-000001-md-1c8e",
+    "@audit-tasks-TASK-000002-md-a6b5",
+    "@audit-tasks-TASK-000003-md-c1f2",
+    "@audit-tasks-TASK-000004-md-a862",
+    "@audit-tasks-TASK-000005-md-cae6","@audit-8cc5",
+    "@audit-finding-review-1447",
+    "@audit-object-review-8860",
+    "@audit-object-review-48ea",
+    "@audit-object-review-693b",
+    "@audit-object-review-3dd0",
+    "@audit-object-review-61fe",
+    "@audit-object-review-dacd",
+    "@audit-object-review-19d8",
+    "@audit-object-review-eee0","@audit-5a9b","@audit-a72a","@audit-8978","@audit-89e2","@audit-0141","@audit-0cf2","@audit-0979","@audit-3789",
+    "@audit-094a","@audit-e80f","@audit-7ba1","@audit-84d1","@audit-49a1","@audit-19b7","@audit-4edb",
+    "@audit-finding-review-8895","@audit-bdd8"],
+   "ledger":"@ledger-7b80","people":[],"intake":[],"orchestrator_runs":[],"follow_ups":"@follow-ups-LEAD-auto-FND-000001-1-8113",
+   "escalations_closed":[{"finding":"FND-000900","round":1}],"require_final_auto_review":false,"implementer":{"roster":[],"entries":[]},"designations":[],
+   "execution_attestations":[],"questions":[],"research":"@research-b263","guardrails":"@guardrails-4c5f","mirrors":{"publications":[],"feedback":[]}}}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 20 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 21 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 22 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 23 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 24 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 25 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 26 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+step 27 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+step 28 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 29 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 30 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 31 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 32 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 33 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 34 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 35 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 36 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 37 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 38 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 39 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+
+trace WqX9WHkyUFgofmC4 "escalation > escalation slots close when every slot's review is submitted and on main > closes and runs step 4 once both escalation reviews are on main (two more against: 3 of 4, refuted by su…)"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-46d6"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-cf0a"
+ row + audit "@audit-finding-review-240f"
+ row ~ counters ["FND"] {"next":901}
+ row ~ counters ["REV"] {"next":103}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + review_history {"reviewer":8101,"author":8001,"subject":"FND-000900","matched":null}
+ row + review_history {"reviewer":8102,"author":8001,"subject":"FND-000900","matched":null}
+ row + tasks "@tasks-TASK-900010-1138"
+let args-62ee {
+ "@like":"@args-ddb5","findings.6.reviews.2.path":"findings/FND-000900/reviews/REV-000119.md","findings.6.reviews.2.data.id":"REV-000119",
+ "findings.6.reviews.2.data.title":"Title of REV-000119","findings.6.reviews.2.data.lease":"LSE-000910","findings.6.reviews.2.data.verdict":"invalid",
+ "findings.6.reviews.3.path":"findings/FND-000900/reviews/REV-000120.md","findings.6.reviews.3.data.id":"REV-000120",
+ "findings.6.reviews.3.data.title":"Title of REV-000120","findings.6.reviews.3.data.lease":"LSE-000911"}
+let data-fa58 {
+ "seq":16,"person":8001,"centipoints":-600,"event":"finding-refuted","subject":"FND-000900","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}
+let data-857d {
+ "seq":17,"person":8101,"centipoints":-200,"event":"review-mismatched","subject":"FND-000900","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}
+let data-6220 {
+ "seq":18,"person":8102,"centipoints":250,"event":"refutation-correct","subject":"FND-000900","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}
+let audit-fcce {
+ "actor":"system:settle","op":"ledger.post","object":"FND-000900","new_state":"250","reason":"refutation-correct","request_id":"r2",
+ "data":{"@json":"@data-6220"}}
+step 1 2026-12-10T12:00:00.000Z
+ given + leases {
+  "id":"LSE-000910","task":"TASK-900010","holder":8201,"kind":"finding-review","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-000911","task":"TASK-900010","slot":2,"holder":8202,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}","state":"fulfilled","ended_at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-62ee"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":5}}
+ loaded {"repo":"@args-62ee"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900010","prior_state":"open","new_state":"done","reason":"subject-decided",
+  "request_id":"r2"}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000900","new_state":"-600","reason":"finding-refuted","request_id":"r2",
+  "data":{"@json":"@data-fa58"}}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000900","new_state":"-200","reason":"review-mismatched","request_id":"r2",
+  "data":{"@json":"@data-857d"}}
+ row + audit "@audit-fcce"
+ row + audit {"@like":"@audit-fcce","data.@json.seq":19,"data.@json.person":8201}
+ row + audit {"@like":"@audit-fcce","data.@json.seq":20,"data.@json.person":8202}
+ row ~ counters ["REV"] {"next":121}
+ row + ledger {
+  "seq":16,"person":8001,"centipoints":-600,"event":"finding-refuted","subject":"FND-000900",
+  "agent":{"@json":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":17,"person":8101,"centipoints":-200,"event":"review-mismatched","subject":"FND-000900",
+  "agent":{"@json":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":18,"person":8102,"centipoints":250,"event":"refutation-correct","subject":"FND-000900",
+  "agent":{"@json":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":19,"person":8201,"centipoints":250,"event":"refutation-correct","subject":"FND-000900",
+  "agent":{"@json":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":20,"person":8202,"centipoints":250,"event":"refutation-correct","subject":"FND-000900",
+  "agent":{"@json":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ review_history [8101,8001,"FND-000900"] {"matched":0}
+ row ~ review_history [8102,8001,"FND-000900"] {"matched":1}
+ row + review_history {"reviewer":8201,"author":8001,"subject":"FND-000900"}
+ row + review_history {"reviewer":8202,"author":8001,"subject":"FND-000900"}
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+let data-ed96 {
+ "seq":19,"person":8201,"centipoints":250,"event":"refutation-correct","subject":"FND-000900","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}
+let data-43eb {
+ "seq":20,"person":8202,"centipoints":250,"event":"refutation-correct","subject":"FND-000900","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}
+let returns-a0f8 {
+ "ok":{
+  "schema":"shrincs-api-snapshot/1","generated_at":"{now}","ledger_entry_count":20,"ledger_max_seq":20,"status":"@status-6811",
+  "tasks":"@tasks-TASK-000001-b73a",
+  "leases":[{"@like":"@leases-LSE-000913-42e1","id":"LSE-000910","slot":1,"holder":8201},{"@like":"@leases-LSE-000913-42e1","id":"LSE-000911"}],
+  "audit":[
+   "@audit-tasks-TASK-000001-md-1c8e","@audit-tasks-TASK-000002-md-a6b5","@audit-tasks-TASK-000003-md-c1f2","@audit-tasks-TASK-000004-md-a862",
+   "@audit-tasks-TASK-000005-md-cae6","@audit-8cc5","@audit-finding-review-1447","@audit-object-review-8860","@audit-object-review-48ea",
+   "@audit-object-review-693b","@audit-object-review-3dd0","@audit-object-review-61fe","@audit-object-review-dacd","@audit-object-review-19d8",
+   "@audit-object-review-eee0","@audit-5a9b","@audit-a72a","@audit-8978","@audit-89e2","@audit-0141","@audit-0cf2","@audit-0979","@audit-3789",
+   "@audit-094a","@audit-e80f","@audit-7ba1","@audit-84d1","@audit-49a1","@audit-19b7","@audit-4edb","@audit-finding-review-8895","@audit-bdd8",
+   {
+    "seq":33,"at":"{now}","actor":"system:settle","op":"ledger.post","object":"FND-000900","prior_state":null,"new_state":"-600",
+    "reason":"finding-refuted","request_id":"r2","data":"@data-fa58","prev_hash":"7136115add3557283dd3aa1a20e214cf79dd6759e73c925053359685c873a832",
+    "hash":"f24a430d9c26b668248cbecc5ed76db68883ae2dd994f6e764410fcdda4c5e97"},
+   {
+    "seq":34,"at":"{now}","actor":"system:settle","op":"ledger.post","object":"FND-000900","prior_state":null,"new_state":"-200",
+    "reason":"review-mismatched","request_id":"r2","data":"@data-857d","prev_hash":"f24a430d9c26b668248cbecc5ed76db68883ae2dd994f6e764410fcdda4c5e97",
+    "hash":"7c524f039af88c764855faae1ef7d38e795e629cc8b83173d8049c8a79cb5191"},
+   {
+    "seq":35,"at":"{now}","actor":"system:settle","op":"ledger.post","object":"FND-000900","prior_state":null,"new_state":"250",
+    "reason":"refutation-correct","request_id":"r2","data":"@data-6220",
+    "prev_hash":"7c524f039af88c764855faae1ef7d38e795e629cc8b83173d8049c8a79cb5191",
+    "hash":"8538497ebc82f8049cf063fdeaf8cf99cf667e58b83ba245a94a8f6817f9d3b1"},
+   {
+    "seq":36,"at":"{now}","actor":"system:settle","op":"ledger.post","object":"FND-000900","prior_state":null,"new_state":"250",
+    "reason":"refutation-correct","request_id":"r2","data":"@data-ed96",
+    "prev_hash":"8538497ebc82f8049cf063fdeaf8cf99cf667e58b83ba245a94a8f6817f9d3b1",
+    "hash":"ba06fee9710ca47e5da93d0614395e6ba1db8e171b0b1e61e4ef39a1af549b73"},
+   {
+    "seq":37,"at":"{now}","actor":"system:settle","op":"ledger.post","object":"FND-000900","prior_state":null,"new_state":"250",
+    "reason":"refutation-correct","request_id":"r2","data":"@data-43eb",
+    "prev_hash":"ba06fee9710ca47e5da93d0614395e6ba1db8e171b0b1e61e4ef39a1af549b73",
+    "hash":"66b62060e0cfc9656c14fc8f399abb784d057f0f2665a97fcee90df6534a46af"}],
+  "ledger":[
+   "@data-5dff","@data-49be","@data-9a06","@data-1b5d","@data-ca74","@data-e286","@data-1771","@data-65fe","@data-a7a3","@data-6200","@data-c314",
+   "@data-abdf","@data-5979","@data-edda","@data-f832","@data-fa58","@data-857d","@data-6220","@data-ed96","@data-43eb"],
+  "people":[],"intake":[],"orchestrator_runs":[],"follow_ups":"@follow-ups-LEAD-auto-FND-000001-1-8113",
+  "escalations_closed":[{"finding":"FND-000900","round":1}],"require_final_auto_review":false,"implementer":{"roster":[],"entries":[]},"designations":[],
+  "execution_attestations":[],"questions":[],"research":"@research-b263","guardrails":"@guardrails-4c5f","mirrors":{"publications":[],"feedback":[]}}}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[]}
+ returns "@returns-a0f8"
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 20 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 21 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 22 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 23 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 24 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 25 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 26 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+step 27 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+step 28 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 29 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 30 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 31 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 32 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 33 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 34 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 35 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 36 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 37 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 38 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 39 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+
+trace zbONcuLVXEwlRDF- "escalation > escalation slots close when every slot's review is submitted and on main > closes and runs step 4 once both escalation reviews are on main (two more in support: 3 of 4, accepted b…)"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2c1f"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-46d6"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-cf0a"
+ row + audit "@audit-finding-review-240f"
+ row ~ counters ["FND"] {"next":901}
+ row ~ counters ["REV"] {"next":103}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + review_history {"reviewer":8101,"author":8001,"subject":"FND-000900","matched":null}
+ row + review_history {"reviewer":8102,"author":8001,"subject":"FND-000900","matched":null}
+ row + tasks "@tasks-TASK-900010-1138"
+let args-f8e8 {
+ "@like":"@args-ddb5","findings.6.reviews.2.path":"findings/FND-000900/reviews/REV-000117.md","findings.6.reviews.2.data.id":"REV-000117",
+ "findings.6.reviews.2.data.title":"Title of REV-000117","findings.6.reviews.2.data.lease":"LSE-000908",
+ "findings.6.reviews.3.path":"findings/FND-000900/reviews/REV-000118.md","findings.6.reviews.3.data.id":"REV-000118",
+ "findings.6.reviews.3.data.title":"Title of REV-000118","findings.6.reviews.3.data.lease":"LSE-000909","findings.6.reviews.3.data.verdict":"valid"}
+let data-fe86 {
+ "seq":16,"person":8001,"centipoints":450,"event":"finding-accepted","subject":"FND-000900","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}
+let data-d327 {
+ "seq":17,"person":8101,"centipoints":188,"event":"review-matched","subject":"FND-000900","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}
+let audit-b1c1 {
+ "actor":"system:settle","op":"ledger.post","object":"FND-000900","new_state":"188","reason":"review-matched","request_id":"r2",
+ "data":{"@json":"@data-d327"}}
+let data-f22c {
+ "seq":18,"person":8102,"centipoints":-75,"event":"review-mismatched","subject":"FND-000900","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},"reverses":null}
+step 1 2026-12-10T12:00:00.000Z
+ given + leases {
+  "id":"LSE-000908","task":"TASK-900010","holder":8201,"kind":"finding-review","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-000909","task":"TASK-900010","slot":2,"holder":8202,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}","state":"fulfilled","ended_at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-f8e8"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":5}}
+ loaded {"repo":"@args-f8e8"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900010","prior_state":"open","new_state":"done","reason":"subject-decided",
+  "request_id":"r2"}
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000900","new_state":"450","reason":"finding-accepted","request_id":"r2",
+  "data":{"@json":"@data-fe86"}}
+ row + audit "@audit-b1c1"
+ row + audit {
+  "actor":"system:settle","op":"ledger.post","object":"FND-000900","new_state":"-75","reason":"review-mismatched","request_id":"r2",
+  "data":{"@json":"@data-f22c"}}
+ row + audit {"@like":"@audit-b1c1","data.@json.seq":19,"data.@json.person":8201}
+ row + audit {"@like":"@audit-b1c1","data.@json.seq":20,"data.@json.person":8202}
+ row ~ counters ["REV"] {"next":119}
+ row + ledger {
+  "seq":16,"person":8001,"centipoints":450,"event":"finding-accepted","subject":"FND-000900",
+  "agent":{"@json":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":17,"person":8101,"centipoints":188,"event":"review-matched","subject":"FND-000900",
+  "agent":{"@json":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":18,"person":8102,"centipoints":-75,"event":"review-mismatched","subject":"FND-000900",
+  "agent":{"@json":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":19,"person":8201,"centipoints":188,"event":"review-matched","subject":"FND-000900",
+  "agent":{"@json":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + ledger {
+  "seq":20,"person":8202,"centipoints":188,"event":"review-matched","subject":"FND-000900",
+  "agent":{"@json":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row ~ review_history [8101,8001,"FND-000900"] {"matched":1}
+ row ~ review_history [8102,8001,"FND-000900"] {"matched":0}
+ row + review_history {"reviewer":8201,"author":8001,"subject":"FND-000900"}
+ row + review_history {"reviewer":8202,"author":8001,"subject":"FND-000900"}
+ row ~ tasks ["TASK-900010"] {"base_state":"done"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[]}
+ returns {
+  "@like":"@returns-a0f8","ok.leases.0.id":"LSE-000908","ok.leases.1.id":"LSE-000909","ok.audit.32.new_state":"450",
+  "ok.audit.32.reason":"finding-accepted","ok.audit.32.data.centipoints":450,"ok.audit.32.data.event":"finding-accepted",
+  "ok.audit.32.hash":"a2abd3af43b68a7af58386bc7ee66128c7d1a7ee79f57085e7f2200b69549ec9","ok.audit.33.new_state":"188",
+  "ok.audit.33.reason":"review-matched","ok.audit.33.data.centipoints":188,"ok.audit.33.data.event":"review-matched",
+  "ok.audit.33.prev_hash":"a2abd3af43b68a7af58386bc7ee66128c7d1a7ee79f57085e7f2200b69549ec9",
+  "ok.audit.33.hash":"ef1041e9658e55f95e705f4a64c6ac221816e422e900ab13910301d835b9989a","ok.audit.34.new_state":"-75",
+  "ok.audit.34.reason":"review-mismatched","ok.audit.34.data.centipoints":-75,"ok.audit.34.data.event":"review-mismatched",
+  "ok.audit.34.prev_hash":"ef1041e9658e55f95e705f4a64c6ac221816e422e900ab13910301d835b9989a",
+  "ok.audit.34.hash":"c247b92ff8ccb065799b0869fcd870009aef2a7ffc30a00ccc3396dbd9825015","ok.audit.35.new_state":"188",
+  "ok.audit.35.reason":"review-matched","ok.audit.35.data.centipoints":188,"ok.audit.35.data.event":"review-matched",
+  "ok.audit.35.prev_hash":"c247b92ff8ccb065799b0869fcd870009aef2a7ffc30a00ccc3396dbd9825015",
+  "ok.audit.35.hash":"66d4e2ef39428aedb69fdb04dcc6b96657d85fe9eb89496226725a640ccadbf3","ok.audit.36.new_state":"188",
+  "ok.audit.36.reason":"review-matched","ok.audit.36.data.centipoints":188,"ok.audit.36.data.event":"review-matched",
+  "ok.audit.36.prev_hash":"66d4e2ef39428aedb69fdb04dcc6b96657d85fe9eb89496226725a640ccadbf3",
+  "ok.audit.36.hash":"1a57c1dcda3f282f90261e42814d2ca6d02eb63e8ad2fd7c8f9af23aaf3cb8a5","ok.ledger.15.centipoints":450,
+  "ok.ledger.15.event":"finding-accepted","ok.ledger.16.centipoints":188,"ok.ledger.16.event":"review-matched","ok.ledger.17.centipoints":-75,
+  "ok.ledger.17.event":"review-mismatched","ok.ledger.18.centipoints":188,"ok.ledger.18.event":"review-matched","ok.ledger.19.centipoints":188,
+  "ok.ledger.19.event":"review-matched"}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 20 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 21 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 22 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 23 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 24 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 25 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 26 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+step 27 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+step 28 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 29 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 30 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 31 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 32 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 33 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 34 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 35 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 36 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 37 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 38 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 39 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+
+trace BmVqmBmKt9p1sF8l "escalation > escalation slots close when every slot's review is submitted and on main > stays open while a slot is unclaimed, active, expired or released"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-46d6"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-cf0a"
+ row + audit "@audit-finding-review-240f"
+ row ~ counters ["FND"] {"next":901}
+ row ~ counters ["REV"] {"next":103}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + review_history {"reviewer":8101,"author":8001,"subject":"FND-000900","matched":null}
+ row + review_history {"reviewer":8102,"author":8001,"subject":"FND-000900","matched":null}
+ row + tasks "@tasks-TASK-900010-1138"
+let args-abf4 {
+ "@like":"@args-ddb5",
+ "findings.6.reviews":[
+  "@reviews-findings-FND-000900-revi-e1cb","@reviews-findings-FND-000900-revi-0ae3",
+  {
+   "@like":"@reviews-findings-FND-000900-revi-e1cb","path":"findings/FND-000900/reviews/REV-000103.md","data.id":"REV-000103",
+   "data.title":"Title of REV-000103","data.authors":[8201],"data.lease":"LSE-000901"}]}
+step 1 2026-12-10T12:00:00.000Z
+ given + leases {
+  "id":"LSE-000901","task":"TASK-900010","holder":8201,"kind":"finding-review","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import","@args-abf4"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-abf4"}
+ row ~ counters ["REV"] {"next":104}
+ row + review_history {"reviewer":8201,"author":8001,"subject":"FND-000900","matched":null}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+let args-5976 {
+ "@like":"@args-ddb5","findings.6.reviews.2.path":"findings/FND-000900/reviews/REV-000104.md","findings.6.reviews.2.data.id":"REV-000104",
+ "findings.6.reviews.2.data.title":"Title of REV-000104","findings.6.reviews.2.data.lease":"LSE-000901",
+ "findings.6.reviews.3.path":"findings/FND-000900/reviews/REV-000105.md","findings.6.reviews.3.data.id":"REV-000105",
+ "findings.6.reviews.3.data.title":"Title of REV-000105","findings.6.reviews.3.data.lease":"LSE-000902","findings.6.reviews.3.data.verdict":"valid"}
+step 11 2026-12-10T12:00:00.000Z
+ given + leases {
+  "id":"LSE-000902","task":"TASK-900010","slot":2,"holder":8202,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r-active","system:import","@args-5976"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-5976"}
+ row ~ counters ["REV"] {"next":106}
+ row + review_history {"reviewer":8202,"author":8001,"subject":"FND-000900","matched":null}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 20 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 21 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 22 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 23 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+let args-1d2d {
+ "@like":"@args-ddb5","findings.6.reviews.2.path":"findings/FND-000900/reviews/REV-000106.md","findings.6.reviews.2.data.id":"REV-000106",
+ "findings.6.reviews.2.data.title":"Title of REV-000106","findings.6.reviews.2.data.lease":"LSE-000901",
+ "findings.6.reviews.3.path":"findings/FND-000900/reviews/REV-000107.md","findings.6.reviews.3.data.id":"REV-000107",
+ "findings.6.reviews.3.data.title":"Title of REV-000107","findings.6.reviews.3.data.lease":"LSE-000903","findings.6.reviews.3.data.verdict":"valid"}
+step 24 2026-12-10T12:00:00.000Z
+ given - leases ["LSE-000902"]
+ given + leases {
+  "id":"LSE-000903","task":"TASK-900010","slot":2,"holder":8202,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}","state":"expired","ended_at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r-expired","system:import","@args-1d2d"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-1d2d"}
+ row ~ counters ["REV"] {"next":108}
+step 25 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 26 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 27 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 28 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 29 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 30 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 31 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 32 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 33 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 34 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 35 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 36 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+let args-fa93 {
+ "@like":"@args-ddb5","findings.6.reviews.2.path":"findings/FND-000900/reviews/REV-000108.md","findings.6.reviews.2.data.id":"REV-000108",
+ "findings.6.reviews.2.data.title":"Title of REV-000108","findings.6.reviews.2.data.lease":"LSE-000901",
+ "findings.6.reviews.3.path":"findings/FND-000900/reviews/REV-000109.md","findings.6.reviews.3.data.id":"REV-000109",
+ "findings.6.reviews.3.data.title":"Title of REV-000109","findings.6.reviews.3.data.lease":"LSE-000904","findings.6.reviews.3.data.verdict":"valid"}
+step 37 2026-12-10T12:00:00.000Z
+ given - leases ["LSE-000903"]
+ given + leases {
+  "id":"LSE-000904","task":"TASK-900010","slot":2,"holder":8202,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}","state":"released","ended_at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r-released","system:import","@args-fa93"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-fa93"}
+ row ~ counters ["REV"] {"next":110}
+step 38 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 39 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 40 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 41 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 42 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 43 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 44 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 45 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 46 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 47 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 48 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 49 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+let args-67f5 {
+ "@like":"@args-ddb5","findings.6.reviews.2.path":"findings/FND-000900/reviews/REV-000110.md","findings.6.reviews.2.data.id":"REV-000110",
+ "findings.6.reviews.2.data.title":"Title of REV-000110","findings.6.reviews.2.data.lease":"LSE-000901",
+ "findings.6.reviews.3.path":"findings/FND-000900/reviews/REV-000111.md","findings.6.reviews.3.data.id":"REV-000111",
+ "findings.6.reviews.3.data.title":"Title of REV-000111","findings.6.reviews.3.data.lease":"LSE-000905","findings.6.reviews.3.data.verdict":"valid"}
+step 50 2026-12-10T12:00:00.000Z
+ given - leases ["LSE-000904"]
+ given + leases {
+  "id":"LSE-000905","task":"TASK-900010","slot":2,"holder":8202,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}","state":"revoked","ended_at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r-revoked","system:import","@args-67f5"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-67f5"}
+ row ~ counters ["REV"] {"next":112}
+step 51 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 52 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 53 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 54 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 55 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 56 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 57 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 58 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 59 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 60 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 61 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 62 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+
+trace 60GWKu5ViUH4pAdx "escalation > escalation slots close when every slot's review is submitted and on main > stays open while a submitted escalation review is not yet on main (lease fulfilled, pull request unmerged)"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-46d6"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-cf0a"
+ row + audit "@audit-finding-review-240f"
+ row ~ counters ["FND"] {"next":901}
+ row ~ counters ["REV"] {"next":103}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + review_history {"reviewer":8101,"author":8001,"subject":"FND-000900","matched":null}
+ row + review_history {"reviewer":8102,"author":8001,"subject":"FND-000900","matched":null}
+ row + tasks "@tasks-TASK-900010-1138"
+step 1 2026-12-10T12:00:00.000Z
+ given + leases {
+  "id":"LSE-000906","task":"TASK-900010","holder":8201,"kind":"finding-review","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-000907","task":"TASK-900010","slot":2,"holder":8202,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}","state":"fulfilled","ended_at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+let args-1f7b {
+ "@like":"@args-ddb5",
+ "findings.6.reviews":[
+  "@reviews-findings-FND-000900-revi-e1cb","@reviews-findings-FND-000900-revi-0ae3",
+  {
+   "@like":"@reviews-findings-FND-000900-revi-e1cb","path":"findings/FND-000900/reviews/REV-000112.md","data.id":"REV-000112",
+   "data.title":"Title of REV-000112","data.authors":[8201],"data.lease":"LSE-000906"}]}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import","@args-1f7b"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-1f7b"}
+ row ~ counters ["REV"] {"next":113}
+ row + review_history {"reviewer":8201,"author":8001,"subject":"FND-000900","matched":null}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 17 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+let args-2c04 {
+ "@like":"@args-ddb5","findings.6.reviews.2.path":"findings/FND-000900/reviews/REV-000113.md","findings.6.reviews.2.data.id":"REV-000113",
+ "findings.6.reviews.2.data.title":"Title of REV-000113","findings.6.reviews.2.data.lease":"LSE-000906",
+ "findings.6.reviews.3.path":"findings/FND-000900/reviews/REV-000114.md","findings.6.reviews.3.data.id":"REV-000114",
+ "findings.6.reviews.3.data.title":"Title of REV-000114","findings.6.reviews.3.data.lease":"LSE-000002","findings.6.reviews.3.data.verdict":"valid"}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r4","system:import","@args-2c04"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-2c04"}
+ row ~ counters ["REV"] {"next":115}
+ row + review_history {"reviewer":8202,"author":8001,"subject":"FND-000900","matched":null}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8101]}
+ returns {"ok":{"$":"undefined"}}
+step 20 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8101]}
+ returns {"ok":false}
+step 21 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8101]}
+ returns {"ok":false}
+step 22 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8102]}
+ returns {"ok":{"$":"undefined"}}
+step 23 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8102]}
+ returns {"ok":false}
+step 24 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8102]}
+ returns {"ok":false}
+step 25 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8201]}
+ returns {"ok":{"$":"undefined"}}
+step 26 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8201]}
+ returns {"ok":false}
+step 27 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8201]}
+ returns {"ok":false}
+step 28 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.personRow","args":[8202]}
+ returns {"ok":{"$":"undefined"}}
+step 29 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isBadge","args":[8202]}
+ returns {"ok":false}
+step 30 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"people.isImplementerId","args":[8202]}
+ returns {"ok":false}
+let args-0b6d {
+ "@like":"@args-ddb5","findings.6.reviews.2.path":"findings/FND-000900/reviews/REV-000115.md","findings.6.reviews.2.data.id":"REV-000115",
+ "findings.6.reviews.2.data.title":"Title of REV-000115","findings.6.reviews.2.data.lease":"LSE-000906",
+ "findings.6.reviews.3.path":"findings/FND-000900/reviews/REV-000116.md","findings.6.reviews.3.data.id":"REV-000116",
+ "findings.6.reviews.3.data.title":"Title of REV-000116","findings.6.reviews.3.data.review_round":2,
+ "findings.6.reviews.3.data.lease":"LSE-000907","findings.6.reviews.3.data.verdict":"valid"}
+step 31 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r5","system:import","@args-0b6d"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-0b6d"}
+ row ~ counters ["REV"] {"next":117}
+
+trace FdSmcwlpNcom2hVZ "escalation > superseded review rounds (issue 1563) > a rebuild replays the entry only onto the task it names: a generated ID that now belongs to another task is left alone"
+let args-abda {
+ "@like":"@args-ddb5","findings.6.dir":"findings/FND-000910","findings.6.finding.path":"findings/FND-000910/finding.md",
+ "findings.6.finding.data.id":"FND-000910","findings.6.finding.data.title":"Title of FND-000910","findings.6.finding.data.claimed_severity":"high",
+ "findings.6.reviews":[]}
+let call-07fe {"fn":"tasks.importRepo","args":["imp-r1","system:import","@args-abda"]}
+let loaded-c54d {"repo":"@args-abda"}
+let tasks-TASK-900009-ff78 {
+ "id":"TASK-900009","kind":"finding-review","title":"Review FND-000910 (round 1)",
+ "scope":"Assigned finding-review of FND-000910 (review round 1). Follow protocol/templates/finding-review.md.","targets":"[\"FND-000910\"]",
+ "pins":"[]","min_tier":"T2","slots":4,"badge_slots":1,"priority":60,"deliverable":"One review file: findings/<FND>/reviews/<REV>.md",
+ "subject":"FND-000910","subject_round":1,"subject_authors":"[8001]","subject_severity":"high"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d05b"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given ~ counters ["TASKGEN"] {"next":900009}
+ given - tasks ["TASK-900009"]
+ randoms [0,0]
+ drawn 0
+ call "@call-07fe"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":2,"ledger_posted":0}}
+ loaded "@loaded-c54d"
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900009","new_state":"open","reason":"finding-review for FND-000910 round 1",
+  "request_id":"imp-r1","data":{"@json":{"kind":"finding-review","subject":"FND-000910","round":1,"slots":4,"available_at":"{now}"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900010","new_state":"open","reason":"object-review for SPC-state-management round 1",
+  "request_id":"imp-r1","data":{"@json":{"kind":"object-review","subject":"SPC-state-management","round":1,"slots":3,"available_at":"{now}"}}}
+ row ~ counters ["FND"] {"next":911}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks "@tasks-TASK-900009-ff78"
+ row + tasks {
+  "id":"TASK-900010","kind":"object-review","title":"Object review of SPC-state-management",
+  "scope":"Assigned object-review of SPC-state-management (review round 1). Follow protocol/templates/object-review.md.",
+  "targets":"[\"SPC-state-management\"]","pins":"[\"PIN-R0-bip\"]","slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md",
+  "subject":"SPC-state-management","subject_round":1,"subject_authors":"[9000003]"}
+let ok-TASK-900009-d7ac {
+ "@like":"@args-TASK-900001-8cb2","id":"TASK-900009","title":"Review FND-000910 (round 1)",
+ "scope":"Assigned finding-review of FND-000910 (review round 1). Follow protocol/templates/finding-review.md.","targets":"[\"FND-000910\"]",
+ "slots":4,"badge_slots":1,"subject":"FND-000910","subject_authors":"[8001]","subject_severity":"high"}
+step 1 2026-12-10T12:00:00.000Z
+ given + leases {
+  "id":"LSE-000917","task":"TASK-900009","holder":8301,"kind":"finding-review","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-000918","task":"TASK-900009","slot":2,"holder":8302,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}","state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-000919","task":"TASK-900009","slot":3,"holder":8303,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}","state":"fulfilled","ended_at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900009"]}
+ returns {"ok":"@ok-TASK-900009-d7ac"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.liveState","args":["@ok-TASK-900009-d7ac"]}
+ returns {"ok":"open"}
+let call-348a {
+ "fn":"tasks.ensureSynthetic",
+ "args":[
+  {
+   "kind":"finding-review","subject":"FND-000910#second-look","round":1,"title":"Second look","slots":2,"badgeSlots":0,"minTier":"T2",
+   "track":"general","authors":[8001],"severity":"high","targets":["FND-000910"],"baseline":"R0"},
+  "sl","system:test"]}
+let audit-finding-review-f3e0 {
+ "actor":"system:test","op":"task.synthesize","object":"TASK-900011","new_state":"open","reason":"finding-review for FND-000910#second-look round 1",
+ "request_id":"sl","data":{"@json":{"kind":"finding-review","subject":"FND-000910#second-look","round":1,"slots":2,"available_at":"{now}"}}}
+let tasks-TASK-900011-2805 {
+ "id":"TASK-900011","kind":"finding-review","title":"Second look",
+ "scope":"Assigned finding-review of FND-000910#second-look (review round 1). Follow protocol/templates/finding-review.md.",
+ "targets":"[\"FND-000910\"]","pins":"[]","min_tier":"T2","slots":2,"priority":0,
+ "deliverable":"One review file: findings/<FND>/reviews/<REV>.md","subject":"FND-000910#second-look","subject_round":1,"subject_authors":"[8001]",
+ "subject_severity":"high"}
+step 3 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 0
+ call "@call-348a"
+ returns {"ok":true}
+ row + audit "@audit-finding-review-f3e0"
+ row ~ counters ["TASKGEN"] {"next":900012}
+ row + tasks "@tasks-TASK-900011-2805"
+let call-be7d {
+ "fn":"tasks.ensureSynthetic",
+ "args":[
+  {
+   "kind":"finding-review","subject":"FND-000910#escalation","round":1,"title":"Escalation","slots":2,"badgeSlots":0,"minTier":"T2",
+   "track":"general","authors":[8001],"severity":"high","targets":["FND-000910"],"baseline":"R0"},
+  "esc","system:test"]}
+let audit-finding-review-25d8 {
+ "actor":"system:test","op":"task.synthesize","object":"TASK-900012","new_state":"open","reason":"finding-review for FND-000910#escalation round 1",
+ "request_id":"esc","data":{"@json":{"kind":"finding-review","subject":"FND-000910#escalation","round":1,"slots":2,"available_at":"{now}"}}}
+let tasks-TASK-900012-4df7 {
+ "@like":"@tasks-TASK-900011-2805","id":"TASK-900012","title":"Escalation",
+ "scope":"Assigned finding-review of FND-000910#escalation (review round 1). Follow protocol/templates/finding-review.md.",
+ "subject":"FND-000910#escalation"}
+step 4 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 0
+ call "@call-be7d"
+ returns {"ok":true}
+ row + audit "@audit-finding-review-25d8"
+ row ~ counters ["TASKGEN"] {"next":900013}
+ row + tasks "@tasks-TASK-900012-4df7"
+let finding-findings-FND-000910-find-0157 {
+ "path":"findings/FND-000910/finding.md",
+ "data":{
+  "id":"FND-000910","type":"finding","title":"Title of FND-000910","summary":"A short summary.","authors":[8001],
+  "agent":{"tool":"test-tool","model":"test/model","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "created":"2026-12-01","updated":"2026-12-01","license":"MIT","baseline":"R0","finding_type":"sec","claim":"Under X, Y happens, contrary to Z.",
+  "targets":["SPC-root"],"claimed_severity":"high","severity_argument":"Measurable margin loss.","assumptions":["none"],"evidence":"steps",
+  "finder_confidence":0.6,"prior_art":"searched","task":"TASK-000001","lease":"LSE-000001","links":[{"type":"about","target":"SPC-root"}],
+  "review_round":2},
+ "body":""}
+let args-23de {
+ "root":"/repo/tests/fixtures/content","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-i-7ede","tasks":"@tasks-tasks-TASK-000001-md-8607",
+ "findings":[
+  "@findings-findings-FND-000001-231e","@findings-findings-FND-000002-341e","@findings-findings-FND-000003-5b2b","@findings-findings-FND-000004-b24e",
+  "@findings-findings-FND-000005-88a3","@findings-findings-FND-000006-28d4",
+  {
+   "dir":"findings/FND-000910","finding":"@finding-findings-FND-000910-find-0157",
+   "reviews":[
+    {
+     "@like":"@reviews-findings-FND-000900-revi-e1cb","path":"findings/FND-000910/reviews/REV-000124.md","data.id":"REV-000124",
+     "data.title":"Title of REV-000124","data.authors":[8401],"data.subject":"FND-000910","data.review_round":2,
+     "data.severity_assessment.level":"high","data.severity_assessment.definition":"high","data.links":[{"type":"reviews","target":"FND-000910"}]}],
+   "decisions":[],"evidence":[]}],
+ "reviews":"@reviews-reviews-REV-000100-md-4314","decisions":"@decisions-decisions-DEC-000002-md-7add","leads":"@leads-leads-LEAD-000001-md-30a2",
+ "graveyard":"@graveyard-graveyard-GRV-000001-md-df5e","nodes":"@nodes-graph-code-COD-bip-impl-b25f",
+ "coverage":"@coverage-findings-coverage-COV-LS-fe0e","people":"@people-people-u9000001-md-c4a5","governance":"@governance-a009","campaigns":[]}
+let audit-9394 {
+ "actor":"system:import","op":"task.state","object":"TASK-900012","prior_state":"open","new_state":"retired","reason":"round-superseded",
+ "request_id":"imp-r2","data":{"@json":{"subject":"FND-000910","task_subject":"FND-000910#escalation","prior_round":1,"current_round":2}}}
+let audit-finding-review-f4ce {
+ "actor":"system:import","op":"task.synthesize","object":"TASK-900013","new_state":"open","reason":"finding-review for FND-000910 round 2",
+ "request_id":"imp-r2","data":{"@json":{"kind":"finding-review","subject":"FND-000910","round":2,"slots":4,"available_at":"{now}"}}}
+let tasks-TASK-900013-6b25 {
+ "@like":"@tasks-TASK-900009-ff78","id":"TASK-900013","title":"Review FND-000910 (round 2)",
+ "scope":"Assigned finding-review of FND-000910 (review round 2). Follow protocol/templates/finding-review.md.","subject_round":2}
+step 5 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["imp-r2","system:import","@args-23de"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded {"repo":"@args-23de"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900009","prior_state":"open","new_state":"retired","reason":"round-superseded",
+  "request_id":"imp-r2","data":{"@json":{"subject":"FND-000910","task_subject":"FND-000910","prior_round":1,"current_round":2}}}
+ row + audit "@audit-9394"
+ row + audit "@audit-finding-review-f4ce"
+ row ~ counters ["REV"] {"next":125}
+ row ~ counters ["TASKGEN"] {"next":900014}
+ row + review_history {"reviewer":8401,"author":8001,"subject":"FND-000910","matched":null}
+ row ~ tasks ["TASK-900009"] {"base_state":"retired"}
+ row ~ tasks ["TASK-900012"] {"base_state":"retired"}
+ row + tasks "@tasks-TASK-900013-6b25"
+
+trace 7HES_CWTlUI3RFAP "escalation > superseded review rounds (issue 1563) > retires the open review and escalation tasks of an earlier round, fulfilled slots or not, when the finding is in a later round"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1220"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0]
+ drawn 0
+ call "@call-07fe"
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded "@loaded-c54d"
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900010","new_state":"open","reason":"finding-review for FND-000910 round 1",
+  "request_id":"imp-r1","data":{"@json":{"kind":"finding-review","subject":"FND-000910","round":1,"slots":4,"available_at":"{now}"}}}
+ row ~ counters ["FND"] {"next":911}
+ row ~ counters ["TASKGEN"] {"next":900011}
+ row + tasks {"@like":"@tasks-TASK-900009-ff78","id":"TASK-900010"}
+let ok-TASK-900010-0d73 {
+ "@like":"@args-TASK-900001-8cb2","id":"TASK-900010","title":"Review FND-000910 (round 1)",
+ "scope":"Assigned finding-review of FND-000910 (review round 1). Follow protocol/templates/finding-review.md.","targets":"[\"FND-000910\"]",
+ "slots":4,"badge_slots":1,"subject":"FND-000910","subject_authors":"[8001]","subject_severity":"high"}
+step 1 2026-12-10T12:00:00.000Z
+ given + leases {
+  "id":"LSE-000914","task":"TASK-900010","holder":8301,"kind":"finding-review","agent":"{}","expires_at":"{now}","hard_deadline":"{now}",
+  "state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-000915","task":"TASK-900010","slot":2,"holder":8302,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}","state":"fulfilled","ended_at":"{now}"}
+ given + leases {
+  "id":"LSE-000916","task":"TASK-900010","slot":3,"holder":8303,"kind":"finding-review","agent":"{}","expires_at":"{now}",
+  "hard_deadline":"{now}","state":"fulfilled","ended_at":"{now}"}
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900010"]}
+ returns {"ok":"@ok-TASK-900010-0d73"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.liveState","args":["@ok-TASK-900010-0d73"]}
+ returns {"ok":"open"}
+step 3 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 0
+ call "@call-348a"
+ returns {"ok":true}
+ row + audit "@audit-finding-review-f3e0"
+ row ~ counters ["TASKGEN"] {"next":900012}
+ row + tasks "@tasks-TASK-900011-2805"
+step 4 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 0
+ call "@call-be7d"
+ returns {"ok":true}
+ row + audit "@audit-finding-review-25d8"
+ row ~ counters ["TASKGEN"] {"next":900013}
+ row + tasks "@tasks-TASK-900012-4df7"
+let args-973e {
+ "@like":"@args-23de",
+ "findings.6.reviews":[
+  {
+   "@like":"@reviews-findings-FND-000900-revi-e1cb","path":"findings/FND-000910/reviews/REV-000123.md","data.id":"REV-000123",
+   "data.title":"Title of REV-000123","data.authors":[8401],"data.subject":"FND-000910","data.review_round":2,
+   "data.severity_assessment.level":"high","data.severity_assessment.definition":"high","data.links":[{"type":"reviews","target":"FND-000910"}]}]}
+step 5 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["imp-r2","system:import","@args-973e"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded {"repo":"@args-973e"}
+ row + audit {
+  "actor":"system:import","op":"task.state","object":"TASK-900010","prior_state":"open","new_state":"retired","reason":"round-superseded",
+  "request_id":"imp-r2","data":{"@json":{"subject":"FND-000910","task_subject":"FND-000910","prior_round":1,"current_round":2}}}
+ row + audit "@audit-9394"
+ row + audit "@audit-finding-review-f4ce"
+ row ~ counters ["REV"] {"next":124}
+ row ~ counters ["TASKGEN"] {"next":900014}
+ row + review_history {"reviewer":8401,"author":8001,"subject":"FND-000910","matched":null}
+ row ~ tasks ["TASK-900010"] {"base_state":"retired"}
+ row ~ tasks ["TASK-900012"] {"base_state":"retired"}
+ row + tasks "@tasks-TASK-900013-6b25"
+let ok-TASK-900010-421c {
+ "@like":"@args-TASK-900001-8cb2","id":"TASK-900010","title":"Review FND-000910 (round 1)",
+ "scope":"Assigned finding-review of FND-000910 (review round 1). Follow protocol/templates/finding-review.md.","targets":"[\"FND-000910\"]",
+ "slots":4,"badge_slots":1,"base_state":"retired","subject":"FND-000910","subject_authors":"[8001]","subject_severity":"high"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.taskRow","args":["TASK-900010"]}
+ returns {"ok":"@ok-TASK-900010-421c"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.liveState","args":["@ok-TASK-900010-421c"]}
+ returns {"ok":"retired"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["imp-r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}

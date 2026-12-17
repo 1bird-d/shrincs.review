@@ -1,0 +1,567 @@
+trace bRjYrv4HJIcVfBG5 "http-accounts > encodes account data and stored metadata in the same field order as the domain results"
+let audit-2d04 {
+ "actor":"u11","op":"person.tier","object":"u11","new_state":"T1","reason":"sign-in","request_id":"req_uZgXA0mj9bPz","data":"@data-fbef"}
+let audit-3db0 {
+ "actor":"u12","op":"person.tier","object":"u12","new_state":"T1","reason":"sign-in","request_id":"req_HUptKDUGlyAn","data":"@data-244d"}
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-671b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:7ca4c6b5999b33ce","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_GbjEQg_0wZRo"}
+ given + audit "@audit-2d04"
+ given + audit {
+  "actor":"u11","op":"auth.session.create","object":"ses_Tz_LEevTDaZ8Zm4Z","new_state":"contributor","reason":"device",
+  "request_id":"req_uZgXA0mj9bPz"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:3d6e98a0c8c2b433","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_2_evKfudUtNr"}
+ given + audit "@audit-3db0"
+ given + audit {
+  "actor":"u12","op":"auth.session.create","object":"ses_hAMvCiKU6MWW2kAI","new_state":"contributor","reason":"device",
+  "request_id":"req_HUptKDUGlyAn"}
+ given + device_flows {"poll_hash":"7ca4c6b5999b33ce9257b8f8ad7fc7d1a31ff37a5110095392ead3e7e1e51118","device_code":"","done":1}
+ given + device_flows {"poll_hash":"3d6e98a0c8c2b433b09c2ef997dd16b7e83539346c93d9cf6bee20f264c13d59","device_code":"","done":1}
+ given + people {"id":11,"login":"alice"}
+ given + people {"id":12,"login":"bob"}
+ given + sessions {
+  "id":"ses_Tz_LEevTDaZ8Zm4Z","person":11,"access_hash":"2bb3837329c8cbd04ef6d772040cc96ff93c8b031ae77e55d1910286686566f0",
+  "refresh_hash":"d0ab9f73b9ff4ed27b299e6eb87046755d8a5e0fc2875272c83a1cedd06d5757"}
+ given + sessions {
+  "id":"ses_hAMvCiKU6MWW2kAI","person":12,"access_hash":"6361400809a6e4ba1a973db6ef8cf88674e111d143a7bbc5ed1733c7050467d1",
+  "refresh_hash":"0b469ab42f8808b643cb0d3b5c3427657a6281b5393452e3e94ee0d325f43c51"}
+ given + signin_addresses {"addr_hash":"d9759051a4aab5f72fcf8254d65e853c","person":11}
+ given + signin_addresses {"addr_hash":"d9759051a4aab5f72fcf8254d65e853c","person":12}
+ drawn 2
+ call {"fn":"auth.createSession","args":[11,"orchestrator","run"]}
+ returns {
+  "ok":{
+   "access_token":"shr_at_XFN5-2tiEeHhyCWU_w9D1rcC6xlUxofvOiXsJNSa8C8","refresh_token":null,"access_expires_at":"2026-12-11T12:00:00.000Z",
+   "refresh_expires_at":null,"session_id":"ses_wqxuPrTpo19Rnp7w"}}
+ row + sessions {
+  "id":"ses_wqxuPrTpo19Rnp7w","person":11,"role":"orchestrator","channel":"run",
+  "access_hash":"a27ea1bd29e2e9b7e4405aeaa008119423884ddd23f61acca4cf321915a603be","refresh_expires":null}
+let data-a280 {
+ "seq":1,"person":11,"centipoints":37,"event":"review-matched","subject":"example","policy_version":"points-11","at":"{now}",
+ "agent":{"tool":"agent","extra":[2,"é"]},"reverses":null}
+let audit-d2f5 {
+ "actor":"test","op":"ledger.post","object":"example","new_state":"37","reason":"review-matched","request_id":"test","data":{"@json":"@data-a280"}}
+let inputs-fe98 {"@like":"@inputs-2b51","accepted_outputs":1,"accepted_distinct_days":1,"centipoints":37,"computed_tier":"T2"}
+let data-f842 {"@json":{"inputs":"@inputs-fe98"}}
+let audit-2929 {
+ "actor":"system:tier","op":"person.tier","object":"u11","prior_state":"T1","new_state":"T2","reason":"outcome","request_id":"test",
+ "data":"@data-f842"}
+let people-545b {"tier":"T2","tier_inputs":{"@json":"@inputs-fe98"}}
+step 5 2026-12-10T12:00:00.000Z
+ given + advisory {"kind":"review","object":"example"}
+ given + implementer_reservations {"person":11,"scope":"[\"net-node\"]","note":"private note","by":"maintainer"}
+ given ~ people [11] {"capability":"{\"tools\":[\"a\"],\"earlier\":{\"b\":2,\"a\":1}}"}
+ given + prs {"pr":1,"author":11,"failing_since":"{now}"}
+ drawn 0
+ call {
+  "fn":"ops.postLedger",
+  "args":[{"person":11,"centipoints":37,"event":"review-matched","subject":"example","agent":{"tool":"agent","extra":[2,"é"]}},"test","test"]}
+ returns {"ok":1}
+ row + audit "@audit-d2f5"
+ row + audit "@audit-2929"
+ row + ledger {"seq":1,"person":11,"centipoints":37,"event":"review-matched","subject":"example","agent":"{\"tool\":\"agent\",\"extra\":[2,\"é\"]}"}
+ row ~ people [11] "@people-545b"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.reverseLedger","args":[1,"test","test"]}
+ returns {"ok":2}
+ row + audit {
+  "actor":"test","op":"ledger.post","object":"example","new_state":"-37","reason":"reversal","request_id":"test",
+  "data":{"@json":{
+   "seq":2,"person":11,"centipoints":-37,"event":"reversal","subject":"example","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":1}}}
+ row + audit {"@like":"@audit-95dd","object":"u11","request_id":"test"}
+ row + ledger {"seq":2,"person":11,"centipoints":-37,"event":"reversal","subject":"example","agent":null,"reverses":1}
+ row ~ people [11] "@people-4edc"
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":11,"centipoints":1e+22,"event":"review-matched","subject":"large"},"test","test"]}
+ returns {"ok":3}
+ row + audit {
+  "actor":"test","op":"ledger.post","object":"large","new_state":"1e+22","reason":"review-matched","request_id":"test",
+  "data":{"@json":{
+   "seq":3,"person":11,"centipoints":1e+22,"event":"review-matched","subject":"large","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":null}}}
+ row + ledger {"seq":3,"person":11,"centipoints":1e+22,"event":"review-matched","subject":"large","agent":null}
+ row ~ people [11] "@people-292a"
+let ok-a7ab [
+ {
+  "session_id":"ses_Tz_LEevTDaZ8Zm4Z","role":"contributor","channel":"device","created_at":"{now}","access_expires_at":"2026-12-11T12:00:00.000Z",
+  "refresh_expires_at":"2027-01-09T12:00:00.000Z","current":false},
+ {
+  "session_id":"ses_wqxuPrTpo19Rnp7w","role":"orchestrator","channel":"run","created_at":"{now}","access_expires_at":"2026-12-11T12:00:00.000Z",
+  "refresh_expires_at":null,"current":true}]
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.listSessions","args":[11,"ses_wqxuPrTpo19Rnp7w"]}
+ returns {"ok":"@ok-a7ab"}
+let ok-1ba8 {
+ "@like":"@body-882e","id":11,"login":"alice","tier_inputs.accepted_outputs":1,"tier_inputs.accepted_distinct_days":1,
+ "tier_inputs.reversal_last_30d":true,"tier_inputs.centipoints":1e+22,"capability":{"tools":["a"],"earlier":{"b":2,"a":1}},
+ "implementer_offer":"@implementer-offe-a149"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.me","args":[11]}
+ returns {"ok":"@ok-1ba8"}
+let ok-7625 {
+ "blocking_obligations":[{"kind":"failing-pr","object":"PR#1","since":"{now}","blocks_leasing":false}],
+ "advisory_queues":[{"kind":"review","items":["example"],"total":1}]}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"leases.attention","args":[11]}
+ returns {"ok":"@ok-7625"}
+let ok-436d {
+ "generated_at":"{now}","ledger_entry_count":3,"ledger_max_seq":3,
+ "entries":[
+  "@data-a280",
+  {
+   "seq":2,"person":11,"centipoints":-37,"event":"reversal","subject":"example","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":1,"reason_code":"other",
+   "note":"Reason unknown: the ledger does not record why the outcome stopped standing; reverses seq 1 (review-matched)."},
+  {
+   "seq":3,"person":11,"centipoints":1e+22,"event":"review-matched","subject":"large","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":null}],
+ "total_centipoints":1e+22,"holds":[],"policy_version":"points-11"}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.myLedger","args":[11]}
+ returns {"ok":"@ok-436d"}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me?person=12&person=11"
+ field headers [["authorization","Bearer shr_at_XFN5-2tiEeHhyCWU_w9D1rcC6xlUxofvOiXsJNSa8C8"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@ok-1ba8"
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me/attention?person=12&person=11"
+ field headers [["authorization","Bearer shr_at_XFN5-2tiEeHhyCWU_w9D1rcC6xlUxofvOiXsJNSa8C8"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@ok-7625"
+step 15 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me/attention"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me/ledger?person=12&person=11"
+ field headers [["authorization","Bearer shr_at_XFN5-2tiEeHhyCWU_w9D1rcC6xlUxofvOiXsJNSa8C8"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@ok-436d"
+step 17 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me/ledger"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+let body-09b0 {"sessions":"@ok-a7ab"}
+step 18 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/auth/sessions?person=12&person=11"
+ field headers [["authorization","Bearer shr_at_XFN5-2tiEeHhyCWU_w9D1rcC6xlUxofvOiXsJNSa8C8"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-09b0"
+step 19 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/auth/sessions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated"}
+step 20 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/auth/sessions?person=12&person=11"
+ field headers [["authorization","Bearer shr_at_XFN5-2tiEeHhyCWU_w9D1rcC6xlUxofvOiXsJNSa8C8"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-09b0"
+step 21 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/auth/sessions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated"}
+
+trace hi5gdPUDox28Ax_F "http-accounts > isolates all 5 account routes across distinct users and unauthenticated callers through createApp"
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8f97"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:808974fcd9be1f55","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_gyXvTkZWLyvp"}
+ given + audit {"@like":"@audit-2d04","request_id":"req_j59lrXlKBRI_"}
+ given + audit {
+  "actor":"u11","op":"auth.session.create","object":"ses_t7xPMj0KsrDcO0xx","new_state":"contributor","reason":"device",
+  "request_id":"req_j59lrXlKBRI_"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:897bd18bd53d7427","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_aXPFDHXtuBGa"}
+ given + audit {"@like":"@audit-3db0","request_id":"req_JcTk2B5mrT79"}
+ given + audit {
+  "actor":"u12","op":"auth.session.create","object":"ses_yeDRzgTJg4ustwHI","new_state":"contributor","reason":"device",
+  "request_id":"req_JcTk2B5mrT79"}
+ given + device_flows {"poll_hash":"808974fcd9be1f55f106d04d486b500ea3375e4486e77a570b99f62d011c3bd0","device_code":"","done":1}
+ given + device_flows {"poll_hash":"897bd18bd53d7427660fd906a63d5b89702bab6b66cf96129d68b51742cbaed9","device_code":"","done":1}
+ given + people {"id":11,"login":"alice","capability":"{\"tools\":[\"alice-tool\"]}"}
+ given + people {"id":12,"login":"bob","capability":"{\"tools\":[\"bob-tool\"]}"}
+ given + prs {"pr":101,"author":11,"failing_since":"{now}"}
+ given + prs {"pr":202,"author":12,"failing_since":"{now}"}
+ given + sessions {
+  "id":"ses_t7xPMj0KsrDcO0xx","person":11,"access_hash":"07adf7a54759572535398b04fb4ba25423f737d8433ed0ed60ec9537a6700bf7",
+  "refresh_hash":"be98ab682ec1c728236e03beba3eee75e090aac57c95fe1e2e04d0a4cb0fa0fc"}
+ given + sessions {
+  "id":"ses_yeDRzgTJg4ustwHI","person":12,"access_hash":"0612468094c4ac52c10ddaa3b3aa1f85549dcd0a26da5966b20848f176f6c32e",
+  "refresh_hash":"604a2136935358b5c852df6b076dadd2c56f2bf79428757ecc1f9d04ccd45808"}
+ given + signin_addresses {"addr_hash":"023277f0780ce228dc5314efa5e7c1ac","person":11}
+ given + signin_addresses {"addr_hash":"023277f0780ce228dc5314efa5e7c1ac","person":12}
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":11,"centipoints":37,"event":"review-matched","subject":"alice-subject"},"test","alice-ledger"]}
+ returns {"ok":1}
+ row + audit {"@like":"@audit-d2f5","object":"alice-subject","request_id":"alice-ledger","data.@json.subject":"alice-subject","data.@json.agent":null}
+ row + audit {"@like":"@audit-2929","request_id":"alice-ledger"}
+ row + ledger {"seq":1,"person":11,"centipoints":37,"event":"review-matched","subject":"alice-subject","agent":null}
+ row ~ people [11] "@people-545b"
+let inputs-571c {"@like":"@inputs-2b51","accepted_outputs":1,"accepted_distinct_days":1,"centipoints":91,"computed_tier":"T2"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":12,"centipoints":91,"event":"review-matched","subject":"bob-subject"},"test","bob-ledger"]}
+ returns {"ok":2}
+ row + audit {
+  "actor":"test","op":"ledger.post","object":"bob-subject","new_state":"91","reason":"review-matched","request_id":"bob-ledger",
+  "data":{"@json":{
+   "seq":2,"person":12,"centipoints":91,"event":"review-matched","subject":"bob-subject","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":null}}}
+ row + audit {"@like":"@audit-817f","object":"u12","request_id":"bob-ledger","data.@json.inputs.centipoints":91}
+ row + ledger {"seq":2,"person":12,"centipoints":91,"event":"review-matched","subject":"bob-subject","agent":null}
+ row ~ people [12] {"tier":"T2","tier_inputs":{"@json":"@inputs-571c"}}
+let returns-c477 {
+ "ok":{
+  "session":{
+   "@like":"@ok-ses-Q80FPflt2r-IofOO-3ffd","id":"ses_t7xPMj0KsrDcO0xx","person":11,
+   "access_hash":"07adf7a54759572535398b04fb4ba25423f737d8433ed0ed60ec9537a6700bf7",
+   "refresh_hash":"be98ab682ec1c728236e03beba3eee75e090aac57c95fe1e2e04d0a4cb0fa0fc"},
+  "person":11,"viaCookie":false}}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.authenticate","args":["Bearer shr_at_JJ-241V7t1xcHabcdSLJ9isepZbdSTjysTqPXmCzUSE",{"$":"undefined"}]}
+ returns "@returns-c477"
+step 7 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.authenticate","args":["Bearer shr_at_G83kYzy_vtjTstTQX8Yh6a6RlxsjDdcLQuSj0Wun7Ng",{"$":"undefined"}]}
+ returns {
+  "@like":"@returns-c477","ok.session.id":"ses_yeDRzgTJg4ustwHI","ok.session.person":12,
+  "ok.session.access_hash":"0612468094c4ac52c10ddaa3b3aa1f85549dcd0a26da5966b20848f176f6c32e",
+  "ok.session.refresh_hash":"604a2136935358b5c852df6b076dadd2c56f2bf79428757ecc1f9d04ccd45808","ok.person":12}
+let ok-b3ff [
+ {
+  "session_id":"ses_t7xPMj0KsrDcO0xx","role":"contributor","channel":"device","created_at":"{now}","access_expires_at":"2026-12-11T12:00:00.000Z",
+  "refresh_expires_at":"2027-01-09T12:00:00.000Z","current":true}]
+step 8 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.listSessions","args":[11,"ses_t7xPMj0KsrDcO0xx"]}
+ returns {"ok":"@ok-b3ff"}
+let ok-e23a [
+ {
+  "session_id":"ses_yeDRzgTJg4ustwHI","role":"contributor","channel":"device","created_at":"{now}","access_expires_at":"2026-12-11T12:00:00.000Z",
+  "refresh_expires_at":"2027-01-09T12:00:00.000Z","current":true}]
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"auth.listSessions","args":[12,"ses_yeDRzgTJg4ustwHI"]}
+ returns {"ok":"@ok-e23a"}
+let ok-a4cc {
+ "@like":"@body-882e","id":11,"login":"alice","tier":"T2","effective_tier":"T2","tier_inputs.accepted_outputs":1,
+ "tier_inputs.accepted_distinct_days":1,"tier_inputs.centipoints":37,"tier_inputs.computed_tier":"T2","capability":{"tools":["alice-tool"]}}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.me","args":[11]}
+ returns {"ok":"@ok-a4cc"}
+let ok-f456 {
+ "@like":"@body-882e","id":12,"tier":"T2","effective_tier":"T2","tier_inputs.accepted_outputs":1,"tier_inputs.accepted_distinct_days":1,
+ "tier_inputs.centipoints":91,"tier_inputs.computed_tier":"T2","capability":{"tools":["bob-tool"]}}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.me","args":[12]}
+ returns {"ok":"@ok-f456"}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"leases.attention","args":[11]}
+ returns {"ok":{"blocking_obligations":[{"kind":"failing-pr","object":"PR#101","since":"{now}","blocks_leasing":false}],"advisory_queues":[]}}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"leases.attention","args":[12]}
+ returns {"ok":{"blocking_obligations":[{"kind":"failing-pr","object":"PR#202","since":"{now}","blocks_leasing":false}],"advisory_queues":[]}}
+let ok-4bd3 {
+ "generated_at":"{now}","ledger_entry_count":2,"ledger_max_seq":2,
+ "entries":[
+  {
+   "seq":1,"person":11,"centipoints":37,"event":"review-matched","subject":"alice-subject","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":null}],
+ "total_centipoints":37,"holds":[],"policy_version":"points-11"}
+step 14 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.myLedger","args":[11]}
+ returns {"ok":"@ok-4bd3"}
+let ok-cc9d {
+ "generated_at":"{now}","ledger_entry_count":2,"ledger_max_seq":2,
+ "entries":[
+  {
+   "seq":2,"person":12,"centipoints":91,"event":"review-matched","subject":"bob-subject","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":null}],
+ "total_centipoints":91,"holds":[],"policy_version":"points-11"}
+step 15 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.myLedger","args":[12]}
+ returns {"ok":"@ok-cc9d"}
+step 16 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_JJ-241V7t1xcHabcdSLJ9isepZbdSTjysTqPXmCzUSE"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@ok-a4cc"
+step 17 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_G83kYzy_vtjTstTQX8Yh6a6RlxsjDdcLQuSj0Wun7Ng"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@ok-f456"
+step 18 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+step 19 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me/attention"
+ field headers [["authorization","Bearer shr_at_JJ-241V7t1xcHabcdSLJ9isepZbdSTjysTqPXmCzUSE"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"blocking_obligations":[{"kind":"failing-pr","object":"PR#101","since":"{now}","blocks_leasing":false}],"advisory_queues":[]}
+step 20 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me/attention"
+ field headers [["authorization","Bearer shr_at_G83kYzy_vtjTstTQX8Yh6a6RlxsjDdcLQuSj0Wun7Ng"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"blocking_obligations":[{"kind":"failing-pr","object":"PR#202","since":"{now}","blocks_leasing":false}],"advisory_queues":[]}
+step 21 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me/attention"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+step 22 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me/ledger"
+ field headers [["authorization","Bearer shr_at_JJ-241V7t1xcHabcdSLJ9isepZbdSTjysTqPXmCzUSE"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@ok-4bd3"
+step 23 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me/ledger"
+ field headers [["authorization","Bearer shr_at_G83kYzy_vtjTstTQX8Yh6a6RlxsjDdcLQuSj0Wun7Ng"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@ok-cc9d"
+step 24 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me/ledger"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+let body-da63 {"sessions":"@ok-b3ff"}
+step 25 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/auth/sessions"
+ field headers [["authorization","Bearer shr_at_JJ-241V7t1xcHabcdSLJ9isepZbdSTjysTqPXmCzUSE"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-da63"
+let body-cd24 {"sessions":"@ok-e23a"}
+step 26 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/auth/sessions"
+ field headers [["authorization","Bearer shr_at_G83kYzy_vtjTstTQX8Yh6a6RlxsjDdcLQuSj0Wun7Ng"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-cd24"
+step 27 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/auth/sessions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated"}
+step 28 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/auth/sessions"
+ field headers [["authorization","Bearer shr_at_JJ-241V7t1xcHabcdSLJ9isepZbdSTjysTqPXmCzUSE"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-da63"
+step 29 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/auth/sessions"
+ field headers [["authorization","Bearer shr_at_G83kYzy_vtjTstTQX8Yh6a6RlxsjDdcLQuSj0Wun7Ng"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-cd24"
+step 30 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/auth/sessions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated"}
+
+trace C4yrFCxuCk3H0Dyy "http-accounts > keeps /me out of the public snapshot cache across consecutive callers"
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:46007e9606a22bc4","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_b5ntly1pgR-C"}
+ given + audit {"@like":"@audit-2d04","request_id":"req_2_h22E6FNRLZ"}
+ given + audit {
+  "actor":"u11","op":"auth.session.create","object":"ses_J5u9v-zJ8n96xyYO","new_state":"contributor","reason":"device",
+  "request_id":"req_2_h22E6FNRLZ"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:4173400c49c82b92","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_8i7mNg2NF8dN"}
+ given + audit {"@like":"@audit-3db0","request_id":"req_dzyWAOS59JYF"}
+ given + audit {
+  "actor":"u12","op":"auth.session.create","object":"ses_YKXsZhKD4Vd6m65F","new_state":"contributor","reason":"device",
+  "request_id":"req_dzyWAOS59JYF"}
+ given + device_flows {"poll_hash":"46007e9606a22bc44caea99c9c7498135ba68064f315f7d8833c5b038d1f9476","device_code":"","done":1}
+ given + device_flows {"poll_hash":"4173400c49c82b92f716689c1d7445f5909681fb1bc8a97263c2c0c0ffa4bb5f","device_code":"","done":1}
+ given + people {"id":11,"login":"alice","capability":"{\"tools\":[\"private-tool\"]}"}
+ given + people {"id":12,"login":"bob"}
+ given + sessions {
+  "id":"ses_J5u9v-zJ8n96xyYO","person":11,"access_hash":"ed5618a4fa43bb1769e371914a7a9956eba9af38e342f4295599ece8f85045e1",
+  "refresh_hash":"be69e52973ee0c6928cd7dcf40d11fb1d4b2a2dd40ef2cb433d00e01f99c9068"}
+ given + sessions {
+  "id":"ses_YKXsZhKD4Vd6m65F","person":12,"access_hash":"ee7c755e2da93d73e3298c4281b638fd374b83b053441053fa25a8fc7935042b",
+  "refresh_hash":"b77991b8064ca7d079461040c582c21595771580f1747c04a864bfc1b95c18bf"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":11}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":12}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_YZiQnbNyJUT9UG2j37ScI4Y31NV8fn9cAcJjoZ4SUWI"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"@like":"@body-882e","id":11,"login":"alice","capability":{"tools":["private-tool"]}}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_4P6NAQ9hCjB0dYRbYoXTBeXlR_gcu9MgVqcDz7r426w"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"@like":"@body-882e","id":12}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+
+trace xbRdRh9zVrv1tug_ "http-accounts > retains the reason when an authenticated run has no corresponding person"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-b1af"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 2
+ call {"fn":"auth.createSession","args":[0,"orchestrator","run"]}
+ returns {
+  "ok":{
+   "access_token":"shr_at_BelFuOILzaMWO8glLjzGD36JuG2xNdxho3QM8dLLif8","refresh_token":null,"access_expires_at":"2026-12-11T12:00:00.000Z",
+   "refresh_expires_at":null,"session_id":"ses_DubCK2y8cgktvm-_"}}
+ row + sessions {
+  "id":"ses_DubCK2y8cgktvm-_","person":0,"role":"orchestrator","channel":"run",
+  "access_hash":"7666d53ff4a32ed008d7e13c0a6129b8b8f688a3e6db8110ca22b82b7a846726","refresh_expires":null}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_BelFuOILzaMWO8glLjzGD36JuG2xNdxho3QM8dLLif8"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated","reason":"unknown-person"}

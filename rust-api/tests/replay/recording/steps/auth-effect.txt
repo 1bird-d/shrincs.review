@@ -1,0 +1,358 @@
+trace o-kbcN8bGGoIIOyl "auth-effect > disconnect during device exchange leaves one replay without another exchange"
+let call-82cd {
+ "fn":"people.entryBar",
+ "args":[
+  {"databaseId":104,"login":"retry","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}},
+  {"$":"date","value":1796904000000}]}
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:dd27fd378c17e841","new_state":"pending","reason":"device_code redacted",
+  "request_id":"start"}
+ given + device_flows {"poll_hash":"dd27fd378c17e841ed882aa1caa7584da3cabb718b225328af7720cf18cd31ae","device_code":"dc_63d918b662e0"}
+ drawn 0
+ call "@call-82cd"
+ returns {
+  "ok":{"meets":true,"inputs":{"account_age_days":400,"contributions":12,"distinct_months":3,"window_days":365,"entry_bar_met":true}}}
+let call-094a {
+ "fn":"people.upsertFromViewer",
+ "args":[
+  {"databaseId":104,"login":"retry","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}]}
+let returns-33a3 {
+ "ok":{
+  "person":{
+   "id":104,"login":"retry","created_at":"2025-11-05T00:00:00.000Z","tier":"T0","tier_inputs":"{}","tier_checked_at":null,"capability":"{}",
+   "cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"},
+  "created":true}}
+step 2 2026-12-10T12:00:00.000Z
+ given ~ device_flows ["dd27fd378c17e841ed882aa1caa7584da3cabb718b225328af7720cf18cd31ae"] {"device_code":"","done":1}
+ drawn 0
+ call "@call-094a"
+ returns "@returns-33a3"
+ row + people {"id":104,"login":"retry","tier":"T0","tier_inputs":"{}","tier_checked_at":null}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.refreshTier",
+  "args":[104,{"account_age_days":400,"contributions":12,"distinct_months":3,"window_days":365,"entry_bar_met":true},"poll"]}
+ returns "@returns-46af"
+ row ~ people [104] "@people-2aad"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 3
+ call {"fn":"auth.createSession","args":[104,"contributor","device"]}
+ returns {
+  "ok":{
+   "access_token":"shr_at_Vtzd7-iCxEPNP-KgWB03kwsDn7qqAr4gnBqZzX_sC3I","refresh_token":"shr_rt_QjDdifDucBHL7FtMU475haxKLSXag9WCWxa6HC_R4C4",
+   "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_RY3y_LfueUA7jljg"}}
+ row + sessions {
+  "id":"ses_RY3y_LfueUA7jljg","person":104,"access_hash":"d1992177b95b787872117e26ccba9f938ce4add6983f07a410d6c6f8a49f6444",
+  "refresh_hash":"1e52ad25d8f4ea0e8489332a4a0e1ac35644ac7ac5868f69ca7c48ef6ae8762b"}
+let audit-a710 {"@like":"@audit-da10","request_id":"poll","data.@json.login":"retry"}
+let ok-9e7a {"@like":"@ok-fbc3","id":104,"login":"retry"}
+let returns-6572 {"ok":"@ok-9e7a"}
+step 5 2026-12-10T12:00:00.000Z
+ given + audit "@audit-a710"
+ given + audit {
+  "actor":"u104","op":"auth.session.create","object":"ses_RY3y_LfueUA7jljg","new_state":"contributor","reason":"device","request_id":"poll"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[104]}
+ returns "@returns-6572"
+let call-0160 {"fn":"onboarding.standing","args":["@ok-9e7a"]}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-0160"
+ returns "@returns-d3fb"
+
+trace 9b79GGehD8A0Sxk7 "auth-effect > disconnect during device viewer leaves one replay without another exchange"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d05b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:e416e5ca5e56b71c","new_state":"pending","reason":"device_code redacted",
+  "request_id":"start"}
+ given + device_flows {"poll_hash":"e416e5ca5e56b71c0c67612fade587d0257fec5075ea9f0feba946ac0cc2f36a","device_code":"dc_81832238d08e"}
+ drawn 0
+ call "@call-82cd"
+ returns {
+  "ok":{"meets":true,"inputs":{"account_age_days":400,"contributions":12,"distinct_months":3,"window_days":365,"entry_bar_met":true}}}
+step 2 2026-12-10T12:00:00.000Z
+ given ~ device_flows ["e416e5ca5e56b71c0c67612fade587d0257fec5075ea9f0feba946ac0cc2f36a"] {"device_code":"","done":1}
+ drawn 0
+ call "@call-094a"
+ returns "@returns-33a3"
+ row + people {"id":104,"login":"retry","tier":"T0","tier_inputs":"{}","tier_checked_at":null}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.refreshTier",
+  "args":[104,{"account_age_days":400,"contributions":12,"distinct_months":3,"window_days":365,"entry_bar_met":true},"poll"]}
+ returns "@returns-46af"
+ row ~ people [104] "@people-2aad"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 3
+ call {"fn":"auth.createSession","args":[104,"contributor","device"]}
+ returns {
+  "ok":{
+   "access_token":"shr_at_-9O20iP7r7K8Y32wUNXhcSLpc_iSDCWHPGDseH_p5Ws","refresh_token":"shr_rt_u3qmggKgaSqcZ1bz7F2Z_yqlN8-RxGaLtdSP5BL1QrI",
+   "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_9TgDyE509e1O1AnG"}}
+ row + sessions {
+  "id":"ses_9TgDyE509e1O1AnG","person":104,"access_hash":"de4a27a881ba88c9f9b69bd69ef5b8f8515de84c2bf395779324b67f291c6374",
+  "refresh_hash":"9484d981ae20f87be785b77cac31d6f56aae9fceed879a9eba1c19a2aef1b039"}
+step 5 2026-12-10T12:00:00.000Z
+ given + audit "@audit-a710"
+ given + audit {
+  "actor":"u104","op":"auth.session.create","object":"ses_9TgDyE509e1O1AnG","new_state":"contributor","reason":"device","request_id":"poll"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[104]}
+ returns "@returns-6572"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call "@call-0160"
+ returns "@returns-d3fb"
+
+trace szfRS5xIlb--bEzE "auth-effect > forced shutdown discards a late recheck lookup before any identity write"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-b1af"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:362f7c60ab8985ed","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_vZIYV4RivyBa"}
+ given + audit {
+  "actor":"u102","op":"person.tier","object":"u102","new_state":"T0","reason":"sign-in","request_id":"req_hOUFVd0bZm9F",
+  "data":{"@json":{"login":"late","inputs":"@inputs-b1ac"}}}
+ given + audit {
+  "actor":"u102","op":"auth.session.create","object":"ses_ilsko30ZL1qNcTgx","new_state":"contributor","reason":"device",
+  "request_id":"req_hOUFVd0bZm9F"}
+ given + device_flows {"poll_hash":"362f7c60ab8985ed866119221f90ac07e579ba4aef19923e3e561a63748d4bf2","device_code":"","done":1}
+ given + people "@people-77bc"
+ given + sessions {
+  "id":"ses_ilsko30ZL1qNcTgx","person":102,"access_hash":"3a7d9564ba6219f6522c4c31bd4ea49b2829eca83fc5619a1b4d7d74669a4fe3",
+  "refresh_hash":"1abd62cc22ca61c40d62ca44f6bccba5d211833467ca4f046d43390c836452b8"}
+ given + signin_addresses {"addr_hash":"d455aa8d170554c36889b2b9d87b93c8","person":102}
+ drawn 0
+ call {"fn":"people.personRow","args":[102]}
+ returns {"ok":"@ok-1c06"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"onboarding.maxRechecksPerDay","args":[]}
+ returns {"ok":10}
+
+trace C5HjF1ENMJ5w6_fZ "auth-effect > session audit failure rolls back the person, tier audit and poll consumption"
+let call-93e3 {
+ "fn":"people.entryBar",
+ "args":[
+  {
+   "databaseId":103,"login":"rollback","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}},
+  {"$":"date","value":1796904000000}]}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2d12"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ set schema [
+  "@schema-advisory-09c9",
+  {"type":"index","name":"advisory_kind_at","table":"advisory","sql":"CREATE INDEX advisory_kind_at ON advisory(kind, at)","temp":0},
+  "@schema-audit-afcd","@schema-audit-no-delete-2695","@schema-audit-no-update-f1de",
+  {"type":"index","name":"audit_object","table":"audit","sql":"CREATE INDEX audit_object ON audit(object)","temp":0},
+  {"type":"index","name":"audit_object_op_seq","table":"audit","sql":"CREATE INDEX audit_object_op_seq ON audit(object, op, seq)","temp":0},
+  {"type":"index","name":"audit_op_seq","table":"audit","sql":"CREATE INDEX audit_op_seq ON audit(op, seq)","temp":0},
+  {"type":"index","name":"audit_request_id","table":"audit","sql":"CREATE INDEX audit_request_id ON audit(request_id)","temp":0},
+  "@schema-auto-review-jobs-a121","@schema-auto-review-jobs-day-c875","@schema-auto-review-jobs-month-3f21",
+  {
+   "type":"index","name":"auto_review_jobs_state","table":"auto_review_jobs","sql":"CREATE INDEX auto_review_jobs_state ON auto_review_jobs(state)",
+   "temp":0},
+  "@schema-bot-requests-47c3","@schema-bug-reports-a2a7",
+  {"type":"index","name":"bug_reports_day","table":"bug_reports","sql":"CREATE INDEX bug_reports_day ON bug_reports(day)","temp":0},
+  "@schema-controls-6207",
+  {"type":"table","name":"counters","table":"counters","sql":"CREATE TABLE counters (prefix TEXT PRIMARY KEY, next INTEGER NOT NULL)","temp":0},
+  {"type":"table","name":"deliveries","table":"deliveries","sql":"CREATE TABLE deliveries (id TEXT PRIMARY KEY, at TEXT NOT NULL)","temp":0},
+  {"type":"index","name":"deliveries_at","table":"deliveries","sql":"CREATE INDEX deliveries_at ON deliveries(at)","temp":0},
+  "@schema-designations-d9bd","@schema-device-flows-4459",
+  {
+   "type":"index","name":"device_flows_expires_at","table":"device_flows","sql":"CREATE INDEX device_flows_expires_at ON device_flows(expires_at)",
+   "temp":0},
+  "@schema-execution-attestations-9f6f","@schema-execution-attestations-o-7539","@schema-graveyard-mission-items-afc8",
+  "@schema-graveyard-mission-leases-a7f7","@schema-graveyard-mission-leases-33bb","@schema-graveyard-mission-leases-996b",
+  "@schema-graveyard-mission-state-413d","@schema-human-confirmations-1292","@schema-idempotency-959d",
+  {"type":"index","name":"idempotency_at","table":"idempotency","sql":"CREATE INDEX idempotency_at ON idempotency(at)","temp":0},
+  "@schema-implementer-accepted-e0ec","@schema-implementer-entries-22fc","@schema-implementer-entries-kind-cb1d",
+  "@schema-implementer-entries-subj-d35c","@schema-implementer-reservations-9544","@schema-intake-3e75",
+  {"type":"index","name":"intake_pr","table":"intake","sql":"CREATE INDEX intake_pr ON intake(pr)","temp":0},"@schema-lease-ids-c788",
+  {"type":"index","name":"lease_ids_lease","table":"lease_ids","sql":"CREATE INDEX lease_ids_lease ON lease_ids(lease)","temp":0},
+  {"type":"index","name":"lease_ids_person_id","table":"lease_ids","sql":"CREATE INDEX lease_ids_person_id ON lease_ids(person, id)","temp":0},
+  "@schema-lease-reservations-bea8","@schema-lease-reservations-holde-863b","@schema-lease-reservations-one-p-ee09",
+  "@schema-lease-reservations-one-p-d883","@schema-lease-reservations-pendi-d6e0","@schema-leases-77cf","@schema-leases-active-2cb0",
+  {
+   "type":"index","name":"leases_ended_at","table":"leases","sql":"CREATE INDEX leases_ended_at ON leases(ended_at) WHERE ended_at IS NOT NULL",
+   "temp":0},
+  {
+   "type":"index","name":"leases_fulfilled_task","table":"leases",
+   "sql":"CREATE INDEX leases_fulfilled_task ON leases(task) WHERE state = 'fulfilled'","temp":0},
+  {"type":"index","name":"leases_holder","table":"leases","sql":"CREATE INDEX leases_holder ON leases(holder, state)","temp":0},
+  "@schema-leases-holder-picked-5f2a",
+  {
+   "type":"index","name":"leases_holder_state_ended","table":"leases",
+   "sql":"CREATE INDEX leases_holder_state_ended ON leases(holder, state, ended_at)","temp":0},
+  "@schema-leases-one-active-exclus-5c60","@schema-leases-one-active-per-sl-9442",
+  {"type":"index","name":"leases_task","table":"leases","sql":"CREATE INDEX leases_task ON leases(task, state)","temp":0},"@schema-ledger-98ff",
+  {"type":"index","name":"ledger_event_subject","table":"ledger","sql":"CREATE INDEX ledger_event_subject ON ledger(event, subject)","temp":0},
+  "@schema-ledger-no-delete-f398","@schema-ledger-no-update-3c2f",
+  {"type":"index","name":"ledger_person_seq","table":"ledger","sql":"CREATE INDEX ledger_person_seq ON ledger(person, seq)","temp":0},
+  {
+   "type":"index","name":"ledger_reverses","table":"ledger","sql":"CREATE INDEX ledger_reverses ON ledger(reverses) WHERE reverses IS NOT NULL",
+   "temp":0},
+  {"type":"table","name":"merges","table":"merges","sql":"CREATE TABLE merges (subject TEXT PRIMARY KEY, merged_at TEXT NOT NULL)","temp":0},
+  {"type":"table","name":"meta","table":"meta","sql":"CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)","temp":0},
+  "@schema-mirror-feedback-421f","@schema-mirror-feedback-finding-d685","@schema-mirror-feedback-repo-num-8c8f","@schema-mirror-publications-bd03",
+  "@schema-mirror-publications-repo-2592","@schema-misalignment-checks-bc3e","@schema-misalignment-checks-mis-7822","@schema-misalignments-16d1",
+  "@schema-misalignments-state-crea-ec43",
+  {"type":"index","name":"misalignments_task","table":"misalignments","sql":"CREATE INDEX misalignments_task ON misalignments(task_id)","temp":0},
+  "@schema-notes-ac6a",
+  {"type":"index","name":"notes_lease","table":"notes","sql":"CREATE INDEX notes_lease ON notes(lease, seq)","temp":0},
+  {"type":"index","name":"notes_task","table":"notes","sql":"CREATE INDEX notes_task ON notes(task, seq)","temp":0},"@schema-operator-audit-2ff7",
+  "@schema-orchestrator-credentials-b68d","@schema-orchestrator-runs-52cd","@schema-people-57bb","@schema-prs-6515",
+  "@schema-prs-author-state-updated-f6a7",
+  {"type":"index","name":"prs_lease","table":"prs","sql":"CREATE INDEX prs_lease ON prs(lease) WHERE lease IS NOT NULL","temp":0},
+  "@schema-prs-open-author-1687",
+  {
+   "type":"index","name":"prs_state_lease","table":"prs","sql":"CREATE INDEX prs_state_lease ON prs(state, lease) WHERE state IN ('open', 'merged')",
+   "temp":0},
+  "@schema-question-reviews-8890","@schema-question-reviews-decisio-f421","@schema-quota-jobs-802c",
+  {
+   "type":"index","name":"quota_jobs_person_day","table":"quota_jobs","sql":"CREATE INDEX quota_jobs_person_day ON quota_jobs(person, day, allowed)",
+   "temp":0},
+  "@schema-refresh-retired-895c",
+  {"type":"index","name":"refresh_retired_at","table":"refresh_retired","sql":"CREATE INDEX refresh_retired_at ON refresh_retired(at)","temp":0},
+  "@schema-reports-20bf",
+  {"type":"index","name":"reports_at","table":"reports","sql":"CREATE INDEX reports_at ON reports(at)","temp":0},"@schema-review-history-4067",
+  "@schema-review-history-pair-at-1028","@schema-review-history-violation-eb0d","@schema-runner-approvals-32a2",
+  {"type":"table","name":"schema_version","table":"schema_version","sql":"CREATE TABLE schema_version (version INTEGER NOT NULL)","temp":0},
+  "@schema-sessions-51a2","@schema-sessions-person-active-281e","@schema-sessions-prev-refresh-abb3","@schema-signin-addresses-56eb",
+  {
+   "type":"index","name":"signin_addresses_at","table":"signin_addresses","sql":"CREATE INDEX signin_addresses_at ON signin_addresses(at)",
+   "temp":0},
+  {"type":"table","name":"sqlite_sequence","table":"sqlite_sequence","sql":"CREATE TABLE sqlite_sequence(name,seq)","temp":0},
+  "@schema-submissions-2e77","@schema-submissions-closing-find-af54",
+  {"type":"index","name":"submissions_pr_at","table":"submissions","sql":"CREATE INDEX submissions_pr_at ON submissions(pr, at)","temp":0},
+  "@schema-tasks-4604","@schema-tasks-active-available-86b2","@schema-tasks-backlog-kind-2c6d","@schema-tasks-backlog-order-d08d",
+  "@schema-tasks-base-state-id-e019",
+  {
+   "type":"index","name":"tasks_campaign","table":"tasks","sql":"CREATE INDEX tasks_campaign ON tasks(campaign) WHERE campaign IS NOT NULL",
+   "temp":0},
+  "@schema-tasks-open-available-3f05","@schema-tasks-open-kind-prio-4e7c","@schema-tasks-subject-d41f","@schema-tasks-subject-only-83d1",
+  "@schema-triage-proposals-787d",
+  {
+   "type":"trigger","name":"fail_session","table":"audit",
+   "sql":"CREATE TRIGGER fail_session BEFORE INSERT ON audit WHEN NEW.op = 'auth.session.create'\n      BEGIN SELECT RAISE(ABORT, 'session audit failed'); END",
+   "temp":1}]
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:8b37499d045f19d1","new_state":"pending","reason":"device_code redacted",
+  "request_id":"start"}
+ given + device_flows {"poll_hash":"8b37499d045f19d175183bcfc1e43858e5b62687d8c48c3388904a7bd4519f31","device_code":"dc_0372801962d8"}
+ drawn 0
+ call "@call-93e3"
+ returns {
+  "ok":{"meets":true,"inputs":{"account_age_days":400,"contributions":12,"distinct_months":3,"window_days":365,"entry_bar_met":true}}}
+let call-92eb {
+ "fn":"people.upsertFromViewer",
+ "args":[
+  {
+   "databaseId":103,"login":"rollback","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}]}
+let returns-0eea {
+ "ok":{
+  "person":{
+   "id":103,"login":"rollback","created_at":"2025-11-05T00:00:00.000Z","tier":"T0","tier_inputs":"{}","tier_checked_at":null,"capability":"{}",
+   "cooldown_until":null,"probation_started":null,"suspended_reason":null,"updated_at":"{now}"},
+  "created":true}}
+step 1 2026-12-10T12:00:00.000Z
+ given ~ device_flows ["8b37499d045f19d175183bcfc1e43858e5b62687d8c48c3388904a7bd4519f31"] {"device_code":"","done":1}
+ drawn 0
+ call "@call-92eb"
+ returns "@returns-0eea"
+ row + people {"id":103,"login":"rollback","tier":"T0","tier_inputs":"{}","tier_checked_at":null}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.refreshTier",
+  "args":[103,{"account_age_days":400,"contributions":12,"distinct_months":3,"window_days":365,"entry_bar_met":true},"poll"]}
+ returns "@returns-46af"
+ row ~ people [103] "@people-2aad"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 3
+ call {"fn":"auth.createSession","args":[103,"contributor","device"]}
+ returns {
+  "ok":{
+   "access_token":"shr_at_2foEbDNUiEoVGUMMEISeXJlrCnKblRk8bgLdeOXe18I","refresh_token":"shr_rt_4nWdbiTHwQjDChQa7VyRQ7IQAnrJDP1PnwarDdG_OJQ",
+   "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_yzbOq-elWRuI9dmK"}}
+ row + sessions {
+  "id":"ses_yzbOq-elWRuI9dmK","person":103,"access_hash":"1792cc4a77c31ebfc5f5cf92a93f68a60fd48d57b956aa63ad57d55e0a1ac1b8",
+  "refresh_hash":"18e54de91cb8d75387795b0f409e986cba7c73ff63dc4fe77a6e2b6d3701380d"}
+step 4 2026-12-10T12:00:00.000Z
+ set schema "@schema-advisory-4ac2"
+ given ~ device_flows ["8b37499d045f19d175183bcfc1e43858e5b62687d8c48c3388904a7bd4519f31"] {"device_code":"dc_0372801962d8","done":0}
+ given - people [103]
+ given - sessions ["ses_yzbOq-elWRuI9dmK"]
+ drawn 0
+ call "@call-93e3"
+ returns {
+  "ok":{"meets":true,"inputs":{"account_age_days":400,"contributions":12,"distinct_months":3,"window_days":365,"entry_bar_met":true}}}
+step 5 2026-12-10T12:00:00.000Z
+ given ~ device_flows ["8b37499d045f19d175183bcfc1e43858e5b62687d8c48c3388904a7bd4519f31"] {"device_code":"","done":1}
+ drawn 0
+ call "@call-92eb"
+ returns "@returns-0eea"
+ row + people {"id":103,"login":"rollback","tier":"T0","tier_inputs":"{}","tier_checked_at":null}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"people.refreshTier",
+  "args":[103,{"account_age_days":400,"contributions":12,"distinct_months":3,"window_days":365,"entry_bar_met":true},"poll"]}
+ returns "@returns-46af"
+ row ~ people [103] "@people-2aad"
+step 7 2026-12-10T12:00:00.000Z
+ drawn 3
+ call {"fn":"auth.createSession","args":[103,"contributor","device"]}
+ returns {
+  "ok":{
+   "access_token":"shr_at_iwvhLkRoUvK_zNHCD1glL5PjK8TfDMAZinZDioA6WbE","refresh_token":"shr_rt_fKSr2LzPpRM1_7jkkNSDiuN7blEVphxXUTdEE4MGOAc",
+   "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_yHoruJgTJhnkFtJY"}}
+ row + sessions {
+  "id":"ses_yHoruJgTJhnkFtJY","person":103,"access_hash":"3afe0ede5ce287eaf0aa4898a68dafeae474ece2629fccef3ba2225af59bab4a",
+  "refresh_hash":"b83077a5fc5b1fd26d6d73c9ef97d5c1195e2468a8f75ab4e97f151e7f76f417"}
+let ok-8d85 {"@like":"@ok-fbc3","id":103,"login":"rollback"}
+step 8 2026-12-10T12:00:00.000Z
+ given + audit {"@like":"@audit-0170","request_id":"poll","data.@json.login":"rollback"}
+ given + audit {
+  "actor":"u103","op":"auth.session.create","object":"ses_yHoruJgTJhnkFtJY","new_state":"contributor","reason":"device","request_id":"poll"}
+ drawn 0
+ call {"fn":"people.requirePerson","args":[103]}
+ returns {"ok":"@ok-8d85"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"onboarding.standing","args":["@ok-8d85"]}
+ returns "@returns-d3fb"

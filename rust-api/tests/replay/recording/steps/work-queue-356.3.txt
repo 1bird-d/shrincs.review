@@ -1,0 +1,2695 @@
+trace 5YWiC9FnbpS89hMk "work-queue-356 > the stuck rule and the notes cap (issue 356, item 1) > a 48 h lease with its four extensions runs to its 144 h deadline on progress notes alone"
+step 552 2026-12-13T23:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_S8GzwVSlE38b","data":{"@json":{"expires_at":"2026-12-14T00:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":249}}}
+ given + idempotency {
+  "@like":"@idempotency-b649","key":"dc65422e-8011-45b5-8346-40320a71f30a","body.@json.boundary":"593ef21fc7fda53f69ce4eb246961e74",
+  "body.@json.lease.expires_at":"2026-12-14T00:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T00:00:00.000Z","hb_seq":249,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797202800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","8e1605f7-5bf7-4931-acfe-38bf30ee9493"]
+let body-d627 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-14T00:20:00.000Z","cursor":35,"lease_warning.since":"2026-12-13T22:40:00.000Z",
+ "lease_warning.release_at":"2026-12-14T00:10:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-14T00:10:00.000Z (then released as no-progress)"}
+let idempotency-6377 {
+ "identity":"u3561","key":"1a45f8b0-a643-4732-aab8-569a560ea7a1","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-d627"},"at":"{now}"}
+step 553 2026-12-13T23:20:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_IZGUtOzSZdRGJeZqMGEePL6LI0FO_rEOcbwPdbYpQ6o"],["content-type","application/json"],
+  ["idempotency-key","1a45f8b0-a643-4732-aab8-569a560ea7a1"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-d627"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T00:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":250}}}
+ row + idempotency "@idempotency-6377"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T00:20:00.000Z","hb_seq":250,"last_checkpoint_at":"{now}"}
+step 558 2026-12-14T00:00:00.000Z
+ given + audit {
+  "at":"2026-12-13T23:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_AXPaDzcZrUgx",
+  "data":{"@json":{"expires_at":"2026-12-14T00:40:00.000Z","last_heartbeat_at":"2026-12-13T23:40:00.000Z","hb_seq":251}}}
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:6e860a32674e5713","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_cg2b8tl9wyAj"}
+ given + device_flows {
+  "poll_hash":"6e860a32674e5713e146273fcf976165984a9dcf40504f5f2393f303ffefe8a4","device_code":"dc_f8246d1b028c",
+  "expires_at":"2026-12-14T00:15:00.000Z","created_at":"{now}"}
+ given - idempotency ["u3561","f68ba288-0e71-40a6-83ac-56a11316f06f"]
+ given - idempotency ["u3561","1451cdaa-a665-4910-9b3a-0dca20ae17c3"]
+ given + idempotency {
+  "@like":"@idempotency-6377","key":"ef3ba4ec-0761-4b05-aba6-56e5a2c64e44","body.@json.boundary":"c3e4895faefb2e1f01c4e0145f57cefe",
+  "body.@json.lease.last_heartbeat_at":"2026-12-13T23:40:00.000Z","body.@json.lease.expires_at":"2026-12-14T00:40:00.000Z",
+  "at":"2026-12-13T23:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-13T23:40:00.000Z","expires_at":"2026-12-14T00:40:00.000Z","hb_seq":251,
+  "last_checkpoint_at":"2026-12-13T23:40:00.000Z"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_f8246d1b028c"],"ok":{"status":"ok","token":"gh_deep_72f76b49"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_deep_72f76b49","2025-12-14T00:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":3561,"login":"deep","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_UH1MYSYwYIAkX3zQ01FADIHFaVTTeWxgE3tGwWGFJFQ"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-3b9b","access_token":"shr_at_06YCqOsFPBAM7MB_JNU-Sl5Xnu6dnDPVPNWKd0XReC8",
+  "refresh_token":"shr_rt_hHDElXzj4EXlUYyct_itKL2QgoT4ImizyZkvO-8bjSU","access_expires_at":"2026-12-15T00:00:00.000Z",
+  "refresh_expires_at":"2027-01-13T00:00:00.000Z","session_id":"ses_rcPw5f_XssZcEVW9"}
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"auth.session.create","object":"ses_rcPw5f_XssZcEVW9","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row ~ device_flows ["6e860a32674e5713e146273fcf976165984a9dcf40504f5f2393f303ffefe8a4"] {"device_code":"","done":1}
+ row ~ people [3561] {"@like":"@people-78e3","tier_inputs.@json.account_age_days":404}
+ row + sessions {
+  "id":"ses_rcPw5f_XssZcEVW9","person":3561,"access_hash":"536fdf63ad58f750e5e6c64f2629ed7e61a3f908021f14040b8a774e3331677c",
+  "access_expires":"2026-12-15T00:00:00.000Z","refresh_hash":"ba2545b310ce3a76a336da9fae1a66cd5799305b1d757ecca7dfb5c83ddd41f8",
+  "refresh_expires":"2027-01-13T00:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":3561,"at":"{now}"}
+let body-96cac {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-14T01:20:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":36}
+let idempotency-2ae6 {
+ "identity":"u3561","key":"a735d393-89be-457b-944e-40797a259be7","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-96cac"},"at":"{now}"}
+step 562 2026-12-14T00:20:00.000Z
+ given + audit {
+  "at":"2026-12-14T00:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_KC-RNoOtiJw9",
+  "data":{"@json":{"expires_at":"2026-12-14T01:00:00.000Z","last_heartbeat_at":"2026-12-14T00:00:00.000Z","hb_seq":252}}}
+ given + audit {
+  "at":"2026-12-14T00:00:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_SgMcPyVtidRk",
+  "data":{"@json":{"seq":36,"task":"TASK-000002","type":"progress","content":"Checked part 35.","flags":[]}}}
+ given - idempotency ["u3561","c2af38b0-32f3-466d-88b3-0ca02a0fe0a0"]
+ given + idempotency {
+  "@like":"@idempotency-6377","key":"4a6f8aef-4008-4313-a798-3d531d0f9bf5","body.@json.boundary":"0977bd9ffd6b45291bb45a2eb63b3dc6",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T00:00:00.000Z","body.@json.lease.expires_at":"2026-12-14T01:00:00.000Z",
+  "at":"2026-12-14T00:00:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"4095e813-b849-4f09-b8d8-4ba1cd85acb1","input_hash":"ddde714a5c3b86d6965af9a99baa886926718a2ba4adcdd14681cf5e8fb8a251",
+  "body":{"@json":{
+   "boundary":"c229fc679fddb359e8144b9657d6f9e4","seq":36,"type":"progress","at":"2026-12-14T00:00:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"c229fc679fddb359e8144b9657d6f9e4","object_id":"LSE-000001#note-36","author_id":3561,
+    "content":"<<<UNTRUSTED_c229fc679fddb359e8144b9657d6f9e4>>>\nChecked part 35.\n<<<END_UNTRUSTED_c229fc679fddb359e8144b9657d6f9e4>>>"}}},
+  "at":"2026-12-14T00:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-14T00:00:00.000Z","expires_at":"2026-12-14T01:00:00.000Z","hb_seq":252,
+  "last_checkpoint_at":"2026-12-14T00:00:00.000Z"}
+ given + notes {"seq":36,"task":"TASK-000002","author":3561,"content":"Checked part 35.","at":"2026-12-14T00:00:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_06YCqOsFPBAM7MB_JNU-Sl5Xnu6dnDPVPNWKd0XReC8"],["content-type","application/json"],
+  ["idempotency-key","a735d393-89be-457b-944e-40797a259be7"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-96cac"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T01:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":253}}}
+ row + idempotency "@idempotency-2ae6"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T01:20:00.000Z","hb_seq":253,"last_checkpoint_at":"{now}"}
+step 567 2026-12-14T01:00:00.000Z
+ given + audit {
+  "at":"2026-12-14T00:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_-FbIxwNU6kzw",
+  "data":{"@json":{"expires_at":"2026-12-14T01:40:00.000Z","last_heartbeat_at":"2026-12-14T00:40:00.000Z","hb_seq":254}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_AJm_RSrGGcRI","data":{"@json":{"expires_at":"2026-12-14T02:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":255}}}
+ given - idempotency ["u3561","3041d8ce-2b3e-41a7-a77c-0750653c5bcc"]
+ given - idempotency ["u3561","79697312-e088-4492-b7db-8c4999a0a91a"]
+ given + idempotency {
+  "@like":"@idempotency-2ae6","key":"eda9825e-b131-4f44-b642-7cf9e5086905","body.@json.boundary":"c4273c618edc305322c76c862ed0d998",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T00:40:00.000Z","body.@json.lease.expires_at":"2026-12-14T01:40:00.000Z",
+  "at":"2026-12-14T00:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-2ae6","key":"5e9e9738-fb1e-43bf-baa5-9ce9eb05092d","body.@json.boundary":"34df07c290f6bf70c24e76d2ca0c1387",
+  "body.@json.lease.expires_at":"2026-12-14T02:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T02:00:00.000Z","hb_seq":255,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797210000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","2c26b345-2e6c-49cb-8b88-3119c37ceac1"]
+ row - idempotency ["u3561","dfda7766-4730-432e-b7f7-ae40f4277fc0"]
+step 569 2026-12-14T01:20:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_rC78FUplmXXT","data":{"@json":{"expires_at":"2026-12-14T02:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":256}}}
+ given + idempotency {
+  "@like":"@idempotency-2ae6","key":"638a9ea1-0d5d-4df7-a9b3-f76227cf09a7","body.@json.boundary":"4e2c5c02b6f28f77c8318011a3853a82",
+  "body.@json.lease.expires_at":"2026-12-14T02:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T02:20:00.000Z","hb_seq":256,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797211200000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - device_flows ["6e860a32674e5713e146273fcf976165984a9dcf40504f5f2393f303ffefe8a4"]
+ row - idempotency ["u3561","9d9853ce-2c11-48dc-b4f4-a3201854c9ee"]
+let body-1557 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-14T02:40:00.000Z","cursor":36,"lease_warning.since":"2026-12-14T01:00:00.000Z",
+ "lease_warning.release_at":"2026-12-14T02:30:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-14T02:30:00.000Z (then released as no-progress)"}
+let idempotency-5d46 {
+ "identity":"u3561","key":"c7f71efe-9fd4-403b-9fd7-d9ed8a10c73f","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-1557"},"at":"{now}"}
+step 570 2026-12-14T01:40:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_06YCqOsFPBAM7MB_JNU-Sl5Xnu6dnDPVPNWKd0XReC8"],["content-type","application/json"],
+  ["idempotency-key","c7f71efe-9fd4-403b-9fd7-d9ed8a10c73f"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-1557"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T02:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":257}}}
+ row + idempotency "@idempotency-5d46"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T02:40:00.000Z","hb_seq":257,"last_checkpoint_at":"{now}"}
+step 571 2026-12-14T01:40:00.000Z
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797212400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","cb01116d-1c6f-4a76-b335-6bbf14c6d1de"]
+let body-c623 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-14T03:40:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":37}
+let idempotency-75af {
+ "identity":"u3561","key":"9de2277b-ba0b-4de8-a12a-d2e1689eac04","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-c623"},"at":"{now}"}
+step 577 2026-12-14T02:40:00.000Z
+ given + audit {
+  "at":"2026-12-14T02:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_vR9JjU9K_evk",
+  "data":{"@json":{"expires_at":"2026-12-14T03:00:00.000Z","last_heartbeat_at":"2026-12-14T02:00:00.000Z","hb_seq":258}}}
+ given + audit {
+  "at":"2026-12-14T02:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_MQ6IV5a_-Skl",
+  "data":{"@json":{"expires_at":"2026-12-14T03:20:00.000Z","last_heartbeat_at":"2026-12-14T02:20:00.000Z","hb_seq":259}}}
+ given + audit {
+  "at":"2026-12-14T02:20:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_WMrr0pf10cEA",
+  "data":{"@json":{"seq":37,"task":"TASK-000002","type":"progress","content":"Checked part 36.","flags":[]}}}
+ given - idempotency ["u3561","0312ab43-82ce-4c33-beda-d5a458cc63da"]
+ given - idempotency ["u3561","71940d61-6aef-47f4-8090-4e01aed51667"]
+ given + idempotency {
+  "@like":"@idempotency-5d46","key":"2462bd39-e467-4e83-9f4d-7322eafca6aa","body.@json.boundary":"85f2752d7c8a8fd922f22e81dcc96c1d",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T02:00:00.000Z","body.@json.lease.expires_at":"2026-12-14T03:00:00.000Z",
+  "at":"2026-12-14T02:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-5d46","key":"b78f677a-7051-4241-ab76-dcad27e6f2e6","body.@json.boundary":"108baf6c1a9773bd2fd10090ec57c6d2",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T02:20:00.000Z","body.@json.lease.expires_at":"2026-12-14T03:20:00.000Z",
+  "at":"2026-12-14T02:20:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"3f993fdb-b3dc-4a55-8d32-a85228c7de8a","input_hash":"60fdaca0a60bb1a25aa170365aa2bf395d2010f92e459f0c5e3f78e39e5082f6",
+  "body":{"@json":{
+   "boundary":"23b6d4e6c2f789084b7a5a989f601e7e","seq":37,"type":"progress","at":"2026-12-14T02:20:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"23b6d4e6c2f789084b7a5a989f601e7e","object_id":"LSE-000001#note-37","author_id":3561,
+    "content":"<<<UNTRUSTED_23b6d4e6c2f789084b7a5a989f601e7e>>>\nChecked part 36.\n<<<END_UNTRUSTED_23b6d4e6c2f789084b7a5a989f601e7e>>>"}}},
+  "at":"2026-12-14T02:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-14T02:20:00.000Z","expires_at":"2026-12-14T03:20:00.000Z","hb_seq":259,
+  "last_checkpoint_at":"2026-12-14T02:20:00.000Z"}
+ given + notes {"seq":37,"task":"TASK-000002","author":3561,"content":"Checked part 36.","at":"2026-12-14T02:20:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_06YCqOsFPBAM7MB_JNU-Sl5Xnu6dnDPVPNWKd0XReC8"],["content-type","application/json"],
+  ["idempotency-key","9de2277b-ba0b-4de8-a12a-d2e1689eac04"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-c623"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T03:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":260}}}
+ row + idempotency "@idempotency-75af"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T03:40:00.000Z","hb_seq":260,"last_checkpoint_at":"{now}"}
+step 582 2026-12-14T03:20:00.000Z
+ given + audit {
+  "at":"2026-12-14T03:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_bGho0hV7T_OJ",
+  "data":{"@json":{"expires_at":"2026-12-14T04:00:00.000Z","last_heartbeat_at":"2026-12-14T03:00:00.000Z","hb_seq":261}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_3eJIo1v7d0E0","data":{"@json":{"expires_at":"2026-12-14T04:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":262}}}
+ given - idempotency ["u3561","c583303b-74e4-466f-ac70-66b5bcda840f"]
+ given - idempotency ["u3561","1989e0b6-d1d9-4164-a2cf-0fc566403fc3"]
+ given + idempotency {
+  "@like":"@idempotency-75af","key":"aa458241-a992-4071-849c-03668a70a3f4","body.@json.boundary":"c15bd1c2136d0bdb8a2b300e518d0c56",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T03:00:00.000Z","body.@json.lease.expires_at":"2026-12-14T04:00:00.000Z",
+  "at":"2026-12-14T03:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-75af","key":"e7950734-8154-471b-b1b9-9a58693798a8","body.@json.boundary":"91d3887dd93f03a1f9f7d5b0a4da7e34",
+  "body.@json.lease.expires_at":"2026-12-14T04:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T04:20:00.000Z","hb_seq":262,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797218400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","328bbac0-0a92-4fb9-a76f-6e17f89eb4f9"]
+ row - idempotency ["u3561","994f9fbb-cc04-49dd-be83-2024eda5c6e4"]
+step 584 2026-12-14T03:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_sUu9KDBrWMJ5","data":{"@json":{"expires_at":"2026-12-14T04:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":263}}}
+ given + idempotency {
+  "@like":"@idempotency-75af","key":"636f347e-c433-4b38-a771-6c96375acef0","body.@json.boundary":"760ee29e13bda3430f25db7b8f0a7d06",
+  "body.@json.lease.expires_at":"2026-12-14T04:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T04:40:00.000Z","hb_seq":263,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797219600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","fac3baed-ce34-4aae-956e-5e6dc1f0909d"]
+let body-4485 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-14T05:00:00.000Z","cursor":37,"lease_warning.since":"2026-12-14T03:20:00.000Z",
+ "lease_warning.release_at":"2026-12-14T04:50:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-14T04:50:00.000Z (then released as no-progress)"}
+let idempotency-e118 {
+ "identity":"u3561","key":"ba5b36e3-3637-4a14-9ac0-d14c86b767a9","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-4485"},"at":"{now}"}
+step 585 2026-12-14T04:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_06YCqOsFPBAM7MB_JNU-Sl5Xnu6dnDPVPNWKd0XReC8"],["content-type","application/json"],
+  ["idempotency-key","ba5b36e3-3637-4a14-9ac0-d14c86b767a9"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-4485"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T05:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":264}}}
+ row + idempotency "@idempotency-e118"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T05:00:00.000Z","hb_seq":264,"last_checkpoint_at":"{now}"}
+let body-f4ad {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-14T06:00:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":38}
+let idempotency-73a1 {
+ "identity":"u3561","key":"4a179531-e0ec-4242-94d2-6ba10400c9d1","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-f4ad"},"at":"{now}"}
+step 592 2026-12-14T05:00:00.000Z
+ given + audit {
+  "at":"2026-12-14T04:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_Itdn_FWEQXBD",
+  "data":{"@json":{"expires_at":"2026-12-14T05:20:00.000Z","last_heartbeat_at":"2026-12-14T04:20:00.000Z","hb_seq":265}}}
+ given + audit {
+  "at":"2026-12-14T04:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_fbpnz4Ta16MZ",
+  "data":{"@json":{"expires_at":"2026-12-14T05:40:00.000Z","last_heartbeat_at":"2026-12-14T04:40:00.000Z","hb_seq":266}}}
+ given + audit {
+  "at":"2026-12-14T04:40:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_kkEAh6XI-amh",
+  "data":{"@json":{"seq":38,"task":"TASK-000002","type":"progress","content":"Checked part 37.","flags":[]}}}
+ given - idempotency ["u3561","4e484435-5971-489a-8330-d96382290be0"]
+ given - idempotency ["u3561","a9e64868-2367-4665-8618-0d8a5fca96b7"]
+ given - idempotency ["u3561","3e557125-32f3-4643-bd1a-44415008931f"]
+ given + idempotency {
+  "@like":"@idempotency-e118","key":"37c34a04-1a08-4fd6-83cf-a437c6f20d3e","body.@json.boundary":"e20978fea283fd904ff0376ed4e25c7c",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T04:20:00.000Z","body.@json.lease.expires_at":"2026-12-14T05:20:00.000Z",
+  "at":"2026-12-14T04:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-e118","key":"c51788f3-80e2-48d9-b7ea-1959e4431775","body.@json.boundary":"19d034f3eb4e0184b487561f923453e6",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T04:40:00.000Z","body.@json.lease.expires_at":"2026-12-14T05:40:00.000Z",
+  "at":"2026-12-14T04:40:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"53a9d324-6d45-4a42-8ca3-3d4116130449","input_hash":"9166d4542549ca47cdc96ed3456a967d22c293a3f2d4151a8431dcb9b9460444",
+  "body":{"@json":{
+   "boundary":"5acdc360e3c25f2d24c9d0677ee51a8b","seq":38,"type":"progress","at":"2026-12-14T04:40:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"5acdc360e3c25f2d24c9d0677ee51a8b","object_id":"LSE-000001#note-38","author_id":3561,
+    "content":"<<<UNTRUSTED_5acdc360e3c25f2d24c9d0677ee51a8b>>>\nChecked part 37.\n<<<END_UNTRUSTED_5acdc360e3c25f2d24c9d0677ee51a8b>>>"}}},
+  "at":"2026-12-14T04:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-14T04:40:00.000Z","expires_at":"2026-12-14T05:40:00.000Z","hb_seq":266,
+  "last_checkpoint_at":"2026-12-14T04:40:00.000Z"}
+ given + notes {"seq":38,"task":"TASK-000002","author":3561,"content":"Checked part 37.","at":"2026-12-14T04:40:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_06YCqOsFPBAM7MB_JNU-Sl5Xnu6dnDPVPNWKd0XReC8"],["content-type","application/json"],
+  ["idempotency-key","4a179531-e0ec-4242-94d2-6ba10400c9d1"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-f4ad"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T06:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":267}}}
+ row + idempotency "@idempotency-73a1"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T06:00:00.000Z","hb_seq":267,"last_checkpoint_at":"{now}"}
+step 597 2026-12-14T05:40:00.000Z
+ given + audit {
+  "at":"2026-12-14T05:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_H__w6dVYJPyf",
+  "data":{"@json":{"expires_at":"2026-12-14T06:20:00.000Z","last_heartbeat_at":"2026-12-14T05:20:00.000Z","hb_seq":268}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_8sKN830Rp2lD","data":{"@json":{"expires_at":"2026-12-14T06:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":269}}}
+ given - idempotency ["u3561","59a45f68-cc35-4128-94f7-564b74b79bbe"]
+ given - idempotency ["u3561","862c0197-cd1f-4097-9d76-7645a39a13c8"]
+ given + idempotency {
+  "@like":"@idempotency-73a1","key":"1f37f1a8-1e2c-4214-a6dd-7779240e11bc","body.@json.boundary":"b26cf5036816f220b42b8161eaa087d1",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T05:20:00.000Z","body.@json.lease.expires_at":"2026-12-14T06:20:00.000Z",
+  "at":"2026-12-14T05:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-73a1","key":"e81d0223-f98d-4744-be84-5962398449d4","body.@json.boundary":"834904c3604539806b4a26137c71725b",
+  "body.@json.lease.expires_at":"2026-12-14T06:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T06:40:00.000Z","hb_seq":269,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797226800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","df38d541-e83a-4489-923a-aa8e6c8d5678"]
+ row - idempotency ["u3561","7422725f-bad9-4f59-8a9e-a72bc407ec11"]
+step 599 2026-12-14T06:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_dtvL98432C9c","data":{"@json":{"expires_at":"2026-12-14T07:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":270}}}
+ given + idempotency {
+  "@like":"@idempotency-73a1","key":"e358bbad-9f13-4b6f-90f5-c6a13072af97","body.@json.boundary":"0c3fd00cce923e5760238cd95812f3c5",
+  "body.@json.lease.expires_at":"2026-12-14T07:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T07:00:00.000Z","hb_seq":270,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797228000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","87b952d4-812f-442f-bffe-7139e2ff69a7"]
+let body-3d32 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-14T07:20:00.000Z","cursor":38,"lease_warning.since":"2026-12-14T05:40:00.000Z",
+ "lease_warning.release_at":"2026-12-14T07:10:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-14T07:10:00.000Z (then released as no-progress)"}
+let idempotency-763b {
+ "identity":"u3561","key":"81dfd68b-31fd-489c-9d0c-f0b704afe64a","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-3d32"},"at":"{now}"}
+step 600 2026-12-14T06:20:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_06YCqOsFPBAM7MB_JNU-Sl5Xnu6dnDPVPNWKd0XReC8"],["content-type","application/json"],
+  ["idempotency-key","81dfd68b-31fd-489c-9d0c-f0b704afe64a"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-3d32"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T07:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":271}}}
+ row + idempotency "@idempotency-763b"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T07:20:00.000Z","hb_seq":271,"last_checkpoint_at":"{now}"}
+let body-1a08 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-14T08:20:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":39}
+let idempotency-6f64 {
+ "identity":"u3561","key":"f2df4812-a147-47d4-9570-015cc2310426","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-1a08"},"at":"{now}"}
+step 607 2026-12-14T07:20:00.000Z
+ given + audit {
+  "at":"2026-12-14T06:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_thVMOjFBoQAl",
+  "data":{"@json":{"expires_at":"2026-12-14T07:40:00.000Z","last_heartbeat_at":"2026-12-14T06:40:00.000Z","hb_seq":272}}}
+ given + audit {
+  "at":"2026-12-14T07:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_YeTUE93Vqmxu",
+  "data":{"@json":{"expires_at":"2026-12-14T08:00:00.000Z","last_heartbeat_at":"2026-12-14T07:00:00.000Z","hb_seq":273}}}
+ given + audit {
+  "at":"2026-12-14T07:00:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_pcmGLE2iCCoB",
+  "data":{"@json":{"seq":39,"task":"TASK-000002","type":"progress","content":"Checked part 38.","flags":[]}}}
+ given - idempotency ["u3561","643ebee3-5e05-4742-843f-f65f3f914e3f"]
+ given - idempotency ["u3561","29414cc3-7a6f-4ee2-8ffe-efe152caad61"]
+ given - idempotency ["u3561","c5fadf7d-4b03-419b-815a-b0ebdf8f1f67"]
+ given + idempotency {
+  "@like":"@idempotency-763b","key":"25c6a07c-fce9-4c75-a59a-df40bef5ba6c","body.@json.boundary":"ac89b86990bc04b99eb2c89b919b941a",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T06:40:00.000Z","body.@json.lease.expires_at":"2026-12-14T07:40:00.000Z",
+  "at":"2026-12-14T06:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-763b","key":"1c0d4cfd-5e00-473b-817e-9efa79445d6e","body.@json.boundary":"74b21983e1e87149dea088148f0bd8d2",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T07:00:00.000Z","body.@json.lease.expires_at":"2026-12-14T08:00:00.000Z",
+  "at":"2026-12-14T07:00:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"c24a69da-df0b-46dd-b63f-2c096020e34a","input_hash":"3ab5c3a7aefcb5982e3a4d71ce8ae5b2cc9c91e1890774da90e3017149e338d4",
+  "body":{"@json":{
+   "boundary":"cf77cbc2d769d36d9b84a5745d8d1a46","seq":39,"type":"progress","at":"2026-12-14T07:00:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"cf77cbc2d769d36d9b84a5745d8d1a46","object_id":"LSE-000001#note-39","author_id":3561,
+    "content":"<<<UNTRUSTED_cf77cbc2d769d36d9b84a5745d8d1a46>>>\nChecked part 38.\n<<<END_UNTRUSTED_cf77cbc2d769d36d9b84a5745d8d1a46>>>"}}},
+  "at":"2026-12-14T07:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-14T07:00:00.000Z","expires_at":"2026-12-14T08:00:00.000Z","hb_seq":273,
+  "last_checkpoint_at":"2026-12-14T07:00:00.000Z"}
+ given + notes {"seq":39,"task":"TASK-000002","author":3561,"content":"Checked part 38.","at":"2026-12-14T07:00:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_06YCqOsFPBAM7MB_JNU-Sl5Xnu6dnDPVPNWKd0XReC8"],["content-type","application/json"],
+  ["idempotency-key","f2df4812-a147-47d4-9570-015cc2310426"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-1a08"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T08:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":274}}}
+ row + idempotency "@idempotency-6f64"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T08:20:00.000Z","hb_seq":274,"last_checkpoint_at":"{now}"}
+step 612 2026-12-14T08:00:00.000Z
+ given + audit {
+  "at":"2026-12-14T07:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_aXp_8AHsq9Mv",
+  "data":{"@json":{"expires_at":"2026-12-14T08:40:00.000Z","last_heartbeat_at":"2026-12-14T07:40:00.000Z","hb_seq":275}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_zJ5_JgYX7C5I","data":{"@json":{"expires_at":"2026-12-14T09:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":276}}}
+ given - idempotency ["u3561","d5720aea-1314-41ac-9b14-200727c127e3"]
+ given - idempotency ["u3561","584d5fb0-06b7-4caa-b560-309530bbbcc6"]
+ given + idempotency {
+  "@like":"@idempotency-6f64","key":"a6df0ccf-96de-4c52-822a-02789b13ae7a","body.@json.boundary":"6b8dac5f2b37d6b709c33519a4622481",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T07:40:00.000Z","body.@json.lease.expires_at":"2026-12-14T08:40:00.000Z",
+  "at":"2026-12-14T07:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-6f64","key":"e2ef24b1-03b0-4f9c-b0d1-0dc3f556c6d4","body.@json.boundary":"89a6cfaa060eca7cf59e0546db8ac579",
+  "body.@json.lease.expires_at":"2026-12-14T09:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T09:00:00.000Z","hb_seq":276,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797235200000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","c04877e1-c01a-4375-a030-b61d06498ff5"]
+ row - idempotency ["u3561","29cfef00-ec5e-4357-ad6f-e4300b8b6c51"]
+step 614 2026-12-14T08:20:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_mTcqIFPsNwf8","data":{"@json":{"expires_at":"2026-12-14T09:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":277}}}
+ given + idempotency {
+  "@like":"@idempotency-6f64","key":"2bdadfe8-8c6e-4826-8608-0b45443a94b7","body.@json.boundary":"dab3a4051f9f23ec966a7ec3ef6aad43",
+  "body.@json.lease.expires_at":"2026-12-14T09:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T09:20:00.000Z","hb_seq":277,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797236400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","4d609290-45f5-45b2-85cf-a86e5cd9bfeb"]
+let body-21c0 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-14T09:40:00.000Z","cursor":39,"lease_warning.since":"2026-12-14T08:00:00.000Z",
+ "lease_warning.release_at":"2026-12-14T09:30:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-14T09:30:00.000Z (then released as no-progress)"}
+let idempotency-43a0 {
+ "identity":"u3561","key":"3dc3857a-9038-4421-8645-540345418e77","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-21c0"},"at":"{now}"}
+step 615 2026-12-14T08:40:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_06YCqOsFPBAM7MB_JNU-Sl5Xnu6dnDPVPNWKd0XReC8"],["content-type","application/json"],
+  ["idempotency-key","3dc3857a-9038-4421-8645-540345418e77"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-21c0"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T09:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":278}}}
+ row + idempotency "@idempotency-43a0"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T09:40:00.000Z","hb_seq":278,"last_checkpoint_at":"{now}"}
+let body-1164 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-14T10:40:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":40}
+let idempotency-3478 {
+ "identity":"u3561","key":"88d32700-f315-4422-93ef-26aba90cf527","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-1164"},"at":"{now}"}
+step 622 2026-12-14T09:40:00.000Z
+ given + audit {
+  "at":"2026-12-14T09:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_hjbWsGzaVn7U",
+  "data":{"@json":{"expires_at":"2026-12-14T10:00:00.000Z","last_heartbeat_at":"2026-12-14T09:00:00.000Z","hb_seq":279}}}
+ given + audit {
+  "at":"2026-12-14T09:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_N4zxg8lyx_PD",
+  "data":{"@json":{"expires_at":"2026-12-14T10:20:00.000Z","last_heartbeat_at":"2026-12-14T09:20:00.000Z","hb_seq":280}}}
+ given + audit {
+  "at":"2026-12-14T09:20:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_xbVY-SdO96ph",
+  "data":{"@json":{"seq":40,"task":"TASK-000002","type":"progress","content":"Checked part 39.","flags":[]}}}
+ given - idempotency ["u3561","c491c9ab-9aee-4e98-ba86-834537bbdec7"]
+ given - idempotency ["u3561","49c60b3a-9a20-41eb-891e-191ab071c610"]
+ given - idempotency ["u3561","abe9ea07-8491-44ce-af64-8e2c365cb1ea"]
+ given + idempotency {
+  "@like":"@idempotency-43a0","key":"8e08e3af-2588-4b91-8ca8-d278feca9178","body.@json.boundary":"7fa4a4ca920ec707d66c0e13c50a3904",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T09:00:00.000Z","body.@json.lease.expires_at":"2026-12-14T10:00:00.000Z",
+  "at":"2026-12-14T09:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-43a0","key":"625d1c9f-7a99-40da-8330-2e7fc67ea809","body.@json.boundary":"610064bc1e75c9d9599c24f907c61ff5",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T09:20:00.000Z","body.@json.lease.expires_at":"2026-12-14T10:20:00.000Z",
+  "at":"2026-12-14T09:20:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"f308ca40-1aa9-4d1b-b11a-c1e245d8e0f2","input_hash":"94094af0f7a77449f7e0bc7fe60f8f07f580227258de6cef74e0b27466bb3d56",
+  "body":{"@json":{
+   "boundary":"7eb9e0483d7c9c43393433a9db75be79","seq":40,"type":"progress","at":"2026-12-14T09:20:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"7eb9e0483d7c9c43393433a9db75be79","object_id":"LSE-000001#note-40","author_id":3561,
+    "content":"<<<UNTRUSTED_7eb9e0483d7c9c43393433a9db75be79>>>\nChecked part 39.\n<<<END_UNTRUSTED_7eb9e0483d7c9c43393433a9db75be79>>>"}}},
+  "at":"2026-12-14T09:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-14T09:20:00.000Z","expires_at":"2026-12-14T10:20:00.000Z","hb_seq":280,
+  "last_checkpoint_at":"2026-12-14T09:20:00.000Z"}
+ given + notes {"seq":40,"task":"TASK-000002","author":3561,"content":"Checked part 39.","at":"2026-12-14T09:20:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_06YCqOsFPBAM7MB_JNU-Sl5Xnu6dnDPVPNWKd0XReC8"],["content-type","application/json"],
+  ["idempotency-key","88d32700-f315-4422-93ef-26aba90cf527"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-1164"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T10:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":281}}}
+ row + idempotency "@idempotency-3478"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T10:40:00.000Z","hb_seq":281,"last_checkpoint_at":"{now}"}
+step 627 2026-12-14T10:20:00.000Z
+ given + audit {
+  "at":"2026-12-14T10:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_hOUSE0qNbzae",
+  "data":{"@json":{"expires_at":"2026-12-14T11:00:00.000Z","last_heartbeat_at":"2026-12-14T10:00:00.000Z","hb_seq":282}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_S5ngQOmzV96B","data":{"@json":{"expires_at":"2026-12-14T11:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":283}}}
+ given - idempotency ["u3561","e1b31fd2-6af6-4824-94d8-0ce2ae3fa8fd"]
+ given - idempotency ["u3561","3f21c049-d16d-41a2-acb0-a7adc85af0b4"]
+ given + idempotency {
+  "@like":"@idempotency-3478","key":"0e5745b0-7da3-4042-92eb-1f757574d779","body.@json.boundary":"84a8e18bd782a5736c4c8d87fa11b755",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T10:00:00.000Z","body.@json.lease.expires_at":"2026-12-14T11:00:00.000Z",
+  "at":"2026-12-14T10:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-3478","key":"e03ce418-9f84-47e2-95bf-b7c3b0050083","body.@json.boundary":"53f2091561fd1e790528e3bbef641406",
+  "body.@json.lease.expires_at":"2026-12-14T11:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T11:20:00.000Z","hb_seq":283,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797243600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","12e2a545-afeb-42b8-aa09-79661c6ec1d9"]
+ row - idempotency ["u3561","a99d82bc-c34b-4d40-bcb3-c791058cead9"]
+step 629 2026-12-14T10:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_mTz92FDW2rCN","data":{"@json":{"expires_at":"2026-12-14T11:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":284}}}
+ given + idempotency {
+  "@like":"@idempotency-3478","key":"26fbe804-0550-4e9b-900b-a89a4979d3d7","body.@json.boundary":"48cfb9c8475e0712cd898e1367b37f37",
+  "body.@json.lease.expires_at":"2026-12-14T11:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T11:40:00.000Z","hb_seq":284,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797244800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","0400c1d0-60e8-4bc5-8eb4-a60889a5559f"]
+let body-63b8 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-14T12:00:00.000Z","cursor":40,"lease_warning.since":"2026-12-14T10:20:00.000Z",
+ "lease_warning.release_at":"2026-12-14T11:50:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-14T11:50:00.000Z (then released as no-progress)"}
+let idempotency-f7b7 {
+ "identity":"u3561","key":"90d2c004-3116-4ea0-bde3-74b4107f0236","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-63b8"},"at":"{now}"}
+step 630 2026-12-14T11:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_06YCqOsFPBAM7MB_JNU-Sl5Xnu6dnDPVPNWKd0XReC8"],["content-type","application/json"],
+  ["idempotency-key","90d2c004-3116-4ea0-bde3-74b4107f0236"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-63b8"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T12:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":285}}}
+ row + idempotency "@idempotency-f7b7"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T12:00:00.000Z","hb_seq":285,"last_checkpoint_at":"{now}"}
+step 638 2026-12-14T12:00:00.000Z
+ given + audit {
+  "at":"2026-12-14T11:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_MtdzsMPWMtpA",
+  "data":{"@json":{"expires_at":"2026-12-14T12:20:00.000Z","last_heartbeat_at":"2026-12-14T11:20:00.000Z","hb_seq":286}}}
+ given + audit {
+  "at":"2026-12-14T11:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_NrdDQovV-wyZ",
+  "data":{"@json":{"expires_at":"2026-12-14T12:40:00.000Z","last_heartbeat_at":"2026-12-14T11:40:00.000Z","hb_seq":287}}}
+ given + audit {
+  "at":"2026-12-14T11:40:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_lS1Xc7ppqq9s",
+  "data":{"@json":{"seq":41,"task":"TASK-000002","type":"progress","content":"Checked part 40.","flags":[]}}}
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:8546b06443758bf0","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_ZL3Y5oEQcVNR"}
+ given + device_flows {
+  "poll_hash":"8546b06443758bf042b8b4e6201c7dc91f3379cf6486984d0a548939def7986e","device_code":"dc_00f719c9e3b7",
+  "expires_at":"2026-12-14T12:15:00.000Z","created_at":"{now}"}
+ given - idempotency ["u3561","4826ecd2-e55e-4488-b5ea-64be642eb5b8"]
+ given - idempotency ["u3561","86c32846-f3dc-4035-92df-7889a6ba9fab"]
+ given - idempotency ["u3561","cd5137ba-c0ab-4523-9a0a-a24275c45bc1"]
+ given + idempotency {
+  "@like":"@idempotency-f7b7","key":"710cb9d2-fbfc-42c5-be81-990491692a8b","body.@json.boundary":"ad5eb89251c00187153ad6136e8f2622",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T11:20:00.000Z","body.@json.lease.expires_at":"2026-12-14T12:20:00.000Z",
+  "at":"2026-12-14T11:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-f7b7","key":"86cbe7e3-0154-4032-9c7a-b07ec0b93294","body.@json.boundary":"403b6ff9fde6a792a339a25f885650ed",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T11:40:00.000Z","body.@json.lease.expires_at":"2026-12-14T12:40:00.000Z",
+  "at":"2026-12-14T11:40:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"ae04ce7f-db10-4e78-b08f-0ae266a6574e","input_hash":"a9e135f6536dc4cd12c19949fb67f3bafdc34eac6cdd36f4e24a9efc2a1db1f1",
+  "body":{"@json":{
+   "boundary":"5fb79b31067bbe1d79462eaf669e222c","seq":41,"type":"progress","at":"2026-12-14T11:40:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"5fb79b31067bbe1d79462eaf669e222c","object_id":"LSE-000001#note-41","author_id":3561,
+    "content":"<<<UNTRUSTED_5fb79b31067bbe1d79462eaf669e222c>>>\nChecked part 40.\n<<<END_UNTRUSTED_5fb79b31067bbe1d79462eaf669e222c>>>"}}},
+  "at":"2026-12-14T11:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-14T11:40:00.000Z","expires_at":"2026-12-14T12:40:00.000Z","hb_seq":287,
+  "last_checkpoint_at":"2026-12-14T11:40:00.000Z"}
+ given + notes {"seq":41,"task":"TASK-000002","author":3561,"content":"Checked part 40.","at":"2026-12-14T11:40:00.000Z"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_00f719c9e3b7"],"ok":{"status":"ok","token":"gh_deep_2b2f50c0"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_deep_2b2f50c0","2025-12-14T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":3561,"login":"deep","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_dq6VFzjSeq7_dKo7hnq5BVeMfO9aNUCOmpL2RG6pUFA"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-3b9b","access_token":"shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk",
+  "refresh_token":"shr_rt_7eRmRMS1_GDP70hwi2dXIhSHg8BAubsis59zgfc-iVY","access_expires_at":"2026-12-15T12:00:00.000Z",
+  "refresh_expires_at":"2027-01-13T12:00:00.000Z","session_id":"ses_EfA_XFnreishoW0j"}
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"auth.session.create","object":"ses_EfA_XFnreishoW0j","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row ~ device_flows ["8546b06443758bf042b8b4e6201c7dc91f3379cf6486984d0a548939def7986e"] {"device_code":"","done":1}
+ row ~ people [3561] {"tier_checked_at":"{now}","updated_at":"{now}"}
+ row + sessions {
+  "id":"ses_EfA_XFnreishoW0j","person":3561,"access_hash":"fff8fddb55d7291e46e399aaf72f064e0f7998507faa445b57e5722ef40b146d",
+  "access_expires":"2026-12-15T12:00:00.000Z","refresh_hash":"35b46da1929b746e1af62eb0e17af4dea8171b340554aec48bf918491d9c6196",
+  "refresh_expires":"2027-01-13T12:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":3561,"at":"{now}"}
+let body-a49f {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-14T13:00:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":41}
+let idempotency-ff87 {
+ "identity":"u3561","key":"6e72d515-88e1-4442-a0b7-4094e6bee210","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-a49f"},"at":"{now}"}
+step 639 2026-12-14T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk"],["content-type","application/json"],
+  ["idempotency-key","6e72d515-88e1-4442-a0b7-4094e6bee210"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-a49f"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T13:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":288}}}
+ row + idempotency "@idempotency-ff87"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T13:00:00.000Z","hb_seq":288,"last_checkpoint_at":"{now}"}
+step 644 2026-12-14T12:40:00.000Z
+ given + audit {
+  "at":"2026-12-14T12:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_3hMcazsoJN7D",
+  "data":{"@json":{"expires_at":"2026-12-14T13:20:00.000Z","last_heartbeat_at":"2026-12-14T12:20:00.000Z","hb_seq":289}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_WEEUL-Lua_hL","data":{"@json":{"expires_at":"2026-12-14T13:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":290}}}
+ given - idempotency ["u3561","f5066c04-724b-4af5-92aa-62655f497613"]
+ given - idempotency ["u3561","0a6fd5d5-3cec-47f1-94db-eb6855e6152b"]
+ given + idempotency {
+  "@like":"@idempotency-ff87","key":"507627b3-b43b-4dc3-a799-a0279c49957a","body.@json.boundary":"e5ef4a8d71fb006c44c1bb334d1f93e0",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T12:20:00.000Z","body.@json.lease.expires_at":"2026-12-14T13:20:00.000Z",
+  "at":"2026-12-14T12:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-ff87","key":"270d56a5-e2ee-4c11-a7c2-b3453b589901","body.@json.boundary":"79631129979a03a35181de9f6c2948a5",
+  "body.@json.lease.expires_at":"2026-12-14T13:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T13:40:00.000Z","hb_seq":290,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797252000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","df8d93c0-a23b-46f0-90e3-bdf2b7898351"]
+ row - idempotency ["u3561","a22b3def-be62-4431-ab46-33736e3a7bdc"]
+step 646 2026-12-14T13:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_LDhLtEoUj6f5","data":{"@json":{"expires_at":"2026-12-14T14:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":291}}}
+ given + idempotency {
+  "@like":"@idempotency-ff87","key":"200f95a7-7092-40ae-b888-f3987d6ea49a","body.@json.boundary":"f20cb6b848d57dc07732a0ff765a08ce",
+  "body.@json.lease.expires_at":"2026-12-14T14:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T14:00:00.000Z","hb_seq":291,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797253200000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","17647341-178d-4e23-9cad-109c02f812a6"]
+let body-018c {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-14T14:20:00.000Z","cursor":41,"lease_warning.since":"2026-12-14T12:40:00.000Z",
+ "lease_warning.release_at":"2026-12-14T14:10:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-14T14:10:00.000Z (then released as no-progress)"}
+let idempotency-d9f1 {
+ "identity":"u3561","key":"3cd22e8d-086f-437b-93d4-7b0a57147585","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-018c"},"at":"{now}"}
+step 647 2026-12-14T13:20:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk"],["content-type","application/json"],
+  ["idempotency-key","3cd22e8d-086f-437b-93d4-7b0a57147585"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-018c"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T14:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":292}}}
+ row + idempotency "@idempotency-d9f1"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T14:20:00.000Z","hb_seq":292,"last_checkpoint_at":"{now}"}
+step 648 2026-12-14T13:20:00.000Z
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797254400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - device_flows ["8546b06443758bf042b8b4e6201c7dc91f3379cf6486984d0a548939def7986e"]
+ row - idempotency ["u3561","e73a4e80-7ad5-408d-9975-82ce2b63f0cd"]
+step 650 2026-12-14T13:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_Y41Iy-IzcY9G","data":{"@json":{"expires_at":"2026-12-14T14:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":293}}}
+ given + idempotency {
+  "@like":"@idempotency-d9f1","key":"5eebfbc2-681c-4be2-b0ef-edfc3ad31454","body.@json.boundary":"231d9c89776e2e3980b53ec31c8badb2",
+  "body.@json.lease.expires_at":"2026-12-14T14:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T14:40:00.000Z","hb_seq":293,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797255600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","b3f84505-9111-4e75-8232-2654f5743e58"]
+let body-18d5 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-14T15:20:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":42}
+let idempotency-e690 {
+ "identity":"u3561","key":"a7eb2a80-caed-4d94-88e3-57a7fb2d2b9b","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-18d5"},"at":"{now}"}
+step 654 2026-12-14T14:20:00.000Z
+ given + audit {
+  "at":"2026-12-14T14:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_59mJ1J6U6Pt5",
+  "data":{"@json":{"expires_at":"2026-12-14T15:00:00.000Z","last_heartbeat_at":"2026-12-14T14:00:00.000Z","hb_seq":294}}}
+ given + audit {
+  "at":"2026-12-14T14:00:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_hrfnmf3HCv9J",
+  "data":{"@json":{"seq":42,"task":"TASK-000002","type":"progress","content":"Checked part 41.","flags":[]}}}
+ given - idempotency ["u3561","0bcacdbf-dd35-4ba2-a652-d794d228a99f"]
+ given + idempotency {
+  "@like":"@idempotency-d9f1","key":"3151e566-3abf-48fe-b64b-d4cee792d9d3","body.@json.boundary":"6a3f55a60bb7de0a9c302b97db17b816",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T14:00:00.000Z","body.@json.lease.expires_at":"2026-12-14T15:00:00.000Z",
+  "at":"2026-12-14T14:00:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"96a855a4-91d3-4028-9296-627e68758e38","input_hash":"c5a35f58cfa37b8d1e831c98dfa498b5d83a57607eb3095d96835f562f909a00",
+  "body":{"@json":{
+   "boundary":"9eed542b245649c724cdd32aa81acda1","seq":42,"type":"progress","at":"2026-12-14T14:00:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"9eed542b245649c724cdd32aa81acda1","object_id":"LSE-000001#note-42","author_id":3561,
+    "content":"<<<UNTRUSTED_9eed542b245649c724cdd32aa81acda1>>>\nChecked part 41.\n<<<END_UNTRUSTED_9eed542b245649c724cdd32aa81acda1>>>"}}},
+  "at":"2026-12-14T14:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-14T14:00:00.000Z","expires_at":"2026-12-14T15:00:00.000Z","hb_seq":294,
+  "last_checkpoint_at":"2026-12-14T14:00:00.000Z"}
+ given + notes {"seq":42,"task":"TASK-000002","author":3561,"content":"Checked part 41.","at":"2026-12-14T14:00:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk"],["content-type","application/json"],
+  ["idempotency-key","a7eb2a80-caed-4d94-88e3-57a7fb2d2b9b"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-18d5"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T15:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":295}}}
+ row + idempotency "@idempotency-e690"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T15:20:00.000Z","hb_seq":295,"last_checkpoint_at":"{now}"}
+step 659 2026-12-14T15:00:00.000Z
+ given + audit {
+  "at":"2026-12-14T14:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_2lZ3CCO2M0Ax",
+  "data":{"@json":{"expires_at":"2026-12-14T15:40:00.000Z","last_heartbeat_at":"2026-12-14T14:40:00.000Z","hb_seq":296}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_hG3wJfXgwXiF","data":{"@json":{"expires_at":"2026-12-14T16:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":297}}}
+ given - idempotency ["u3561","b9a54d66-7a15-4902-b9d4-9dd8c27bc363"]
+ given - idempotency ["u3561","3a88b0da-9bed-49dd-982a-137a4d4913bb"]
+ given + idempotency {
+  "@like":"@idempotency-e690","key":"e7075779-dd19-43a3-8b16-8d4d7121416b","body.@json.boundary":"d8c8f36c2e308ec1726cd036de8ea61a",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T14:40:00.000Z","body.@json.lease.expires_at":"2026-12-14T15:40:00.000Z",
+  "at":"2026-12-14T14:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-e690","key":"cb044241-f86f-4bc5-b120-23ec516c0a24","body.@json.boundary":"9fc4e268912373d7b3a8f763e47cbea7",
+  "body.@json.lease.expires_at":"2026-12-14T16:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T16:00:00.000Z","hb_seq":297,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797260400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","da7f1a65-5cf4-4364-a8a3-2386be4630e4"]
+ row - idempotency ["u3561","14d6c7a1-2b05-44f2-81e7-659c9d07664f"]
+step 661 2026-12-14T15:20:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_gG6hZlEl9rXf","data":{"@json":{"expires_at":"2026-12-14T16:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":298}}}
+ given + idempotency {
+  "@like":"@idempotency-e690","key":"eb034172-bd92-4d16-a775-1d54247094fc","body.@json.boundary":"19cb526f8a333b9b53dd844b3cbe7225",
+  "body.@json.lease.expires_at":"2026-12-14T16:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T16:20:00.000Z","hb_seq":298,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797261600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","2594b878-20cd-4cad-88fb-8a4ef3f83218"]
+let body-69c1 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-14T16:40:00.000Z","cursor":42,"lease_warning.since":"2026-12-14T15:00:00.000Z",
+ "lease_warning.release_at":"2026-12-14T16:30:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-14T16:30:00.000Z (then released as no-progress)"}
+let idempotency-bb44 {
+ "identity":"u3561","key":"553dd721-ee84-4a87-a64f-72561d4e0238","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-69c1"},"at":"{now}"}
+step 662 2026-12-14T15:40:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk"],["content-type","application/json"],
+  ["idempotency-key","553dd721-ee84-4a87-a64f-72561d4e0238"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-69c1"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T16:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":299}}}
+ row + idempotency "@idempotency-bb44"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T16:40:00.000Z","hb_seq":299,"last_checkpoint_at":"{now}"}
+let body-280f {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-14T17:40:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":43}
+let idempotency-6a7b {
+ "identity":"u3561","key":"1f49f7ac-92f5-466a-8fb7-eba3b931c87d","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-280f"},"at":"{now}"}
+step 669 2026-12-14T16:40:00.000Z
+ given + audit {
+  "at":"2026-12-14T16:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_OsmiC6b1afVj",
+  "data":{"@json":{"expires_at":"2026-12-14T17:00:00.000Z","last_heartbeat_at":"2026-12-14T16:00:00.000Z","hb_seq":300}}}
+ given + audit {
+  "at":"2026-12-14T16:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_9xF8rUx_oDPO",
+  "data":{"@json":{"expires_at":"2026-12-14T17:20:00.000Z","last_heartbeat_at":"2026-12-14T16:20:00.000Z","hb_seq":301}}}
+ given + audit {
+  "at":"2026-12-14T16:20:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_8TU6KciS4zn2",
+  "data":{"@json":{"seq":43,"task":"TASK-000002","type":"progress","content":"Checked part 42.","flags":[]}}}
+ given - idempotency ["u3561","5da8058c-8a32-43e5-a3cb-6438c171037c"]
+ given - idempotency ["u3561","eda99f79-04e7-4c9f-ac74-6f561a6c8fac"]
+ given - idempotency ["u3561","92de8d88-667b-4940-99d5-63d074baf135"]
+ given + idempotency {
+  "@like":"@idempotency-bb44","key":"61571c12-adad-4df2-938c-186d7ae4bf64","body.@json.boundary":"ef47dc31e5cd0e35419cb7bf04a42028",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T16:00:00.000Z","body.@json.lease.expires_at":"2026-12-14T17:00:00.000Z",
+  "at":"2026-12-14T16:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-bb44","key":"b20d7a7a-7fbf-43ca-b0a2-1b3202edf2bf","body.@json.boundary":"848977b6a52c1d73e240bbcd01d8b4a1",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T16:20:00.000Z","body.@json.lease.expires_at":"2026-12-14T17:20:00.000Z",
+  "at":"2026-12-14T16:20:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"d5d0a2d4-80ed-4934-8a5e-6458b04266c0","input_hash":"913a6e0d4add2611fb7e9a59c566cd67d4e6f195d01628cc608f2a2d055fe06a",
+  "body":{"@json":{
+   "boundary":"16314a8034952e1bd04112902ca835f1","seq":43,"type":"progress","at":"2026-12-14T16:20:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"16314a8034952e1bd04112902ca835f1","object_id":"LSE-000001#note-43","author_id":3561,
+    "content":"<<<UNTRUSTED_16314a8034952e1bd04112902ca835f1>>>\nChecked part 42.\n<<<END_UNTRUSTED_16314a8034952e1bd04112902ca835f1>>>"}}},
+  "at":"2026-12-14T16:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-14T16:20:00.000Z","expires_at":"2026-12-14T17:20:00.000Z","hb_seq":301,
+  "last_checkpoint_at":"2026-12-14T16:20:00.000Z"}
+ given + notes {"seq":43,"task":"TASK-000002","author":3561,"content":"Checked part 42.","at":"2026-12-14T16:20:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk"],["content-type","application/json"],
+  ["idempotency-key","1f49f7ac-92f5-466a-8fb7-eba3b931c87d"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-280f"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T17:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":302}}}
+ row + idempotency "@idempotency-6a7b"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T17:40:00.000Z","hb_seq":302,"last_checkpoint_at":"{now}"}
+step 674 2026-12-14T17:20:00.000Z
+ given + audit {
+  "at":"2026-12-14T17:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_KcOwdDdWEU9H",
+  "data":{"@json":{"expires_at":"2026-12-14T18:00:00.000Z","last_heartbeat_at":"2026-12-14T17:00:00.000Z","hb_seq":303}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_bsIvl_Cpwz0p","data":{"@json":{"expires_at":"2026-12-14T18:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":304}}}
+ given - idempotency ["u3561","17357254-eb77-48b9-9fd4-49e0c356e6c6"]
+ given - idempotency ["u3561","78c2b28c-a1bb-40b4-9bf7-f2738c596ee3"]
+ given + idempotency {
+  "@like":"@idempotency-6a7b","key":"463d77ba-4652-4946-822b-a0bcbce03448","body.@json.boundary":"8ddabb8362eb944bb506e39b8361f7f0",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T17:00:00.000Z","body.@json.lease.expires_at":"2026-12-14T18:00:00.000Z",
+  "at":"2026-12-14T17:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-6a7b","key":"eff8adea-c723-489f-b64a-784760b63bef","body.@json.boundary":"dc9b9f624d1eae454ecc929f162363aa",
+  "body.@json.lease.expires_at":"2026-12-14T18:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T18:20:00.000Z","hb_seq":304,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797268800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","d1401a63-4206-4e6a-89f8-25d6ccd2655d"]
+ row - idempotency ["u3561","5840257e-1132-4b4e-9251-5c9c3df49685"]
+step 676 2026-12-14T17:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_6TUZRZvls4D2","data":{"@json":{"expires_at":"2026-12-14T18:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":305}}}
+ given + idempotency {
+  "@like":"@idempotency-6a7b","key":"ab85fc3f-67c0-4e72-b168-ceae8867a27d","body.@json.boundary":"cde74c460025614856b0df15db933545",
+  "body.@json.lease.expires_at":"2026-12-14T18:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T18:40:00.000Z","hb_seq":305,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797270000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","9efc436d-4179-44f7-8d15-312df4cc4187"]
+let body-be40 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-14T19:00:00.000Z","cursor":43,"lease_warning.since":"2026-12-14T17:20:00.000Z",
+ "lease_warning.release_at":"2026-12-14T18:50:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-14T18:50:00.000Z (then released as no-progress)"}
+let idempotency-7e69 {
+ "identity":"u3561","key":"6d046d64-7f0f-4157-9d41-694351ce859c","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-be40"},"at":"{now}"}
+step 677 2026-12-14T18:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk"],["content-type","application/json"],
+  ["idempotency-key","6d046d64-7f0f-4157-9d41-694351ce859c"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-be40"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T19:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":306}}}
+ row + idempotency "@idempotency-7e69"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T19:00:00.000Z","hb_seq":306,"last_checkpoint_at":"{now}"}
+let body-743e {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-14T20:00:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":44}
+let idempotency-31c9 {
+ "identity":"u3561","key":"07bd7241-c7ab-46d0-b424-20ea57b8113c","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-743e"},"at":"{now}"}
+step 684 2026-12-14T19:00:00.000Z
+ given + audit {
+  "at":"2026-12-14T18:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_NCU3F4Fi3dSr",
+  "data":{"@json":{"expires_at":"2026-12-14T19:20:00.000Z","last_heartbeat_at":"2026-12-14T18:20:00.000Z","hb_seq":307}}}
+ given + audit {
+  "at":"2026-12-14T18:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_s-blQ92J7g4z",
+  "data":{"@json":{"expires_at":"2026-12-14T19:40:00.000Z","last_heartbeat_at":"2026-12-14T18:40:00.000Z","hb_seq":308}}}
+ given + audit {
+  "at":"2026-12-14T18:40:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_Xh70hKxlDCYk",
+  "data":{"@json":{"seq":44,"task":"TASK-000002","type":"progress","content":"Checked part 43.","flags":[]}}}
+ given - idempotency ["u3561","e64ab169-55cd-4e04-895b-61323a1ce44a"]
+ given - idempotency ["u3561","57df9eaa-ffd1-43f8-bbb0-a877ae4199ab"]
+ given - idempotency ["u3561","71086496-fb7e-45a3-a2e2-134cfc5d62a1"]
+ given + idempotency {
+  "@like":"@idempotency-7e69","key":"6491ebc5-e9f0-4d65-bf57-3b8711098f74","body.@json.boundary":"ffe3a8c6dcbc3961f35c30e852460582",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T18:20:00.000Z","body.@json.lease.expires_at":"2026-12-14T19:20:00.000Z",
+  "at":"2026-12-14T18:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-7e69","key":"efdd76d3-7025-4e4b-aea7-9529e4932271","body.@json.boundary":"9e1cf4caa31510da48a216c236fe2ced",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T18:40:00.000Z","body.@json.lease.expires_at":"2026-12-14T19:40:00.000Z",
+  "at":"2026-12-14T18:40:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"47cddde7-36c1-4fe6-af57-2c89b6b7cf2d","input_hash":"b2be283b7127d8e27f7303b9bf6ffb254f6b3b18896497d7e376e75ab59f2e97",
+  "body":{"@json":{
+   "boundary":"f926740828613f0251ff69c8071299d5","seq":44,"type":"progress","at":"2026-12-14T18:40:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"f926740828613f0251ff69c8071299d5","object_id":"LSE-000001#note-44","author_id":3561,
+    "content":"<<<UNTRUSTED_f926740828613f0251ff69c8071299d5>>>\nChecked part 43.\n<<<END_UNTRUSTED_f926740828613f0251ff69c8071299d5>>>"}}},
+  "at":"2026-12-14T18:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-14T18:40:00.000Z","expires_at":"2026-12-14T19:40:00.000Z","hb_seq":308,
+  "last_checkpoint_at":"2026-12-14T18:40:00.000Z"}
+ given + notes {"seq":44,"task":"TASK-000002","author":3561,"content":"Checked part 43.","at":"2026-12-14T18:40:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk"],["content-type","application/json"],
+  ["idempotency-key","07bd7241-c7ab-46d0-b424-20ea57b8113c"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-743e"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T20:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":309}}}
+ row + idempotency "@idempotency-31c9"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T20:00:00.000Z","hb_seq":309,"last_checkpoint_at":"{now}"}
+step 689 2026-12-14T19:40:00.000Z
+ given + audit {
+  "at":"2026-12-14T19:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_MZUxI4hwgCut",
+  "data":{"@json":{"expires_at":"2026-12-14T20:20:00.000Z","last_heartbeat_at":"2026-12-14T19:20:00.000Z","hb_seq":310}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_7EaOJgN0WOXt","data":{"@json":{"expires_at":"2026-12-14T20:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":311}}}
+ given - idempotency ["u3561","7326e97a-ed54-4be7-8ca3-4bd9e55358cb"]
+ given - idempotency ["u3561","8b321ad2-dcb2-4df7-bb27-63706dcd181c"]
+ given + idempotency {
+  "@like":"@idempotency-31c9","key":"582c5f44-74aa-48b4-9297-6cba8d71d6f6","body.@json.boundary":"e72490184cdb70a3d2a8f64f6a481d50",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T19:20:00.000Z","body.@json.lease.expires_at":"2026-12-14T20:20:00.000Z",
+  "at":"2026-12-14T19:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-31c9","key":"7089ebea-ec69-4e20-8191-cf3c18d5e3f6","body.@json.boundary":"feac730558000b1f0e50054458d7edef",
+  "body.@json.lease.expires_at":"2026-12-14T20:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T20:40:00.000Z","hb_seq":311,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797277200000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","bb3301ce-688a-4cf9-b609-89bcac03a01d"]
+ row - idempotency ["u3561","53a3646b-131e-4c99-90fa-0a3d8635a1e5"]
+step 691 2026-12-14T20:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_wgcBD2cmo7qs","data":{"@json":{"expires_at":"2026-12-14T21:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":312}}}
+ given + idempotency {
+  "@like":"@idempotency-31c9","key":"7cc16d7a-d731-443a-9668-401fa3afdb70","body.@json.boundary":"9d8b4b4b1c0768564c7cb09eccaa4c80",
+  "body.@json.lease.expires_at":"2026-12-14T21:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T21:00:00.000Z","hb_seq":312,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797278400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","43733541-cccf-4b65-b387-462556f6b65c"]
+let body-2d72 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-14T21:20:00.000Z","cursor":44,"lease_warning.since":"2026-12-14T19:40:00.000Z",
+ "lease_warning.release_at":"2026-12-14T21:10:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-14T21:10:00.000Z (then released as no-progress)"}
+let idempotency-6bdf {
+ "identity":"u3561","key":"b71d0407-8700-45db-b758-941af810a411","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-2d72"},"at":"{now}"}
+step 692 2026-12-14T20:20:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk"],["content-type","application/json"],
+  ["idempotency-key","b71d0407-8700-45db-b758-941af810a411"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-2d72"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T21:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":313}}}
+ row + idempotency "@idempotency-6bdf"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T21:20:00.000Z","hb_seq":313,"last_checkpoint_at":"{now}"}
+let body-c514 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-14T22:20:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":45}
+let idempotency-661d {
+ "identity":"u3561","key":"c1d99d42-e992-4a12-9896-a086fc08acf3","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-c514"},"at":"{now}"}
+step 699 2026-12-14T21:20:00.000Z
+ given + audit {
+  "at":"2026-12-14T20:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_4LB2k2ch370x",
+  "data":{"@json":{"expires_at":"2026-12-14T21:40:00.000Z","last_heartbeat_at":"2026-12-14T20:40:00.000Z","hb_seq":314}}}
+ given + audit {
+  "at":"2026-12-14T21:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_IAEDQrRgzUGN",
+  "data":{"@json":{"expires_at":"2026-12-14T22:00:00.000Z","last_heartbeat_at":"2026-12-14T21:00:00.000Z","hb_seq":315}}}
+ given + audit {
+  "at":"2026-12-14T21:00:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_R8YxMlJ8yhu6",
+  "data":{"@json":{"seq":45,"task":"TASK-000002","type":"progress","content":"Checked part 44.","flags":[]}}}
+ given - idempotency ["u3561","1bfe22a3-7634-46fb-ae7f-13eb579f8983"]
+ given - idempotency ["u3561","bae91401-7039-4c66-8fa6-04f44c6b59f2"]
+ given - idempotency ["u3561","22e18512-52ad-4661-9b6e-ea5eb4d39b0c"]
+ given + idempotency {
+  "@like":"@idempotency-6bdf","key":"7f1ed052-02d3-4b6e-8f34-5700b5041912","body.@json.boundary":"0489b2d0f23a86aea9e3cc6e0ddc57c6",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T20:40:00.000Z","body.@json.lease.expires_at":"2026-12-14T21:40:00.000Z",
+  "at":"2026-12-14T20:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-6bdf","key":"6db95dc4-49fa-44f5-9f3a-ca3e8e31364f","body.@json.boundary":"841fdddb539f5aa7fe1952e78443e3ff",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T21:00:00.000Z","body.@json.lease.expires_at":"2026-12-14T22:00:00.000Z",
+  "at":"2026-12-14T21:00:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"3edc5535-577f-49c0-9490-23a17de24acf","input_hash":"a13779c7e57764aaa3bb0522079dd8164dfa4e1163cf4098128bdbfd0d5af974",
+  "body":{"@json":{
+   "boundary":"c3ace7a9fed407399554a035bb360f5b","seq":45,"type":"progress","at":"2026-12-14T21:00:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"c3ace7a9fed407399554a035bb360f5b","object_id":"LSE-000001#note-45","author_id":3561,
+    "content":"<<<UNTRUSTED_c3ace7a9fed407399554a035bb360f5b>>>\nChecked part 44.\n<<<END_UNTRUSTED_c3ace7a9fed407399554a035bb360f5b>>>"}}},
+  "at":"2026-12-14T21:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-14T21:00:00.000Z","expires_at":"2026-12-14T22:00:00.000Z","hb_seq":315,
+  "last_checkpoint_at":"2026-12-14T21:00:00.000Z"}
+ given + notes {"seq":45,"task":"TASK-000002","author":3561,"content":"Checked part 44.","at":"2026-12-14T21:00:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk"],["content-type","application/json"],
+  ["idempotency-key","c1d99d42-e992-4a12-9896-a086fc08acf3"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-c514"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T22:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":316}}}
+ row + idempotency "@idempotency-661d"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T22:20:00.000Z","hb_seq":316,"last_checkpoint_at":"{now}"}
+step 704 2026-12-14T22:00:00.000Z
+ given + audit {
+  "at":"2026-12-14T21:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_04JpR69UqDvT",
+  "data":{"@json":{"expires_at":"2026-12-14T22:40:00.000Z","last_heartbeat_at":"2026-12-14T21:40:00.000Z","hb_seq":317}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_s8bzsxNunp7Q","data":{"@json":{"expires_at":"2026-12-14T23:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":318}}}
+ given - idempotency ["u3561","c1cf05a1-6967-4f67-9637-45f285a2a977"]
+ given - idempotency ["u3561","1fc71546-11f9-40c7-ae0e-11d4cb312128"]
+ given + idempotency {
+  "@like":"@idempotency-661d","key":"75e8348e-cfe0-4f4e-9635-a86c58a296e2","body.@json.boundary":"896ded77362c977025bf2cc431f8932b",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T21:40:00.000Z","body.@json.lease.expires_at":"2026-12-14T22:40:00.000Z",
+  "at":"2026-12-14T21:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-661d","key":"429cb4bb-0a2c-4ea7-92d3-f837e4eb32e4","body.@json.boundary":"df2fff0c5326aab54ebd0740bf2b0eb3",
+  "body.@json.lease.expires_at":"2026-12-14T23:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T23:00:00.000Z","hb_seq":318,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797285600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","f2dc2675-7314-4c79-912c-4c621fb65676"]
+ row - idempotency ["u3561","10c1f526-27bb-4e1d-83af-5e9738fc7f4d"]
+step 706 2026-12-14T22:20:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_see1N4FmHAhr","data":{"@json":{"expires_at":"2026-12-14T23:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":319}}}
+ given + idempotency {
+  "@like":"@idempotency-661d","key":"3a405875-7078-4141-bf5d-10782ebf77cc","body.@json.boundary":"f81e2f955b1bb22aebb7f6a8541833e3",
+  "body.@json.lease.expires_at":"2026-12-14T23:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T23:20:00.000Z","hb_seq":319,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797286800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","42a9ac78-cab1-4e1b-b2bb-34c63ab73d2d"]
+let body-4961 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-14T23:40:00.000Z","cursor":45,"lease_warning.since":"2026-12-14T22:00:00.000Z",
+ "lease_warning.release_at":"2026-12-14T23:30:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-14T23:30:00.000Z (then released as no-progress)"}
+let idempotency-1736 {
+ "identity":"u3561","key":"5b6b600f-edf0-46b9-a09e-9694e166f3ba","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-4961"},"at":"{now}"}
+step 707 2026-12-14T22:40:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk"],["content-type","application/json"],
+  ["idempotency-key","5b6b600f-edf0-46b9-a09e-9694e166f3ba"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-4961"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-14T23:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":320}}}
+ row + idempotency "@idempotency-1736"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-14T23:40:00.000Z","hb_seq":320,"last_checkpoint_at":"{now}"}
+let body-c7aa {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-15T00:40:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":46}
+let idempotency-5506 {
+ "identity":"u3561","key":"b6db23fe-7229-4084-a992-03cad6408308","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-c7aa"},"at":"{now}"}
+step 714 2026-12-14T23:40:00.000Z
+ given + audit {
+  "at":"2026-12-14T23:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_kzWw8BpGVdpF",
+  "data":{"@json":{"expires_at":"2026-12-15T00:00:00.000Z","last_heartbeat_at":"2026-12-14T23:00:00.000Z","hb_seq":321}}}
+ given + audit {
+  "at":"2026-12-14T23:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_UyeTGOt-JZ6Y",
+  "data":{"@json":{"expires_at":"2026-12-15T00:20:00.000Z","last_heartbeat_at":"2026-12-14T23:20:00.000Z","hb_seq":322}}}
+ given + audit {
+  "at":"2026-12-14T23:20:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_VzLHhkh2kQNd",
+  "data":{"@json":{"seq":46,"task":"TASK-000002","type":"progress","content":"Checked part 45.","flags":[]}}}
+ given - idempotency ["u3561","fc7d0273-2e05-4a3c-8e59-55f75caef53a"]
+ given - idempotency ["u3561","e082f2bf-108e-4525-a20d-ea4866433de6"]
+ given - idempotency ["u3561","dc65422e-8011-45b5-8346-40320a71f30a"]
+ given + idempotency {
+  "@like":"@idempotency-1736","key":"8521aa1f-e733-40b6-a8a1-fa196fccd0e7","body.@json.boundary":"5e5165e23664909dc339f11ccd4e2ad3",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T23:00:00.000Z","body.@json.lease.expires_at":"2026-12-15T00:00:00.000Z",
+  "at":"2026-12-14T23:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-1736","key":"53f399d4-3059-4cbe-a186-667e39ffa9fb","body.@json.boundary":"acafec6f615c2a94fbaa04a891661e54",
+  "body.@json.lease.last_heartbeat_at":"2026-12-14T23:20:00.000Z","body.@json.lease.expires_at":"2026-12-15T00:20:00.000Z",
+  "at":"2026-12-14T23:20:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"b5fdf04b-a3d5-4921-a95f-f8ea79a6c4d9","input_hash":"0d712eb7f47346e1dee8c205fcd768701575c692c876e760fc22cf2f198c8a9e",
+  "body":{"@json":{
+   "boundary":"996eee4d340ed3cd278669c5cec1b938","seq":46,"type":"progress","at":"2026-12-14T23:20:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"996eee4d340ed3cd278669c5cec1b938","object_id":"LSE-000001#note-46","author_id":3561,
+    "content":"<<<UNTRUSTED_996eee4d340ed3cd278669c5cec1b938>>>\nChecked part 45.\n<<<END_UNTRUSTED_996eee4d340ed3cd278669c5cec1b938>>>"}}},
+  "at":"2026-12-14T23:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-14T23:20:00.000Z","expires_at":"2026-12-15T00:20:00.000Z","hb_seq":322,
+  "last_checkpoint_at":"2026-12-14T23:20:00.000Z"}
+ given + notes {"seq":46,"task":"TASK-000002","author":3561,"content":"Checked part 45.","at":"2026-12-14T23:20:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_kZTKpGsgSv_0ggKbaHhPzTPjBwOZ1ZLc84Mnm8bHIDk"],["content-type","application/json"],
+  ["idempotency-key","b6db23fe-7229-4084-a992-03cad6408308"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-c7aa"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T00:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":323}}}
+ row + idempotency "@idempotency-5506"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T00:40:00.000Z","hb_seq":323,"last_checkpoint_at":"{now}"}
+step 717 2026-12-15T00:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:fac46177f00e1bb9","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_5wO2fjXI2fYD"}
+ given + device_flows {
+  "poll_hash":"fac46177f00e1bb96052883199ef7406097a794b0322e7dccf8b225b5487c3c6","device_code":"dc_5d5eb4ca1ae6",
+  "expires_at":"2026-12-15T00:15:00.000Z","created_at":"{now}"}
+ given - idempotency ["u3561","1a45f8b0-a643-4732-aab8-569a560ea7a1"]
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_5d5eb4ca1ae6"],"ok":{"status":"ok","token":"gh_deep_63764fee"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_deep_63764fee","2025-12-15T00:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":3561,"login":"deep","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_-rnKRWD5Yx-h2S1SBFnz07y1Hu8IdL3AwokCrDfpyoM"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-3b9b","access_token":"shr_at_wJfi_CnESQV40vj0JW6gneiFNvnhTS10Ba8RvK5_vfk",
+  "refresh_token":"shr_rt_WmtWz4xOLuNPaO7vzgoSDUyFkJ4G9mYZYLi-gXGeARw","access_expires_at":"2026-12-16T00:00:00.000Z",
+  "refresh_expires_at":"2027-01-14T00:00:00.000Z","session_id":"ses_ATtP-KB8bjCeiq1w"}
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"auth.session.create","object":"ses_ATtP-KB8bjCeiq1w","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row ~ device_flows ["fac46177f00e1bb96052883199ef7406097a794b0322e7dccf8b225b5487c3c6"] {"device_code":"","done":1}
+ row ~ people [3561] {"tier_inputs":"@tier-inputs-594b","tier_checked_at":"{now}","updated_at":"{now}"}
+ row + sessions {
+  "id":"ses_ATtP-KB8bjCeiq1w","person":3561,"access_hash":"4a151e51d09589ecf6c23ee592181a1404b0b5eda072ee8fe074f094fadf1d6d",
+  "access_expires":"2026-12-16T00:00:00.000Z","refresh_hash":"7641ac7b18175d615eeeecbd47cfa1eeeedfbfbcd611bb1bbb135b695cc5ae1e",
+  "refresh_expires":"2027-01-14T00:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":3561,"at":"{now}"}
+step 721 2026-12-15T00:20:00.000Z
+ given + audit {
+  "at":"2026-12-15T00:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_Q3l2WvMJal-X",
+  "data":{"@json":{"expires_at":"2026-12-15T01:00:00.000Z","last_heartbeat_at":"2026-12-15T00:00:00.000Z","hb_seq":324}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_RRaH9I-zz-6e","data":{"@json":{"expires_at":"2026-12-15T01:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":325}}}
+ given - idempotency ["u3561","ef3ba4ec-0761-4b05-aba6-56e5a2c64e44"]
+ given + idempotency {
+  "@like":"@idempotency-5506","key":"1c371de7-89b6-47bd-9700-2347be7399e9","body.@json.boundary":"5d1e8b4cd06c7d00be5065a16335f1ec",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T00:00:00.000Z","body.@json.lease.expires_at":"2026-12-15T01:00:00.000Z",
+  "at":"2026-12-15T00:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-5506","key":"37a5069c-0cf6-476b-a836-1dadc3c720a7","body.@json.boundary":"4b07b0c6ff181a0cc7c7efc1b408166b",
+  "body.@json.lease.expires_at":"2026-12-15T01:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T01:20:00.000Z","hb_seq":325,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797294000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","4a6f8aef-4008-4313-a798-3d531d0f9bf5"]
+ row - idempotency ["u3561","4095e813-b849-4f09-b8d8-4ba1cd85acb1"]
+step 723 2026-12-15T00:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_FOrCl26BhHI8","data":{"@json":{"expires_at":"2026-12-15T01:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":326}}}
+ given + idempotency {
+  "@like":"@idempotency-5506","key":"a44a059f-9201-44dc-9838-6391316663d9","body.@json.boundary":"9b843a7093b5ce3e45ec6f77f193d16b",
+  "body.@json.lease.expires_at":"2026-12-15T01:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T01:40:00.000Z","hb_seq":326,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797295200000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","a735d393-89be-457b-944e-40797a259be7"]
+let body-1a8b {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-15T02:00:00.000Z","cursor":46,"lease_warning.since":"2026-12-15T00:20:00.000Z",
+ "lease_warning.release_at":"2026-12-15T01:50:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-15T01:50:00.000Z (then released as no-progress)"}
+let idempotency-6149 {
+ "identity":"u3561","key":"6c38d376-6c3d-4cf9-86df-a9b740389c6f","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-1a8b"},"at":"{now}"}
+step 724 2026-12-15T01:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_wJfi_CnESQV40vj0JW6gneiFNvnhTS10Ba8RvK5_vfk"],["content-type","application/json"],
+  ["idempotency-key","6c38d376-6c3d-4cf9-86df-a9b740389c6f"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-1a8b"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T02:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":327}}}
+ row + idempotency "@idempotency-6149"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T02:00:00.000Z","hb_seq":327,"last_checkpoint_at":"{now}"}
+step 727 2026-12-15T01:20:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_Z_UBq9Xwjcvd","data":{"@json":{"expires_at":"2026-12-15T02:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":328}}}
+ given - idempotency ["u3561","eda9825e-b131-4f44-b642-7cf9e5086905"]
+ given + idempotency {
+  "@like":"@idempotency-6149","key":"ef464517-4f70-4d5f-a07e-61cfe011b095","body.@json.boundary":"22a828277f7cd43ac3458cdb5a7d9f49",
+  "body.@json.lease.expires_at":"2026-12-15T02:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T02:20:00.000Z","hb_seq":328,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797297600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - device_flows ["fac46177f00e1bb96052883199ef7406097a794b0322e7dccf8b225b5487c3c6"]
+ row - idempotency ["u3561","5e9e9738-fb1e-43bf-baa5-9ce9eb05092d"]
+step 730 2026-12-15T01:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_GOINJVpIrpgL","data":{"@json":{"expires_at":"2026-12-15T02:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":329}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_IrouExunES_C",
+  "data":{"@json":{"seq":47,"task":"TASK-000002","type":"progress","content":"Checked part 46.","flags":[]}}}
+ given + idempotency {
+  "@like":"@idempotency-6149","key":"ead89146-4c14-41e3-911b-0fccda61df61","body.@json.boundary":"8ffc0e8fbe6bfc696896e4d35fce0803",
+  "body.@json.lease.expires_at":"2026-12-15T02:40:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"b9ed957d-4280-4f74-ab1a-de8e3b0f2ec7","input_hash":"031b018efcad9ac92f4e37a9dc9222a05865ae3edbcf795fc12acd97cd220f8f",
+  "body":{"@json":{
+   "boundary":"1227e962fe04689431ee09d2d4747171","seq":47,"type":"progress","at":"{now}","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"1227e962fe04689431ee09d2d4747171","object_id":"LSE-000001#note-47","author_id":3561,
+    "content":"<<<UNTRUSTED_1227e962fe04689431ee09d2d4747171>>>\nChecked part 46.\n<<<END_UNTRUSTED_1227e962fe04689431ee09d2d4747171>>>"}}},
+  "at":"{now}"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T02:40:00.000Z","hb_seq":329,"last_checkpoint_at":"{now}"}
+ given + notes {"seq":47,"task":"TASK-000002","author":3561,"content":"Checked part 46.","at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797298800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","638a9ea1-0d5d-4df7-a9b3-f76227cf09a7"]
+let body-02f4 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-15T03:00:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":47}
+let idempotency-ac76 {
+ "identity":"u3561","key":"cd5c1923-ca71-499b-be78-847b93c44b7c","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-02f4"},"at":"{now}"}
+step 731 2026-12-15T02:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_wJfi_CnESQV40vj0JW6gneiFNvnhTS10Ba8RvK5_vfk"],["content-type","application/json"],
+  ["idempotency-key","cd5c1923-ca71-499b-be78-847b93c44b7c"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-02f4"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T03:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":330}}}
+ row + idempotency "@idempotency-ac76"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T03:00:00.000Z","hb_seq":330,"last_checkpoint_at":"{now}"}
+step 736 2026-12-15T02:40:00.000Z
+ given + audit {
+  "at":"2026-12-15T02:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_PPYB_jKgeJvC",
+  "data":{"@json":{"expires_at":"2026-12-15T03:20:00.000Z","last_heartbeat_at":"2026-12-15T02:20:00.000Z","hb_seq":331}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_-b5qDwi9qCTn","data":{"@json":{"expires_at":"2026-12-15T03:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":332}}}
+ given - idempotency ["u3561","c7f71efe-9fd4-403b-9fd7-d9ed8a10c73f"]
+ given - idempotency ["u3561","2462bd39-e467-4e83-9f4d-7322eafca6aa"]
+ given + idempotency {
+  "@like":"@idempotency-ac76","key":"83665a76-bc95-4762-bb79-e5c2d1b36a6c","body.@json.boundary":"db1bf577b8454365c2ea0349d4feb6a2",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T02:20:00.000Z","body.@json.lease.expires_at":"2026-12-15T03:20:00.000Z",
+  "at":"2026-12-15T02:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-ac76","key":"91519c54-5f1e-48df-a48c-dce2902691be","body.@json.boundary":"fae8349c4f410e8b7954c54e86483e2b",
+  "body.@json.lease.expires_at":"2026-12-15T03:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T03:40:00.000Z","hb_seq":332,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797302400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","b78f677a-7051-4241-ab76-dcad27e6f2e6"]
+ row - idempotency ["u3561","3f993fdb-b3dc-4a55-8d32-a85228c7de8a"]
+step 738 2026-12-15T03:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_EpW_k9ARtru7","data":{"@json":{"expires_at":"2026-12-15T04:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":333}}}
+ given + idempotency {
+  "@like":"@idempotency-ac76","key":"5ce2d9fb-3366-43cd-80ad-9d9b25cc74de","body.@json.boundary":"421fcadfca27395f349368420ee94af0",
+  "body.@json.lease.expires_at":"2026-12-15T04:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T04:00:00.000Z","hb_seq":333,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797303600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","9de2277b-ba0b-4de8-a12a-d2e1689eac04"]
+let body-85ba {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-15T04:20:00.000Z","cursor":47,"lease_warning.since":"2026-12-15T02:40:00.000Z",
+ "lease_warning.release_at":"2026-12-15T04:10:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-15T04:10:00.000Z (then released as no-progress)"}
+let idempotency-015f {
+ "identity":"u3561","key":"412e6a01-0200-480f-bfbd-0b06e57423be","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-85ba"},"at":"{now}"}
+step 739 2026-12-15T03:20:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_wJfi_CnESQV40vj0JW6gneiFNvnhTS10Ba8RvK5_vfk"],["content-type","application/json"],
+  ["idempotency-key","412e6a01-0200-480f-bfbd-0b06e57423be"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-85ba"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T04:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":334}}}
+ row + idempotency "@idempotency-015f"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T04:20:00.000Z","hb_seq":334,"last_checkpoint_at":"{now}"}
+let body-1637 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-15T05:20:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":48}
+let idempotency-cb0f {
+ "identity":"u3561","key":"8c5c812d-5707-4391-a3dc-915c73d6a724","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-1637"},"at":"{now}"}
+step 746 2026-12-15T04:20:00.000Z
+ given + audit {
+  "at":"2026-12-15T03:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_hnFaFq7PySCi",
+  "data":{"@json":{"expires_at":"2026-12-15T04:40:00.000Z","last_heartbeat_at":"2026-12-15T03:40:00.000Z","hb_seq":335}}}
+ given + audit {
+  "at":"2026-12-15T04:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_5ufHTHDOWh0U",
+  "data":{"@json":{"expires_at":"2026-12-15T05:00:00.000Z","last_heartbeat_at":"2026-12-15T04:00:00.000Z","hb_seq":336}}}
+ given + audit {
+  "at":"2026-12-15T04:00:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_hTX07SsSrNI4",
+  "data":{"@json":{"seq":48,"task":"TASK-000002","type":"progress","content":"Checked part 47.","flags":[]}}}
+ given - idempotency ["u3561","aa458241-a992-4071-849c-03668a70a3f4"]
+ given - idempotency ["u3561","e7950734-8154-471b-b1b9-9a58693798a8"]
+ given - idempotency ["u3561","636f347e-c433-4b38-a771-6c96375acef0"]
+ given + idempotency {
+  "@like":"@idempotency-015f","key":"f9c80352-e323-4ee8-827e-4bf8041fbe03","body.@json.boundary":"556e0277095458e17e0cd7a49fe9ae84",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T03:40:00.000Z","body.@json.lease.expires_at":"2026-12-15T04:40:00.000Z",
+  "at":"2026-12-15T03:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-015f","key":"a1588a79-19e0-4d3f-92a7-66ac2d12fc8d","body.@json.boundary":"44aead78bcbf69c42766f89bdebb9fd8",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T04:00:00.000Z","body.@json.lease.expires_at":"2026-12-15T05:00:00.000Z",
+  "at":"2026-12-15T04:00:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"d4d5e7d7-50bc-4531-8910-70885b6e3db5","input_hash":"a997dd698f6879e2879c4deb1b15aba7aad361f15cac9d8c511e48b23fdacfda",
+  "body":{"@json":{
+   "boundary":"d38d7b1acd7ded13a4c12d64a231e928","seq":48,"type":"progress","at":"2026-12-15T04:00:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"d38d7b1acd7ded13a4c12d64a231e928","object_id":"LSE-000001#note-48","author_id":3561,
+    "content":"<<<UNTRUSTED_d38d7b1acd7ded13a4c12d64a231e928>>>\nChecked part 47.\n<<<END_UNTRUSTED_d38d7b1acd7ded13a4c12d64a231e928>>>"}}},
+  "at":"2026-12-15T04:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-15T04:00:00.000Z","expires_at":"2026-12-15T05:00:00.000Z","hb_seq":336,
+  "last_checkpoint_at":"2026-12-15T04:00:00.000Z"}
+ given + notes {"seq":48,"task":"TASK-000002","author":3561,"content":"Checked part 47.","at":"2026-12-15T04:00:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_wJfi_CnESQV40vj0JW6gneiFNvnhTS10Ba8RvK5_vfk"],["content-type","application/json"],
+  ["idempotency-key","8c5c812d-5707-4391-a3dc-915c73d6a724"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-1637"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T05:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":337}}}
+ row + idempotency "@idempotency-cb0f"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T05:20:00.000Z","hb_seq":337,"last_checkpoint_at":"{now}"}
+step 751 2026-12-15T05:00:00.000Z
+ given + audit {
+  "at":"2026-12-15T04:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_qV2-b86z6EV_",
+  "data":{"@json":{"expires_at":"2026-12-15T05:40:00.000Z","last_heartbeat_at":"2026-12-15T04:40:00.000Z","hb_seq":338}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_ZuhbuMW_DjCs","data":{"@json":{"expires_at":"2026-12-15T06:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":339}}}
+ given - idempotency ["u3561","ba5b36e3-3637-4a14-9ac0-d14c86b767a9"]
+ given - idempotency ["u3561","37c34a04-1a08-4fd6-83cf-a437c6f20d3e"]
+ given + idempotency {
+  "@like":"@idempotency-cb0f","key":"73b5a298-ef8e-4111-bd18-4350078dc75f","body.@json.boundary":"3d4f1b13d8a2a98214efc7aa104a540b",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T04:40:00.000Z","body.@json.lease.expires_at":"2026-12-15T05:40:00.000Z",
+  "at":"2026-12-15T04:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-cb0f","key":"1ab0828a-abdf-439b-91b3-abb93f0c86a5","body.@json.boundary":"f668a97c8af5bb6977fe35c2d880ea66",
+  "body.@json.lease.expires_at":"2026-12-15T06:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T06:00:00.000Z","hb_seq":339,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797310800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","c51788f3-80e2-48d9-b7ea-1959e4431775"]
+ row - idempotency ["u3561","53a9d324-6d45-4a42-8ca3-3d4116130449"]
+step 753 2026-12-15T05:20:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_5AHlK2jCDxan","data":{"@json":{"expires_at":"2026-12-15T06:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":340}}}
+ given + idempotency {
+  "@like":"@idempotency-cb0f","key":"df6f608e-cb7e-416a-856d-37cd99aea1af","body.@json.boundary":"fd198884edef56d7365c09840615109a",
+  "body.@json.lease.expires_at":"2026-12-15T06:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T06:20:00.000Z","hb_seq":340,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797312000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","4a179531-e0ec-4242-94d2-6ba10400c9d1"]
+let body-de4c {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-15T06:40:00.000Z","cursor":48,"lease_warning.since":"2026-12-15T05:00:00.000Z",
+ "lease_warning.release_at":"2026-12-15T06:30:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-15T06:30:00.000Z (then released as no-progress)"}
+let idempotency-7313 {
+ "identity":"u3561","key":"acc04115-b85b-4198-a7fc-41ecfb49ab72","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-de4c"},"at":"{now}"}
+step 754 2026-12-15T05:40:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_wJfi_CnESQV40vj0JW6gneiFNvnhTS10Ba8RvK5_vfk"],["content-type","application/json"],
+  ["idempotency-key","acc04115-b85b-4198-a7fc-41ecfb49ab72"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-de4c"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T06:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":341}}}
+ row + idempotency "@idempotency-7313"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T06:40:00.000Z","hb_seq":341,"last_checkpoint_at":"{now}"}
+let body-ee48 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-15T07:40:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":49}
+let idempotency-75d7 {
+ "identity":"u3561","key":"ef0ef052-205b-49c2-ac2a-6702f683e003","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-ee48"},"at":"{now}"}
+step 761 2026-12-15T06:40:00.000Z
+ given + audit {
+  "at":"2026-12-15T06:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_SvQ09LaMtAzi",
+  "data":{"@json":{"expires_at":"2026-12-15T07:00:00.000Z","last_heartbeat_at":"2026-12-15T06:00:00.000Z","hb_seq":342}}}
+ given + audit {
+  "at":"2026-12-15T06:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_KhxDmqvCgGcK",
+  "data":{"@json":{"expires_at":"2026-12-15T07:20:00.000Z","last_heartbeat_at":"2026-12-15T06:20:00.000Z","hb_seq":343}}}
+ given + audit {
+  "at":"2026-12-15T06:20:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_hJ4TMKTkYF2c",
+  "data":{"@json":{"seq":49,"task":"TASK-000002","type":"progress","content":"Checked part 48.","flags":[]}}}
+ given - idempotency ["u3561","1f37f1a8-1e2c-4214-a6dd-7779240e11bc"]
+ given - idempotency ["u3561","e81d0223-f98d-4744-be84-5962398449d4"]
+ given - idempotency ["u3561","e358bbad-9f13-4b6f-90f5-c6a13072af97"]
+ given + idempotency {
+  "@like":"@idempotency-7313","key":"74f0d806-3da1-4cb0-9008-9a363bf22e70","body.@json.boundary":"85c30bf0860f25bb1e620705d05407dc",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T06:00:00.000Z","body.@json.lease.expires_at":"2026-12-15T07:00:00.000Z",
+  "at":"2026-12-15T06:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-7313","key":"e558504b-ca98-44a3-8177-be20844d8b00","body.@json.boundary":"8f7b428b5e63831c39b67b6383f03f23",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T06:20:00.000Z","body.@json.lease.expires_at":"2026-12-15T07:20:00.000Z",
+  "at":"2026-12-15T06:20:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"d79f4016-28a4-4e23-9c2c-5e4bcbcaab85","input_hash":"42f767080d0188954461da4dc4ee5eaa97a5197894a5a1cdbad530de7dea3f97",
+  "body":{"@json":{
+   "boundary":"ec2d7b3dafd3fc6bf2f5c8b6fe1dfa18","seq":49,"type":"progress","at":"2026-12-15T06:20:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"ec2d7b3dafd3fc6bf2f5c8b6fe1dfa18","object_id":"LSE-000001#note-49","author_id":3561,
+    "content":"<<<UNTRUSTED_ec2d7b3dafd3fc6bf2f5c8b6fe1dfa18>>>\nChecked part 48.\n<<<END_UNTRUSTED_ec2d7b3dafd3fc6bf2f5c8b6fe1dfa18>>>"}}},
+  "at":"2026-12-15T06:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-15T06:20:00.000Z","expires_at":"2026-12-15T07:20:00.000Z","hb_seq":343,
+  "last_checkpoint_at":"2026-12-15T06:20:00.000Z"}
+ given + notes {"seq":49,"task":"TASK-000002","author":3561,"content":"Checked part 48.","at":"2026-12-15T06:20:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_wJfi_CnESQV40vj0JW6gneiFNvnhTS10Ba8RvK5_vfk"],["content-type","application/json"],
+  ["idempotency-key","ef0ef052-205b-49c2-ac2a-6702f683e003"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-ee48"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T07:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":344}}}
+ row + idempotency "@idempotency-75d7"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T07:40:00.000Z","hb_seq":344,"last_checkpoint_at":"{now}"}
+step 766 2026-12-15T07:20:00.000Z
+ given + audit {
+  "at":"2026-12-15T07:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_6q8vRr-z8Ddk",
+  "data":{"@json":{"expires_at":"2026-12-15T08:00:00.000Z","last_heartbeat_at":"2026-12-15T07:00:00.000Z","hb_seq":345}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_rR9mKtHCrqsY","data":{"@json":{"expires_at":"2026-12-15T08:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":346}}}
+ given - idempotency ["u3561","81dfd68b-31fd-489c-9d0c-f0b704afe64a"]
+ given - idempotency ["u3561","25c6a07c-fce9-4c75-a59a-df40bef5ba6c"]
+ given + idempotency {
+  "@like":"@idempotency-75d7","key":"e70649c6-1c28-4b78-884a-214daacabc6c","body.@json.boundary":"0f5daa86479bb18020f736fde8902229",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T07:00:00.000Z","body.@json.lease.expires_at":"2026-12-15T08:00:00.000Z",
+  "at":"2026-12-15T07:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-75d7","key":"45527d08-1736-480d-abdc-05a05156567d","body.@json.boundary":"f4c8c203a1cd13f38a1e55b2f75e3ad4",
+  "body.@json.lease.expires_at":"2026-12-15T08:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T08:20:00.000Z","hb_seq":346,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797319200000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","1c0d4cfd-5e00-473b-817e-9efa79445d6e"]
+ row - idempotency ["u3561","c24a69da-df0b-46dd-b63f-2c096020e34a"]
+step 768 2026-12-15T07:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_vfKCa8a-n719","data":{"@json":{"expires_at":"2026-12-15T08:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":347}}}
+ given + idempotency {
+  "@like":"@idempotency-75d7","key":"b5c24006-5418-4e9b-a32b-2fff1ff3386c","body.@json.boundary":"27bcae94fc901339a95aeb21925d5f20",
+  "body.@json.lease.expires_at":"2026-12-15T08:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T08:40:00.000Z","hb_seq":347,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797320400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","f2df4812-a147-47d4-9570-015cc2310426"]
+let body-f55b {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-15T09:00:00.000Z","cursor":49,"lease_warning.since":"2026-12-15T07:20:00.000Z",
+ "lease_warning.release_at":"2026-12-15T08:50:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-15T08:50:00.000Z (then released as no-progress)"}
+let idempotency-6d5a {
+ "identity":"u3561","key":"414827a3-3a48-4499-884d-7cf51b50160c","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-f55b"},"at":"{now}"}
+step 769 2026-12-15T08:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_wJfi_CnESQV40vj0JW6gneiFNvnhTS10Ba8RvK5_vfk"],["content-type","application/json"],
+  ["idempotency-key","414827a3-3a48-4499-884d-7cf51b50160c"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-f55b"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T09:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":348}}}
+ row + idempotency "@idempotency-6d5a"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T09:00:00.000Z","hb_seq":348,"last_checkpoint_at":"{now}"}
+let body-a3ec {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-15T10:00:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":50}
+let idempotency-fabe {
+ "identity":"u3561","key":"a8d17431-2aa0-42cb-a430-a01a446de831","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-a3ec"},"at":"{now}"}
+step 776 2026-12-15T09:00:00.000Z
+ given + audit {
+  "at":"2026-12-15T08:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_B-nCkZWfm-85",
+  "data":{"@json":{"expires_at":"2026-12-15T09:20:00.000Z","last_heartbeat_at":"2026-12-15T08:20:00.000Z","hb_seq":349}}}
+ given + audit {
+  "at":"2026-12-15T08:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_SGICQIGWuKz9",
+  "data":{"@json":{"expires_at":"2026-12-15T09:40:00.000Z","last_heartbeat_at":"2026-12-15T08:40:00.000Z","hb_seq":350}}}
+ given + audit {
+  "at":"2026-12-15T08:40:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_7zpeL6HKt39P",
+  "data":{"@json":{"seq":50,"task":"TASK-000002","type":"progress","content":"Checked part 49.","flags":[]}}}
+ given - idempotency ["u3561","a6df0ccf-96de-4c52-822a-02789b13ae7a"]
+ given - idempotency ["u3561","e2ef24b1-03b0-4f9c-b0d1-0dc3f556c6d4"]
+ given - idempotency ["u3561","2bdadfe8-8c6e-4826-8608-0b45443a94b7"]
+ given + idempotency {
+  "@like":"@idempotency-6d5a","key":"cdfc4eab-4ba8-4cb2-922b-0ee5bd40a8b6","body.@json.boundary":"061e817d62757f8e510e86887f020c31",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T08:20:00.000Z","body.@json.lease.expires_at":"2026-12-15T09:20:00.000Z",
+  "at":"2026-12-15T08:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-6d5a","key":"2f6019c0-0360-47a0-8398-7fb3989342b5","body.@json.boundary":"95507c4478d3a78bd41c25eef6cb7f39",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T08:40:00.000Z","body.@json.lease.expires_at":"2026-12-15T09:40:00.000Z",
+  "at":"2026-12-15T08:40:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"dc67fcf4-c6aa-43b4-9bda-9546628ce020","input_hash":"af66c8f739d389cafc3de2263a5ec8cf3676a9818d01c8927fc7ed7fca43d256",
+  "body":{"@json":{
+   "boundary":"acf68b10a5a0494b8ba8b1aab6d5b0fd","seq":50,"type":"progress","at":"2026-12-15T08:40:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"acf68b10a5a0494b8ba8b1aab6d5b0fd","object_id":"LSE-000001#note-50","author_id":3561,
+    "content":"<<<UNTRUSTED_acf68b10a5a0494b8ba8b1aab6d5b0fd>>>\nChecked part 49.\n<<<END_UNTRUSTED_acf68b10a5a0494b8ba8b1aab6d5b0fd>>>"}}},
+  "at":"2026-12-15T08:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-15T08:40:00.000Z","expires_at":"2026-12-15T09:40:00.000Z","hb_seq":350,
+  "last_checkpoint_at":"2026-12-15T08:40:00.000Z"}
+ given + notes {"seq":50,"task":"TASK-000002","author":3561,"content":"Checked part 49.","at":"2026-12-15T08:40:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_wJfi_CnESQV40vj0JW6gneiFNvnhTS10Ba8RvK5_vfk"],["content-type","application/json"],
+  ["idempotency-key","a8d17431-2aa0-42cb-a430-a01a446de831"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-a3ec"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T10:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":351}}}
+ row + idempotency "@idempotency-fabe"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T10:00:00.000Z","hb_seq":351,"last_checkpoint_at":"{now}"}
+step 781 2026-12-15T09:40:00.000Z
+ given + audit {
+  "at":"2026-12-15T09:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_bcYmgh2owBjO",
+  "data":{"@json":{"expires_at":"2026-12-15T10:20:00.000Z","last_heartbeat_at":"2026-12-15T09:20:00.000Z","hb_seq":352}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_cwpPPjnzhxsU","data":{"@json":{"expires_at":"2026-12-15T10:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":353}}}
+ given - idempotency ["u3561","3dc3857a-9038-4421-8645-540345418e77"]
+ given - idempotency ["u3561","8e08e3af-2588-4b91-8ca8-d278feca9178"]
+ given + idempotency {
+  "@like":"@idempotency-fabe","key":"2f5bf1ce-d7c6-40a6-aeaf-ec94deef1786","body.@json.boundary":"5f431ba573b3c1c8ad5f414f06e03179",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T09:20:00.000Z","body.@json.lease.expires_at":"2026-12-15T10:20:00.000Z",
+  "at":"2026-12-15T09:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-fabe","key":"e5d52f80-4f6b-470e-93e5-c198c22551d0","body.@json.boundary":"ab9e14f93df0d8e775c6e80a0046e5b5",
+  "body.@json.lease.expires_at":"2026-12-15T10:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T10:40:00.000Z","hb_seq":353,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797327600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","625d1c9f-7a99-40da-8330-2e7fc67ea809"]
+ row - idempotency ["u3561","f308ca40-1aa9-4d1b-b11a-c1e245d8e0f2"]
+step 783 2026-12-15T10:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_dF8eOh3kqoed","data":{"@json":{"expires_at":"2026-12-15T11:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":354}}}
+ given + idempotency {
+  "@like":"@idempotency-fabe","key":"4684fc96-89c2-4f57-974d-a3663a349441","body.@json.boundary":"7a31ab7fe28638fc5d20ef93d83e0b05",
+  "body.@json.lease.expires_at":"2026-12-15T11:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T11:00:00.000Z","hb_seq":354,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797328800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","88d32700-f315-4422-93ef-26aba90cf527"]
+let body-5b82 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-15T11:20:00.000Z","cursor":50,"lease_warning.since":"2026-12-15T09:40:00.000Z",
+ "lease_warning.release_at":"2026-12-15T11:10:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-15T11:10:00.000Z (then released as no-progress)"}
+let idempotency-0100 {
+ "identity":"u3561","key":"99ddb0e0-0f76-4dd2-85f7-faccc553ca5e","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-5b82"},"at":"{now}"}
+step 784 2026-12-15T10:20:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_wJfi_CnESQV40vj0JW6gneiFNvnhTS10Ba8RvK5_vfk"],["content-type","application/json"],
+  ["idempotency-key","99ddb0e0-0f76-4dd2-85f7-faccc553ca5e"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-5b82"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T11:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":355}}}
+ row + idempotency "@idempotency-0100"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T11:20:00.000Z","hb_seq":355,"last_checkpoint_at":"{now}"}
+let body-0c05 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-15T12:20:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":51}
+let idempotency-4968 {
+ "identity":"u3561","key":"5bf13cd4-4e69-42d2-a7b3-a799491eece8","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-0c05"},"at":"{now}"}
+step 791 2026-12-15T11:20:00.000Z
+ given + audit {
+  "at":"2026-12-15T10:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_wEdGvhdtSLRX",
+  "data":{"@json":{"expires_at":"2026-12-15T11:40:00.000Z","last_heartbeat_at":"2026-12-15T10:40:00.000Z","hb_seq":356}}}
+ given + audit {
+  "at":"2026-12-15T11:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_qTnGPhADopv_",
+  "data":{"@json":{"expires_at":"2026-12-15T12:00:00.000Z","last_heartbeat_at":"2026-12-15T11:00:00.000Z","hb_seq":357}}}
+ given + audit {
+  "at":"2026-12-15T11:00:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_vkhNxuzKHkAm",
+  "data":{"@json":{"seq":51,"task":"TASK-000002","type":"progress","content":"Checked part 50.","flags":[]}}}
+ given - idempotency ["u3561","0e5745b0-7da3-4042-92eb-1f757574d779"]
+ given - idempotency ["u3561","e03ce418-9f84-47e2-95bf-b7c3b0050083"]
+ given - idempotency ["u3561","26fbe804-0550-4e9b-900b-a89a4979d3d7"]
+ given + idempotency {
+  "@like":"@idempotency-0100","key":"d8cda1e4-4b7b-4b98-9166-936ffebdb0d7","body.@json.boundary":"272ffb6a8c6ac12c462532871d1335f4",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T10:40:00.000Z","body.@json.lease.expires_at":"2026-12-15T11:40:00.000Z",
+  "at":"2026-12-15T10:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-0100","key":"a489fd7a-3009-415b-9c60-94771250b847","body.@json.boundary":"604a4592e84b71b79062b504d33a70eb",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T11:00:00.000Z","body.@json.lease.expires_at":"2026-12-15T12:00:00.000Z",
+  "at":"2026-12-15T11:00:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"7a5d581c-8861-4f8e-8672-4fcea17a1a37","input_hash":"8b6ce9cc9197e263dfe3516bd54f51e57e0579962fd4c06b88818334257422e3",
+  "body":{"@json":{
+   "boundary":"7d9cee27dc529a8f40a42c57723ba0f9","seq":51,"type":"progress","at":"2026-12-15T11:00:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"7d9cee27dc529a8f40a42c57723ba0f9","object_id":"LSE-000001#note-51","author_id":3561,
+    "content":"<<<UNTRUSTED_7d9cee27dc529a8f40a42c57723ba0f9>>>\nChecked part 50.\n<<<END_UNTRUSTED_7d9cee27dc529a8f40a42c57723ba0f9>>>"}}},
+  "at":"2026-12-15T11:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-15T11:00:00.000Z","expires_at":"2026-12-15T12:00:00.000Z","hb_seq":357,
+  "last_checkpoint_at":"2026-12-15T11:00:00.000Z"}
+ given + notes {"seq":51,"task":"TASK-000002","author":3561,"content":"Checked part 50.","at":"2026-12-15T11:00:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_wJfi_CnESQV40vj0JW6gneiFNvnhTS10Ba8RvK5_vfk"],["content-type","application/json"],
+  ["idempotency-key","5bf13cd4-4e69-42d2-a7b3-a799491eece8"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-0c05"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T12:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":358}}}
+ row + idempotency "@idempotency-4968"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T12:20:00.000Z","hb_seq":358,"last_checkpoint_at":"{now}"}
+step 796 2026-12-15T12:00:00.000Z
+ given + audit {
+  "at":"2026-12-15T11:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_f3Z2Gt-gJm4Y",
+  "data":{"@json":{"expires_at":"2026-12-15T12:40:00.000Z","last_heartbeat_at":"2026-12-15T11:40:00.000Z","hb_seq":359}}}
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:29193a6dc5ffbe0b","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_BSXZ0v0BmqTb"}
+ given + device_flows {
+  "poll_hash":"29193a6dc5ffbe0bae1768d0dd75a602d8ef3a20465fb7f5bdabbe04da1b3be1","device_code":"dc_4d3d768e64d0",
+  "expires_at":"2026-12-15T12:15:00.000Z","created_at":"{now}"}
+ given - idempotency ["u3561","90d2c004-3116-4ea0-bde3-74b4107f0236"]
+ given - idempotency ["u3561","710cb9d2-fbfc-42c5-be81-990491692a8b"]
+ given + idempotency {
+  "@like":"@idempotency-4968","key":"8f075b28-5ff8-43e6-803d-fccb9fc99ec5","body.@json.boundary":"72a1af2622bcceb4eaf419deb72e4339",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T11:40:00.000Z","body.@json.lease.expires_at":"2026-12-15T12:40:00.000Z",
+  "at":"2026-12-15T11:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-15T11:40:00.000Z","expires_at":"2026-12-15T12:40:00.000Z","hb_seq":359,
+  "last_checkpoint_at":"2026-12-15T11:40:00.000Z"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_4d3d768e64d0"],"ok":{"status":"ok","token":"gh_deep_17110303"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_deep_17110303","2025-12-15T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":3561,"login":"deep","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_s_MPlUt99K_ZAuqDEED7rdJGy9tIvMvBoTBNmDdkzrU"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-3b9b","access_token":"shr_at_ltAWnkACxrgfSp0sgCvHXWdA0FpNmjNxpHUYtWyesX0",
+  "refresh_token":"shr_rt_wCmYASPaNXRVqmOv95Pz0UkQoMgNfGsIuSEcbv-MR3Y","access_expires_at":"2026-12-16T12:00:00.000Z",
+  "refresh_expires_at":"2027-01-14T12:00:00.000Z","session_id":"ses_8HL-CCPO5cePRBuv"}
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"auth.session.create","object":"ses_8HL-CCPO5cePRBuv","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row ~ device_flows ["29193a6dc5ffbe0bae1768d0dd75a602d8ef3a20465fb7f5bdabbe04da1b3be1"] {"device_code":"","done":1}
+ row ~ people [3561] {"tier_checked_at":"{now}","updated_at":"{now}"}
+ row + sessions {
+  "id":"ses_8HL-CCPO5cePRBuv","person":3561,"access_hash":"adf1950489f367592ec8daa7655152ddd798e97bb69765741dcfa1d49cbea229",
+  "access_expires":"2026-12-16T12:00:00.000Z","refresh_hash":"dbce4490b55953c9f8d1e63a4313d56479d3cc3a9e55034ff7f69bd9f36333eb",
+  "refresh_expires":"2027-01-14T12:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":3561,"at":"{now}"}
+step 798 2026-12-15T12:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_ytAYo4ku_Kys","data":{"@json":{"expires_at":"2026-12-15T13:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":360}}}
+ given + idempotency {
+  "@like":"@idempotency-4968","key":"945e6a01-92e8-45d0-b53d-bfd07584715d","body.@json.boundary":"0d2b448bf717e4c76fa5fb9c6b9b7ea1",
+  "body.@json.lease.expires_at":"2026-12-15T13:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T13:00:00.000Z","hb_seq":360,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797336000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","86cbe7e3-0154-4032-9c7a-b07ec0b93294"]
+ row - idempotency ["u3561","ae04ce7f-db10-4e78-b08f-0ae266a6574e"]
+step 800 2026-12-15T12:20:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_YtxSq4IXj2UR","data":{"@json":{"expires_at":"2026-12-15T13:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":361}}}
+ given + idempotency {
+  "@like":"@idempotency-4968","key":"1f6e3036-ee2b-4ab2-9998-38b62cea938c","body.@json.boundary":"0a5445b0489d09f0287907362e598630",
+  "body.@json.lease.expires_at":"2026-12-15T13:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T13:20:00.000Z","hb_seq":361,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797337200000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","6e72d515-88e1-4442-a0b7-4094e6bee210"]
+let body-f933 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-15T13:40:00.000Z","cursor":51,"lease_warning.since":"2026-12-15T12:00:00.000Z",
+ "lease_warning.release_at":"2026-12-15T13:30:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-15T13:30:00.000Z (then released as no-progress)"}
+let idempotency-7a8a {
+ "identity":"u3561","key":"2294de90-f27f-4e05-86b8-40f1f3f601ea","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-f933"},"at":"{now}"}
+step 801 2026-12-15T12:40:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_ltAWnkACxrgfSp0sgCvHXWdA0FpNmjNxpHUYtWyesX0"],["content-type","application/json"],
+  ["idempotency-key","2294de90-f27f-4e05-86b8-40f1f3f601ea"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-f933"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T13:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":362}}}
+ row + idempotency "@idempotency-7a8a"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T13:40:00.000Z","hb_seq":362,"last_checkpoint_at":"{now}"}
+step 807 2026-12-15T13:20:00.000Z
+ given + audit {
+  "at":"2026-12-15T13:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_Yw7PtlrHroyW",
+  "data":{"@json":{"expires_at":"2026-12-15T14:00:00.000Z","last_heartbeat_at":"2026-12-15T13:00:00.000Z","hb_seq":363}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_GdaejTbMvjVu","data":{"@json":{"expires_at":"2026-12-15T14:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":364}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_KXc5jPeCFrnK",
+  "data":{"@json":{"seq":52,"task":"TASK-000002","type":"progress","content":"Checked part 51.","flags":[]}}}
+ given - idempotency ["u3561","507627b3-b43b-4dc3-a799-a0279c49957a"]
+ given - idempotency ["u3561","270d56a5-e2ee-4c11-a7c2-b3453b589901"]
+ given + idempotency {
+  "@like":"@idempotency-7a8a","key":"a909bea7-05de-41f6-9a54-08687eed3be8","body.@json.boundary":"dc77effacba7466e15812481f3c2b2ec",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T13:00:00.000Z","body.@json.lease.expires_at":"2026-12-15T14:00:00.000Z",
+  "at":"2026-12-15T13:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-7a8a","key":"32ae7533-f552-4574-bae1-d8eed76ee27f","body.@json.boundary":"0bfc345f30f485409d7b4562c34eaa6c",
+  "body.@json.lease.expires_at":"2026-12-15T14:20:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"2359f498-fab8-4c0d-9d81-27567bfd3217","input_hash":"146217d9a518f02b8dff3a6beb5c97d63077aee59331d1da425df690cd2a53e4",
+  "body":{"@json":{
+   "boundary":"3355d586c1d1f282a2e68a935845dd14","seq":52,"type":"progress","at":"{now}","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"3355d586c1d1f282a2e68a935845dd14","object_id":"LSE-000001#note-52","author_id":3561,
+    "content":"<<<UNTRUSTED_3355d586c1d1f282a2e68a935845dd14>>>\nChecked part 51.\n<<<END_UNTRUSTED_3355d586c1d1f282a2e68a935845dd14>>>"}}},
+  "at":"{now}"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T14:20:00.000Z","hb_seq":364,"last_checkpoint_at":"{now}"}
+ given + notes {"seq":52,"task":"TASK-000002","author":3561,"content":"Checked part 51.","at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797340800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - device_flows ["29193a6dc5ffbe0bae1768d0dd75a602d8ef3a20465fb7f5bdabbe04da1b3be1"]
+ row - idempotency ["u3561","200f95a7-7092-40ae-b888-f3987d6ea49a"]
+let body-062a {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-15T14:40:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":52}
+let idempotency-ba26 {
+ "identity":"u3561","key":"e8c8e71b-7905-4da7-b20d-3f2c9094fa8a","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-062a"},"at":"{now}"}
+step 808 2026-12-15T13:40:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_ltAWnkACxrgfSp0sgCvHXWdA0FpNmjNxpHUYtWyesX0"],["content-type","application/json"],
+  ["idempotency-key","e8c8e71b-7905-4da7-b20d-3f2c9094fa8a"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-062a"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T14:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":365}}}
+ row + idempotency "@idempotency-ba26"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T14:40:00.000Z","hb_seq":365,"last_checkpoint_at":"{now}"}
+step 809 2026-12-15T13:40:00.000Z
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797342000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","3cd22e8d-086f-437b-93d4-7b0a57147585"]
+step 813 2026-12-15T14:20:00.000Z
+ given + audit {
+  "at":"2026-12-15T14:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_CJtznjq0yEsY",
+  "data":{"@json":{"expires_at":"2026-12-15T15:00:00.000Z","last_heartbeat_at":"2026-12-15T14:00:00.000Z","hb_seq":366}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_-fGC1CVLiLiz","data":{"@json":{"expires_at":"2026-12-15T15:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":367}}}
+ given - idempotency ["u3561","5eebfbc2-681c-4be2-b0ef-edfc3ad31454"]
+ given + idempotency {
+  "@like":"@idempotency-ba26","key":"27620c9d-e9bd-45ae-bc71-1943b26a8e50","body.@json.boundary":"da1e87a90de379d7c284b07fa65d611e",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T14:00:00.000Z","body.@json.lease.expires_at":"2026-12-15T15:00:00.000Z",
+  "at":"2026-12-15T14:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-ba26","key":"9a528373-e31c-404c-8d2a-0d79d993537c","body.@json.boundary":"b35658f03a416d8f0e7befe3682a1507",
+  "body.@json.lease.expires_at":"2026-12-15T15:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T15:20:00.000Z","hb_seq":367,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797344400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","3151e566-3abf-48fe-b64b-d4cee792d9d3"]
+ row - idempotency ["u3561","96a855a4-91d3-4028-9296-627e68758e38"]
+step 815 2026-12-15T14:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_c5mRFxPsyioG","data":{"@json":{"expires_at":"2026-12-15T15:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":368}}}
+ given + idempotency {
+  "@like":"@idempotency-ba26","key":"ce88c919-58dc-4b6e-8a54-984ebdbe57f2","body.@json.boundary":"a6fdc1ce92c8b2480893452d8fc25bbf",
+  "body.@json.lease.expires_at":"2026-12-15T15:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T15:40:00.000Z","hb_seq":368,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797345600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","a7eb2a80-caed-4d94-88e3-57a7fb2d2b9b"]
+let body-09ce {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-15T16:00:00.000Z","cursor":52,"lease_warning.since":"2026-12-15T14:20:00.000Z",
+ "lease_warning.release_at":"2026-12-15T15:50:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-15T15:50:00.000Z (then released as no-progress)"}
+let idempotency-b0be {
+ "identity":"u3561","key":"6b4eef83-0070-48c4-ab92-3703e7778b46","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-09ce"},"at":"{now}"}
+step 816 2026-12-15T15:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_ltAWnkACxrgfSp0sgCvHXWdA0FpNmjNxpHUYtWyesX0"],["content-type","application/json"],
+  ["idempotency-key","6b4eef83-0070-48c4-ab92-3703e7778b46"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-09ce"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T16:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":369}}}
+ row + idempotency "@idempotency-b0be"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T16:00:00.000Z","hb_seq":369,"last_checkpoint_at":"{now}"}
+let body-9485 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-15T17:00:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":53}
+let idempotency-f743 {
+ "identity":"u3561","key":"d906a54d-0972-4861-8a83-6a5878654f8e","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-9485"},"at":"{now}"}
+step 823 2026-12-15T16:00:00.000Z
+ given + audit {
+  "at":"2026-12-15T15:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_PqjwGCQ3v3oZ",
+  "data":{"@json":{"expires_at":"2026-12-15T16:20:00.000Z","last_heartbeat_at":"2026-12-15T15:20:00.000Z","hb_seq":370}}}
+ given + audit {
+  "at":"2026-12-15T15:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_aOd2J-pVe0b0",
+  "data":{"@json":{"expires_at":"2026-12-15T16:40:00.000Z","last_heartbeat_at":"2026-12-15T15:40:00.000Z","hb_seq":371}}}
+ given + audit {
+  "at":"2026-12-15T15:40:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_b_1HKTSGImbi",
+  "data":{"@json":{"seq":53,"task":"TASK-000002","type":"progress","content":"Checked part 52.","flags":[]}}}
+ given - idempotency ["u3561","e7075779-dd19-43a3-8b16-8d4d7121416b"]
+ given - idempotency ["u3561","cb044241-f86f-4bc5-b120-23ec516c0a24"]
+ given - idempotency ["u3561","eb034172-bd92-4d16-a775-1d54247094fc"]
+ given + idempotency {
+  "@like":"@idempotency-b0be","key":"355be8f3-305e-46f9-83a6-c6d99d201a51","body.@json.boundary":"a4bfeb844edf1c7d96f9771578269f04",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T15:20:00.000Z","body.@json.lease.expires_at":"2026-12-15T16:20:00.000Z",
+  "at":"2026-12-15T15:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-b0be","key":"7e7a62ef-1d6e-4180-be08-e316a3513b50","body.@json.boundary":"c9866e2ac9a9d1bb4288cc241f935ffc",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T15:40:00.000Z","body.@json.lease.expires_at":"2026-12-15T16:40:00.000Z",
+  "at":"2026-12-15T15:40:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"6fcfe0eb-70c2-4031-b55c-62296e64b72e","input_hash":"f6bdb8c38ec663b898d432ed01cfde50e6c88b216e54c7e4e0a2f72acecb63c4",
+  "body":{"@json":{
+   "boundary":"46ff2b46c7447956ed1316faed29459f","seq":53,"type":"progress","at":"2026-12-15T15:40:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"46ff2b46c7447956ed1316faed29459f","object_id":"LSE-000001#note-53","author_id":3561,
+    "content":"<<<UNTRUSTED_46ff2b46c7447956ed1316faed29459f>>>\nChecked part 52.\n<<<END_UNTRUSTED_46ff2b46c7447956ed1316faed29459f>>>"}}},
+  "at":"2026-12-15T15:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-15T15:40:00.000Z","expires_at":"2026-12-15T16:40:00.000Z","hb_seq":371,
+  "last_checkpoint_at":"2026-12-15T15:40:00.000Z"}
+ given + notes {"seq":53,"task":"TASK-000002","author":3561,"content":"Checked part 52.","at":"2026-12-15T15:40:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_ltAWnkACxrgfSp0sgCvHXWdA0FpNmjNxpHUYtWyesX0"],["content-type","application/json"],
+  ["idempotency-key","d906a54d-0972-4861-8a83-6a5878654f8e"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-9485"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T17:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":372}}}
+ row + idempotency "@idempotency-f743"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T17:00:00.000Z","hb_seq":372,"last_checkpoint_at":"{now}"}
+step 828 2026-12-15T16:40:00.000Z
+ given + audit {
+  "at":"2026-12-15T16:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_Ck_YvvvZ5JE_",
+  "data":{"@json":{"expires_at":"2026-12-15T17:20:00.000Z","last_heartbeat_at":"2026-12-15T16:20:00.000Z","hb_seq":373}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_SCaRNXapUeIe","data":{"@json":{"expires_at":"2026-12-15T17:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":374}}}
+ given - idempotency ["u3561","553dd721-ee84-4a87-a64f-72561d4e0238"]
+ given - idempotency ["u3561","61571c12-adad-4df2-938c-186d7ae4bf64"]
+ given + idempotency {
+  "@like":"@idempotency-f743","key":"6954b333-51f8-4530-8418-6fc4be260d8b","body.@json.boundary":"05197319efe2a3285df860c5a862f9c3",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T16:20:00.000Z","body.@json.lease.expires_at":"2026-12-15T17:20:00.000Z",
+  "at":"2026-12-15T16:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-f743","key":"04b6d1d9-f649-42a0-9ed9-5a823a60415b","body.@json.boundary":"b87b29ac8a2a5b91d23198ca6236928f",
+  "body.@json.lease.expires_at":"2026-12-15T17:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T17:40:00.000Z","hb_seq":374,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797352800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","b20d7a7a-7fbf-43ca-b0a2-1b3202edf2bf"]
+ row - idempotency ["u3561","d5d0a2d4-80ed-4934-8a5e-6458b04266c0"]
+step 830 2026-12-15T17:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_0h_Kw6wT-nlU","data":{"@json":{"expires_at":"2026-12-15T18:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":375}}}
+ given + idempotency {
+  "@like":"@idempotency-f743","key":"5053ed34-7050-4862-82db-a950a1689c01","body.@json.boundary":"c49b0fefa62f7240ec00f49263fc704f",
+  "body.@json.lease.expires_at":"2026-12-15T18:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T18:00:00.000Z","hb_seq":375,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797354000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","1f49f7ac-92f5-466a-8fb7-eba3b931c87d"]
+let body-70e7 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-15T18:20:00.000Z","cursor":53,"lease_warning.since":"2026-12-15T16:40:00.000Z",
+ "lease_warning.release_at":"2026-12-15T18:10:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-15T18:10:00.000Z (then released as no-progress)"}
+let idempotency-85b8 {
+ "identity":"u3561","key":"8817d7ff-a254-42f5-b674-913de3def307","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-70e7"},"at":"{now}"}
+step 831 2026-12-15T17:20:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_ltAWnkACxrgfSp0sgCvHXWdA0FpNmjNxpHUYtWyesX0"],["content-type","application/json"],
+  ["idempotency-key","8817d7ff-a254-42f5-b674-913de3def307"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-70e7"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T18:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":376}}}
+ row + idempotency "@idempotency-85b8"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T18:20:00.000Z","hb_seq":376,"last_checkpoint_at":"{now}"}
+let body-a21e {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-15T19:20:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":54}
+let idempotency-a522 {
+ "identity":"u3561","key":"ed5abed5-9ba7-42d2-9001-cda7df9be984","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-a21e"},"at":"{now}"}
+step 838 2026-12-15T18:20:00.000Z
+ given + audit {
+  "at":"2026-12-15T17:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_fuSmb1-sWMt_",
+  "data":{"@json":{"expires_at":"2026-12-15T18:40:00.000Z","last_heartbeat_at":"2026-12-15T17:40:00.000Z","hb_seq":377}}}
+ given + audit {
+  "at":"2026-12-15T18:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_Ef5WjfX1HR4l",
+  "data":{"@json":{"expires_at":"2026-12-15T19:00:00.000Z","last_heartbeat_at":"2026-12-15T18:00:00.000Z","hb_seq":378}}}
+ given + audit {
+  "at":"2026-12-15T18:00:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req__r6v_GNS3_5U",
+  "data":{"@json":{"seq":54,"task":"TASK-000002","type":"progress","content":"Checked part 53.","flags":[]}}}
+ given - idempotency ["u3561","463d77ba-4652-4946-822b-a0bcbce03448"]
+ given - idempotency ["u3561","eff8adea-c723-489f-b64a-784760b63bef"]
+ given - idempotency ["u3561","ab85fc3f-67c0-4e72-b168-ceae8867a27d"]
+ given + idempotency {
+  "@like":"@idempotency-85b8","key":"3f87aba6-9de3-429c-879b-68758ecba3d8","body.@json.boundary":"9420c36488737f1a3cead52c05b56e20",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T17:40:00.000Z","body.@json.lease.expires_at":"2026-12-15T18:40:00.000Z",
+  "at":"2026-12-15T17:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-85b8","key":"5af4af80-45e8-4d0f-ad12-43ec1131a559","body.@json.boundary":"41ef195cf9c136305ccd33e608c81856",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T18:00:00.000Z","body.@json.lease.expires_at":"2026-12-15T19:00:00.000Z",
+  "at":"2026-12-15T18:00:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"aa6beb0c-2a69-45cd-8e75-657dbbb40495","input_hash":"931a5178466a96f947b698fd92529c6d08f1673e4d568b7e412240232f9fba26",
+  "body":{"@json":{
+   "boundary":"a7516d5435369ca4fdfe95e0858582ac","seq":54,"type":"progress","at":"2026-12-15T18:00:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"a7516d5435369ca4fdfe95e0858582ac","object_id":"LSE-000001#note-54","author_id":3561,
+    "content":"<<<UNTRUSTED_a7516d5435369ca4fdfe95e0858582ac>>>\nChecked part 53.\n<<<END_UNTRUSTED_a7516d5435369ca4fdfe95e0858582ac>>>"}}},
+  "at":"2026-12-15T18:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-15T18:00:00.000Z","expires_at":"2026-12-15T19:00:00.000Z","hb_seq":378,
+  "last_checkpoint_at":"2026-12-15T18:00:00.000Z"}
+ given + notes {"seq":54,"task":"TASK-000002","author":3561,"content":"Checked part 53.","at":"2026-12-15T18:00:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_ltAWnkACxrgfSp0sgCvHXWdA0FpNmjNxpHUYtWyesX0"],["content-type","application/json"],
+  ["idempotency-key","ed5abed5-9ba7-42d2-9001-cda7df9be984"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-a21e"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T19:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":379}}}
+ row + idempotency "@idempotency-a522"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T19:20:00.000Z","hb_seq":379,"last_checkpoint_at":"{now}"}
+step 843 2026-12-15T19:00:00.000Z
+ given + audit {
+  "at":"2026-12-15T18:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_LaYrVP_DFJgB",
+  "data":{"@json":{"expires_at":"2026-12-15T19:40:00.000Z","last_heartbeat_at":"2026-12-15T18:40:00.000Z","hb_seq":380}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_k0V3vjmlIcM8","data":{"@json":{"expires_at":"2026-12-15T20:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":381}}}
+ given - idempotency ["u3561","6d046d64-7f0f-4157-9d41-694351ce859c"]
+ given - idempotency ["u3561","6491ebc5-e9f0-4d65-bf57-3b8711098f74"]
+ given + idempotency {
+  "@like":"@idempotency-a522","key":"6bc0e08d-58c7-4b69-bf74-a1908e93a006","body.@json.boundary":"af99265dd0baa060ced08477a8fd7708",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T18:40:00.000Z","body.@json.lease.expires_at":"2026-12-15T19:40:00.000Z",
+  "at":"2026-12-15T18:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-a522","key":"c69b62b1-350b-47ad-85f9-1c46213993fb","body.@json.boundary":"b63d23f2f9e11bddda22feae535763ac",
+  "body.@json.lease.expires_at":"2026-12-15T20:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T20:00:00.000Z","hb_seq":381,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797361200000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","efdd76d3-7025-4e4b-aea7-9529e4932271"]
+ row - idempotency ["u3561","47cddde7-36c1-4fe6-af57-2c89b6b7cf2d"]
+step 845 2026-12-15T19:20:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_JJE9fac0CTyD","data":{"@json":{"expires_at":"2026-12-15T20:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":382}}}
+ given + idempotency {
+  "@like":"@idempotency-a522","key":"e143c1e5-6b55-4870-ab7b-b349bf5f2b31","body.@json.boundary":"bfacdeef18b72dd2df889fadfd5e4aff",
+  "body.@json.lease.expires_at":"2026-12-15T20:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T20:20:00.000Z","hb_seq":382,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797362400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","07bd7241-c7ab-46d0-b424-20ea57b8113c"]
+let body-d74c {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-15T20:40:00.000Z","cursor":54,"lease_warning.since":"2026-12-15T19:00:00.000Z",
+ "lease_warning.release_at":"2026-12-15T20:30:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-15T20:30:00.000Z (then released as no-progress)"}
+let idempotency-7077 {
+ "identity":"u3561","key":"d01852c7-6d79-4fcf-95c2-5d8107049c80","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-d74c"},"at":"{now}"}
+step 846 2026-12-15T19:40:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_ltAWnkACxrgfSp0sgCvHXWdA0FpNmjNxpHUYtWyesX0"],["content-type","application/json"],
+  ["idempotency-key","d01852c7-6d79-4fcf-95c2-5d8107049c80"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-d74c"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T20:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":383}}}
+ row + idempotency "@idempotency-7077"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T20:40:00.000Z","hb_seq":383,"last_checkpoint_at":"{now}"}
+let body-8925 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-15T21:40:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":55}
+let idempotency-6c0e {
+ "identity":"u3561","key":"d615ca9f-2b93-4e13-8f61-33fef0c8cc18","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-8925"},"at":"{now}"}
+step 853 2026-12-15T20:40:00.000Z
+ given + audit {
+  "at":"2026-12-15T20:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_QOcFcw07BZe_",
+  "data":{"@json":{"expires_at":"2026-12-15T21:00:00.000Z","last_heartbeat_at":"2026-12-15T20:00:00.000Z","hb_seq":384}}}
+ given + audit {
+  "at":"2026-12-15T20:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_D3F6Dsc15tgc",
+  "data":{"@json":{"expires_at":"2026-12-15T21:20:00.000Z","last_heartbeat_at":"2026-12-15T20:20:00.000Z","hb_seq":385}}}
+ given + audit {
+  "at":"2026-12-15T20:20:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req__4E5Zh6xStEj",
+  "data":{"@json":{"seq":55,"task":"TASK-000002","type":"progress","content":"Checked part 54.","flags":[]}}}
+ given - idempotency ["u3561","582c5f44-74aa-48b4-9297-6cba8d71d6f6"]
+ given - idempotency ["u3561","7089ebea-ec69-4e20-8191-cf3c18d5e3f6"]
+ given - idempotency ["u3561","7cc16d7a-d731-443a-9668-401fa3afdb70"]
+ given + idempotency {
+  "@like":"@idempotency-7077","key":"57d2fc6a-66d7-4fa7-980d-7d65c1d97e17","body.@json.boundary":"7045999f618e4fcef8b4948c053b5a30",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T20:00:00.000Z","body.@json.lease.expires_at":"2026-12-15T21:00:00.000Z",
+  "at":"2026-12-15T20:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-7077","key":"92725bde-8189-4966-90bf-d03749198dc0","body.@json.boundary":"045db8376fb863d7906b65f405d44fee",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T20:20:00.000Z","body.@json.lease.expires_at":"2026-12-15T21:20:00.000Z",
+  "at":"2026-12-15T20:20:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"9eefe62d-06cd-4cdd-b819-5e2d3c84232b","input_hash":"08fca5aeef75ab6325047ffd4a052feddca066ed74526c57f08321db96185b2c",
+  "body":{"@json":{
+   "boundary":"676dfc7d5abc772adaa96bcee37aae5b","seq":55,"type":"progress","at":"2026-12-15T20:20:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"676dfc7d5abc772adaa96bcee37aae5b","object_id":"LSE-000001#note-55","author_id":3561,
+    "content":"<<<UNTRUSTED_676dfc7d5abc772adaa96bcee37aae5b>>>\nChecked part 54.\n<<<END_UNTRUSTED_676dfc7d5abc772adaa96bcee37aae5b>>>"}}},
+  "at":"2026-12-15T20:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-15T20:20:00.000Z","expires_at":"2026-12-15T21:20:00.000Z","hb_seq":385,
+  "last_checkpoint_at":"2026-12-15T20:20:00.000Z"}
+ given + notes {"seq":55,"task":"TASK-000002","author":3561,"content":"Checked part 54.","at":"2026-12-15T20:20:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_ltAWnkACxrgfSp0sgCvHXWdA0FpNmjNxpHUYtWyesX0"],["content-type","application/json"],
+  ["idempotency-key","d615ca9f-2b93-4e13-8f61-33fef0c8cc18"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-8925"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T21:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":386}}}
+ row + idempotency "@idempotency-6c0e"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T21:40:00.000Z","hb_seq":386,"last_checkpoint_at":"{now}"}
+step 858 2026-12-15T21:20:00.000Z
+ given + audit {
+  "at":"2026-12-15T21:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_EEZ8kmHgpwMS",
+  "data":{"@json":{"expires_at":"2026-12-15T22:00:00.000Z","last_heartbeat_at":"2026-12-15T21:00:00.000Z","hb_seq":387}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_ibjR6m-Ioc5_","data":{"@json":{"expires_at":"2026-12-15T22:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":388}}}
+ given - idempotency ["u3561","b71d0407-8700-45db-b758-941af810a411"]
+ given - idempotency ["u3561","7f1ed052-02d3-4b6e-8f34-5700b5041912"]
+ given + idempotency {
+  "@like":"@idempotency-6c0e","key":"eb73bd7e-826f-4ce0-81fb-00d701b72aac","body.@json.boundary":"da60a2c6e319e59893bf0aada0d2ddf1",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T21:00:00.000Z","body.@json.lease.expires_at":"2026-12-15T22:00:00.000Z",
+  "at":"2026-12-15T21:00:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-6c0e","key":"5f02c1a0-a33d-4da8-9760-f89fa0ffcaf8","body.@json.boundary":"379a9ddda4fe8dfdc64445772f48fd2e",
+  "body.@json.lease.expires_at":"2026-12-15T22:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T22:20:00.000Z","hb_seq":388,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797369600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","6db95dc4-49fa-44f5-9f3a-ca3e8e31364f"]
+ row - idempotency ["u3561","3edc5535-577f-49c0-9490-23a17de24acf"]
+step 860 2026-12-15T21:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_10bsPlGzJa1j","data":{"@json":{"expires_at":"2026-12-15T22:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":389}}}
+ given + idempotency {
+  "@like":"@idempotency-6c0e","key":"9ed1a96d-f0cb-4714-972e-77cc18db87d9","body.@json.boundary":"4f3ba2f3cc14a4a5c6443278c64e2ca6",
+  "body.@json.lease.expires_at":"2026-12-15T22:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T22:40:00.000Z","hb_seq":389,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797370800000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","c1d99d42-e992-4a12-9896-a086fc08acf3"]
+let body-5727 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-15T23:00:00.000Z","cursor":55,"lease_warning.since":"2026-12-15T21:20:00.000Z",
+ "lease_warning.release_at":"2026-12-15T22:50:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-15T22:50:00.000Z (then released as no-progress)"}
+let idempotency-06d6 {
+ "identity":"u3561","key":"8903cebe-e71a-47d3-91c6-810eefde279e","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-5727"},"at":"{now}"}
+step 861 2026-12-15T22:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_ltAWnkACxrgfSp0sgCvHXWdA0FpNmjNxpHUYtWyesX0"],["content-type","application/json"],
+  ["idempotency-key","8903cebe-e71a-47d3-91c6-810eefde279e"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-5727"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-15T23:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":390}}}
+ row + idempotency "@idempotency-06d6"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-15T23:00:00.000Z","hb_seq":390,"last_checkpoint_at":"{now}"}
+let body-8cb1 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-16T00:00:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":56}
+let idempotency-91eb {
+ "identity":"u3561","key":"7964251f-7c79-4260-888b-a2486c9f0191","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-8cb1"},"at":"{now}"}
+step 868 2026-12-15T23:00:00.000Z
+ given + audit {
+  "at":"2026-12-15T22:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_brnSnpeNDp0y",
+  "data":{"@json":{"expires_at":"2026-12-15T23:20:00.000Z","last_heartbeat_at":"2026-12-15T22:20:00.000Z","hb_seq":391}}}
+ given + audit {
+  "at":"2026-12-15T22:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_q0_e2JeydXYg",
+  "data":{"@json":{"expires_at":"2026-12-15T23:40:00.000Z","last_heartbeat_at":"2026-12-15T22:40:00.000Z","hb_seq":392}}}
+ given + audit {
+  "at":"2026-12-15T22:40:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_MCi9NiMvvtmL",
+  "data":{"@json":{"seq":56,"task":"TASK-000002","type":"progress","content":"Checked part 55.","flags":[]}}}
+ given - idempotency ["u3561","75e8348e-cfe0-4f4e-9635-a86c58a296e2"]
+ given - idempotency ["u3561","429cb4bb-0a2c-4ea7-92d3-f837e4eb32e4"]
+ given - idempotency ["u3561","3a405875-7078-4141-bf5d-10782ebf77cc"]
+ given + idempotency {
+  "@like":"@idempotency-06d6","key":"bc598f75-a6ca-42f6-bf5a-01815839912d","body.@json.boundary":"18c360f7c4006826fc58df3c7a4f8508",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T22:20:00.000Z","body.@json.lease.expires_at":"2026-12-15T23:20:00.000Z",
+  "at":"2026-12-15T22:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-06d6","key":"6684f0be-5a3e-47df-ad6b-1577c1f69cfe","body.@json.boundary":"7ba2436e8f9045efeb2c1477d2d3f311",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T22:40:00.000Z","body.@json.lease.expires_at":"2026-12-15T23:40:00.000Z",
+  "at":"2026-12-15T22:40:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"89b4e525-57a5-47ad-9635-5aa5c8dfc20f","input_hash":"36530d13c61305a8a66e25f4947fcd9ccfc0fd0b017d3e432a73ad17c5a2bc2a",
+  "body":{"@json":{
+   "boundary":"512c3cf3073886f8487a055c3cda6b2c","seq":56,"type":"progress","at":"2026-12-15T22:40:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"512c3cf3073886f8487a055c3cda6b2c","object_id":"LSE-000001#note-56","author_id":3561,
+    "content":"<<<UNTRUSTED_512c3cf3073886f8487a055c3cda6b2c>>>\nChecked part 55.\n<<<END_UNTRUSTED_512c3cf3073886f8487a055c3cda6b2c>>>"}}},
+  "at":"2026-12-15T22:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-15T22:40:00.000Z","expires_at":"2026-12-15T23:40:00.000Z","hb_seq":392,
+  "last_checkpoint_at":"2026-12-15T22:40:00.000Z"}
+ given + notes {"seq":56,"task":"TASK-000002","author":3561,"content":"Checked part 55.","at":"2026-12-15T22:40:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at_ltAWnkACxrgfSp0sgCvHXWdA0FpNmjNxpHUYtWyesX0"],["content-type","application/json"],
+  ["idempotency-key","7964251f-7c79-4260-888b-a2486c9f0191"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-8cb1"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T00:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":393}}}
+ row + idempotency "@idempotency-91eb"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T00:00:00.000Z","hb_seq":393,"last_checkpoint_at":"{now}"}
+step 873 2026-12-15T23:40:00.000Z
+ given + audit {
+  "at":"2026-12-15T23:20:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_pVc_7_dP_orT",
+  "data":{"@json":{"expires_at":"2026-12-16T00:20:00.000Z","last_heartbeat_at":"2026-12-15T23:20:00.000Z","hb_seq":394}}}
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_C7qYbZJxUoMK","data":{"@json":{"expires_at":"2026-12-16T00:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":395}}}
+ given - idempotency ["u3561","5b6b600f-edf0-46b9-a09e-9694e166f3ba"]
+ given - idempotency ["u3561","8521aa1f-e733-40b6-a8a1-fa196fccd0e7"]
+ given + idempotency {
+  "@like":"@idempotency-91eb","key":"b6d6548f-7b83-4a13-aa68-08065501c544","body.@json.boundary":"15e53a4c0d472e89d14900280dddb58f",
+  "body.@json.lease.last_heartbeat_at":"2026-12-15T23:20:00.000Z","body.@json.lease.expires_at":"2026-12-16T00:20:00.000Z",
+  "at":"2026-12-15T23:20:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-91eb","key":"519b7f40-bc06-4947-8cff-0d8d9884587e","body.@json.boundary":"18be9f64d4139007b6ec2f04b85c0b7a",
+  "body.@json.lease.expires_at":"2026-12-16T00:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T00:40:00.000Z","hb_seq":395,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797378000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","53f399d4-3059-4cbe-a186-667e39ffa9fb"]
+ row - idempotency ["u3561","b5fdf04b-a3d5-4921-a95f-f8ea79a6c4d9"]
+step 875 2026-12-16T00:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:d2b6c00130eb8a9f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_Z4YtrleRW_dq"}
+ given + device_flows {
+  "poll_hash":"d2b6c00130eb8a9f6ef60fd5cc218bb68d84e54382d90a753abb7f6c8f5aaa57","device_code":"dc_d19d19402abf",
+  "expires_at":"2026-12-16T00:15:00.000Z","created_at":"{now}"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_d19d19402abf"],"ok":{"status":"ok","token":"gh_deep_77b3d68c"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_deep_77b3d68c","2025-12-16T00:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":3561,"login":"deep","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_jv7fBqCRUI4zR6BnJgavv7fRon73o_KSdhjyH3fqKSQ"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-3b9b","access_token":"shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI",
+  "refresh_token":"shr_rt_TU5Jm41Bhr0iR3pSRjZ4wu1aExcLVQhddLe_H2JBH74","access_expires_at":"2026-12-17T00:00:00.000Z",
+  "refresh_expires_at":"2027-01-15T00:00:00.000Z","session_id":"ses_tsc1e1JBf2h0s5qN"}
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"auth.session.create","object":"ses_tsc1e1JBf2h0s5qN","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row ~ device_flows ["d2b6c00130eb8a9f6ef60fd5cc218bb68d84e54382d90a753abb7f6c8f5aaa57"] {"device_code":"","done":1}
+ row ~ people [3561] {"@like":"@people-78e3","tier_inputs.@json.account_age_days":406}
+ row + sessions {
+  "id":"ses_tsc1e1JBf2h0s5qN","person":3561,"access_hash":"0fc08e18fce6af9449c3e5144cbf1bebeb7ee8ad960f4afbf76286d715b9fd3b",
+  "access_expires":"2026-12-17T00:00:00.000Z","refresh_hash":"b8afa8be90afbb59a45e48e38b6854ede9c5e4a8ab08613edc0b9c6ca76453ac",
+  "refresh_expires":"2027-01-15T00:00:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":3561,"at":"{now}"}
+step 877 2026-12-16T00:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_DRWUhLfM2AEi","data":{"@json":{"expires_at":"2026-12-16T01:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":396}}}
+ given + idempotency {
+  "@like":"@idempotency-91eb","key":"4673154b-14ea-488a-a3f5-46d747730fa7","body.@json.boundary":"48e921d5bb6641e8a8dc20d7947db2d8",
+  "body.@json.lease.expires_at":"2026-12-16T01:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T01:00:00.000Z","hb_seq":396,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797379200000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","b6db23fe-7229-4084-a992-03cad6408308"]
+let body-c5a1 {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-16T01:20:00.000Z","cursor":56,"lease_warning.since":"2026-12-15T23:40:00.000Z",
+ "lease_warning.release_at":"2026-12-16T01:10:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-16T01:10:00.000Z (then released as no-progress)"}
+let idempotency-58d5 {
+ "identity":"u3561","key":"17112718-646e-478d-a615-ec30d7efd4ee","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-c5a1"},"at":"{now}"}
+step 878 2026-12-16T00:20:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","17112718-646e-478d-a615-ec30d7efd4ee"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-c5a1"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T01:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":397}}}
+ row + idempotency "@idempotency-58d5"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T01:20:00.000Z","hb_seq":397,"last_checkpoint_at":"{now}"}
+let body-3df6 {
+ "@like":"@body-f6cf","lease.holder":3561,"lease.holder_login":"deep","lease.issued_at":"2026-12-10T12:00:00.000Z",
+ "lease.expires_at":"2026-12-16T02:20:00.000Z","lease.hard_deadline":"2026-12-16T12:00:00.000Z","lease.extensions_used":4,"cursor":57}
+let idempotency-2625 {
+ "identity":"u3561","key":"2d302fad-62d8-4387-924e-2df1b9705f96","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-3df6"},"at":"{now}"}
+step 885 2026-12-16T01:20:00.000Z
+ given + audit {
+  "at":"2026-12-16T00:40:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_mWT9UpA6FP05",
+  "data":{"@json":{"expires_at":"2026-12-16T01:40:00.000Z","last_heartbeat_at":"2026-12-16T00:40:00.000Z","hb_seq":398}}}
+ given + audit {
+  "at":"2026-12-16T01:00:00.000Z","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_w5WiCHpU_ZO9",
+  "data":{"@json":{"expires_at":"2026-12-16T02:00:00.000Z","last_heartbeat_at":"2026-12-16T01:00:00.000Z","hb_seq":399}}}
+ given + audit {
+  "at":"2026-12-16T01:00:00.000Z","actor":"u3561","op":"lease.note","object":"LSE-000001","new_state":"progress","request_id":"req_QYyK4xibbekU",
+  "data":{"@json":{"seq":57,"task":"TASK-000002","type":"progress","content":"Checked part 56.","flags":[]}}}
+ given - idempotency ["u3561","1c371de7-89b6-47bd-9700-2347be7399e9"]
+ given - idempotency ["u3561","37a5069c-0cf6-476b-a836-1dadc3c720a7"]
+ given - idempotency ["u3561","a44a059f-9201-44dc-9838-6391316663d9"]
+ given + idempotency {
+  "@like":"@idempotency-58d5","key":"5b1384cc-e45a-40b3-a3ed-0c32f677ac5a","body.@json.boundary":"652764eb29a3187b5b94035e52c8574d",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T00:40:00.000Z","body.@json.lease.expires_at":"2026-12-16T01:40:00.000Z",
+  "at":"2026-12-16T00:40:00.000Z"}
+ given + idempotency {
+  "@like":"@idempotency-58d5","key":"eeeb2956-e667-4873-96c1-6b509704f528","body.@json.boundary":"f130afc6e71efb24cb8af800a3fb1406",
+  "body.@json.lease.last_heartbeat_at":"2026-12-16T01:00:00.000Z","body.@json.lease.expires_at":"2026-12-16T02:00:00.000Z",
+  "at":"2026-12-16T01:00:00.000Z"}
+ given + idempotency {
+  "identity":"u3561","key":"d9978265-268f-4e57-b388-dcd144cf9189","input_hash":"e49c0601d74c0ab4ed8e66652a0cb3941f5ecad1b2b12bf6c17922980e131363",
+  "body":{"@json":{
+   "boundary":"4b2d79ed9078ce0d4b0d48abd02c31f9","seq":57,"type":"progress","at":"2026-12-16T01:00:00.000Z","flags":[],
+   "content":{
+    "_untrusted":true,"boundary":"4b2d79ed9078ce0d4b0d48abd02c31f9","object_id":"LSE-000001#note-57","author_id":3561,
+    "content":"<<<UNTRUSTED_4b2d79ed9078ce0d4b0d48abd02c31f9>>>\nChecked part 56.\n<<<END_UNTRUSTED_4b2d79ed9078ce0d4b0d48abd02c31f9>>>"}}},
+  "at":"2026-12-16T01:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {
+  "last_heartbeat_at":"2026-12-16T01:00:00.000Z","expires_at":"2026-12-16T02:00:00.000Z","hb_seq":399,
+  "last_checkpoint_at":"2026-12-16T01:00:00.000Z"}
+ given + notes {"seq":57,"task":"TASK-000002","author":3561,"content":"Checked part 56.","at":"2026-12-16T01:00:00.000Z"}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","2d302fad-62d8-4387-924e-2df1b9705f96"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-3df6"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T02:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":400}}}
+ row + idempotency "@idempotency-2625"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T02:20:00.000Z","hb_seq":400,"last_checkpoint_at":"{now}"}
+step 886 2026-12-16T01:20:00.000Z
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797384000000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - device_flows ["d2b6c00130eb8a9f6ef60fd5cc218bb68d84e54382d90a753abb7f6c8f5aaa57"]
+ row - idempotency ["u3561","6c38d376-6c3d-4cf9-86df-a9b740389c6f"]
+step 888 2026-12-16T01:40:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_i889P5xfzJdd","data":{"@json":{"expires_at":"2026-12-16T02:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":401}}}
+ given + idempotency {
+  "@like":"@idempotency-2625","key":"263d6ea5-fd5d-4c6f-999a-98f476d3db01","body.@json.boundary":"afb0ec685cdd25d4395d11b6a2f6d629",
+  "body.@json.lease.expires_at":"2026-12-16T02:40:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T02:40:00.000Z","hb_seq":401,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797385200000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","ef464517-4f70-4d5f-a07e-61cfe011b095"]
+step 890 2026-12-16T02:00:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_9dxUcwDuzSvb","data":{"@json":{"expires_at":"2026-12-16T03:00:00.000Z","last_heartbeat_at":"{now}","hb_seq":402}}}
+ given + idempotency {
+  "@like":"@idempotency-2625","key":"591f2f92-ad0e-4749-8b7e-c81d672a7a26","body.@json.boundary":"adcbff54b7d05f254df5bff3f793c2dd",
+  "body.@json.lease.expires_at":"2026-12-16T03:00:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T03:00:00.000Z","hb_seq":402,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797386400000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","ead89146-4c14-41e3-911b-0fccda61df61"]
+ row - idempotency ["u3561","b9ed957d-4280-4f74-ab1a-de8e3b0f2ec7"]
+step 892 2026-12-16T02:20:00.000Z
+ given + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active",
+  "request_id":"req_6yzQbGpKWhxL","data":{"@json":{"expires_at":"2026-12-16T03:20:00.000Z","last_heartbeat_at":"{now}","hb_seq":403}}}
+ given + idempotency {
+  "@like":"@idempotency-2625","key":"59926f54-4922-4175-a7cf-3cf190fb8307","body.@json.boundary":"368ee3cfcdf624fe446d557511e000b4",
+  "body.@json.lease.expires_at":"2026-12-16T03:20:00.000Z"}
+ given ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T03:20:00.000Z","hb_seq":403,"last_checkpoint_at":"{now}"}
+ drawn 0
+ call {"fn":"leases.sweep","args":[{"$":"date","value":1797387600000}]}
+ returns {"ok":{"expired":[],"released":[]}}
+ row - idempotency ["u3561","cd5c1923-ca71-499b-be78-847b93c44b7c"]
+let body-ad1e {
+ "@like":"@body-e04e","lease.expires_at":"2026-12-16T03:40:00.000Z","cursor":57,"lease_warning.since":"2026-12-16T02:00:00.000Z",
+ "lease_warning.release_at":"2026-12-16T03:30:00.000Z",
+ "lease_warning.detail":"no note or submission progress; post a progress note, submit or release before 2026-12-16T03:30:00.000Z (then released as no-progress)"}
+let idempotency-2975 {
+ "identity":"u3561","key":"83defbd1-9381-4aae-bc82-1c132e8c7856","input_hash":"16044a96f67231e0ce01cff408d4d7142296f8dc9d4b7958a49fbdca6a53b6de",
+ "body":{"@json":"@body-ad1e"},"at":"{now}"}
+step 893 2026-12-16T02:40:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/heartbeat"
+ field headers [
+  ["authorization","Bearer shr_at___prVqWfLHIBhjl70F5kgrRrjYBnTGunwlP2xqC8XPI"],["content-type","application/json"],
+  ["idempotency-key","83defbd1-9381-4aae-bc82-1c132e8c7856"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-ad1e"
+ row + audit {
+  "at":"{now}","actor":"u3561","op":"lease.checkpoint","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{"expires_at":"2026-12-16T03:40:00.000Z","last_heartbeat_at":"{now}","hb_seq":404}}}
+ row + idempotency "@idempotency-2975"
+ row ~ leases ["LSE-000001"] {"last_heartbeat_at":"{now}","expires_at":"2026-12-16T03:40:00.000Z","hb_seq":404,"last_checkpoint_at":"{now}"}

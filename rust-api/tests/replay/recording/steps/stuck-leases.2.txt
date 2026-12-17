@@ -1,0 +1,41 @@
+trace 1-T7xjHWxZDIDtv7 "stuck-leases > stuck leases: /me/attention at 30 min stuck, auto-release at 90 min > progress notes keep the lease alive; holders cannot release as no-progress"
+step 98 2026-12-10T15:20:00.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:41d917f8715ae81c","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_AbZrnkLEtovC"}
+ given + audit {
+  "at":"{now}","actor":"u730","op":"auth.session.create","object":"ses_mTAToT2tbU_nIkt_","new_state":"contributor","reason":"device",
+  "request_id":"req_ihb8zyL3EZDN"}
+ given + device_flows {
+  "poll_hash":"41d917f8715ae81ca224f81cb11ed0065e2103174fd0cdd27d83f8f411c75a67","device_code":"","expires_at":"2026-12-10T15:35:00.000Z",
+  "created_at":"{now}","done":1}
+ given + sessions {
+  "id":"ses_mTAToT2tbU_nIkt_","person":730,"access_hash":"416fee8af30e0ca3e6167c6d6e63ba42458c852d8f71d1f773f2df51c2a8b005",
+  "access_expires":"2026-12-11T15:20:00.000Z","refresh_hash":"08fd7c481691e98a797d91f33cc9959cc3af64278997c2f114467e513fe2c572",
+  "refresh_expires":"2027-01-09T15:20:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given all signin_addresses [
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T12:00:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T12:00:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T12:10:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T12:20:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T12:30:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T12:40:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T12:50:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T12:50:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T13:00:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T13:10:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T13:20:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T13:30:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T13:40:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T13:40:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T13:50:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T14:00:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T14:10:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T14:20:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T14:30:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T14:30:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T14:40:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T14:50:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T15:00:00.000Z"],["36424e38c6bb8197d393e860728538c2",730,"2026-12-10T15:10:00.000Z"],
+  ["36424e38c6bb8197d393e860728538c2",730,"{now}"],["36424e38c6bb8197d393e860728538c2",730,"{now}"]]
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/release"
+ field headers [
+  ["authorization","Bearer shr_at_LhnDQc58OBzvFrO_Eb0ni5EfLC9pBLJw60kMee1TEOo"],["content-type","application/json"],
+  ["idempotency-key","76db6380-eb36-4208-a1e4-a39b1ccca37e"],["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"no-progress"}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-5213"
+ row + idempotency {
+  "identity":"u730","key":"76db6380-eb36-4208-a1e4-a39b1ccca37e","input_hash":"f74c50e4d2b2387c5feb760927e65dd649755f83b08b6287b629ae7212099f16",
+  "status":400,"body":"@body-49e2","at":"{now}"}

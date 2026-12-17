@@ -1,0 +1,46 @@
+trace -eFiCINL5z9UVNOE "task-priority-reads > preserves snapshot and export priority behavior for synthetic=1"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-367b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given ~ tasks ["TASK-000001"] {"priority":1,"synthetic":1}
+ drawn 5
+ call {"fn":"snapshot.buildSnapshot","args":[]}
+ returns "@returns-bd47"
+step 1 2026-12-10T12:00:00.000Z
+ given ~ tasks ["TASK-000001"] {"priority":"high"}
+ drawn 6
+ request GET "/api/v1/snapshot"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "@like":"@body-d2ae",
+  "tasks.0":{
+   "id":"TASK-000001","state":"open","slots":2,"active":0,"fulfilled":0,"holders":[],"flagged":false,
+   "title":"Area review of the signing state machine","kind":"area-review","min_tier":"T1","skill_track":"cryptography","targets":["SPC-signing"],
+   "priority":"high"},
+  "audit":"@audit-tasks-TASK-000001-md-b107","people":[]}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 2
+ call {"fn":"snapshot.exportData","args":["/tmp/task-priority-2RFtoK"]}
+ returns {
+  "ok":{
+   "manifest":"/tmp/task-priority-2RFtoK/api-manifest.json",
+   "files":[
+    "@files-api-audit-0fad1d985eecf1-dc25","@files-api-ledger-37517e5f3dc66-468c","@files-api-leases-37517e5f3dc66-5282",
+    {
+     "kind":"tasks","path":"api/tasks-6576447c6aa68a5a97d02d3d2de01a623d5886b7716adb88f695265be463c7b8.json",
+     "sha256":"6576447c6aa68a5a97d02d3d2de01a623d5886b7716adb88f695265be463c7b8","bytes":863},
+    {
+     "kind":"people","path":"api/people-37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570.json",
+     "sha256":"37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570","bytes":3},
+    "@files-api-intake-37517e5f3dc66-3a75","@files-api-follow-ups-37517e5f3-4da6","@files-api-questions-37517e5f3d-9eb1",
+    "@files-api-status-f99b92525c3f2-5c3a"]}}

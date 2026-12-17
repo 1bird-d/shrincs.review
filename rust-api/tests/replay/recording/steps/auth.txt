@@ -1,0 +1,2028 @@
+trace i8BfBCK5Tv5jNHbb "auth > always-on admin route with admin HTTP controls off (ADR 0030) > still requires role + current roster + freshness + Origin/CSRF for cookie sessions"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-5099"
+ set secrets {
+  "internalHmacKey":"c8f275e771514bfd0ced456502c5cd40d91ed637fcc6fa547ca8696b3305143a","addressHashKey":"ec7032f49a857bbec566fce5cca9196a",
+  "botRequestKey":"205ed28881f5639a43071233fbc2bbef"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["HmifienXMtwy42y33isIzSwt"],
+  "ok":"https://github.com/login/oauth/authorize?state=HmifienXMtwy42y33isIzSwt"}
+ drawn 2
+ request GET "/auth/github/login"
+ field headers []
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=HmifienXMtwy42y33isIzSwt"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=HmifienXMtwy42y33isIzSwt; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row + meta {"key":"oauth-state:451b41278d02e45ca07bcf06ba5dc222e21e3b4aa18caa472a01b8031cd4eabf"}
+step 1 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_maint_1b6bfdc4"],"ok":{"token":"gh_maint_1b6bfdc4"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_maint_1b6bfdc4","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":1,"login":"maint","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 5
+ request GET "/auth/github/callback?state=HmifienXMtwy42y33isIzSwt&code=gh_maint_1b6bfdc4"
+ field headers [["cookie","__Host-shrincs_oauth=HmifienXMtwy42y33isIzSwt"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_-pUg09OjvFMysN-fHsSPDtIxKnZx7NrEnxOosAJ3KZw; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],["x-content-type-options","nosniff"],
+  ["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"session_id":"ses_A59ILW_wbQN94HRf","role":"maintainer","csrf_token":"ntW0WxVE5pMPJXT5Kv8xZ89kcWjLpStc","person":{"id":1,"login":"maint"}}
+ row + audit "@audit-024f"
+ row + audit {
+  "actor":"u1","op":"auth.session.create","object":"ses_A59ILW_wbQN94HRf","new_state":"maintainer","reason":"browser","request_id":"{request}"}
+ row - meta ["oauth-state:451b41278d02e45ca07bcf06ba5dc222e21e3b4aa18caa472a01b8031cd4eabf"]
+ row + people {"id":1,"login":"maint"}
+ row + sessions {
+  "id":"ses_A59ILW_wbQN94HRf","person":1,"role":"maintainer","channel":"browser",
+  "access_hash":"e4a5418b56cea6be86e11b151726d028a17f8c66aefbe3fc3f9ed89b6d127f33",
+  "refresh_hash":"d70c375de53fa5a521bd6bcbbe1e586eb2a96c4ec3af2454d4b47a5ea0734614",
+  "csrf_hash":"fcc785ba340c146ae6042a3e8ba0f067031ada180aad7c5fc1823e2910c83404"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/leases/L-test-0001/revoke"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_-pUg09OjvFMysN-fHsSPDtIxKnZx7NrEnxOosAJ3KZw"],
+  ["idempotency-key","7296f065-7c8f-454e-8955-254d2844a290"],["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"test"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"origin-mismatch"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/leases/L-test-0001/revoke"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_-pUg09OjvFMysN-fHsSPDtIxKnZx7NrEnxOosAJ3KZw"],
+  ["idempotency-key","a6f5bc53-4612-4810-8a18-90f69cde0b6b"],["origin","https://evil.example"],["x-csrf-token","ntW0WxVE5pMPJXT5Kv8xZ89kcWjLpStc"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"test"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"origin-mismatch"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/leases/L-test-0001/revoke"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_-pUg09OjvFMysN-fHsSPDtIxKnZx7NrEnxOosAJ3KZw"],
+  ["idempotency-key","5b747206-d17c-4669-bf10-7e3db94d4026"],["origin","https://shrincs.review"],["x-csrf-token","wrong-csrf"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"test"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"csrf-token-invalid"}
+step 7 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:7c391a5afc5ce0e4","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_Lyu4pmp2fe2q"}
+ given + audit {
+  "actor":"u1","op":"auth.session.create","object":"ses_ERyDltkeeENmuifY","new_state":"contributor","reason":"device","request_id":"req_Jd1l4x1esk-L"}
+ given + device_flows {"poll_hash":"7c391a5afc5ce0e4127e1bdea983c0fd33ef688933e7c32a895fc274c0edf761","device_code":"","done":1}
+ given + sessions {
+  "id":"ses_ERyDltkeeENmuifY","person":1,"access_hash":"6ebab7c440f7ca6b408624fd17920126116409b0f5c54ea586f53b24e9218e3b",
+  "refresh_hash":"f10222d00f72fdfc4c9bf9f8c5345b02faa310ef95d60dbd67615432eb981330"}
+ given + signin_addresses {"addr_hash":"bc5b1515567b90a8f8595447f81d02c5","person":1}
+ drawn 1
+ request POST "/api/v1/admin/leases/L-test-0001/revoke"
+ field headers [
+  ["authorization","Bearer shr_at_-QYBLh7s315xfHFgL-9LC1p_X3MX-o2y7YhRnoqIVkw"],["content-type","application/json"],
+  ["cookie","__Host-shrincs_session=shr_at_-pUg09OjvFMysN-fHsSPDtIxKnZx7NrEnxOosAJ3KZw"],["idempotency-key","b5e7a0a6-084c-4eca-9a33-7c609dc6afe2"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"test"}
+ answer 403
+ field headers "@headers-cache-control-e43e"
+ body {"error":"not-eligible","reason":"maintainer-role-required"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/leases/L-test-0001/revoke"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_-pUg09OjvFMysN-fHsSPDtIxKnZx7NrEnxOosAJ3KZw"],
+  ["idempotency-key","c836caa1-5f81-4afb-b30c-903b8a2abf60"],["origin","https://shrincs.review"],["x-csrf-token","ntW0WxVE5pMPJXT5Kv8xZ89kcWjLpStc"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"test"}
+ answer 404
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"not-found: L-test-0001"}
+ row + idempotency {
+  "identity":"u1","key":"c836caa1-5f81-4afb-b30c-903b8a2abf60","input_hash":"36e8059ba1bec086a3b7ec55e52344f7886a3b0190d4a5eb53c0f7761ce9e236",
+  "status":404,"body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: L-test-0001\"}"}
+step 9 2026-12-10T12:00:00.000Z
+ set governance {"@like":"@governance-71a3","maintainers":[]}
+ drawn 1
+ request POST "/api/v1/admin/leases/L-test-0001/revoke"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_-pUg09OjvFMysN-fHsSPDtIxKnZx7NrEnxOosAJ3KZw"],
+  ["idempotency-key","335618c6-71eb-4c7b-be57-f04244e594ea"],["origin","https://shrincs.review"],["x-csrf-token","ntW0WxVE5pMPJXT5Kv8xZ89kcWjLpStc"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"test"}
+ answer 403
+ field headers "@headers-cache-control-e43e"
+ body {"error":"not-eligible","reason":"maintainer-role-required"}
+step 10 2026-12-10T12:16:00.000Z
+ set governance "@governance-71a3"
+ drawn 1
+ request POST "/api/v1/admin/leases/L-test-0001/revoke"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_-pUg09OjvFMysN-fHsSPDtIxKnZx7NrEnxOosAJ3KZw"],
+  ["idempotency-key","e1f8b31f-c2cf-494a-8aa7-ffd0924d3597"],["origin","https://shrincs.review"],["x-csrf-token","ntW0WxVE5pMPJXT5Kv8xZ89kcWjLpStc"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"test"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"maintainer-sign-in-stale"}
+
+trace NiS0U7XekPKuqqDP "auth > an agent revokes its own device session (session 22) > DELETE /api/v1/auth/sessions/current, /<session_id>, and the /auth/sessions alias all work with the bearer token"
+let audit-f606 {
+ "actor":"u100","op":"person.tier","object":"u100","new_state":"T1","reason":"sign-in","request_id":"req_V7_s1QK8bLBB","data":"@data-fbef"}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-df97"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:603f08ac5c257c3f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_22zl8j0EilBn"}
+ given + audit "@audit-f606"
+ given + audit {
+  "actor":"u100","op":"auth.session.create","object":"ses_lBSxGpM5M77tTCMQ","new_state":"contributor","reason":"device",
+  "request_id":"req_V7_s1QK8bLBB"}
+ given + device_flows {"poll_hash":"603f08ac5c257c3ff7fb28c702fdd745a424aed92ba5b7fcd6a6817f789231c4","device_code":"","done":1}
+ given + people {"id":100,"login":"alice"}
+ given + sessions {
+  "id":"ses_lBSxGpM5M77tTCMQ","person":100,"access_hash":"b1b2da54ef7af29ce71e595f21233b95f8e6e96db9311fd803693a04d80e015f",
+  "refresh_hash":"ef3ae98cf20cb3065410c29c740cfe70350c1b03a2869013a62346090321a454"}
+ given + signin_addresses {"addr_hash":"328c36ac390801986c1e72bda5e66184","person":100}
+ drawn 1
+ request GET "/api/v1/auth/sessions"
+ field headers [["authorization","Bearer shr_at_3FRgaUrPBuc5RzVgA039dwlIjpeGsCJijn8rdSg0XOI"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "sessions":[
+   {
+    "session_id":"ses_lBSxGpM5M77tTCMQ","role":"contributor","channel":"device","created_at":"{now}","access_expires_at":"2026-12-11T12:00:00.000Z",
+    "refresh_expires_at":"2027-01-09T12:00:00.000Z","current":true}]}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request DELETE "/api/v1/auth/sessions/current"
+ field headers [
+  ["authorization","Bearer shr_at_3FRgaUrPBuc5RzVgA039dwlIjpeGsCJijn8rdSg0XOI"],["idempotency-key","dc6fbf5a-136f-400f-8174-47d48fba964f"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"session_id":"ses_lBSxGpM5M77tTCMQ","state":"revoked"}
+ row + audit {
+  "actor":"u100","op":"auth.session.revoke","object":"ses_lBSxGpM5M77tTCMQ","prior_state":"active","new_state":"revoked","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u100","key":"dc6fbf5a-136f-400f-8174-47d48fba964f","input_hash":"d3fbec6a3760186818c4fa46c461c540b96f444573bfd20db1bb6feb561bea76",
+  "body":"{\"session_id\":\"ses_lBSxGpM5M77tTCMQ\",\"state\":\"revoked\"}"}
+ row ~ sessions ["ses_lBSxGpM5M77tTCMQ"] {"revoked_at":"{now}"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_3FRgaUrPBuc5RzVgA039dwlIjpeGsCJijn8rdSg0XOI"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+let audit-fbd7 {
+ "actor":"u101","op":"person.tier","object":"u101","new_state":"T1","reason":"sign-in","request_id":"req_STI0hgDtevUv","data":"@data-244d"}
+step 7 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:2bcd1d57576d7a2c","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_K7nbuOUpSNJc"}
+ given + audit "@audit-fbd7"
+ given + audit {
+  "actor":"u101","op":"auth.session.create","object":"ses_NHQ8oTmb8a1VlibW","new_state":"contributor","reason":"device",
+  "request_id":"req_STI0hgDtevUv"}
+ given + device_flows {"poll_hash":"2bcd1d57576d7a2ccb0d143eebfb887bc6dd6655bfea399947832bae9d8ca85a","device_code":"","done":1}
+ given + people {"id":101,"login":"bob"}
+ given + sessions {
+  "id":"ses_NHQ8oTmb8a1VlibW","person":101,"access_hash":"a5f448d6c72f5612d30c989254d3f1a0e76008b5520ad364a5753813e93d8266",
+  "refresh_hash":"29097db5bfa52fda9b8eb758a42e71a833b2d74fe8023ad6149da801e6ad1418"}
+ given + signin_addresses {"addr_hash":"328c36ac390801986c1e72bda5e66184","person":101}
+ drawn 1
+ request DELETE "/api/v1/auth/sessions/ses_NHQ8oTmb8a1VlibW"
+ field headers [
+  ["authorization","Bearer shr_at_dJIw-UOyZKs0BcBKlwtvdKLynaBQb-V0qKd-4pHvDj4"],["idempotency-key","96beb81d-b220-470c-92bb-8335375e41f3"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"session_id":"ses_NHQ8oTmb8a1VlibW","state":"revoked"}
+ row + audit {
+  "actor":"u101","op":"auth.session.revoke","object":"ses_NHQ8oTmb8a1VlibW","prior_state":"active","new_state":"revoked","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u101","key":"96beb81d-b220-470c-92bb-8335375e41f3","input_hash":"00ffaee82ba7846d7cbb41c1b67250bd2c3f2d5f451f7056206e3f747ffeeab1",
+  "body":"{\"session_id\":\"ses_NHQ8oTmb8a1VlibW\",\"state\":\"revoked\"}"}
+ row ~ sessions ["ses_NHQ8oTmb8a1VlibW"] {"revoked_at":"{now}"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_dJIw-UOyZKs0BcBKlwtvdKLynaBQb-V0qKd-4pHvDj4"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+step 11 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:b64dd7bc6847c3fb","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_0E3Qia1E3avI"}
+ given + audit {
+  "actor":"u102","op":"person.tier","object":"u102","new_state":"T1","reason":"sign-in","request_id":"req_ds-Zd5HCFK_E","data":"@data-7115"}
+ given + audit {
+  "actor":"u102","op":"auth.session.create","object":"ses_wl_RiviPLEDbs4jY","new_state":"contributor","reason":"device",
+  "request_id":"req_ds-Zd5HCFK_E"}
+ given + device_flows {"poll_hash":"b64dd7bc6847c3fbf1a2c0af30032532988798c21826c5d846712e7a75f593c6","device_code":"","done":1}
+ given + people {"id":102,"login":"carol"}
+ given + sessions {
+  "id":"ses_wl_RiviPLEDbs4jY","person":102,"access_hash":"fd52f3e0a19fb6825ac979097e97a5ce585479bee93fe115348bce96a21ba888",
+  "refresh_hash":"46fca23e7ce5b58f59c7b18938c5169507bbb8ffbadfb5cad917cd37cb937f97"}
+ given + signin_addresses {"addr_hash":"328c36ac390801986c1e72bda5e66184","person":102}
+ drawn 1
+ request GET "/auth/sessions"
+ field headers [["authorization","Bearer shr_at_qDRaHDdfrxP5ATXCjY4aYW_rkt9-hxY-FKKEeZVo0qk"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "sessions":[
+   {
+    "session_id":"ses_wl_RiviPLEDbs4jY","role":"contributor","channel":"device","created_at":"{now}","access_expires_at":"2026-12-11T12:00:00.000Z",
+    "refresh_expires_at":"2027-01-09T12:00:00.000Z","current":true}]}
+step 12 2026-12-10T12:00:00.000Z
+ drawn 1
+ request DELETE "/auth/sessions/ses_wl_RiviPLEDbs4jY"
+ field headers [
+  ["authorization","Bearer shr_at_qDRaHDdfrxP5ATXCjY4aYW_rkt9-hxY-FKKEeZVo0qk"],["idempotency-key","7c25b971-691f-427c-9f6b-20014de38ebe"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"session_id":"ses_wl_RiviPLEDbs4jY","state":"revoked"}
+ row + audit {
+  "actor":"u102","op":"auth.session.revoke","object":"ses_wl_RiviPLEDbs4jY","prior_state":"active","new_state":"revoked","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u102","key":"7c25b971-691f-427c-9f6b-20014de38ebe","input_hash":"6c9fb7d202cb1d6bfc4cc7cb35eff9615c96d05201c9f472925bb9194b305777",
+  "body":"{\"session_id\":\"ses_wl_RiviPLEDbs4jY\",\"state\":\"revoked\"}"}
+ row ~ sessions ["ses_wl_RiviPLEDbs4jY"] {"revoked_at":"{now}"}
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_qDRaHDdfrxP5ATXCjY4aYW_rkt9-hxY-FKKEeZVo0qk"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+let body-10d4 {"@json":{
+ "error":"invalid-input",
+ "reason":"not-found: session (use session_id from device/poll or GET /api/v1/auth/sessions, or DELETE /api/v1/auth/sessions/current)"}}
+step 16 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:196206a3dae6c00d","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_CKTkKm5k4E9B"}
+ given + audit "@audit-0170"
+ given + audit {
+  "actor":"u103","op":"auth.session.create","object":"ses_PLVXjY8E5VNbK4mc","new_state":"contributor","reason":"device",
+  "request_id":"req_V6bBkcu_qvwF"}
+ given + device_flows {"poll_hash":"196206a3dae6c00d7c4d5692ef39c1bc9335a6c82de723645b860e0fd4485237","device_code":"","done":1}
+ given + people {"id":103,"login":"dave"}
+ given + sessions {
+  "id":"ses_PLVXjY8E5VNbK4mc","person":103,"access_hash":"5a04f53699241dd56eb98f00285738451c55d9d96b2fed218b3561739ef06fd7",
+  "refresh_hash":"10ccd333590ca13a7de141a63ba42d879d461f85d0ba4504653acd8a158555b9"}
+ given + signin_addresses {"addr_hash":"328c36ac390801986c1e72bda5e66184","person":103}
+ drawn 1
+ request DELETE "/api/v1/auth/sessions/ses_NHQ8oTmb8a1VlibW"
+ field headers [
+  ["authorization","Bearer shr_at_eOYPAIiNWzqHY2eV-Rya4vWgP_YtRnOoMXPvIp4O6uw"],["idempotency-key","2064a777-8bba-49c5-be5e-6a8eed437cda"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 404
+ field headers "@headers-cache-control-e43e"
+ body {
+  "error":"invalid-input",
+  "reason":"not-found: session (use session_id from device/poll or GET /api/v1/auth/sessions, or DELETE /api/v1/auth/sessions/current)"}
+ row + idempotency {
+  "identity":"u103","key":"2064a777-8bba-49c5-be5e-6a8eed437cda","input_hash":"00ffaee82ba7846d7cbb41c1b67250bd2c3f2d5f451f7056206e3f747ffeeab1",
+  "status":404,"body":"@body-10d4"}
+
+trace wn0bcv3jRKKMALlw "auth > browser OAuth web flow: cookie flags, state lifetime, one-use state > a state is accepted once: a replayed callback with the same state is refused"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-b41c"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["po7Yy29k6aYMUPTfsRpQHTJ7"],
+  "ok":"https://github.com/login/oauth/authorize?state=po7Yy29k6aYMUPTfsRpQHTJ7"}
+ drawn 2
+ request GET "/auth/github/login"
+ field headers []
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=po7Yy29k6aYMUPTfsRpQHTJ7"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=po7Yy29k6aYMUPTfsRpQHTJ7; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row + meta {"key":"oauth-state:54313bcd0d2f7694da4a6dc1b44a72bc62d4e2fe79112923538c018d234af33d"}
+step 1 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_oauth-replay_5944756a"],"ok":{"token":"gh_oauth-replay_5944756a"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_oauth-replay_5944756a","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":401,"login":"oauth-replay","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 5
+ request GET "/auth/github/callback?state=po7Yy29k6aYMUPTfsRpQHTJ7&code=gh_oauth-replay_5944756a"
+ field headers [["cookie","__Host-shrincs_oauth=po7Yy29k6aYMUPTfsRpQHTJ7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_zL8NkMONC9CAHKUuGkO-t12zhKHlRF3Jav8I1ablCI8; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],["x-content-type-options","nosniff"],
+  ["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "session_id":"ses_iKwH8Qy5BaVoqRkq","role":"contributor","csrf_token":"eYGopZP5aZj_2J8_CYd7OpZI3yDrbtAD",
+  "person":{"id":401,"login":"oauth-replay"}}
+ row + audit {"@like":"@audit-d2ef","actor":"u401","object":"u401","data.@json.login":"oauth-replay"}
+ row + audit {
+  "actor":"u401","op":"auth.session.create","object":"ses_iKwH8Qy5BaVoqRkq","new_state":"contributor","reason":"browser","request_id":"{request}"}
+ row - meta ["oauth-state:54313bcd0d2f7694da4a6dc1b44a72bc62d4e2fe79112923538c018d234af33d"]
+ row + people {"id":401,"login":"oauth-replay"}
+ row + sessions {
+  "id":"ses_iKwH8Qy5BaVoqRkq","person":401,"channel":"browser","access_hash":"a24924396fe63684a7ddc93d50399eaff5a51c134f1fbe1f5bf644aae6b0a9db",
+  "refresh_hash":"b9a3304b586779d2798f82a1966a2856be264efe6168ac1df183a612a77c3271",
+  "csrf_hash":"cdfbdb1cbb70194aa89ca7b95dd5db9fd3ccc9c9a89d7b8f9c3544167e195d38"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/auth/github/callback?state=po7Yy29k6aYMUPTfsRpQHTJ7&code=gh_oauth-replay_5944756a"
+ field headers [["cookie","__Host-shrincs_oauth=po7Yy29k6aYMUPTfsRpQHTJ7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"oauth-state-invalid"}
+
+trace QQzNprNNKrcX3yaN "auth > browser OAuth web flow: cookie flags, state lifetime, one-use state > refuses a state older than 10 minutes and a state that does not match the cookie"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-4fc5"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["0EITWG1qRwqzTdA6Ghzdm9ab"],
+  "ok":"https://github.com/login/oauth/authorize?state=0EITWG1qRwqzTdA6Ghzdm9ab"}
+ drawn 2
+ request GET "/auth/github/login"
+ field headers []
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=0EITWG1qRwqzTdA6Ghzdm9ab"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=0EITWG1qRwqzTdA6Ghzdm9ab; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row + meta {"key":"oauth-state:1664a918dfacf768d6f426a48446e85a0dd607752526ac1e96f2080073e7943b"}
+step 1 2026-12-10T12:10:01.000Z
+ drawn 1
+ request GET "/auth/github/callback?state=0EITWG1qRwqzTdA6Ghzdm9ab&code=gh_oauth-late_9d241291"
+ field headers [["cookie","__Host-shrincs_oauth=0EITWG1qRwqzTdA6Ghzdm9ab"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"oauth-state-invalid"}
+step 2 2026-12-10T12:10:01.000Z
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["UrBfBvFpgiCd_aknLDpow86i"],
+  "ok":"https://github.com/login/oauth/authorize?state=UrBfBvFpgiCd_aknLDpow86i"}
+ drawn 2
+ request GET "/auth/github/login"
+ field headers []
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=UrBfBvFpgiCd_aknLDpow86i"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=UrBfBvFpgiCd_aknLDpow86i; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row - meta ["oauth-state:1664a918dfacf768d6f426a48446e85a0dd607752526ac1e96f2080073e7943b"]
+ row + meta {"key":"oauth-state:d51dc7da6baf3f1dbaa266c19f9d00b14b2864a72a3f644887ad5468ffe78809","value":"{now}"}
+step 3 2026-12-10T12:10:01.000Z
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["_xtXlVBaDwf-1SGiVyOiRJ5R"],
+  "ok":"https://github.com/login/oauth/authorize?state=_xtXlVBaDwf-1SGiVyOiRJ5R"}
+ drawn 2
+ request GET "/auth/github/login"
+ field headers []
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=_xtXlVBaDwf-1SGiVyOiRJ5R"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=_xtXlVBaDwf-1SGiVyOiRJ5R; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row + meta {"key":"oauth-state:261a489bc2fc6f2a8a1d48ba9b69cd7aff1d39a3cd30a2adea397cee4d373b70","value":"{now}"}
+step 4 2026-12-10T12:10:01.000Z
+ drawn 1
+ request GET "/auth/github/callback?state=UrBfBvFpgiCd_aknLDpow86i&code=gh_oauth-late_9d241291"
+ field headers [["cookie","__Host-shrincs_oauth=_xtXlVBaDwf-1SGiVyOiRJ5R"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"oauth-state-invalid"}
+step 5 2026-12-10T12:10:01.000Z
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_oauth-late_9d241291"],"ok":{"token":"gh_oauth-late_9d241291"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_oauth-late_9d241291","2025-12-10T12:10:01.000Z","{now}"],
+  "ok":{
+   "databaseId":402,"login":"oauth-late","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 5
+ request GET "/auth/github/callback?state=UrBfBvFpgiCd_aknLDpow86i&code=gh_oauth-late_9d241291"
+ field headers [["cookie","__Host-shrincs_oauth=UrBfBvFpgiCd_aknLDpow86i"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_UUX3tI8li-TcgiiQgBTkNGakTaA8Ux6YzIiG0u8rFwA; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],["x-content-type-options","nosniff"],
+  ["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "session_id":"ses_2q5jAQsc5D6zHh62","role":"contributor","csrf_token":"qrU-4Lq-64cs8c-ijgm1DYM-ghidN0ZI","person":{"id":402,"login":"oauth-late"}}
+ row + audit {"@like":"@audit-91c4","actor":"u402","object":"u402","data.@json.login":"oauth-late"}
+ row + audit {
+  "at":"{now}","actor":"u402","op":"auth.session.create","object":"ses_2q5jAQsc5D6zHh62","new_state":"contributor","reason":"browser",
+  "request_id":"{request}"}
+ row - meta ["oauth-state:d51dc7da6baf3f1dbaa266c19f9d00b14b2864a72a3f644887ad5468ffe78809"]
+ row + people {"id":402,"login":"oauth-late","tier_checked_at":"{now}","updated_at":"{now}"}
+ row + sessions {
+  "id":"ses_2q5jAQsc5D6zHh62","person":402,"channel":"browser","access_hash":"7f25ae8411f6d494c5546f44e960848a57929108d596cb85828c7040713b1273",
+  "access_expires":"2026-12-11T12:10:01.000Z","refresh_hash":"63f44002fd48c8330775f3b08ea9d84ff9a5887efb681ee7b850836721351d14",
+  "refresh_expires":"2027-01-09T12:10:01.000Z","csrf_hash":"343d0a9e2ef1713736afebc7932c8a366be6c8558936bb36d16dbf7d9c095684","created_at":"{now}",
+  "authenticated_at":"{now}"}
+
+trace GoOmobyQOu8b7bRW "auth > browser OAuth web flow: cookie flags, state lifetime, one-use state > sets __Host- cookies with Secure, HttpOnly, SameSite=Lax, Path=/ and bounded Max-Age; stores only the state hash"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-4e54"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["6Pj3R5yF2isQNStyZu0TaesQ"],
+  "ok":"https://github.com/login/oauth/authorize?state=6Pj3R5yF2isQNStyZu0TaesQ"}
+ drawn 2
+ request GET "/auth/github/login"
+ field headers []
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=6Pj3R5yF2isQNStyZu0TaesQ"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=6Pj3R5yF2isQNStyZu0TaesQ; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row + meta {"key":"oauth-state:a5c8ccea56460438fd205ae0853c4810b3d220a4fe73b0b6f06a7342a91ddbd8"}
+step 1 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_oauth-user_95390866"],"ok":{"token":"gh_oauth-user_95390866"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_oauth-user_95390866","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":400,"login":"oauth-user","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 5
+ request GET "/auth/github/callback?state=6Pj3R5yF2isQNStyZu0TaesQ&code=gh_oauth-user_95390866"
+ field headers [["cookie","__Host-shrincs_oauth=6Pj3R5yF2isQNStyZu0TaesQ"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_qAdxzugeVzxLSBtXsoz5BoqguA_P6wUwdebF_j6PO7c; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],["x-content-type-options","nosniff"],
+  ["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "session_id":"ses_Nu2bj7q-o_ueUDH4","role":"contributor","csrf_token":"jFA9F6BUC3pC9FwX4hzyQyyHs4eHwAG7","person":{"id":400,"login":"oauth-user"}}
+ row + audit {"@like":"@audit-d2ef","actor":"u400","object":"u400","data.@json.login":"oauth-user"}
+ row + audit {
+  "actor":"u400","op":"auth.session.create","object":"ses_Nu2bj7q-o_ueUDH4","new_state":"contributor","reason":"browser","request_id":"{request}"}
+ row - meta ["oauth-state:a5c8ccea56460438fd205ae0853c4810b3d220a4fe73b0b6f06a7342a91ddbd8"]
+ row + people {"id":400,"login":"oauth-user"}
+ row + sessions {
+  "id":"ses_Nu2bj7q-o_ueUDH4","person":400,"channel":"browser","access_hash":"ee6e9f0c6a440a064546b93d268f5471987417f582aa7ecd624d5a573ef87837",
+  "refresh_hash":"912df4138acc4f894233458a9b45ad1171e57fd2b711c0bc0c46fa33467d7c8e",
+  "csrf_hash":"39485e29fe6c8105b90441092c901c691d140da44215ffbc9a4cb09d0b9e9b6f"}
+
+trace 1o837hrdjR66ZERi "auth > device flow sign-in > a delayed poll retry after a refresh does not hand back the retired refresh token (ADR 5060)"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8c89"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1ff730ca157883da","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_dQ_n9ib0xZlW"}
+ given + audit {"@like":"@audit-fbd7","request_id":"req_ZhaYs31Dr-Xu"}
+ given + audit {
+  "actor":"u101","op":"auth.session.create","object":"ses_ljIoW929c9RQANjV","new_state":"contributor","reason":"device",
+  "request_id":"req_ZhaYs31Dr-Xu"}
+ given + device_flows {"poll_hash":"1ff730ca157883da61ffc241dfbf256f134ad7946069bfde668787566445be31","device_code":"","done":1}
+ given + people {"id":101,"login":"bob"}
+ given + sessions {
+  "id":"ses_ljIoW929c9RQANjV","person":101,"access_hash":"63caa29032932cbfb79287167233e33abc543cb6e279443f3c5f111da36e26ae",
+  "refresh_hash":"6a8fcb888341cd21f99c1df2698a25bb3d9749c738050576d0ae1ed0a8f942ba"}
+ given + signin_addresses {"addr_hash":"8588a9afbb8491e16b96b9ee32921c98","person":101}
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_uBdx3i5HnuLEm1fCPsYcLg_BsaQ3DG-Mznxo_tPAzT4"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "access_token":"shr_at_UAbxVfySvqFZ8w9GwqAxsWAVP5FfQO4HpWqcnlzYBQ4","refresh_token":"shr_rt_ArHm0pWavm5uEJ_2XmsMpgyj6Tx3R-rsjlNc69f4nBM",
+  "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_ljIoW929c9RQANjV"}
+ row + audit {"actor":"u101","op":"auth.session.refresh","object":"ses_ljIoW929c9RQANjV","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"6a8fcb888341cd21f99c1df2698a25bb3d9749c738050576d0ae1ed0a8f942ba","session":"ses_ljIoW929c9RQANjV"}
+ row ~ sessions ["ses_ljIoW929c9RQANjV"] {
+  "access_hash":"95128deff2bd5fb37b12cdd92f2978147a6e00beaea3ac4e0f2ae802281562a4",
+  "refresh_hash":"f7c890c8cbcd9388386110b22001d54b3b652fbe2dc9716f1544b56354902ddc",
+  "prev_refresh_hash":"6a8fcb888341cd21f99c1df2698a25bb3d9749c738050576d0ae1ed0a8f942ba"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_smySmOujdVVmbfwrGOrPSof_2r-ZYTMIH4tyCl0pZuY"}
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"poll-token-already-exchanged"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_UAbxVfySvqFZ8w9GwqAxsWAVP5FfQO4HpWqcnlzYBQ4"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@body-882e"
+
+trace GAMu2kaG7pdYDhth "auth > device flow sign-in > issues project tokens, computes tier, never logs device_code or tokens"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_6a0581e90bdc","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_044FpOyC7QPswR9No_r5YkC7B-G04ACvamBmZPUdOes",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "actor":"public","op":"auth.device.start","object":"device:89be9744c87e0057","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {"poll_hash":"89be9744c87e0057ca0bd0e144ba46227cfad9d91df661ff0e26102f8bce2c60","device_code":"dc_6a0581e90bdc"}
+step 1 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_6a0581e90bdc"],"ok":{"status":"pending"}}
+ drawn 1
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_044FpOyC7QPswR9No_r5YkC7B-G04ACvamBmZPUdOes"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"status":"pending","interval":5}
+step 2 2026-12-10T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_211169faeac6","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_kilJdhJZkjf2x8FCZH-6X6XrTy6DQw2nKjY8k7XRqJ0",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "actor":"public","op":"auth.device.start","object":"device:adab12964faa9836","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {"poll_hash":"adab12964faa98362750b94caf3b86042b471f2226a4c844cfa91cceb4b0af09","device_code":"dc_211169faeac6"}
+let body-d73b {
+ "@like":"@body-f905","access_token":"shr_at_Mrscv044N2rUmSy1CFBShiIr0OdAA5_guPH0qkfDXck",
+ "refresh_token":"shr_rt_xq2Yjj2SF54LPgGjXPhtoCsp1RG6APDpD3SqAvqUYC8","session_id":"ses_fyEg7-VuWIf_eae3","person.id":100,"person.login":"alice"}
+step 3 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_211169faeac6"],"ok":{"status":"ok","token":"gh_alice_8b6e9046"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_alice_8b6e9046","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":100,"login":"alice","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_kilJdhJZkjf2x8FCZH-6X6XrTy6DQw2nKjY8k7XRqJ0"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d73b"
+ row + audit {"@like":"@audit-f606","request_id":"{request}"}
+ row + audit {
+  "actor":"u100","op":"auth.session.create","object":"ses_fyEg7-VuWIf_eae3","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["adab12964faa98362750b94caf3b86042b471f2226a4c844cfa91cceb4b0af09"] {"device_code":"","done":1}
+ row + people {"id":100,"login":"alice"}
+ row + sessions {
+  "id":"ses_fyEg7-VuWIf_eae3","person":100,"access_hash":"3f6221a4c1a587c2173b9cd9dee195363c17bd5416ccdd0b28784ab63e3ab288",
+  "refresh_hash":"8667592cde1007d0e5a95f7cf6ba262ce7ae6f479a05051063b0164688acc01d"}
+ row + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":100}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_kilJdhJZkjf2x8FCZH-6X6XrTy6DQw2nKjY8k7XRqJ0"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d73b"
+ row all signin_addresses [["6755603d8410fafbbfc55418421c6b3e",100,"{now}"],["6755603d8410fafbbfc55418421c6b3e",100,"{now}"]]
+let body-e4ad {"@like":"@body-882e","id":100,"login":"alice"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_Mrscv044N2rUmSy1CFBShiIr0OdAA5_guPH0qkfDXck"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@body-e4ad"
+
+trace SEcZQN2LOQ2oToP3 "auth > device flow sign-in > maintainer checks: role + roster + 15 min freshness + Origin/CSRF for cookies"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d32b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["khmd9wgmLb1gkFBrlTSQnyz5"],
+  "ok":"https://github.com/login/oauth/authorize?state=khmd9wgmLb1gkFBrlTSQnyz5"}
+ drawn 2
+ request GET "/auth/github/login"
+ field headers []
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=khmd9wgmLb1gkFBrlTSQnyz5"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=khmd9wgmLb1gkFBrlTSQnyz5; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row + meta {"key":"oauth-state:f9ea4d4ab73f2243ea5e1d679eda58ad4b9bed236a598009b02565c550557543"}
+step 1 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_maint_0b194144"],"ok":{"token":"gh_maint_0b194144"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_maint_0b194144","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":1,"login":"maint","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 5
+ request GET "/auth/github/callback?state=khmd9wgmLb1gkFBrlTSQnyz5&code=gh_maint_0b194144"
+ field headers [["cookie","__Host-shrincs_oauth=khmd9wgmLb1gkFBrlTSQnyz5"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_Kz0U2kdQI8swmnsIcqhbXJxrdeNOmxBSD7svRYzo1DQ; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],["x-content-type-options","nosniff"],
+  ["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"session_id":"ses_EbTAFOjkTjfF9Odz","role":"maintainer","csrf_token":"EF_lPcTFjjL_rTwxAYHGBPZMgjrWOCXS","person":{"id":1,"login":"maint"}}
+ row + audit "@audit-024f"
+ row + audit {
+  "actor":"u1","op":"auth.session.create","object":"ses_EbTAFOjkTjfF9Odz","new_state":"maintainer","reason":"browser","request_id":"{request}"}
+ row - meta ["oauth-state:f9ea4d4ab73f2243ea5e1d679eda58ad4b9bed236a598009b02565c550557543"]
+ row + people {"id":1,"login":"maint"}
+ row + sessions {
+  "id":"ses_EbTAFOjkTjfF9Odz","person":1,"role":"maintainer","channel":"browser",
+  "access_hash":"a0235f15d2a5aed0036b870ed820993adc4153f1f089baa82402ce80fc605b3e",
+  "refresh_hash":"8608b2dce442dc548a19a82365f82e9028e515e0385adbd3dab93d9abeceed34",
+  "csrf_hash":"fac883d9a33a8bfce93f9de7182bb985962cb406c70ba474a6ea580a16b52eec"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/control"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_Kz0U2kdQI8swmnsIcqhbXJxrdeNOmxBSD7svRYzo1DQ"],
+  ["idempotency-key","75afceb3-d067-495e-a51a-03c1a1e2383e"],["x-forwarded-for","203.0.113.7"]]
+ body {"action":"mode","mode":"degraded-no-leases","reason":"load test"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"origin-mismatch"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/control"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_Kz0U2kdQI8swmnsIcqhbXJxrdeNOmxBSD7svRYzo1DQ"],
+  ["idempotency-key","75838489-f49a-45fe-8d8b-dd6b28db4bda"],["origin","https://evil.example"],["x-csrf-token","EF_lPcTFjjL_rTwxAYHGBPZMgjrWOCXS"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"action":"mode","mode":"degraded-no-leases","reason":"load test"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"origin-mismatch"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/control"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_Kz0U2kdQI8swmnsIcqhbXJxrdeNOmxBSD7svRYzo1DQ"],
+  ["idempotency-key","b599b68f-fb0a-452a-8844-3a2806c7bedd"],["origin","https://shrincs.review"],["x-csrf-token","nope"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"action":"mode","mode":"degraded-no-leases","reason":"load test"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"csrf-token-invalid"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/control"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_Kz0U2kdQI8swmnsIcqhbXJxrdeNOmxBSD7svRYzo1DQ"],
+  ["idempotency-key","4590ae23-a840-45e1-a869-db2aae19e3e4"],["origin","https://shrincs.review"],["x-csrf-token","EF_lPcTFjjL_rTwxAYHGBPZMgjrWOCXS"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"action":"mode","mode":"degraded-no-leases","reason":"load test"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"action":"mode","mode":"degraded-no-leases"}
+ row + audit {"actor":"u1","op":"control.mode","object":"mode","new_state":"degraded-no-leases","reason":"load test","request_id":"{request}"}
+ row + controls {"scope":"mode","value":"{\"mode\":\"degraded-no-leases\"}","reason":"load test"}
+ row + idempotency {
+  "identity":"u1","key":"4590ae23-a840-45e1-a869-db2aae19e3e4","input_hash":"6af2ad4c4ebda23c7bffdda94d00e2bc4678e0c5e0f13fb0a17df6f564d0032f",
+  "body":"{\"action\":\"mode\",\"mode\":\"degraded-no-leases\"}"}
+step 6 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/control"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_Kz0U2kdQI8swmnsIcqhbXJxrdeNOmxBSD7svRYzo1DQ"],
+  ["idempotency-key","9ccbaf5f-e191-49d2-afe8-e5681407e206"],["origin","https://shrincs.review"],["x-csrf-token","EF_lPcTFjjL_rTwxAYHGBPZMgjrWOCXS"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"action":"mode","mode":"degraded-no-leases","reason":"load test"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"maintainer-sign-in-stale"}
+step 7 2026-12-10T12:16:00.000Z
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_bd3eb8ede2f4","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_nkd9vsAWc9wh10xbZCDd6fRs0jc0m1Yos5DnEZSP2L8",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:fe61065edba2c465","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {
+  "poll_hash":"fe61065edba2c465e444ee3667ecb8ca8c32ea5e625f37850f2d8e29e806939b","device_code":"dc_bd3eb8ede2f4",
+  "expires_at":"2026-12-10T12:31:00.000Z","created_at":"{now}"}
+step 8 2026-12-10T12:16:00.000Z
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_bd3eb8ede2f4"],"ok":{"status":"ok","token":"gh_maint_ebb41ddf"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_maint_ebb41ddf","2025-12-10T12:16:00.000Z","{now}"],
+  "ok":{
+   "databaseId":1,"login":"maint","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_nkd9vsAWc9wh10xbZCDd6fRs0jc0m1Yos5DnEZSP2L8"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-ee41"
+ row + audit {
+  "at":"{now}","actor":"u1","op":"auth.session.create","object":"ses_1UA7cCEBsrwm2bFw","new_state":"contributor","reason":"device",
+  "request_id":"{request}"}
+ row ~ device_flows ["fe61065edba2c465e444ee3667ecb8ca8c32ea5e625f37850f2d8e29e806939b"] {"device_code":"","done":1}
+ row ~ people [1] {"tier_checked_at":"{now}","updated_at":"{now}"}
+ row + sessions {
+  "id":"ses_1UA7cCEBsrwm2bFw","person":1,"access_hash":"acdf152795dcf9c1148834edb1b77d2332a73d1c3a2f415d844a12aee9ab7da8",
+  "access_expires":"2026-12-11T12:16:00.000Z","refresh_hash":"570c5d546c3f355aaa28699796550515d49750fc5af53d38a623c1059971af8e",
+  "refresh_expires":"2027-01-09T12:16:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ row + signin_addresses {"addr_hash":"f76ebf2e19427bc48322d0ef24cc7adb","person":1,"at":"{now}"}
+step 9 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/control"
+ field headers [
+  ["authorization","Bearer shr_at_ckUp1dyKQD14Ng6PzCcDdh_hpORu0x5Jc9wqTZWHIj8"],["content-type","application/json"],
+  ["idempotency-key","7cf41719-ec79-44bd-a6b2-64d0029daf2e"],["x-forwarded-for","203.0.113.7"]]
+ body {"action":"mode","mode":"normal","reason":"x"}
+ answer 403
+ field headers "@headers-cache-control-e43e"
+ body {"error":"not-eligible","reason":"maintainer-role-required"}
+step 10 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {
+  "fn":"auth.checkMaintainerFresh",
+  "args":[{"session":{"role":"maintainer","authenticated_at":"{now}","csrf_hash":null},"person":1,"viaCookie":true}]}
+ returns {"ok":{"$":"undefined"}}
+step 11 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {
+  "fn":"auth.checkOriginAndCsrf",
+  "args":[{"session":{"role":"maintainer","authenticated_at":"{now}","csrf_hash":null},"person":1,"viaCookie":true},"https://shrincs.review","x"]}
+ returns {
+  "err":{"name":"Error","message":"unauthenticated: csrf-token-invalid","category":"unauthenticated","reason":"csrf-token-invalid","httpStatus":401}}
+step 12 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {
+  "fn":"auth.checkOriginAndCsrf",
+  "args":[
+   {"session":{"role":"maintainer","authenticated_at":"{now}","csrf_hash":null},"person":1,"viaCookie":false},
+   {"$":"undefined"},
+   {"$":"undefined"}]}
+ returns {"ok":{"$":"undefined"}}
+
+trace ANXQ-z9bHArY8vFL "auth > device flow sign-in > puts young accounts at T0 and refuses leases; an old account without public contributions is T1 (tiers-3)"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:888aafd0a19cd88c","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_SIikh4z0f8nU"}
+ given + audit {
+  "actor":"u101","op":"person.tier","object":"u101","new_state":"T0","reason":"sign-in","request_id":"req_gceSce0WgduL",
+  "data":{"@json":{"login":"newbie","inputs":"@inputs-6915"}}}
+ given + audit {
+  "actor":"u101","op":"auth.session.create","object":"ses_iZgHw6-CMjoQiwQY","new_state":"contributor","reason":"device",
+  "request_id":"req_gceSce0WgduL"}
+ given + device_flows {"poll_hash":"888aafd0a19cd88c0520bc313a2b6a4654d0b9f0c765d5af5e6c70fa66ad9717","device_code":"","done":1}
+ given + people {"id":101,"login":"newbie","created_at":"2026-11-20T00:00:00.000Z","tier":"T0","tier_inputs":{"@json":"@inputs-6915"}}
+ given + sessions {
+  "id":"ses_iZgHw6-CMjoQiwQY","person":101,"access_hash":"72bc1aabd1bd3415fbf00bf3b79c7161573a87f80f409a9ec01412b50f1e93fc",
+  "refresh_hash":"d152f30d727817220f60bd58226b8b310b642af42a6c065dc2598d71948ed69a"}
+ given + signin_addresses {"addr_hash":"1c02e63ba1c23600844e471679e8bfb1","person":101}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_RGoNVHbUEGPPGvbTbNtBznY3uzcyVZkfdxlH8Nl2uVY"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@body-e9f4"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/next"
+ field headers [
+  ["authorization","Bearer shr_at_RGoNVHbUEGPPGvbTbNtBznY3uzcyVZkfdxlH8Nl2uVY"],["content-type","application/json"],
+  ["idempotency-key","92c106e2-79ce-4531-a3f0-84f492123c40"],["x-forwarded-for","203.0.113.7"]]
+ body {"agent":{"tool":"x","model":"y","autonomy":"manual","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"not-eligible","reason":"tier"}
+ row + idempotency {
+  "identity":"u101","key":"92c106e2-79ce-4531-a3f0-84f492123c40","input_hash":"4dad51252e801283165dd777e39ddedae7a0dd3c93be1f7bacf2501a8ab4a21f",
+  "status":403,"body":"{\"error\":\"not-eligible\",\"reason\":\"tier\"}"}
+let inputs-8295 {"@like":"@inputs-2b51","contributions":2,"distinct_months":1}
+step 6 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:3c066202e9281998","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_CKaOYHBThZ_B"}
+ given + audit {
+  "actor":"u102","op":"person.tier","object":"u102","new_state":"T1","reason":"sign-in","request_id":"req__L6S-zrG13zs",
+  "data":{"@json":{"login":"quiet","inputs":"@inputs-8295"}}}
+ given + audit {
+  "actor":"u102","op":"auth.session.create","object":"ses_P8ubD1Z3Wxx_j2Kv","new_state":"contributor","reason":"device",
+  "request_id":"req__L6S-zrG13zs"}
+ given + device_flows {"poll_hash":"3c066202e9281998d20375d5189a6527b7050cf90bb32fb75456c79eea01b6f4","device_code":"","done":1}
+ given + people {"id":102,"login":"quiet","tier_inputs":{"@json":"@inputs-8295"}}
+ given + sessions {
+  "id":"ses_P8ubD1Z3Wxx_j2Kv","person":102,"access_hash":"2f84ae88d1858322e5f32e756467eba549400f1899ee6cdf9eaeaa32bb324658",
+  "refresh_hash":"bc62a1b77c917ff07640c6c3974fd332bc867d45847470c67a235f9ab104f463"}
+ given + signin_addresses {"addr_hash":"1c02e63ba1c23600844e471679e8bfb1","person":102}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_ahLqg13u8tXHCrQHzOYXEtXNsHf-CjGB1PNfoX05JYs"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"@like":"@body-882e","id":102,"login":"quiet","tier_inputs.contributions":2,"tier_inputs.distinct_months":1}
+step 9 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:55b64703a8874826","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_oJCRnmDh5vjN"}
+ given + audit {
+  "actor":"u103","op":"person.tier","object":"u103","new_state":"T1","reason":"sign-in","request_id":"req_KuZQSGdCcZlv",
+  "data":{"@json":{"login":"silent","inputs":"@inputs-21db"}}}
+ given + audit {
+  "actor":"u103","op":"auth.session.create","object":"ses_Rta8cHbmOjVCHp-J","new_state":"contributor","reason":"device",
+  "request_id":"req_KuZQSGdCcZlv"}
+ given + device_flows {"poll_hash":"55b64703a88748262f04c796e3c53e6eafc2d2c96a461c954f6507e32922a200","device_code":"","done":1}
+ given + people {"id":103,"login":"silent","tier_inputs":"@tier-inputs-4c05"}
+ given + sessions {
+  "id":"ses_Rta8cHbmOjVCHp-J","person":103,"access_hash":"99cfc53496a0204c9f791408b5f7a1c3903bf6c1dbddc7f69a8838b9863813d9",
+  "refresh_hash":"d640ae98d9f9aa7375ac3e4cc6cb050fd54ccf1e0beb6ef16a716f5e10655a33"}
+ given + signin_addresses {"addr_hash":"1c02e63ba1c23600844e471679e8bfb1","person":103}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_IbmEc0N4L3hR8M-Y3xL_jublVov8iibbNzxWDbrHX58"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"@like":"@body-882e","id":103,"login":"silent","tier_inputs.contributions":0,"tier_inputs.distinct_months":0}
+
+trace ioH6m_UgJFF8AYUC "auth > device flow sign-in > recheck-tier honors policy recheck_per_day, promotes when eligible, and rate-limits once exhausted (#37442)"
+let inputs-f7e4 {"@like":"@inputs-2b51","account_age_days":89,"entry_bar_met":false,"computed_tier":"T0"}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-2d12"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:c006ee91cb99138e","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_N6BseezdA_v-"}
+ given + audit {
+  "actor":"u103","op":"person.tier","object":"u103","new_state":"T0","reason":"sign-in","request_id":"req_QKbCuDc_ez0X",
+  "data":{"@json":{"login":"late","inputs":"@inputs-f7e4"}}}
+ given + audit {
+  "actor":"u103","op":"auth.session.create","object":"ses_P1V_q4n5wKmqrd0s","new_state":"contributor","reason":"device",
+  "request_id":"req_QKbCuDc_ez0X"}
+ given + device_flows {"poll_hash":"c006ee91cb99138e1b072489a1a7610deccc3458e09aa148eeb51abe4613c584","device_code":"","done":1}
+ given + people {"id":103,"login":"late","created_at":"2026-09-12T00:00:00.000Z","tier":"T0","tier_inputs":{"@json":"@inputs-f7e4"}}
+ given + sessions {
+  "id":"ses_P1V_q4n5wKmqrd0s","person":103,"access_hash":"1629fb57e12e46b5bdcb679956929aaa2e79e57cc8a1279ba8192d9cd9a0dacf",
+  "refresh_hash":"6b3cbc89237ce5b27c5f68372d36570bf7cdb9e0fe55b65a87aab0f28f963a9b"}
+ given + signin_addresses {"addr_hash":"9d1405b3a1e277a389786fe8a0f13083","person":103}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {
+  "@like":"@body-e9f4","id":103,"login":"late","missing_requirements":[{"requirement":"account_age_days","current":89,"required":90}],
+  "tier_inputs.account_age_days":89}
+let calls-e9c9 {
+ "dep":"github","fn":"fetchUser","args":["late","2025-12-11T01:00:00.000Z","{now}"],
+ "ok":{
+  "databaseId":103,"login":"late","createdAt":"2026-09-12T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+let inputs-4a13 {"@like":"@inputs-2b51","account_age_days":90}
+let body-728e {
+ "prior":"T0","changed":true,"inputs":"@inputs-4a13","tier":"T1","eligible":true,"tier_source":"computed","missing_requirements":[],
+ "recheck_after":null,
+ "next_action":{"code":"first-task","url":"https://shrincs.review/node/TASK-000002/","task":"TASK-000002","kind":"graph-curation"}}
+step 3 2026-12-11T01:00:00.000Z
+ calls "@calls-e9c9"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["idempotency-key","03728019-62d8-435b-814f-d3284e3a5b0f"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-728e"
+ row + audit {
+  "at":"{now}","actor":"u103","op":"person.tier","object":"u103","prior_state":"T0","new_state":"T1","reason":"recheck-tier","request_id":"{request}",
+  "data":{"@json":{"inputs":"@inputs-4a13"}}}
+ row + idempotency {
+  "identity":"u103","key":"03728019-62d8-435b-814f-d3284e3a5b0f","input_hash":"c51873320f2fc8857900cbe6bac1d50a72a1a08ed240ac97c10b5de15d9ceea3",
+  "body":{"@json":"@body-728e"},"at":"{now}"}
+ row + meta {"key":"recheck:103:2026-12-11","value":"1"}
+ row ~ people [103] {"tier":"T1","tier_inputs":{"@json":"@inputs-4a13"},"tier_checked_at":"{now}","updated_at":"{now}"}
+let body-d795 {"@like":"@body-728e","prior":"T1","changed":false}
+let body-e96f {"@json":"@body-d795"}
+let idempotency-98c4 {
+ "identity":"u103","key":"646bedba-c84d-49a7-885f-ae4020f2b416","input_hash":"c51873320f2fc8857900cbe6bac1d50a72a1a08ed240ac97c10b5de15d9ceea3",
+ "body":"@body-e96f","at":"{now}"}
+step 4 2026-12-11T01:00:00.000Z
+ calls "@calls-e9c9"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["idempotency-key","646bedba-c84d-49a7-885f-ae4020f2b416"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d795"
+ row + idempotency "@idempotency-98c4"
+ row ~ meta ["recheck:103:2026-12-11"] {"value":"2"}
+step 5 2026-12-11T01:00:00.000Z
+ calls "@calls-e9c9"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["idempotency-key","3c616bf0-9586-4d9e-9830-2ba9842539bb"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d795"
+ row + idempotency {"@like":"@idempotency-98c4","key":"3c616bf0-9586-4d9e-9830-2ba9842539bb"}
+ row ~ meta ["recheck:103:2026-12-11"] {"value":"3"}
+step 6 2026-12-11T01:00:00.000Z
+ calls "@calls-e9c9"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["idempotency-key","6767dffc-72ab-45fa-997c-30a813a00c7d"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d795"
+ row + idempotency {"@like":"@idempotency-98c4","key":"6767dffc-72ab-45fa-997c-30a813a00c7d"}
+ row ~ meta ["recheck:103:2026-12-11"] {"value":"4"}
+step 7 2026-12-11T01:00:00.000Z
+ calls "@calls-e9c9"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["idempotency-key","4d42141b-1b5e-4f8b-949c-a5d19574ef57"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d795"
+ row + idempotency {"@like":"@idempotency-98c4","key":"4d42141b-1b5e-4f8b-949c-a5d19574ef57"}
+ row ~ meta ["recheck:103:2026-12-11"] {"value":"5"}
+step 8 2026-12-11T01:00:00.000Z
+ calls "@calls-e9c9"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["idempotency-key","5002b4d8-bae4-42c2-9dec-0618866f2496"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d795"
+ row + idempotency {"@like":"@idempotency-98c4","key":"5002b4d8-bae4-42c2-9dec-0618866f2496"}
+ row ~ meta ["recheck:103:2026-12-11"] {"value":"6"}
+step 9 2026-12-11T01:00:00.000Z
+ calls "@calls-e9c9"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["idempotency-key","165d95f3-89c3-4ddd-948f-02a306bf5e4a"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d795"
+ row + idempotency {"@like":"@idempotency-98c4","key":"165d95f3-89c3-4ddd-948f-02a306bf5e4a"}
+ row ~ meta ["recheck:103:2026-12-11"] {"value":"7"}
+step 10 2026-12-11T01:00:00.000Z
+ calls "@calls-e9c9"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["idempotency-key","0ef77ec1-1f19-459c-b56e-8e076699fa64"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d795"
+ row + idempotency {"@like":"@idempotency-98c4","key":"0ef77ec1-1f19-459c-b56e-8e076699fa64"}
+ row ~ meta ["recheck:103:2026-12-11"] {"value":"8"}
+step 11 2026-12-11T01:00:00.000Z
+ calls "@calls-e9c9"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["idempotency-key","815bb6da-5aac-4ef5-9843-25b132aa0668"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d795"
+ row + idempotency {"@like":"@idempotency-98c4","key":"815bb6da-5aac-4ef5-9843-25b132aa0668"}
+ row ~ meta ["recheck:103:2026-12-11"] {"value":"9"}
+let body-3633 {"@like":"@body-728e","prior":"T1","changed":false,"recheck_after":"2026-12-12T00:00:00.000Z"}
+step 12 2026-12-11T01:00:00.000Z
+ calls "@calls-e9c9"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["idempotency-key","d305e33b-5ea4-4756-8779-6e3b532c2f2e"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-3633"
+ row + idempotency {
+  "identity":"u103","key":"d305e33b-5ea4-4756-8779-6e3b532c2f2e","input_hash":"c51873320f2fc8857900cbe6bac1d50a72a1a08ed240ac97c10b5de15d9ceea3",
+  "body":{"@json":"@body-3633"},"at":"{now}"}
+ row ~ meta ["recheck:103:2026-12-11"] {"value":"10"}
+step 13 2026-12-11T01:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_oRvk6KShonh4AOX3vshLiHIkltz3jR8s4nhq-mMs64A"],["idempotency-key","040a2037-0526-49b1-93d0-3daa3893e44f"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 429
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],["retry-after","82800"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"rate-limited","reason":"recheck-tier-10-per-day","retry_after":82800}
+
+trace qVzn9a_ik9DEoJU3 "auth > device flow sign-in > recheck-tier releases its reserved slot on GitHub fetch failure and handles legacy ISO meta values (#37442)"
+let calls-4c54 {
+ "dep":"github","fn":"fetchUser","args":["flaky","2025-12-10T12:00:00.000Z","{now}"],
+ "err":{"name":"Error","message":"unavailable: gh-down","category":"unavailable","reason":"gh-down","httpStatus":503}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-6e98"
+ set policy {"@like":"@policy-887f","tiers.recheck_per_day":2,"dispatch.active_window":"@active-window-301e"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:c2b66892506d0b49","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_gppJhRWUlULC"}
+ given + audit "@audit-da10"
+ given + audit {
+  "actor":"u104","op":"auth.session.create","object":"ses_ZdIkqzm0ww1mppsh","new_state":"contributor","reason":"device",
+  "request_id":"req_InXXjHh1rs7A"}
+ given + device_flows {"poll_hash":"c2b66892506d0b498c6c57a1cd413ce35980f15c9486da1a56eb0fe02f431e40","device_code":"","done":1}
+ given + people {"id":104,"login":"flaky"}
+ given + sessions {
+  "id":"ses_ZdIkqzm0ww1mppsh","person":104,"access_hash":"5c913c06a9f80e1d222897f62571a4ecc2eb9d5fe559bf89ef0a248e1d5dab0e",
+  "refresh_hash":"c4b111935aecee841ce9aa8614000343d5260090905c9821afce05a575134312"}
+ given + signin_addresses {"addr_hash":"10c707b7b5f3450ba520179566b96736","person":104}
+ calls "@calls-4c54"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_UTl7tpl08G732HHzYq3hvmM6ksqAXWzt78HFb52XXic"],["idempotency-key","5618ace5-be44-4c1a-a24f-ff5154c3ee97"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 503
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unavailable","reason":"gh-down"}
+step 3 2026-12-10T12:00:00.000Z
+ given + meta {"key":"recheck:104:2026-12-10"}
+ calls "@calls-4c54"
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_UTl7tpl08G732HHzYq3hvmM6ksqAXWzt78HFb52XXic"],["idempotency-key","4fc19af4-16e1-49e0-9bcf-5b84daa4c326"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 503
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unavailable","reason":"gh-down"}
+ row ~ meta ["recheck:104:2026-12-10"] {"value":"1"}
+let body-af0f {"@like":"@body-728e","prior":"T1","changed":false,"inputs.account_age_days":400,"recheck_after":"2026-12-11T00:00:00.000Z"}
+step 4 2026-12-10T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"fetchUser","args":["flaky","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":104,"login":"flaky","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_UTl7tpl08G732HHzYq3hvmM6ksqAXWzt78HFb52XXic"],["idempotency-key","0df681cf-0444-4606-ad2e-caf53d38cea1"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-af0f"
+ row + idempotency {
+  "identity":"u104","key":"0df681cf-0444-4606-ad2e-caf53d38cea1","input_hash":"c51873320f2fc8857900cbe6bac1d50a72a1a08ed240ac97c10b5de15d9ceea3",
+  "body":{"@json":"@body-af0f"}}
+ row ~ meta ["recheck:104:2026-12-10"] {"value":"2"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/recheck-tier"
+ field headers [
+  ["authorization","Bearer shr_at_UTl7tpl08G732HHzYq3hvmM6ksqAXWzt78HFb52XXic"],["idempotency-key","bdebb9ff-6b3e-4ea3-9c6b-f44f8793d72b"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 429
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],["retry-after","43200"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"rate-limited","reason":"recheck-tier-2-per-day","retry_after":43200}
+
+trace MF_M01Iyws5Ucn-K "auth > device flow sign-in > refresh replay window and reuse detection (ADR 5060) > inside the window, a replay after the new refresh token was already used revokes the session"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8f2b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:ad2a1440bf96c6e2","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_zy_xtugjnedI"}
+ given + audit {"@like":"@audit-f606","request_id":"req_9y6cmza0NUsi"}
+ given + audit {
+  "actor":"u100","op":"auth.session.create","object":"ses_HhiLxxyxMSeBl3ev","new_state":"contributor","reason":"device",
+  "request_id":"req_9y6cmza0NUsi"}
+ given + device_flows {"poll_hash":"ad2a1440bf96c6e2f57dd04bcf79150676b51bb930a6123b6ee06db2823d71c1","device_code":"","done":1}
+ given + people {"id":100,"login":"alice"}
+ given + sessions {
+  "id":"ses_HhiLxxyxMSeBl3ev","person":100,"access_hash":"38759951a591ee91dd90d82372bd61ec09d8442abf63e21883021075bac8bbbe",
+  "refresh_hash":"df841719bbd507bedbdd41db9beb2bdde6ea7e182f5b8ea1cdaae57638c77b93"}
+ given + signin_addresses {"addr_hash":"061674bd0d1e53cdee84378b9ec33dde","person":100}
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_VpDeD6xoqZsM7MmiRqwYt2oRHNeuhYE8RXELVZPLcFk"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "access_token":"shr_at_UI6mqVBoDeV-FVADCdF_5kLhtO905EiWfnt8_6at5JY","refresh_token":"shr_rt_v5j-O9zKlTaCq36tZ4_EGdKoMqQ94ZtI0khdLhoJfsI",
+  "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_HhiLxxyxMSeBl3ev"}
+ row + audit {"actor":"u100","op":"auth.session.refresh","object":"ses_HhiLxxyxMSeBl3ev","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"df841719bbd507bedbdd41db9beb2bdde6ea7e182f5b8ea1cdaae57638c77b93","session":"ses_HhiLxxyxMSeBl3ev"}
+ row ~ sessions ["ses_HhiLxxyxMSeBl3ev"] {
+  "access_hash":"c8f72e2f2a438e1aebc8c1a50c7db9c8c627a480df8c5e01bb8df0e05bfe0c60",
+  "refresh_hash":"7e926d50eeb8af1b27f6e4924cd7b4ce6d1a921231f52d4c2e36defbdb8ec5e9",
+  "prev_refresh_hash":"df841719bbd507bedbdd41db9beb2bdde6ea7e182f5b8ea1cdaae57638c77b93"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_v5j-O9zKlTaCq36tZ4_EGdKoMqQ94ZtI0khdLhoJfsI"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "access_token":"shr_at_sb_XjMAA_P0xO9Q9s9JV_j1-MNYWSQUYpF3jvznqj4s","refresh_token":"shr_rt_pYSMxoZJI5eRfKhMIA6OL-RNK6ii8bSj0Hfv2-mMeJg",
+  "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_HhiLxxyxMSeBl3ev"}
+ row + audit {"actor":"u100","op":"auth.session.refresh","object":"ses_HhiLxxyxMSeBl3ev","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"7e926d50eeb8af1b27f6e4924cd7b4ce6d1a921231f52d4c2e36defbdb8ec5e9","session":"ses_HhiLxxyxMSeBl3ev"}
+ row ~ sessions ["ses_HhiLxxyxMSeBl3ev"] {
+  "access_hash":"85a4b9ab7e16f16d984a287bedadba6ffe4dbcac4c6ae34608a5a123786152d1",
+  "refresh_hash":"7c3da0e4d8a97e04bca25c4ff29bab6ab6bf8c7b194592d074e24069fd16460b",
+  "prev_refresh_hash":"7e926d50eeb8af1b27f6e4924cd7b4ce6d1a921231f52d4c2e36defbdb8ec5e9"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_VpDeD6xoqZsM7MmiRqwYt2oRHNeuhYE8RXELVZPLcFk"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"refresh-token-invalid"}
+ row + audit {
+  "actor":"system:auth","op":"auth.session.revoke","object":"ses_HhiLxxyxMSeBl3ev","prior_state":"active","new_state":"revoked",
+  "reason":"refresh-token-reuse","request_id":"{request}"}
+ row ~ sessions ["ses_HhiLxxyxMSeBl3ev"] {"revoked_at":"{now}"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_sb_XjMAA_P0xO9Q9s9JV_j1-MNYWSQUYpF3jvznqj4s"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+
+trace tFy0gSbIRYpvPpiC "auth > device flow sign-in > refresh replay window and reuse detection (ADR 5060) > inside the window, one quick retry gets the same tokens; a second reuse revokes the session"
+let body-d1d2 {
+ "access_token":"shr_at_p5dLcovI8JHd6d2C7uA33gOmEINnB0FIZ8rkOGmO2dk","refresh_token":"shr_rt_VvXDJdzRHSPE2tpvp-pHomPIVhWvo4FAoeeFZN-p4oE",
+ "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_R7AdY3-HC3lpOOBx"}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d05b"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:e3803f6f65457ac5","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req__hpamfLoGU6t"}
+ given + audit {"@like":"@audit-f606","request_id":"req_3C12y2QsrOrP"}
+ given + audit {
+  "actor":"u100","op":"auth.session.create","object":"ses_R7AdY3-HC3lpOOBx","new_state":"contributor","reason":"device",
+  "request_id":"req_3C12y2QsrOrP"}
+ given + device_flows {"poll_hash":"e3803f6f65457ac5723cee5eeca60bb1f1f8ece4f959c07e3bd1f15834ec4a68","device_code":"","done":1}
+ given + people {"id":100,"login":"alice"}
+ given + sessions {
+  "id":"ses_R7AdY3-HC3lpOOBx","person":100,"access_hash":"052e908a6e36cd6c27bc11a9369d59a0bc547e9e5bba12c4c2b6247968fc6459",
+  "refresh_hash":"df2781f237d3590a7701e5ec08384a302ece7182d9473fc9001c1284c34ea3af"}
+ given + signin_addresses {"addr_hash":"0387039b0a6f586a6de9a112d39fcee3","person":100}
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_xpXJE7csdstagDLM7lXFfvX1P8DzrJoWNIdXBhs13cs"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d1d2"
+ row + audit {"actor":"u100","op":"auth.session.refresh","object":"ses_R7AdY3-HC3lpOOBx","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"df2781f237d3590a7701e5ec08384a302ece7182d9473fc9001c1284c34ea3af","session":"ses_R7AdY3-HC3lpOOBx"}
+ row ~ sessions ["ses_R7AdY3-HC3lpOOBx"] {
+  "access_hash":"6a9d7a2e0e3b1337b3438b0fc37c335bf8639cd5ddd36ed61b84fa803ba1f5bc",
+  "refresh_hash":"156a3091aa23089d9d3cfccea438f7eb186238ce1828418a2a8ae56ba866aca8",
+  "prev_refresh_hash":"df2781f237d3590a7701e5ec08384a302ece7182d9473fc9001c1284c34ea3af"}
+step 3 2026-12-10T12:00:30.000Z
+ drawn 1
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_xpXJE7csdstagDLM7lXFfvX1P8DzrJoWNIdXBhs13cs"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-d1d2"
+step 4 2026-12-10T12:00:30.000Z
+ drawn 1
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_xpXJE7csdstagDLM7lXFfvX1P8DzrJoWNIdXBhs13cs"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"refresh-token-invalid"}
+ row + audit {
+  "at":"{now}","actor":"system:auth","op":"auth.session.revoke","object":"ses_R7AdY3-HC3lpOOBx","prior_state":"active","new_state":"revoked",
+  "reason":"refresh-token-reuse","request_id":"{request}"}
+ row ~ sessions ["ses_R7AdY3-HC3lpOOBx"] {"revoked_at":"{now}"}
+step 5 2026-12-10T12:00:30.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_p5dLcovI8JHd6d2C7uA33gOmEINnB0FIZ8rkOGmO2dk"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+
+trace hXdd2BifAHbSZ7HF "auth > device flow sign-in > refresh replay window and reuse detection (ADR 5060) > just outside the window (61 s; it used to be 10 min) a reused token revokes instead of returning tokens"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-4015"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:bf612a3a32e1c103","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_hbq-pHvseeNB"}
+ given + audit {"@like":"@audit-f606","request_id":"req_mLor0cbgCOkC"}
+ given + audit {
+  "actor":"u100","op":"auth.session.create","object":"ses_7b19XWYPFoqJJy1a","new_state":"contributor","reason":"device",
+  "request_id":"req_mLor0cbgCOkC"}
+ given + device_flows {"poll_hash":"bf612a3a32e1c103a00449b190d288455319d025d7d62b6ef01cb6af7613a584","device_code":"","done":1}
+ given + people {"id":100,"login":"alice"}
+ given + sessions {
+  "id":"ses_7b19XWYPFoqJJy1a","person":100,"access_hash":"bda7f487f0c15cf2544dc91605c56abc458e526fc312367c95bafaaf02c9fe28",
+  "refresh_hash":"796b0ad0e003d5b5c69900f3b356be26e62a80dc39801ecd76148819cfdc77bb"}
+ given + signin_addresses {"addr_hash":"a0a78b8986e34a1b0ed311843cf2d077","person":100}
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_feGZHHpZOhIxebR0kO1EPMb1nX7UJk6UYJ35xtmyVZs"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "access_token":"shr_at_GJNb_MKGTDtBvrXMzlNA7R5BWB2bVN5ZnZ-TX8wZ32g","refresh_token":"shr_rt_Agdsz6WgKMhXjBJHNuaoopen6-rQ0c2VC2IVGPQHSuo",
+  "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_7b19XWYPFoqJJy1a"}
+ row + audit {"actor":"u100","op":"auth.session.refresh","object":"ses_7b19XWYPFoqJJy1a","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"796b0ad0e003d5b5c69900f3b356be26e62a80dc39801ecd76148819cfdc77bb","session":"ses_7b19XWYPFoqJJy1a"}
+ row ~ sessions ["ses_7b19XWYPFoqJJy1a"] {
+  "access_hash":"42da5be569995f93122b2c7ccf4be5fabb3015742040a425734252053ac4082c",
+  "refresh_hash":"3061960cfe5da13e31a4cc2d426bea87c4897e6c70faa28f46d58051baf11ccc",
+  "prev_refresh_hash":"796b0ad0e003d5b5c69900f3b356be26e62a80dc39801ecd76148819cfdc77bb"}
+step 3 2026-12-10T12:01:01.000Z
+ drawn 1
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_feGZHHpZOhIxebR0kO1EPMb1nX7UJk6UYJ35xtmyVZs"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"refresh-token-invalid"}
+ row + audit {
+  "at":"{now}","actor":"system:auth","op":"auth.session.revoke","object":"ses_7b19XWYPFoqJJy1a","prior_state":"active","new_state":"revoked",
+  "reason":"refresh-token-reuse","request_id":"{request}"}
+ row ~ sessions ["ses_7b19XWYPFoqJJy1a"] {"revoked_at":"{now}"}
+step 4 2026-12-10T12:01:01.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_GJNb_MKGTDtBvrXMzlNA7R5BWB2bVN5ZnZ-TX8wZ32g"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+step 5 2026-12-10T12:01:01.000Z
+ drawn 1
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_Agdsz6WgKMhXjBJHNuaoopen6-rQ0c2VC2IVGPQHSuo"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"refresh-token-revoked"}
+
+trace rA1LUKA7IcRVqXIi "auth > device flow sign-in > refresh replay window and reuse detection (ADR 5060) > reuse of any earlier generation (not just the previous one) revokes the session"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d577"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:a01afc498c25336b","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_0TUZ_2D1k5Qz"}
+ given + audit {"@like":"@audit-f606","request_id":"req__DMC-OlwvO1e"}
+ given + audit {
+  "actor":"u100","op":"auth.session.create","object":"ses_mnThskcXEnbu0lvz","new_state":"contributor","reason":"device",
+  "request_id":"req__DMC-OlwvO1e"}
+ given + device_flows {"poll_hash":"a01afc498c25336b3442c4e771f658525db10a9c26a1c14e6ffc97839f4c81ce","device_code":"","done":1}
+ given + people {"id":100,"login":"alice"}
+ given + sessions {
+  "id":"ses_mnThskcXEnbu0lvz","person":100,"access_hash":"cdfa87c50555c2f14cf83711c4f55f8f76d2d34e1f1ed26eb637655ab86f00b9",
+  "refresh_hash":"e4af7a8e3b0e2036feb13e35f6febfa6d0cd55893f0fed4259f75d8eb0bb0533"}
+ given + signin_addresses {"addr_hash":"8c4d94f97c4f77abb483376b0cfafb7f","person":100}
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_nVvwjISh2oV70Pwxj1nelHzYwZDBV98tWoEulFx-zg0"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "access_token":"shr_at_urzvesymrcq0awmlf3h7_ZhdB97DU3gEElVOXXrt3vI","refresh_token":"shr_rt_2yn-9_zRNe1p5UowEV9v9tMmbACP6KeCrhOsDmyxT8o",
+  "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_mnThskcXEnbu0lvz"}
+ row + audit {"actor":"u100","op":"auth.session.refresh","object":"ses_mnThskcXEnbu0lvz","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"e4af7a8e3b0e2036feb13e35f6febfa6d0cd55893f0fed4259f75d8eb0bb0533","session":"ses_mnThskcXEnbu0lvz"}
+ row ~ sessions ["ses_mnThskcXEnbu0lvz"] {
+  "access_hash":"32670fb8a06b2cd76eb9316927a551e248e4430141867c1d0ea9d0a5541e6f10",
+  "refresh_hash":"5a28f5e7382ddb6e6d7b14b3f37540068c112ac7a411313e21a121550a20009d",
+  "prev_refresh_hash":"e4af7a8e3b0e2036feb13e35f6febfa6d0cd55893f0fed4259f75d8eb0bb0533"}
+step 3 2026-12-10T12:02:00.000Z
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_2yn-9_zRNe1p5UowEV9v9tMmbACP6KeCrhOsDmyxT8o"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "access_token":"shr_at_lfO8B4uXNioz5Q5on1Y_HmBVJmc-ns8xIVUQ3jqOjRo","refresh_token":"shr_rt_t5MYuheEygco_iJY3LnD_zdEfboZotnvOxO6nG4ScDs",
+  "access_expires_at":"2026-12-11T12:02:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_mnThskcXEnbu0lvz"}
+ row + audit {"at":"{now}","actor":"u100","op":"auth.session.refresh","object":"ses_mnThskcXEnbu0lvz","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"5a28f5e7382ddb6e6d7b14b3f37540068c112ac7a411313e21a121550a20009d","session":"ses_mnThskcXEnbu0lvz","at":"{now}"}
+ row ~ sessions ["ses_mnThskcXEnbu0lvz"] {
+  "access_hash":"b0cc693800738579694720a775aad23badc23c37eadbce966eb50b328da10a12","access_expires":"2026-12-11T12:02:00.000Z",
+  "refresh_hash":"fc7133edbac84508119f428372886956bf6f6754705bc81efb7e17276f84df44",
+  "prev_refresh_hash":"5a28f5e7382ddb6e6d7b14b3f37540068c112ac7a411313e21a121550a20009d"}
+step 4 2026-12-10T12:04:00.000Z
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_t5MYuheEygco_iJY3LnD_zdEfboZotnvOxO6nG4ScDs"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "access_token":"shr_at_2y9wlQhJY7XYiFt1DuDgW4TF3_-rLt2ya4b86e_rs-k","refresh_token":"shr_rt_wysjmVDdL3pVcwUEdbAkLim33NG790DDBhFURrhIiQw",
+  "access_expires_at":"2026-12-11T12:04:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_mnThskcXEnbu0lvz"}
+ row + audit {"at":"{now}","actor":"u100","op":"auth.session.refresh","object":"ses_mnThskcXEnbu0lvz","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"fc7133edbac84508119f428372886956bf6f6754705bc81efb7e17276f84df44","session":"ses_mnThskcXEnbu0lvz","at":"{now}"}
+ row ~ sessions ["ses_mnThskcXEnbu0lvz"] {
+  "access_hash":"64276e60c8c9cd987fd53b541ba1f9f9493a6187666c7b73e550063f00058977","access_expires":"2026-12-11T12:04:00.000Z",
+  "refresh_hash":"ad4d50045e90db8ebe509b0955c00e4671f976c0b2a17b19ee38fe33ea8ded3b",
+  "prev_refresh_hash":"fc7133edbac84508119f428372886956bf6f6754705bc81efb7e17276f84df44"}
+step 5 2026-12-10T12:06:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_nVvwjISh2oV70Pwxj1nelHzYwZDBV98tWoEulFx-zg0"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"refresh-token-invalid"}
+ row + audit {
+  "at":"{now}","actor":"system:auth","op":"auth.session.revoke","object":"ses_mnThskcXEnbu0lvz","prior_state":"active","new_state":"revoked",
+  "reason":"refresh-token-reuse","request_id":"{request}"}
+ row ~ sessions ["ses_mnThskcXEnbu0lvz"] {"revoked_at":"{now}"}
+step 6 2026-12-10T12:06:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_2y9wlQhJY7XYiFt1DuDgW4TF3_-rLt2ya4b86e_rs-k"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+
+trace fBm_dnuBOWID0Kx0 "auth > device flow sign-in > refresh rotates tokens, reuse revokes the session; sessions list and revoke"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-9454"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:d419a9fed37b5857","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_b91ggyjk9iX7"}
+ given + audit {"@like":"@audit-f606","request_id":"req_jSvfUpaeipFA"}
+ given + audit {
+  "actor":"u100","op":"auth.session.create","object":"ses_zojm_Cquk_ew-w1U","new_state":"contributor","reason":"device",
+  "request_id":"req_jSvfUpaeipFA"}
+ given + device_flows {"poll_hash":"d419a9fed37b585777fd1e5d9dd81115faa989f1e7f99149c9a3e42176a902e4","device_code":"","done":1}
+ given + people {"id":100,"login":"alice"}
+ given + sessions {
+  "id":"ses_zojm_Cquk_ew-w1U","person":100,"access_hash":"b219224a5a1bb369fa6e02a9b0107d89af8c20545cfdf457a88f2348b599e267",
+  "refresh_hash":"db9f8faace4fb7d56188cf714661ca0a4927ca69ba9d30fb75a2c88ecabfa45f"}
+ given + signin_addresses {"addr_hash":"23c82bcb31e6c8e0bdcfc6b54dd93efb","person":100}
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_iffzXrcdrxYtbb3I-Y8rajMfaJu48DrCBLl1Zog7Ua8"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "access_token":"shr_at_29S9RxNLRNEo2aArKsq3ukHTB4lEw3YQco3g1CpuA6M","refresh_token":"shr_rt_w-4pAxab1r9KVClkB3W-mWxXhLWjf3MnDKplbP50cZA",
+  "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_zojm_Cquk_ew-w1U"}
+ row + audit {"actor":"u100","op":"auth.session.refresh","object":"ses_zojm_Cquk_ew-w1U","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"db9f8faace4fb7d56188cf714661ca0a4927ca69ba9d30fb75a2c88ecabfa45f","session":"ses_zojm_Cquk_ew-w1U"}
+ row ~ sessions ["ses_zojm_Cquk_ew-w1U"] {
+  "access_hash":"f0b1d457d7500c228baa2426e3a8acc1c7788933aa7bf81e18a7d179e019797e",
+  "refresh_hash":"86bf5fb28fdeafeca244a46a2d2810c34819064f6f1b74e1deda7aab331788e6",
+  "prev_refresh_hash":"db9f8faace4fb7d56188cf714661ca0a4927ca69ba9d30fb75a2c88ecabfa45f"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_BfuIEIcrZ1XKcEdBJs45YPbKj2hAdIyVJX7tUvqh5JA"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_29S9RxNLRNEo2aArKsq3ukHTB4lEw3YQco3g1CpuA6M"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@body-e4ad"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/auth/sessions"
+ field headers [["authorization","Bearer shr_at_29S9RxNLRNEo2aArKsq3ukHTB4lEw3YQco3g1CpuA6M"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "sessions":[
+   {
+    "session_id":"ses_zojm_Cquk_ew-w1U","role":"contributor","channel":"device","created_at":"{now}","access_expires_at":"2026-12-11T12:00:00.000Z",
+    "refresh_expires_at":"2027-01-09T12:00:00.000Z","current":true}]}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_w-4pAxab1r9KVClkB3W-mWxXhLWjf3MnDKplbP50cZA"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "access_token":"shr_at_60-huxIE4CwbEXOc2KfNHpOCMhNk7BMfsHg-ZG-zGwo","refresh_token":"shr_rt_iUYYFA6MWyk_e0N8gsZYCkxapzEtHZ7EIxaSMkkMRLw",
+  "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_zojm_Cquk_ew-w1U"}
+ row + audit {"actor":"u100","op":"auth.session.refresh","object":"ses_zojm_Cquk_ew-w1U","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"86bf5fb28fdeafeca244a46a2d2810c34819064f6f1b74e1deda7aab331788e6","session":"ses_zojm_Cquk_ew-w1U"}
+ row ~ sessions ["ses_zojm_Cquk_ew-w1U"] {
+  "access_hash":"f2083921117f4d533b867a9eeee61ac46fcfedd06e6fab283cf34b10b765e1d8",
+  "refresh_hash":"c59de090970dde8f34106fa8ed2ee2fddb67d995f4cbade50769566fa6b29c0a",
+  "prev_refresh_hash":"86bf5fb28fdeafeca244a46a2d2810c34819064f6f1b74e1deda7aab331788e6"}
+step 7 2026-12-10T12:11:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_w-4pAxab1r9KVClkB3W-mWxXhLWjf3MnDKplbP50cZA"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"refresh-token-invalid"}
+ row + audit {
+  "at":"{now}","actor":"system:auth","op":"auth.session.revoke","object":"ses_zojm_Cquk_ew-w1U","prior_state":"active","new_state":"revoked",
+  "reason":"refresh-token-reuse","request_id":"{request}"}
+ row ~ sessions ["ses_zojm_Cquk_ew-w1U"] {"revoked_at":"{now}"}
+step 8 2026-12-10T12:11:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_60-huxIE4CwbEXOc2KfNHpOCMhNk7BMfsHg-ZG-zGwo"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+step 11 2026-12-10T12:11:00.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:b81c04aaf0d1d843","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_pPyOLwoqFtJJ"}
+ given + audit {
+  "at":"{now}","actor":"u100","op":"auth.session.create","object":"ses_LW8ZU4DgbEktpxPK","new_state":"contributor","reason":"device",
+  "request_id":"req_yxxJZ9TujSEZ"}
+ given + device_flows {
+  "poll_hash":"b81c04aaf0d1d843caaab5fc1c37df482544a7b8fcc954c8ab4ee56c6184e905","device_code":"","expires_at":"2026-12-10T12:26:00.000Z",
+  "created_at":"{now}","done":1}
+ given ~ people [100] {"tier_checked_at":"{now}","updated_at":"{now}"}
+ given + sessions {
+  "id":"ses_LW8ZU4DgbEktpxPK","person":100,"access_hash":"c5570a1df3fbf94ea5f1f55b9710eab26e576d23cf5876e5ce02a1d60211f5cc",
+  "access_expires":"2026-12-11T12:11:00.000Z","refresh_hash":"029df0e51d5a6dc5f26083a03da9310e47a89e2a8354b95492f4eb9922742e2d",
+  "refresh_expires":"2027-01-09T12:11:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"23c82bcb31e6c8e0bdcfc6b54dd93efb","person":100,"at":"{now}"}
+ drawn 1
+ request GET "/api/v1/auth/sessions"
+ field headers [["authorization","Bearer shr_at_h_ERlkIC46CKq-OnxKoEA6j3GKhOoQJ0RbXSblDbhqI"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "sessions":[
+   {
+    "session_id":"ses_LW8ZU4DgbEktpxPK","role":"contributor","channel":"device","created_at":"{now}","access_expires_at":"2026-12-11T12:11:00.000Z",
+    "refresh_expires_at":"2027-01-09T12:11:00.000Z","current":true}]}
+step 12 2026-12-10T12:11:00.000Z
+ drawn 1
+ request DELETE "/api/v1/auth/sessions/ses_LW8ZU4DgbEktpxPK"
+ field headers [
+  ["authorization","Bearer shr_at_h_ERlkIC46CKq-OnxKoEA6j3GKhOoQJ0RbXSblDbhqI"],["idempotency-key","dd70cb0a-2903-4e35-b718-07f38c9f002a"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"session_id":"ses_LW8ZU4DgbEktpxPK","state":"revoked"}
+ row + audit {
+  "at":"{now}","actor":"u100","op":"auth.session.revoke","object":"ses_LW8ZU4DgbEktpxPK","prior_state":"active","new_state":"revoked",
+  "request_id":"{request}"}
+ row + idempotency {
+  "identity":"u100","key":"dd70cb0a-2903-4e35-b718-07f38c9f002a","input_hash":"d7ed8da80672334097f85fe7593107ff43ffaebb7efc26b55e7faa3536f653ce",
+  "body":"{\"session_id\":\"ses_LW8ZU4DgbEktpxPK\",\"state\":\"revoked\"}","at":"{now}"}
+ row ~ sessions ["ses_LW8ZU4DgbEktpxPK"] {"revoked_at":"{now}"}
+step 13 2026-12-10T12:11:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_h_ERlkIC46CKq-OnxKoEA6j3GKhOoQJ0RbXSblDbhqI"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+
+trace gEMeP1ptDfpoXEAh "auth > session storage and lifetimes > access tokens last 24 h, refresh tokens 30 days from sign-in (fake clock)"
+step 2 2026-12-11T11:59:59.999Z
+ set config "@config-24a6"
+ set secrets "@secrets-c3bd"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:21bcfe1a7ee856a4","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_d1jvho1giXwe"}
+ given + audit {
+  "actor":"u504","op":"person.tier","object":"u504","new_state":"T1","reason":"sign-in","request_id":"req_QQwYq1zApXz9",
+  "data":{"@json":{"login":"ttl-user","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u504","op":"auth.session.create","object":"ses_p9FGTMw5CCHN0wMO","new_state":"contributor","reason":"device",
+  "request_id":"req_QQwYq1zApXz9"}
+ given + device_flows {"poll_hash":"21bcfe1a7ee856a44979f8d8ca854cb0e6516937cd26ebd82f8529a8067efa68","device_code":"","done":1}
+ given + people {"id":504,"login":"ttl-user"}
+ given + sessions {
+  "id":"ses_p9FGTMw5CCHN0wMO","person":504,"access_hash":"6032dabe8f482eef763f715762859143c12f51e64d8d2f8c6780a41ca4ba3f1d",
+  "refresh_hash":"d045a5b3e8c810d0e4e16bd616293869b337cdd78f693ac04ea01bc9a07cac4e"}
+ given + signin_addresses {"addr_hash":"25a2a18b348b4f4a0fbaeff7e3b222a7","person":504}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_5t60tjKO-0GpRLqQB0JKHxhnEV-AdyBhB-QuYGFaT6A"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"@like":"@body-882e","id":504,"login":"ttl-user","quota_state.sourcing_tasks.resets_at":"2026-12-12T00:00:00.000Z"}
+step 3 2026-12-11T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_5t60tjKO-0GpRLqQB0JKHxhnEV-AdyBhB-QuYGFaT6A"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+step 4 2027-01-09T11:59:59.999Z
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_jkbX0-G7WRB758wLjz_VqrdNsCg8uEJRxQn_dAp-Yu8"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "access_token":"shr_at_zJa_e0Rm9sTR-GXIiq-JTY3GQPsaBEHhMz4l2zW2VCM","refresh_token":"shr_rt_xxlIZnTbIHgh4om2wSTYlhhJX8t4I87g0K7Rq0bjLe0",
+  "access_expires_at":"2027-01-10T11:59:59.999Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_p9FGTMw5CCHN0wMO"}
+ row + audit {"at":"{now}","actor":"u504","op":"auth.session.refresh","object":"ses_p9FGTMw5CCHN0wMO","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"d045a5b3e8c810d0e4e16bd616293869b337cdd78f693ac04ea01bc9a07cac4e","session":"ses_p9FGTMw5CCHN0wMO","at":"{now}"}
+ row ~ sessions ["ses_p9FGTMw5CCHN0wMO"] {
+  "access_hash":"b21412e47bcd25d65fc9442a46ac723dc1394ea7a3710b42be7e8a719311f297","access_expires":"2027-01-10T11:59:59.999Z",
+  "refresh_hash":"33cb42e73cac0e6b9f9d72c9c65c299b01e58da2070221ed0c9f660f9e1e8962",
+  "prev_refresh_hash":"d045a5b3e8c810d0e4e16bd616293869b337cdd78f693ac04ea01bc9a07cac4e"}
+step 5 2027-01-09T11:59:59.999Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_zJa_e0Rm9sTR-GXIiq-JTY3GQPsaBEHhMz4l2zW2VCM"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"@like":"@body-882e","id":504,"login":"ttl-user","quota_state.sourcing_tasks.resets_at":"2027-01-10T00:00:00.000Z"}
+step 6 2027-01-09T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_xxlIZnTbIHgh4om2wSTYlhhJX8t4I87g0K7Rq0bjLe0"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"refresh-token-expired"}
+
+trace WbT6Q_MCpKGgH9rP "auth > session storage and lifetimes > lists only the caller's sessions and keeps other users' active sessions intact"
+step 6 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"997684a999d4ad8b41c0a2355ed83d7abf539f3fbded4f0978120454ef1610f5","addressHashKey":"02d701d9741522688972b90d81c194b8",
+  "botRequestKey":"03458f8402e2f07de3eafb1191db734b"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:d06a337392ff5fca","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_basKvsSvx2EL"}
+ given + audit {
+  "actor":"u500","op":"person.tier","object":"u500","new_state":"T1","reason":"sign-in","request_id":"req_FY-aT0CjKeAC",
+  "data":{"@json":{"login":"alice-s","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u500","op":"auth.session.create","object":"ses_iRZncRHrOgniRQyX","new_state":"contributor","reason":"device",
+  "request_id":"req_FY-aT0CjKeAC"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:48e3b652dca241b6","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_tCVCUjiSp8uG"}
+ given + audit {
+  "actor":"u500","op":"auth.session.create","object":"ses_PePEIzUz8JOWDrP8","new_state":"contributor","reason":"device",
+  "request_id":"req_DgpFD0jpX0bf"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:fd6e88061360efe6","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_Ea9oQzsTYnef"}
+ given + audit {
+  "actor":"u501","op":"person.tier","object":"u501","new_state":"T1","reason":"sign-in","request_id":"req_q6Y0bvIxSwag",
+  "data":{"@json":{"login":"bob-s","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_QuipSlSig1WOMm3x","new_state":"contributor","reason":"device",
+  "request_id":"req_q6Y0bvIxSwag"}
+ given + device_flows {"poll_hash":"d06a337392ff5fca7f6ab922a1d3d8314342a0f562a4c427d85415133192969b","device_code":"","done":1}
+ given + device_flows {"poll_hash":"48e3b652dca241b6a942da0a0e8615a02eb41856fb4ea99d61622281f9665580","device_code":"","done":1}
+ given + device_flows {"poll_hash":"fd6e88061360efe6bcf4557a13ffe0bd4df0d45b6635bf2bbe7790262b4db837","device_code":"","done":1}
+ given + people {"id":500,"login":"alice-s"}
+ given + people {"id":501,"login":"bob-s"}
+ given + sessions {
+  "id":"ses_iRZncRHrOgniRQyX","person":500,"access_hash":"8e06a248b7af73b2d9896ff08bfc706fff1836eeb823f70c8d5ab7973312b3e5",
+  "refresh_hash":"396429eede9a1a9528da471eb62c9e6bd63ef674ac23b1fad4af6616972b8c59"}
+ given + sessions {
+  "id":"ses_PePEIzUz8JOWDrP8","person":500,"access_hash":"a22c4575096d9f3f14cbf6f76709ee47f31367d6ac627db4803b7a2538bf83da",
+  "refresh_hash":"e70c9954ab1df34b2658a5cd563d29fd172df62ce1ba9148b81c169a1c1cd141"}
+ given + sessions {
+  "id":"ses_QuipSlSig1WOMm3x","person":501,"access_hash":"49fd6cca0ee1dd9115075b8abed4044c6b6d093043581e197189ec8b31265eb7",
+  "refresh_hash":"cf96fd58557591dfdb849a0cf1e0f25136ff8545294d6c4fa24f0ac96076d454"}
+ given all signin_addresses [
+  ["97ce880269b1f2542d8474ec6b7b1da3",500,"{now}"],["97ce880269b1f2542d8474ec6b7b1da3",500,"{now}"],
+  ["97ce880269b1f2542d8474ec6b7b1da3",501,"{now}"]]
+ drawn 1
+ request GET "/api/v1/auth/sessions"
+ field headers [["authorization","Bearer shr_at_Nrfrui79FNk_V-VTgH0uufae3QHgVgmTKvaJJpSvyZk"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "sessions":[
+   {
+    "session_id":"ses_iRZncRHrOgniRQyX","role":"contributor","channel":"device","created_at":"{now}","access_expires_at":"2026-12-11T12:00:00.000Z",
+    "refresh_expires_at":"2027-01-09T12:00:00.000Z","current":true},
+   {
+    "session_id":"ses_PePEIzUz8JOWDrP8","role":"contributor","channel":"device","created_at":"{now}","access_expires_at":"2026-12-11T12:00:00.000Z",
+    "refresh_expires_at":"2027-01-09T12:00:00.000Z","current":false}]}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/auth/sessions"
+ field headers [["authorization","Bearer shr_at_cfZBwo2cY4ttUWIpI0CTp_o5C9tdsdMtTT1XqanatrI"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "sessions":[
+   {
+    "session_id":"ses_QuipSlSig1WOMm3x","role":"contributor","channel":"device","created_at":"{now}","access_expires_at":"2026-12-11T12:00:00.000Z",
+    "refresh_expires_at":"2027-01-09T12:00:00.000Z","current":true}]}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request DELETE "/api/v1/auth/sessions/ses_QuipSlSig1WOMm3x"
+ field headers [
+  ["authorization","Bearer shr_at_Nrfrui79FNk_V-VTgH0uufae3QHgVgmTKvaJJpSvyZk"],["idempotency-key","79996331-e591-4840-a37a-2d299e30bf35"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 404
+ field headers "@headers-cache-control-e43e"
+ body {
+  "error":"invalid-input",
+  "reason":"not-found: session (use session_id from device/poll or GET /api/v1/auth/sessions, or DELETE /api/v1/auth/sessions/current)"}
+ row + idempotency {
+  "identity":"u500","key":"79996331-e591-4840-a37a-2d299e30bf35","input_hash":"fb84e2d19288a64506594c6b4c436a5c51aabe1e7a54c975b812a951f870159c",
+  "status":404,"body":"@body-10d4"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_cfZBwo2cY4ttUWIpI0CTp_o5C9tdsdMtTT1XqanatrI"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {"@like":"@body-882e","id":501,"login":"bob-s"}
+
+trace T87mLEHQ20CiPtoG "auth > session storage and lifetimes > persists only hashes of refresh and CSRF tokens, including after rotation"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c8a6"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:78e791fb3e59f665","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_n0XUzygECNZd"}
+ given + audit "@audit-a97c"
+ given + audit {
+  "actor":"u502","op":"auth.session.create","object":"ses_S1aLtYufme0pvENe","new_state":"contributor","reason":"device",
+  "request_id":"req_VkH9zoA9qIEm"}
+ given + device_flows {"poll_hash":"78e791fb3e59f66531e83b81a378e0797e15a33709efcec5d2a72d6bb7851846","device_code":"","done":1}
+ given + people {"id":502,"login":"hash-only"}
+ given + sessions {
+  "id":"ses_S1aLtYufme0pvENe","person":502,"access_hash":"e460b6bc129b84f99b3438d601990d2728e534997cc732542e5fc611d6f03a3e",
+  "refresh_hash":"4d72ce96a035da5459e637a18969aed4955ff65a4ab5f90ab05d14639b498e06"}
+ given + signin_addresses {"addr_hash":"6dfedb3fdd0db638c804ab5937ff9084","person":502}
+ drawn 3
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_QWHl_PajYeG_TyZ5vaEuHQKz50IdP0H65Q94w5PuFgs"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "access_token":"shr_at_mD75u-oS8Ivx5ArFP-hBdz5tBeEwg8UbVpsqYthygNQ","refresh_token":"shr_rt_RSoO9QUaWRsTwO3f-OSOarGHp1fTuJiUS-pPLlKbmMc",
+  "access_expires_at":"2026-12-11T12:00:00.000Z","refresh_expires_at":"2027-01-09T12:00:00.000Z","session_id":"ses_S1aLtYufme0pvENe"}
+ row + audit {"actor":"u502","op":"auth.session.refresh","object":"ses_S1aLtYufme0pvENe","new_state":"active","request_id":"{request}"}
+ row + refresh_retired {"hash":"4d72ce96a035da5459e637a18969aed4955ff65a4ab5f90ab05d14639b498e06","session":"ses_S1aLtYufme0pvENe"}
+ row ~ sessions ["ses_S1aLtYufme0pvENe"] {
+  "access_hash":"545222d5f2e805580ec199e5a1ada9da0f9bf25dc8482e54c7ab140e6d787ada",
+  "refresh_hash":"452f4630adc87e50f364d2be9bc95609425b241d32c9d0f12885b7ab09cb64ab",
+  "prev_refresh_hash":"4d72ce96a035da5459e637a18969aed4955ff65a4ab5f90ab05d14639b498e06"}
+step 3 2026-12-10T12:00:00.000Z
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["HeDKa3B7vtvlat7Fthdepllf"],
+  "ok":"https://github.com/login/oauth/authorize?state=HeDKa3B7vtvlat7Fthdepllf"}
+ drawn 2
+ request GET "/auth/github/login"
+ field headers []
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=HeDKa3B7vtvlat7Fthdepllf"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=HeDKa3B7vtvlat7Fthdepllf; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row + meta {"key":"oauth-state:a5fb8c65d94474f6dcafcb9d29842ef30e9debcf2b117cc62970852998a8bfd3"}
+step 4 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"exchangeWebCode","args":["gh_hash-browser_4f174571"],"ok":{"token":"gh_hash-browser_4f174571"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_hash-browser_4f174571","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":503,"login":"hash-browser","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 5
+ request GET "/auth/github/callback?state=HeDKa3B7vtvlat7Fthdepllf&code=gh_hash-browser_4f174571"
+ field headers [["cookie","__Host-shrincs_oauth=HeDKa3B7vtvlat7Fthdepllf"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_session=shr_at_TelPoOr3GExrLnXjacmR3XIsvDiMSCTqYmLtKxAvtdE; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400"],
+  ["set-cookie","__Host-shrincs_oauth=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"],["x-content-type-options","nosniff"],
+  ["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {
+  "session_id":"ses_DcnE3XzPViEYPw_2","role":"contributor","csrf_token":"p85m5COg4me7VV-I_mHEorKw2BHtOmGO",
+  "person":{"id":503,"login":"hash-browser"}}
+ row + audit {"@like":"@audit-d2ef","actor":"u503","object":"u503","data.@json.login":"hash-browser"}
+ row + audit {
+  "actor":"u503","op":"auth.session.create","object":"ses_DcnE3XzPViEYPw_2","new_state":"contributor","reason":"browser","request_id":"{request}"}
+ row - meta ["oauth-state:a5fb8c65d94474f6dcafcb9d29842ef30e9debcf2b117cc62970852998a8bfd3"]
+ row + people {"id":503,"login":"hash-browser"}
+ row + sessions {
+  "id":"ses_DcnE3XzPViEYPw_2","person":503,"channel":"browser","access_hash":"197b55fe3a47ed4ad706527d8f0bbe906d6f7736eba74c2ed596412fec832f3f",
+  "refresh_hash":"304c9144806aa846a6f4dc08cf0d8b723d8d57d1bca5a71d8f1729819fd82b03",
+  "csrf_hash":"6c9188f23c3155da691b3d2cf07f30e54f914721a0de9fecb96892c68cab9c7c"}
+
+trace xYYDr_70tVeUljhw "auth > session storage and lifetimes > returns refresh-token-revoked when refreshing a revoked session before refresh_expires"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-05dd"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:3da39c4dc41e37a7","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_nT4Dee-5wHXI"}
+ given + audit {
+  "actor":"u505","op":"person.tier","object":"u505","new_state":"T1","reason":"sign-in","request_id":"req_S2E5My-V8d4g",
+  "data":{"@json":{"login":"revoked-user","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u505","op":"auth.session.create","object":"ses_ir5qfr8JmbGz-cwq","new_state":"contributor","reason":"device",
+  "request_id":"req_S2E5My-V8d4g"}
+ given + device_flows {"poll_hash":"3da39c4dc41e37a7e3f7f40cb03612674db9f4a7f8b0a57f43b0548e2aecd172","device_code":"","done":1}
+ given + people {"id":505,"login":"revoked-user"}
+ given + sessions {
+  "id":"ses_ir5qfr8JmbGz-cwq","person":505,"access_hash":"297250096e392701e67efe0e4f950cb955c9a0091a36d4f85eaaa59454b7f312",
+  "refresh_hash":"ef7433d050b5878b68477b6e86930d8b38d0c21e893de22dda70f4ebc7a9a783"}
+ given + signin_addresses {"addr_hash":"2b9212f0a69934040de0c4fad5c364bf","person":505}
+ drawn 1
+ request DELETE "/api/v1/auth/sessions/ses_ir5qfr8JmbGz-cwq"
+ field headers [
+  ["authorization","Bearer shr_at_WNQdwoA2XyaYKvQymw9rjZ-FJJY7OAfxlo4zSUaMLj4"],["idempotency-key","806440f0-fec4-40cd-a757-e9fc2b73195f"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"session_id":"ses_ir5qfr8JmbGz-cwq","state":"revoked"}
+ row + audit {
+  "actor":"u505","op":"auth.session.revoke","object":"ses_ir5qfr8JmbGz-cwq","prior_state":"active","new_state":"revoked","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u505","key":"806440f0-fec4-40cd-a757-e9fc2b73195f","input_hash":"88290a54e6272a0ee2092f2ff3ad999edd3ede377233fc6800b1e9f6815b3052",
+  "body":"{\"session_id\":\"ses_ir5qfr8JmbGz-cwq\",\"state\":\"revoked\"}"}
+ row ~ sessions ["ses_ir5qfr8JmbGz-cwq"] {"revoked_at":"{now}"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_BxPQgkhGk3mb8GPwEvhsBTDFPdZCXtcaNBudDCrNDoo"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"refresh-token-revoked"}
+step 4 2027-01-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/refresh"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"refresh_token":"shr_rt_BxPQgkhGk3mb8GPwEvhsBTDFPdZCXtcaNBudDCrNDoo"}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"refresh-token-revoked"}

@@ -1,0 +1,349 @@
+trace 4SO0kdQ-hfOdmR8c "http-mcp-sql > http-graveyard-mission.ts effect/sql migration > rejects non-Schnitzel callers with 403 before touching idempotency storage"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:d778b7470fdbd58e","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_vh4KsRtJsUyi"}
+ given + audit {
+  "actor":"u4242","op":"person.tier","object":"u4242","new_state":"T1","reason":"sign-in","request_id":"req_Yw1sJz_JoZ1m",
+  "data":{"@json":{"login":"someone-else","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u4242","op":"auth.session.create","object":"ses_-mcUWwNzffIG7lx-","new_state":"contributor","reason":"device",
+  "request_id":"req_Yw1sJz_JoZ1m"}
+ given + device_flows {"poll_hash":"d778b7470fdbd58eef866c728202fad2e54de44743c1b0562b291e8f122a45c7","device_code":"","done":1}
+ given + people {"id":4242,"login":"someone-else"}
+ given + sessions {
+  "id":"ses_-mcUWwNzffIG7lx-","person":4242,"access_hash":"f179a31630ee843c39c2754a4c2baf68c4f1aa151fe42a9a8c3d27799cc42d94",
+  "refresh_hash":"ff27959287c8a1f07fbc68729bc441013effa5b9b7f22893f6c8a70d90b009f6"}
+ given + signin_addresses {"addr_hash":"1c02e63ba1c23600844e471679e8bfb1","person":4242}
+ drawn 1
+ request POST "/api/v1/missions/graveyard/claim"
+ field headers [
+  ["authorization","Bearer shr_at_eNNGZalf8IoC142njwWjpoNnLxMSTZneBcPYewgl5bc"],["content-type","application/json"],
+  ["idempotency-key","non-schnitzel-key-1"],["x-forwarded-for","203.0.113.7"]]
+ body {"count":1,"agent":{"tool":"test-agent","model":"acme/model-1"}}
+ answer 403
+ field headers "@headers-cache-control-e43e"
+ body {"error":"not-eligible","reason":"schnitzel-only"}
+
+trace qmXhjS9SXcuZboea "http-mcp-sql > http-graveyard-mission.ts effect/sql migration > replays idempotent Schnitzel writes via runSqlRead (no BEGIN IMMEDIATE) and rejects conflicting payloads with 409"
+let headers-authorization-7a36 [
+ ["authorization","Bearer shr_at_4ZuFsswnyP9hmrmqxXNovh7F6SDfwzHGKR1gOOXAjcE"],["content-type","application/json"],
+ ["idempotency-key","mission-claim-key-0001"],["x-forwarded-for","203.0.113.7"]]
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1d8cdc76452dbc07","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_c8jW6ltR4E0r"}
+ given + audit {
+  "actor":"u750999","op":"person.tier","object":"u750999","new_state":"T1","reason":"sign-in","request_id":"req_4wTynI9tYAzl",
+  "data":{"@json":{"login":"schnitzel","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u750999","op":"auth.session.create","object":"ses_Gz-3MC_aqdzeX0LA","new_state":"contributor","reason":"device",
+  "request_id":"req_4wTynI9tYAzl"}
+ given + device_flows {"poll_hash":"1d8cdc76452dbc0720e4823c46856776e6fddd8f5b7dcd71b163c9e356653454","device_code":"","done":1}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000201","grv_num":201,"subject":"SPC-budget","authors":"[42]","original_model":"test/model","state":"queued"}
+ given + people {"id":750999,"login":"schnitzel"}
+ given + sessions {
+  "id":"ses_Gz-3MC_aqdzeX0LA","person":750999,"access_hash":"c7a2a48d88d262e2c131f5425da4d2d05015dab3d56a8c92afb9ccfae0f655c1",
+  "refresh_hash":"0042b13b15fc503db71c796657c6b08c75d80820d9124556ed8296f8f942199d"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":750999}
+ drawn 2
+ request POST "/api/v1/missions/graveyard/claim"
+ field headers "@headers-authorization-7a36"
+ body {"count":1,"agent":{"tool":"test-agent","model":"acme/model-1"}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"boundary":"{hex1}","claimed":0,"remaining_pending":0,"leases":[]}
+ row + idempotency {
+  "identity":"u750999","key":"mission-claim-key-0001","input_hash":"b5a47f4b172f46b86cdbf128fcc8c38f7727c595079bdca769c294febfa1d4c4",
+  "body":{"@json":{"boundary":"{hex1}","claimed":0,"remaining_pending":0,"leases":[]}}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/missions/graveyard/claim"
+ field headers "@headers-authorization-7a36"
+ body {"count":1,"agent":{"tool":"test-agent","model":"acme/model-1"}}
+ answer 200
+ field headers "@headers-cache-control-22f8"
+ body {"boundary":"c51522f6286c91844d7d125dae154dce","claimed":0,"remaining_pending":0,"leases":[]}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/missions/graveyard/claim"
+ field headers "@headers-authorization-7a36"
+ body {"count":2,"agent":{"tool":"test-agent","model":"acme/model-1"}}
+ answer 409
+ field headers "@headers-cache-control-e43e"
+ body {"error":"idempotency-conflict"}
+
+trace 4mqOgIXen8V3ocRT "http-mcp-sql > http-internal.ts effect/sql migration > deletes failed /internal/events delivery via runSqlSync so retry succeeds and subsequent duplicates 409"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1ae0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request POST "/internal/events"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","deliv-retry-sql-1"],
+  ["x-shrincs-signature-256","sha256=f5775e717d4da599c85fd487a926d638844fdafab07aabd7e3409bc25cc90c91"],
+  ["x-shrincs-signature-v2-256","sha256=80f2865b16e42838f2341176551eab96bb5a228201438d79a23da24f838b9eb0"],["x-shrincs-timestamp","1796904000"]]
+ body {"type":"ledger.reverse","seq":1}
+ answer 404
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"not-found: ledger entry"}
+
+trace PT9eyBrWSCxgBQ0- "http-mcp-sql > http-internal.ts effect/sql migration > enforces orchestrator credential run_id uniqueness via .raw changes === 0 and daily 60/day cap via runSqlRead"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 3
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","7b9b6aec-4f3f-40a9-9c03-70963202e46a"],
+  ["x-shrincs-signature-256","sha256=40a0c39393de23f944d4cd736ea999f2a3ac2b4a70b15d923fcf9e78daad6b99"],
+  ["x-shrincs-signature-v2-256","sha256=ce06aa92df10d72b1e0bca47584adc5e78228c432a234851300a2def8f1ce0a3"],["x-shrincs-timestamp","1796904000"]]
+ body {"run_id":"run-abc-1234"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "delivery":"7b9b6aec-4f3f-40a9-9c03-70963202e46a","access_token":"shr_at_bZrwPgZ6nGeIDyWyMn7_MS0LCGEKHJI8COkixpmij4o",
+  "expires_at":"2026-12-10T13:00:00.000Z","session_id":"ses_5ou3LGzn_YSNnQxc"}
+ row + deliveries {"id":"7b9b6aec-4f3f-40a9-9c03-70963202e46a"}
+ row + orchestrator_credentials {"run_id":"run-abc-1234","at":"{now}"}
+ row + sessions {
+  "id":"ses_5ou3LGzn_YSNnQxc","person":0,"role":"orchestrator","channel":"run",
+  "access_hash":"2da5ed96ad3ac543eacc874cb756d1caeb2ec2ec5ceab48cb726532aa514ffc9","access_expires":"2026-12-10T13:00:00.000Z",
+  "refresh_expires":null,"run_id":"run-abc-1234"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","dd70cb0a-2903-4e35-b718-07f38c9f002a"],
+  ["x-shrincs-signature-256","sha256=3d30a8e40919600a70cada9ce6a8e34f5ac1d14ca35e7f8e4d9d6037095723b5"],
+  ["x-shrincs-signature-v2-256","sha256=0cac71c9a1b33e78e8ffa133fd1cc5c5fb12a24fa6a70a71b8e2ff524850f9a8"],["x-shrincs-timestamp","1796904000"]]
+ body {"run_id":"run-abc-1234"}
+ answer 409
+ field headers "@headers-cache-control-e43e"
+ body {"error":"idempotency-conflict","reason":"credential-already-issued-for-run"}
+ row + deliveries {"id":"dd70cb0a-2903-4e35-b718-07f38c9f002a"}
+step 2 2026-12-10T12:00:00.000Z
+ given + orchestrator_credentials {"run_id":"run-seed-0"}
+ given + orchestrator_credentials {"run_id":"run-seed-1"}
+ given + orchestrator_credentials {"run_id":"run-seed-2"}
+ given + orchestrator_credentials {"run_id":"run-seed-3"}
+ given + orchestrator_credentials {"run_id":"run-seed-4"}
+ given + orchestrator_credentials {"run_id":"run-seed-5"}
+ given + orchestrator_credentials {"run_id":"run-seed-6"}
+ given + orchestrator_credentials {"run_id":"run-seed-7"}
+ given + orchestrator_credentials {"run_id":"run-seed-8"}
+ given + orchestrator_credentials {"run_id":"run-seed-9"}
+ given + orchestrator_credentials {"run_id":"run-seed-10"}
+ given + orchestrator_credentials {"run_id":"run-seed-11"}
+ given + orchestrator_credentials {"run_id":"run-seed-12"}
+ given + orchestrator_credentials {"run_id":"run-seed-13"}
+ given + orchestrator_credentials {"run_id":"run-seed-14"}
+ given + orchestrator_credentials {"run_id":"run-seed-15"}
+ given + orchestrator_credentials {"run_id":"run-seed-16"}
+ given + orchestrator_credentials {"run_id":"run-seed-17"}
+ given + orchestrator_credentials {"run_id":"run-seed-18"}
+ given + orchestrator_credentials {"run_id":"run-seed-19"}
+ given + orchestrator_credentials {"run_id":"run-seed-20"}
+ given + orchestrator_credentials {"run_id":"run-seed-21"}
+ given + orchestrator_credentials {"run_id":"run-seed-22"}
+ given + orchestrator_credentials {"run_id":"run-seed-23"}
+ given + orchestrator_credentials {"run_id":"run-seed-24"}
+ given + orchestrator_credentials {"run_id":"run-seed-25"}
+ given + orchestrator_credentials {"run_id":"run-seed-26"}
+ given + orchestrator_credentials {"run_id":"run-seed-27"}
+ given + orchestrator_credentials {"run_id":"run-seed-28"}
+ given + orchestrator_credentials {"run_id":"run-seed-29"}
+ given + orchestrator_credentials {"run_id":"run-seed-30"}
+ given + orchestrator_credentials {"run_id":"run-seed-31"}
+ given + orchestrator_credentials {"run_id":"run-seed-32"}
+ given + orchestrator_credentials {"run_id":"run-seed-33"}
+ given + orchestrator_credentials {"run_id":"run-seed-34"}
+ given + orchestrator_credentials {"run_id":"run-seed-35"}
+ given + orchestrator_credentials {"run_id":"run-seed-36"}
+ given + orchestrator_credentials {"run_id":"run-seed-37"}
+ given + orchestrator_credentials {"run_id":"run-seed-38"}
+ given + orchestrator_credentials {"run_id":"run-seed-39"}
+ given + orchestrator_credentials {"run_id":"run-seed-40"}
+ given + orchestrator_credentials {"run_id":"run-seed-41"}
+ given + orchestrator_credentials {"run_id":"run-seed-42"}
+ given + orchestrator_credentials {"run_id":"run-seed-43"}
+ given + orchestrator_credentials {"run_id":"run-seed-44"}
+ given + orchestrator_credentials {"run_id":"run-seed-45"}
+ given + orchestrator_credentials {"run_id":"run-seed-46"}
+ given + orchestrator_credentials {"run_id":"run-seed-47"}
+ given + orchestrator_credentials {"run_id":"run-seed-48"}
+ given + orchestrator_credentials {"run_id":"run-seed-49"}
+ given + orchestrator_credentials {"run_id":"run-seed-50"}
+ given + orchestrator_credentials {"run_id":"run-seed-51"}
+ given + orchestrator_credentials {"run_id":"run-seed-52"}
+ given + orchestrator_credentials {"run_id":"run-seed-53"}
+ given + orchestrator_credentials {"run_id":"run-seed-54"}
+ given + orchestrator_credentials {"run_id":"run-seed-55"}
+ given + orchestrator_credentials {"run_id":"run-seed-56"}
+ given + orchestrator_credentials {"run_id":"run-seed-57"}
+ given + orchestrator_credentials {"run_id":"run-seed-58"}
+ drawn 1
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","dd2d0eb2-da18-4e03-bcd3-7cd76257e165"],
+  ["x-shrincs-signature-256","sha256=033a300a591885bcb73f0739ee1c4507e1e0e1f2acc15f16c9aa5104d894a8de"],
+  ["x-shrincs-signature-v2-256","sha256=9a59ab1bd1da7a4fcc7306d294199b993a3529de14f9d8c9d7be7c2ba1cd3293"],["x-shrincs-timestamp","1796904000"]]
+ body {"run_id":"run-over-cap"}
+ answer 429
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["referrer-policy","no-referrer"],["retry-after","3600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"rate-limited","reason":"orchestrator-credentials-per-day","retry_after":3600}
+ row + deliveries {"id":"dd2d0eb2-da18-4e03-bcd3-7cd76257e165"}
+step 3 2026-12-11T12:01:00.000Z
+ drawn 3
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","application/json"],["x-shrincs-delivery","0a11e105-8d42-456c-b591-7902db5a2143"],
+  ["x-shrincs-signature-256","sha256=0884893f7738ea7db596a2b71fef0fb755132c1d50ec46e44630ee4e130f0d6b"],
+  ["x-shrincs-signature-v2-256","sha256=9d45ce99a3e788062f4ce21394794deb84f7ac9aee57ce51e7ec90d78137735d"],["x-shrincs-timestamp","1796990460"]]
+ body {"run_id":"run-after-day"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "delivery":"0a11e105-8d42-456c-b591-7902db5a2143","access_token":"shr_at__NKBCaaSyNysaIhFVDEgAeu5lNSHgwNcXUX-qUdsChM",
+  "expires_at":"2026-12-11T13:01:00.000Z","session_id":"ses_-2vKs7Bl5BSrq2Ha"}
+ row + deliveries {"id":"0a11e105-8d42-456c-b591-7902db5a2143","at":"{now}"}
+ row + orchestrator_credentials {"run_id":"run-after-day","at":"{now}"}
+ row + sessions {
+  "id":"ses_-2vKs7Bl5BSrq2Ha","person":0,"role":"orchestrator","channel":"run",
+  "access_hash":"4bc9ec0d97e45571a0c0a0f9d431836365aa45b1b40ed008a837b0eb8395c21b","access_expires":"2026-12-11T13:01:00.000Z",
+  "refresh_expires":null,"run_id":"run-after-day","created_at":"{now}","authenticated_at":"{now}"}
+
+trace ASqo95sVmcON98Zd "http-mcp-sql > http-session-writes.ts effect/sql migration > manages browser OAuth state in meta via runSqlSync/runSqlRead, sets both cookies, and blocks state replay"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-181c"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + meta {"key":"oauth-state:stale-entry","value":"2026-12-10T11:45:00.000Z"}
+ calls {
+  "dep":"github","fn":"webAuthorizeUrl","args":["vkLWTzCpbdBkPZhZ59i7Ud58"],
+  "ok":"https://github.com/login/oauth/authorize?state=vkLWTzCpbdBkPZhZ59i7Ud58"}
+ drawn 2
+ request GET "/auth/github/login"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 302
+ field headers [
+  ["cache-control","no-store"],["location","https://github.com/login/oauth/authorize?state=vkLWTzCpbdBkPZhZ59i7Ud58"],["referrer-policy","no-referrer"],
+  ["set-cookie","__Host-shrincs_oauth=vkLWTzCpbdBkPZhZ59i7Ud58; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=600"],
+  ["x-content-type-options","nosniff"],["x-frame-options","DENY"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ text ""
+ row - meta ["oauth-state:stale-entry"]
+ row + meta {"key":"oauth-state:58d2e385d8ffe07fa1bc6bb39a7e2cbbd155554bab4f10a0b04fcfc0d30db0e5"}
+
+trace q5xyfUP2RehcZ3Si "http-mcp-sql > mcp/tools.ts and mcp/corpus.ts effect/sql migration > invalidates corpus cache when designations change and maps synthetic lead-research tasks via runSqlRead"
+let incoming-4a85 {
+ "$":"map",
+ "entries":[
+  ["SPC-state",{"$":"set","values":["FND-000001"]}],["SPC-signing",{"$":"set","values":["TASK-000001"]}],
+  ["PIN-R0-bip",{"$":"set","values":["TASK-000001","TASK-000002","TASK-000003"]}],["CON-ots",{"$":"set","values":["TASK-000002"]}],
+  ["SPC-wots",{"$":"set","values":["TASK-000003"]}]]}
+let returns-7630 {
+ "ok":{
+  "entries":{
+   "$":"map",
+   "entries":[
+    "@entries-FND-000001-b4f9",
+    "@entries-TASK-000001-eda1",
+    "@entries-TASK-000002-89b4",
+    "@entries-TASK-000003-74f1",
+    "@entries-PIN-R0-bip-9a3e"]},
+  "incoming":"@incoming-4a85","outcomes":"@outcomes-9ff2","followUps":[],
+  "atlas":{
+   "baseline":"R0","pins":"@pins-242a","strataPolicy":"@strata-2c34","strata":"@strata-86eb",
+   "records":{
+    "$":"map",
+    "entries":[
+     "@entries-PIN-R0-bip-0324",
+     "@entries-TASK-000001-fa05",
+     "@entries-TASK-000002-91a6",
+     "@entries-TASK-000003-7bad",
+     "@entries-FND-000001-ed9a"]},
+   "curatedNodeIds":{"$":"set","values":["PIN-R0-bip"]},"curatedNeighbors":{"$":"map","entries":[]},"topics":"@topics-af48",
+   "topicsByTarget":"@topicsByTarget-8f1d","webFreshness":{"$":"map","entries":[]},
+   "edgesOut":{"$":"map","entries":[["TASK-000001",[{"from":"TASK-000001","to":"FND-000001","relation":"spawned-finding"}]]]},
+   "edgesIn":{"$":"map","entries":[["FND-000001",[{"from":"TASK-000001","to":"FND-000001","relation":"spawned-finding"}]]]}},
+  "baselineCurrent":"R0","baselines":["R0"],"specVersions":{},"lastUpdated":"2026-12-05","builtAt":"{now}"}}
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8482"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 0
+ call {"fn":"mcp/corpus.corpus","args":[]}
+ returns "@returns-7630"
+step 2 2026-12-10T12:00:00.000Z
+ given + designations {
+  "object":"FND-000001","kind":"finding","job":"job-1","content_hash":"hash-1","severity":"medium","reasoning":"solid","model":"test/model",
+  "cost_micros":1000,"effect":"advisory","at":"{now}"}
+ drawn 0
+ call {"fn":"mcp/corpus.corpus","args":[]}
+ returns {
+  "@like":"@returns-7630","ok.entries.entries.0.1.state":"accepted","ok.entries.entries.0.1.facts.verified_severity":"medium",
+  "ok.entries.entries.0.1.facts.designation":{
+   "@like":"@ok-finding-df2e","object":"FND-000001","confidence":0.9,"citations":[],"reasoning":"solid","model":"test/model","cost_usd":0.001,
+   "effect":"advisory"},
+  "ok.outcomes.entries":[["FND-000001","@entries-FND-000001-c7c8"]],"ok.atlas.strata.core-protocol.counts.findings_accepted":1,
+  "ok.atlas.strata.core-protocol.counts.findings_in_review":0,"ok.atlas.strata.core-protocol.counts.severities_accepted.medium":1,
+  "ok.atlas.records.entries.4.1.state":"accepted","ok.atlas.records.entries.4.1.evidence_summary.group":"accepted",
+  "ok.atlas.records.entries.4.1.evidence_summary.basis":"designation","ok.atlas.topics.entries.3.1.risk_score":15,
+  "ok.atlas.topics.entries.3.1.counts.breaks_accepted":1,"ok.atlas.topics.entries.3.1.counts.breaks_in_review":0,
+  "ok.atlas.topics.entries.3.1.counts.severities_accepted.medium":1}
+
+trace o4Cj0cvtT8_dwfH7 "http-mcp-sql > mcp/tools.ts and mcp/corpus.ts effect/sql migration > reads live task state in get() and orders list_tasks() via runSqlRead with spy-safety"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1e15"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ call {"fn":"mcp/tools.callTool","args":["list_tasks",{"state":"any"}]}
+ returns {"ok":{"@json":"@ok-3f41"}}

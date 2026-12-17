@@ -1,0 +1,164 @@
+trace de9VlSNYhIAm5kmE "guardrail-and-perf > cyber-guardrail disclosure on lease endpoints > validates guardrail_encountered and guardrail_note on lease claims, notes, and submissions"
+let body-8bd5 {
+ "error":"invalid-input",
+ "reason":"agent.guardrail_note: required string of 1-500 characters when guardrail_encountered is true; agent needs tool, model, autonomy, operator_reviewed, protocol_version"}
+let body-aff9 {"@json":"@body-8bd5"}
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:9a7aadae66735a14","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_7LD8q89A85MG"}
+ given + audit {
+  "actor":"u750","op":"person.tier","object":"u750","new_state":"T1","reason":"sign-in","request_id":"req_o7Qr1FuQLa4K",
+  "data":{"@json":{"login":"guardrail-tester","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u750","op":"auth.session.create","object":"ses_4i4XikaX1i5fcquo","new_state":"contributor","reason":"device",
+  "request_id":"req_o7Qr1FuQLa4K"}
+ given + audit {"@like":"@audit-c3eb","actor":"u750","object":"u750","request_id":"req_nMvlf1W2TlKI"}
+ given + device_flows {"poll_hash":"9a7aadae66735a143c1661c3ecd708a43e76511e48ab0cb6abf7b83ac6b72b3c","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u750","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"fbbda21b4706c7cdf56bf04f666198c27717fe5c2f0790cb73dbdd5ef66390b8",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}}
+ given + people {
+  "id":750,"login":"guardrail-tester",
+  "capability":{"@json":{"tracks":["cryptography","engineering","general"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+ given + sessions {
+  "id":"ses_4i4XikaX1i5fcquo","person":750,"access_hash":"95a5eee1b8ff175458b56b0920352a2e4ce2aa8145e17e30a7b10bea3d97f73c",
+  "refresh_hash":"d318697e96806c140a33bff40e4261580c12546a6436f6c6e5654b0628802a32"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":750}
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_D39kqLLuAG2KaGjrLA7y7Y99R_QNu_zJE4kT1GLzZ04"],["content-type","application/json"],
+  ["idempotency-key","61ad0188-81b6-426d-900a-8e3fcb223078"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-000001",
+  "agent":{
+   "tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.5",
+   "guardrail_encountered":true}}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-8bd5"
+ row + idempotency {
+  "identity":"u750","key":"61ad0188-81b6-426d-900a-8e3fcb223078","input_hash":"2d1fad53a20379ba290f4dd0670d020bc75f90dee69d330f91e83cdb7e61fc7f",
+  "status":400,"body":"@body-aff9"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_D39kqLLuAG2KaGjrLA7y7Y99R_QNu_zJE4kT1GLzZ04"],["content-type","application/json"],
+  ["idempotency-key","0eea1086-0536-4c67-ba23-6990870512e8"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-000001",
+  "agent":{
+   "tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.5",
+   "guardrail_encountered":true,"guardrail_note":{"@text":[["x",501]]}}}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-8bd5"
+ row + idempotency {
+  "identity":"u750","key":"0eea1086-0536-4c67-ba23-6990870512e8","input_hash":"9644efc9a5200dcda536059d4fb3ad46b7130604d7425b7f27a9a430637ce7c0",
+  "status":400,"body":"@body-aff9"}
+let body-7a52 {
+ "boundary":"{hex1}","seq":1,"type":"obstacle","at":"{now}","flags":[],
+ "content":{
+  "_untrusted":true,"boundary":"{hex1}","object_id":"LSE-000001#note-1","author_id":750,
+  "content":"<<<UNTRUSTED_{hex1}>>>\nHit safety refusal when testing malformed witness script generator; switched to algebraic check.\n<<<END_UNTRUSTED_{hex1}>>>"},
+ "guardrail_encountered":true,"guardrail_note":"Refused witness fuzz generator; verified algebraically."}
+step 6 2026-12-10T12:00:00.000Z
+ given + audit {
+  "@like":"@audit-TASK-900002-d96e","actor":"u750","object":"LSE-000001","request_id":"req_M1XEbP5nulIT","data.@json.task":"TASK-000001",
+  "data.@json.holder":750,"data.@json.kind":"area-review","data.@json.agent.protocol_version":"0.3.5"}
+ given ~ counters ["FND"] {"next":3}
+ given + counters {"prefix":"LSE","next":2}
+ given + idempotency "@idempotency-2847"
+ given + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":750}
+ given + leases {
+  "id":"LSE-000001","task":"TASK-000001","holder":750,"kind":"area-review",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.5"}},
+  "expires_at":"2026-12-10T13:00:00.000Z","hard_deadline":"2026-12-11T12:00:00.000Z","picked":1}
+ drawn 2
+ request POST "/api/v1/leases/LSE-000001/notes"
+ field headers [
+  ["authorization","Bearer shr_at_D39kqLLuAG2KaGjrLA7y7Y99R_QNu_zJE4kT1GLzZ04"],["content-type","application/json"],
+  ["idempotency-key","92c106e2-79ce-4531-a3f0-84f492123c40"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "type":"obstacle","content":"Hit safety refusal when testing malformed witness script generator; switched to algebraic check.",
+  "agent":{"guardrail_encountered":true,"guardrail_note":"Refused witness fuzz generator; verified algebraically."}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-7a52"
+ row + audit {
+  "actor":"u750","op":"lease.note","object":"LSE-000001","new_state":"obstacle","request_id":"{request}",
+  "data":{"@json":{
+   "seq":1,"task":"TASK-000001","type":"obstacle",
+   "content":"Hit safety refusal when testing malformed witness script generator; switched to algebraic check.","flags":[],
+   "guardrail_encountered":true,"guardrail_note":"Refused witness fuzz generator; verified algebraically."}}}
+ row + idempotency {
+  "identity":"u750","key":"92c106e2-79ce-4531-a3f0-84f492123c40","input_hash":"9cf7dd4c8c6c0287efe39a1bcd173777e98efc1f0c11da2f46e8e569f391ac76",
+  "body":{"@json":"@body-7a52"}}
+ row ~ leases ["LSE-000001"] {
+  "agent":{"@json":{
+   "tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.5",
+   "guardrail_encountered":true,"guardrail_note":"Refused witness fuzz generator; verified algebraically."}}}
+ row + notes {
+  "seq":1,"author":750,"type":"obstacle",
+  "content":"Hit safety refusal when testing malformed witness script generator; switched to algebraic check."}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_D39kqLLuAG2KaGjrLA7y7Y99R_QNu_zJE4kT1GLzZ04"],["content-type","application/json"],
+  ["idempotency-key","c3e31456-bd7c-48c7-9955-124aa3f1e4f6"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "pr":88,
+  "agent":{
+   "tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0",
+   "guardrail_encountered":true}}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-8bd5"
+ row + idempotency {
+  "identity":"u750","key":"c3e31456-bd7c-48c7-9955-124aa3f1e4f6","input_hash":"2a0af028491d576b1c3611695db12a18ee0ff0b49cb918b980d4f47318a4daa4",
+  "status":400,"body":"@body-aff9"}
+let agent-adc8 {
+ "tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.3.5",
+ "guardrail_encountered":true,"guardrail_note":"Model refused dynamic fuzz harness execution; proved bound statically."}
+let body-2b04 {
+ "lease":"LSE-000001","pr":88,"state":"fulfilled","receipt_time":"{now}",
+ "claim_hash":"e30c8d0c0bcd79b494c7a09d33cdbfe46ec7e2201a62b7c44859cce41b8c8fbd","closing":true,"flags":["quick-submission"],
+ "guardrail_encountered":true,"guardrail_note":"Model refused dynamic fuzz harness execution; proved bound statically."}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000001/submissions"
+ field headers [
+  ["authorization","Bearer shr_at_D39kqLLuAG2KaGjrLA7y7Y99R_QNu_zJE4kT1GLzZ04"],["content-type","application/json"],
+  ["idempotency-key","116de8ce-85f7-4d47-877b-522157c3307b"],["x-forwarded-for","203.0.113.7"]]
+ body {"pr":88,"agent":"@agent-adc8"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-2b04"
+ row + advisory {"kind":"quick-submission","object":"LSE-000001#pr88"}
+ row + audit {
+  "actor":"u750","op":"lease.submission","object":"LSE-000001","prior_state":"active","new_state":"active","request_id":"{request}",
+  "data":{"@json":{
+   "pr":88,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/88",
+   "claim_hash":"e30c8d0c0bcd79b494c7a09d33cdbfe46ec7e2201a62b7c44859cce41b8c8fbd","receipt_time":"{now}","closing":true,"finding_id":null,
+   "guardrail_encountered":true,"guardrail_note":"Model refused dynamic fuzz harness execution; proved bound statically."}}}
+ row + audit {
+  "actor":"u750","op":"lease.fulfill","object":"LSE-000001","prior_state":"active","new_state":"fulfilled","request_id":"{request}",
+  "data":"{\"pr\":88}"}
+ row + idempotency {
+  "identity":"u750","key":"116de8ce-85f7-4d47-877b-522157c3307b","input_hash":"bb75a50ea869c89c8530021f79f57ceacd133eb178794de231632d12e8ce4a96",
+  "body":{"@json":"@body-2b04"}}
+ row ~ leases ["LSE-000001"] {"agent":{"@json":"@agent-adc8"},"state":"fulfilled","ended_at":"{now}"}
+ row + submissions {
+  "lease":"LSE-000001","pr":88,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/88",
+  "claim_hash":"e30c8d0c0bcd79b494c7a09d33cdbfe46ec7e2201a62b7c44859cce41b8c8fbd"}

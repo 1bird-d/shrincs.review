@@ -1,0 +1,19 @@
+trace TGlpSlLZk38AHvse "mcp-uncertain-guidance > report_bug client guidance for uncertain writes > the report-bug prompt gives the same status, retry and duplicate-write rules"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request POST "/api/v1/mcp"
+ field headers [
+  ["accept","application/json, text/event-stream"],["content-type","application/json"],["mcp-protocol-version","2025-06-18"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"jsonrpc":"2.0","id":1,"method":"prompts/get","params":{"name":"report-bug","arguments":{}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {"result":"@result-b334","jsonrpc":"2.0","id":1}

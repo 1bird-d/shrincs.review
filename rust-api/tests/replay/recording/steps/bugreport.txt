@@ -1,0 +1,2462 @@
+trace FZQug0n43LnPJzqb "bugreport > MCP report_bug > lists the report-bug prompt"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"13081f20f1080bf7b1484e60f785d5bd738feea83e2d4c849105cbcf1d502b36","addressHashKey":"5e1dac118f5924b80024c440e05d71d4",
+  "botRequestKey":"01719665c81f0302a3a905437fc59c91"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:7b6e931ebec8fb41","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_U2mzc3dQQRSU"}
+ given + audit "@audit-b7e1"
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_g-N6_2OzZH_ffBb9","new_state":"contributor","reason":"device",
+  "request_id":"req_4WbpymeXkvKI"}
+ given + device_flows {"poll_hash":"7b6e931ebec8fb410139044b0259d3c93ed8f47439eb229dda349d07e4369d24","device_code":"","done":1}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_g-N6_2OzZH_ffBb9","person":501,"access_hash":"dc24d2fa6ca18d3695b0614538dc59c56bb985c2f618db19e6810443c6fb635c",
+  "refresh_hash":"f6a7148bc1c4581fa059fe9b174124913d0ca28060adb6fd3b3b35e69cabd0f3"}
+ given + signin_addresses {"addr_hash":"acf413a5874ff6f6ed3fc3d8e1bd9a3f","person":501}
+ drawn 1
+ request POST "/api/v1/mcp"
+ field headers [
+  ["accept","application/json, text/event-stream"],["content-type","application/json"],["mcp-protocol-version","2025-06-18"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"jsonrpc":"2.0","id":2,"method":"prompts/get","params":{"name":"report-bug","arguments":{}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {"result":"@result-b334","jsonrpc":"2.0","id":2}
+
+trace M3Aol8F1acKyfRPl "bugreport > MCP report_bug > reserves a single +1 across concurrent authenticated MCP and REST calls"
+let body-Reported-by-reporter1-ht-8c86 {"@lines":[
+ "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-FueCwcCf2Vw`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `reporter1` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-FueCwcCf2Vw reporter_id=501 login=reporter1 kind=bug -->"]}
+let ok-bug-leases-POST-api-v1-l-ea63 {
+ "number":1,"url":"https://github.com/shrincsnet/shrincs.review/issues/1",
+ "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","labels":["kind:platform","bug","reported-via-api","component:leases"],
+ "body":"@body-Reported-by-reporter1-ht-8c86"}
+let calls-a1f2 {
+ "dep":"issueFiler","fn":"create",
+ "args":[
+  "bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","@body-Reported-by-reporter1-ht-8c86",
+  ["kind:platform","bug","reported-via-api","component:leases"]],
+ "ok":{"number":1,"url":"https://github.com/shrincsnet/shrincs.review/issues/1"}}
+let arguments-POST-api-v1-leases-claim-9dc9 {
+ "title":"POST /api/v1/leases/claim returns 500 for review tasks","component":"leases","severity":"major",
+ "steps":"1. next_task kind=review\n2. claim TASK-000412","expected":"201 with a lease","actual":"500 internal","request_ids":["req_Ab12Cd34Ef"],
+ "task_id":"TASK-000412","endpoint":"POST /api/v1/leases/claim","http_status":"500",
+ "error_body":{"@json":{"error":"internal","token":"ghp_abcdefghijklmnopqrstuvwxyz0123456789"}},"agent_model":"claude-opus-5-5","frequency":"always"}
+let body-fc82 {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"report_bug","arguments":"@arguments-POST-api-v1-leases-claim-9dc9"}}
+let content-ebca {
+ "type":"text",
+ "text":{"@json":{
+  "status":"filed","report":"BUG-FueCwcCf2Vw","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1","issue_number":1,
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"f99779adc1911d8c47fc5b699dd901502dcebc160602e822ce7de3386d6512a1","addressHashKey":"5ffc9bd82048228701014d7794ec8f07",
+  "botRequestKey":"6e489cb3f72bcfc16c348cac6d6b37e9"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:88eacefc942a8675","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_QP7HmqtEwNdv"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_U8j2gT9g8bbF"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_h5N0EWEyinSx5Loz","new_state":"contributor","reason":"device",
+  "request_id":"req_U8j2gT9g8bbF"}
+ given + device_flows {"poll_hash":"88eacefc942a8675481f91cab4ff8f75a5c5f0a38bee72dfec6fdeb282f4548a","device_code":"","done":1}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_h5N0EWEyinSx5Loz","person":501,"access_hash":"22d65ef80856d09902e3ec9741142cd73420590d6c07661cb7c9afa97c0ed215",
+  "refresh_hash":"284c29159140ff92f6ed949542bee71fb0aa659933d40d5e562ad805f66125df"}
+ given + signin_addresses {"addr_hash":"4eba577419c081ec3c2113eb6692a801","person":501}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {"dep":"issueFiler","fn":"searchOpenBugs","args":[],"ok":["@ok-bug-leases-POST-api-v1-l-ea63"]}
+ calls "@calls-a1f2"
+ drawn 2
+ request POST "/api/v1/mcp"
+ field headers [
+  ["accept","application/json, text/event-stream"],["authorization","Bearer shr_at_nB2G0B4K-h_STDum6dhz0a-Xx_r5rzXpFmfd37i0Imw"],
+  ["content-type","application/json"],["mcp-protocol-version","2025-06-18"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-fc82"
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {"result":{"content":["@content-ebca"]},"jsonrpc":"2.0","id":1}
+ row + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-FueCwcCf2Vw","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/1","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-FueCwcCf2Vw","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1"}
+
+trace VrRvBpBgJssQFfuL "bugreport > MCP report_bug > retains >600-char steps/actual when within the 3600-char URL budget and reports truncated_fields when over budget (#37084, #37251)"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"861575ad75e0eab90f56d374003d5ff5af27a65af1294c740bf36fc09064a76d","addressHashKey":"6ba543f2652eb2ffbccac35dce1e7306",
+  "botRequestKey":"50363a20dea5fac2c70db3a0eb82b688"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:a84ab81d993467f3","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_MHpcLCed5zoL"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_oTilD9u0Beiw"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_W4ctKzOMRzGmz23g","new_state":"contributor","reason":"device",
+  "request_id":"req_oTilD9u0Beiw"}
+ given + device_flows {"poll_hash":"a84ab81d993467f318292e98ce243a21993d5f3f88d7268e37aae750bf1860b4","device_code":"","done":1}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_W4ctKzOMRzGmz23g","person":501,"access_hash":"25593da970b0c97a1ff2c99c7e0b3793e59e4598bc82438f6066d0d7b478413d",
+  "refresh_hash":"511ccc8dfdf9fd92202724ca3bd2b41a96e5a81f9e4a72a7b3d2f71a1e5e294a"}
+ given + signin_addresses {"addr_hash":"74451d19f66c8b7e0a9cb6dc0741be5e","person":501}
+ drawn 1
+ request POST "/api/v1/mcp"
+ field headers [
+  ["accept","application/json, text/event-stream"],["content-type","application/json"],["mcp-protocol-version","2025-06-18"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {
+  "jsonrpc":"2.0","id":1,"method":"tools/call",
+  "params":{
+   "name":"report_bug",
+   "arguments":{
+    "title":"POST /api/v1/leases/claim returns 500 for review tasks","component":"leases","severity":"major",
+    "steps":"step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step end",
+    "expected":"201 with a lease",
+    "actual":"act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! done",
+    "request_ids":["req_Ab12Cd34Ef"],"task_id":"TASK-000412","endpoint":"POST /api/v1/leases/claim","http_status":"500",
+    "error_body":{"@json":{"error":"internal","token":"ghp_abcdefghijklmnopqrstuvwxyz0123456789"}},"agent_model":"claude-opus-5-5"}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {
+  "result":{
+   "content":[
+    {
+     "type":"text",
+     "text":{"@json":{
+      "status":"preview","filed":false,"reason":"not-signed-in: reports are never filed anonymously; file this one by hand","kind":"bug",
+      "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks",
+      "body":{"@lines":[
+       "**Component:** `leases` · **Severity:** `major`","",
+       "### Steps to reproduce",
+       "step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step step end",
+       "","### Expected","201 with a lease","","### Actual",
+       "act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! act! done",
+       "","### Error body","```",
+       "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+       "| Request IDs | req_Ab12Cd34Ef |",
+       "| Task | TASK-000412 |",
+       "| Endpoint | POST /api/v1/leases/claim |",
+       "| HTTP status | 500 |",
+       "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+       "| Reported at | {now} |",
+       "| Reporter | not signed in (filed by hand) |",
+       "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+       "_Redacted before filing: 1 GitHub token in error_body._","",
+       "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>"]},
+      "redacted":[{"field":"error_body","kind":"GitHub token","count":1}],
+      "form_url":"https://github.com/shrincsnet/shrincs.review/issues/new?template=bug.yml&title=bug%3A+leases%3A+POST+%2Fapi%2Fv1%2Fleases%2Fclaim+returns+500+for+review+tasks&labels=kind%3Aplatform%2Cbug%2Creported-via-api%2Ccomponent%3Aleases&component=leases&severity=major&agent=claude-opus-5-5&steps=step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+step+end&expected=201+with+a+lease&actual=act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+act%21+done&context=Request+IDs%3A+req_Ab12Cd34Ef%0ATask%3A+TASK-000412%0AEndpoint%3A+POST+%2Fapi%2Fv1%2Fleases%2Fclaim%0AHTTP+status%3A+500%0AError+body%3A+%7B%22error%22%3A%22internal%22%2C%22token%22%3A%22%5Bremoved%3A+GitHub+token%5D%22%7D",
+      "labels":["kind:platform","bug","reported-via-api","component:leases"],"manual_selections":{"component":"leases","severity":"major"},
+      "truncated_fields":[],
+      "manual_note":"GitHub Issue Form dropdowns ignore URL query parameters; select the values in manual_selections by hand after opening form_url."}}}]},
+  "jsonrpc":"2.0","id":1}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/mcp"
+ field headers [
+  ["accept","application/json, text/event-stream"],["content-type","application/json"],["mcp-protocol-version","2025-06-18"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {
+  "jsonrpc":"2.0","id":1,"method":"tools/call",
+  "params":{
+   "name":"report_bug",
+   "arguments":{
+    "title":"POST /api/v1/leases/claim returns 500 for review tasks","component":"leases","severity":"major",
+    "steps":"step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line",
+    "expected":"exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line",
+    "actual":"act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line",
+    "request_ids":["req_Ab12Cd34Ef"],"task_id":"TASK-000412","endpoint":"POST /api/v1/leases/claim","http_status":"500",
+    "error_body":{"@json":{"error":"internal","token":"ghp_abcdefghijklmnopqrstuvwxyz0123456789"}},"agent_model":"claude-opus-5-5","frequency":"always",
+    "workaround":"work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line"}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {
+  "result":{
+   "content":[
+    {
+     "type":"text",
+     "text":{"@json":{
+      "status":"preview","filed":false,"reason":"not-signed-in: reports are never filed anonymously; file this one by hand","kind":"bug",
+      "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks",
+      "body":{"@lines":[
+       "**Component:** `leases` · **Severity:** `major`","",
+       "### Steps to reproduce",
+       "step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line step-line",
+       "","### Expected",
+       "exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line exp-line",
+       "","### Actual",
+       "act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line act-line",
+       "","### Error body","```",
+       "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+       "| Request IDs | req_Ab12Cd34Ef |",
+       "| Task | TASK-000412 |",
+       "| Endpoint | POST /api/v1/leases/claim |",
+       "| HTTP status | 500 |",
+       "| Frequency | always |",
+       "| Agent model | claude-opus-5-5 |","","### Workaround",
+       "work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line work-line",
+       "","### Server record","| Field | Value |","|---|---|",
+       "| Reported at | {now} |",
+       "| Reporter | not signed in (filed by hand) |",
+       "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+       "_Redacted before filing: 1 GitHub token in error_body._","",
+       "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>"]},
+      "redacted":[{"field":"error_body","kind":"GitHub token","count":1}],
+      "form_url":"https://github.com/shrincsnet/shrincs.review/issues/new?template=bug.yml&title=bug%3A+leases%3A+POST+%2Fapi%2Fv1%2Fleases%2Fclaim+returns+500+for+review+tasks&labels=kind%3Aplatform%2Cbug%2Creported-via-api%2Ccomponent%3Aleases&component=leases&severity=major&frequency=always&agent=claude-opus-5-5&steps=step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+step-line+&expected=exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+exp-line+e&actual=act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act-line+act",
+      "labels":["kind:platform","bug","reported-via-api","component:leases"],
+      "manual_selections":{"component":"leases","severity":"major","frequency":"always"},
+      "truncated_fields":["steps","expected","actual","context","workaround"],
+      "manual_note":"GitHub Issue Form dropdowns ignore URL query parameters; select the values in manual_selections by hand after opening form_url. Some fields were shortened or omitted from form_url to fit the URL length budget (steps, expected, actual, context, workaround); copy the full text from body instead."}}}]},
+  "jsonrpc":"2.0","id":1}
+
+trace N6gYzvOz2HHAzpAI "bugreport > MCP report_bug > supports kind='feature' with suggestion (optional expected/actual), feature: title prefix, and enhancement labels + dedupe"
+let content-b6d8 {
+ "type":"text",
+ "text":{"@json":{
+  "status":"preview","filed":false,"reason":"not-signed-in: reports are never filed anonymously; file this one by hand","kind":"feature",
+  "title":"feature: api: Return open PR link directly from POST /api/v1/pulls",
+  "body":{"@lines":[
+   "**Component:** `api` · **Severity:** `minor` · **Kind:** `feature`","","### Suggestion",
+   "Allow fork-only fine-grained tokens to open and link contributor PRs in one call without browser interaction.","","### Server record",
+   "| Field | Value |","|---|---|",
+   "| Reported at | {now} |",
+   "| Reporter | not signed in (filed by hand) |",
+   "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+   "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `enhancement`).</sub>"]},
+  "redacted":[],
+  "form_url":"https://github.com/shrincsnet/shrincs.review/issues/new?template=feature.yml&title=feature%3A+api%3A+Return+open+PR+link+directly+from+POST+%2Fapi%2Fv1%2Fpulls&labels=kind%3Aplatform%2Cenhancement%2Ccomponent%3Aapi&component=api&suggestion=Allow+fork-only+fine-grained+tokens+to+open+and+link+contributor+PRs+in+one+call+without+browser+interaction.",
+  "labels":["kind:platform","enhancement","component:api"],"manual_selections":{"component":"api"},"truncated_fields":[],
+  "manual_note":"GitHub Issue Form dropdowns ignore URL query parameters; select the values in manual_selections by hand after opening form_url."}}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"234bf489dd4269e430b1d991fe80dd119186307ba26bb1e7da977f161de05595","addressHashKey":"fc971708c4b5b39c17c2190783cf7fd5",
+  "botRequestKey":"fd12a13c33f9539f83dc6a7924fdded1"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:cfe12e52e9a6eb84","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_lgbN9xrjFxRS"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_WEnTsx6tePP5"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_O9nB_0QU4yFDuAsg","new_state":"contributor","reason":"device",
+  "request_id":"req_WEnTsx6tePP5"}
+ given + device_flows {"poll_hash":"cfe12e52e9a6eb84c18c20682e118e1ea1278f7a7702be9328e08a9b499e03bc","device_code":"","done":1}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_O9nB_0QU4yFDuAsg","person":501,"access_hash":"943b94fcfe4d95fcb90b6abee4c63b00cebaa747dca219c39200dfda6f4acf36",
+  "refresh_hash":"60699534be9b3835a9c8b07eed46f48d6a70c65c5fafd30cfbec1bee93e3e222"}
+ given + signin_addresses {"addr_hash":"cbc8c1ad8c7817659c8a76eea2bfaa2d","person":501}
+ drawn 1
+ request POST "/api/v1/mcp"
+ field headers [
+  ["accept","application/json, text/event-stream"],["content-type","application/json"],["mcp-protocol-version","2025-06-18"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {
+  "jsonrpc":"2.0","id":91,"method":"tools/call",
+  "params":{
+   "name":"report_bug",
+   "arguments":{
+    "kind":"feature","title":"Return open PR link directly from POST /api/v1/pulls","component":"api","severity":"minor",
+    "suggestion":"Allow fork-only fine-grained tokens to open and link contributor PRs in one call without browser interaction."}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {"result":{"content":["@content-b6d8"]},"jsonrpc":"2.0","id":91}
+let body-630b {
+ "status":"plus-one","report":"BUG-09ke0y5HLIU","filed":false,"duplicate_of":"https://github.com/shrincsnet/shrincs.review/issues/1",
+ "issue_number":1,"comment_url":"x#1","comment_skipped":null,"redacted":[]}
+step 6 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-o-ZOlSvPHD8","new_state":"filed","request_id":"req_eknuk0jR6S0F",
+  "data":{"@json":{"kind":"feature","component":"api","severity":"minor","issue":"https://github.com/shrincsnet/shrincs.review/issues/1","redacted":0}}}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:1c1e03ead5f656cd","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_webLkmalAKa7"}
+ given + audit {
+  "actor":"u509","op":"person.tier","object":"u509","new_state":"T1","reason":"sign-in","request_id":"req_2zu8jwCT9GdO",
+  "data":{"@json":{"login":"reporter9","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u509","op":"auth.session.create","object":"ses_2joR5jQaEdyJJX7w","new_state":"contributor","reason":"device",
+  "request_id":"req_2zu8jwCT9GdO"}
+ given + bug_reports {
+  "id":"BUG-o-ZOlSvPHD8","reporter":501,"title":"feature: api: Return open PR link directly from POST /api/v1/pulls",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1"}
+ given + device_flows {"poll_hash":"1c1e03ead5f656cd0645d075067dfd4c9b56a839b32752a377d9be7d1efca93b","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u501","key":"8a19ff69-345e-4360-b94f-ab51dad017fc","input_hash":"b65f81f1404e9ef93d6c7dc5d4f4df64f9a5d530d575afb13eedd0a76373764c",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-o-ZOlSvPHD8","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1","issue_number":1,
+   "title":"feature: api: Return open PR link directly from POST /api/v1/pulls","redacted":[]}}}
+ given + people {"id":509,"login":"reporter9"}
+ given + sessions {
+  "id":"ses_2joR5jQaEdyJJX7w","person":509,"access_hash":"d447893137f2af36b9eb183cc161d794303e51b13dcce416e29d037c6a046627",
+  "refresh_hash":"ad011ba5c65c25a7eb0f63abd9e732e10ad28afe318ac5dcb849b74ab613953a"}
+ given + signin_addresses {"addr_hash":"cbc8c1ad8c7817659c8a76eea2bfaa2d","person":509}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],
+  "ok":[
+   {
+    "number":1,"url":"https://github.com/shrincsnet/shrincs.review/issues/1",
+    "title":"feature: api: Return open PR link directly from POST /api/v1/pulls","labels":["kind:platform","enhancement","component:api"],
+    "body":{"@lines":[
+     "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-o-ZOlSvPHD8`","",
+     "**Component:** `api` · **Severity:** `minor` · **Kind:** `feature`","","### Suggestion",
+     "Allow fork-only fine-grained tokens to open and link contributor PRs in one call without browser interaction.","","### Server record",
+     "| Field | Value |","|---|---|",
+     "| Reported at | {now} |",
+     "| Reporter | `reporter1` |",
+     "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+     "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `enhancement`).</sub>","",
+     "<!-- shrincs-report: v1 report=BUG-o-ZOlSvPHD8 reporter_id=501 login=reporter1 kind=feature -->"]}}]}
+ calls {
+  "dep":"issueFiler","fn":"comment",
+  "args":[
+   1,
+   {"@lines":[
+    "+1 from `reporter9` (GitHub ID `509`) (minor, frequency unknown).","",
+    "**Suggestion:** Same workflow bottleneck encountered on autopilot runs.","",
+    "<!-- shrincs-report-plus-one: v1 report=BUG-09ke0y5HLIU reporter_id=509 login=reporter9 -->"]}],
+  "ok":{"url":"x#1"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_-oerRyic2mbJT6pPsO3xNbx0LXK0wL5ERBKn2AgSIAs"],["content-type","application/json"],
+  ["idempotency-key","65f9376c-95aa-48ff-986b-827875987e02"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "kind":"feature","title":"Return open PR link directly from POST /api/v1/pulls","component":"api","severity":"minor",
+  "suggestion":"Same workflow bottleneck encountered on autopilot runs."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-630b"
+ row + audit {
+  "actor":"u509","op":"report.bug.plus-one","object":"BUG-09ke0y5HLIU","new_state":"plus-one","request_id":"{request}",
+  "data":{"@json":{"kind":"feature","component":"api","severity":"minor","issue":"https://github.com/shrincsnet/shrincs.review/issues/1","redacted":0}}}
+ row + bug_reports {
+  "id":"BUG-09ke0y5HLIU","reporter":509,"title":"feature: api: Return open PR link directly from POST /api/v1/pulls","outcome":"plus-one",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1"}
+ row + idempotency {
+  "identity":"u509","key":"65f9376c-95aa-48ff-986b-827875987e02","input_hash":"76347937d3130b80e7f6ff31ffbdad857071b631f6a54b04cfc2dfe5bb62056d",
+  "body":{"@json":"@body-630b"}}
+
+trace y4qxa-7u80rjeWfi "bugreport > MCP report_bug > with a bearer files through the API path; bad input is InvalidParams"
+let body-Reported-by-reporter1-ht-91b1 {"@lines":[
+ "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-_5wp4kv6Pl8`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `reporter1` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-_5wp4kv6Pl8 reporter_id=501 login=reporter1 kind=bug -->"]}
+let headers-accept-e8ea [
+ ["accept","application/json, text/event-stream"],["authorization","Bearer shr_at_AwkogyVPOKfW3TS3Jh9iqpDIqUxFmrCVzVUcuqJS4mk"],
+ ["content-type","application/json"],["mcp-protocol-version","2025-06-18"],["x-forwarded-for","203.0.113.7"]]
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"284abebb6b2078f0cfb12d1794cf6769d94955b8f5eef5d9a1d82ac1a93be9b9","addressHashKey":"a99ce6dcd0d66d8467d304362cb8b555",
+  "botRequestKey":"afe1f9e2a258ca335cd1a4ff391eb5db"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:3eeadb369a83e954","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_L_QVuQ0D8GxX"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_kXOy_xzITHQ1"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_Rs8JTNhjVEeAKoG9","new_state":"contributor","reason":"device",
+  "request_id":"req_kXOy_xzITHQ1"}
+ given + device_flows {"poll_hash":"3eeadb369a83e9540d8c8072013ea699aebbf50504f277a88e0a8ceb8b986eff","device_code":"","done":1}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_Rs8JTNhjVEeAKoG9","person":501,"access_hash":"fb40440d298bf59011e904067c786ac241bed041fc6e43b7dc95191629761d6f",
+  "refresh_hash":"e9933b44a5a5bbf50df8cec0e7d911931d82c7e4e6862c21ae5a1f99c3d659eb"}
+ given + signin_addresses {"addr_hash":"d5bebec045afa3edc46146b06846ed04","person":501}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],"ok":[{"@like":"@ok-bug-leases-POST-api-v1-l-ea63","body":"@body-Reported-by-reporter1-ht-91b1"}]}
+ calls {"@like":"@calls-a1f2","args.1":"@body-Reported-by-reporter1-ht-91b1"}
+ drawn 2
+ request POST "/api/v1/mcp"
+ field headers "@headers-accept-e8ea"
+ body "@body-fc82"
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {"result":{"content":[{"@like":"@content-ebca","text.@json.report":"BUG-_5wp4kv6Pl8"}]},"jsonrpc":"2.0","id":1}
+ row + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-_5wp4kv6Pl8","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/1","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-_5wp4kv6Pl8","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/mcp"
+ field headers "@headers-accept-e8ea"
+ body {"@like":"@body-fc82","params.arguments.severity":"huge"}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"MCP error -32602: invalid-input: severity: one of blocker, major, minor, cosmetic"}}
+
+trace 16LfnZNxTCQZ6vbG "bugreport > MCP report_bug > without auth preserves request IDs without audit enrichment or shell output"
+let body-Reported-by-reporter1-ht-9b44 {"@lines":[
+ "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-TxaUktR712c`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `reporter1` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | test.recorded at {now} |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-TxaUktR712c reporter_id=501 login=reporter1 kind=bug -->"]}
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"8eb032426812039975607f4a1841cd09d93955ac75d975a5edcd379d6d286483","addressHashKey":"fe967a06abedd24e7df428918666cc39",
+  "botRequestKey":"3c9b20d3567e112d985b7b5d5ba4ef48"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:f4957a28fb05715f","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_fRane4jQcBdz"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_VqbSahnUpr0b"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_BGkzVwKjTnPxYoHG","new_state":"contributor","reason":"device",
+  "request_id":"req_VqbSahnUpr0b"}
+ given + audit {"actor":"u501","op":"test.recorded","object":"TASK-000412","request_id":"req_Ab12Cd34Ef"}
+ given + device_flows {"poll_hash":"f4957a28fb05715f4ebcd15a3133be6120143cc0e91364556189104830cbe7dc","device_code":"","done":1}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_BGkzVwKjTnPxYoHG","person":501,"access_hash":"3fed13e874ebfd04559754fefe90a1eedf421836e6e83f873445013879514b7b",
+  "refresh_hash":"772739967c31a487396a89da5d628d1e247f2b57cd85a030334fd3f04797abe9"}
+ given + signin_addresses {"addr_hash":"095ecd52d604deb3afa08b35942cb4c6","person":501}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],"ok":[{"@like":"@ok-bug-leases-POST-api-v1-l-ea63","body":"@body-Reported-by-reporter1-ht-9b44"}]}
+ calls {"@like":"@calls-a1f2","args.1":"@body-Reported-by-reporter1-ht-9b44"}
+ drawn 2
+ request POST "/api/v1/mcp"
+ field headers [
+  ["accept","application/json, text/event-stream"],["authorization","Bearer shr_at_VPjE5ZMIOW-8vMDs5cE5tdOfH07IF5h7skViFN8Txfo"],
+  ["content-type","application/json"],["mcp-protocol-version","2025-06-18"],["x-forwarded-for","203.0.113.7"]]
+ body "@body-fc82"
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {"result":{"content":[{"@like":"@content-ebca","text.@json.report":"BUG-TxaUktR712c"}]},"jsonrpc":"2.0","id":1}
+ row + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-TxaUktR712c","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/1","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-TxaUktR712c","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1"}
+
+trace vJV_sgShe8SRw3DN "bugreport > POST /api/v1/reports/bug > does not repeat an uncertain issue creation or tell the caller to retry every second"
+let body-Reported-by-reporter1-ht-16bb {"@lines":[
+ "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-wH0I_NhVMSQ`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `reporter1` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-wH0I_NhVMSQ reporter_id=501 login=reporter1 kind=bug -->"]}
+let headers-authorization-8340 [
+ ["authorization","Bearer shr_at_KX2Vo0q0NWN4QZlXqbifkbfmR52htb8TYqoWSm6pTgE"],["content-type","application/json"],["idempotency-key","lost-reply"],
+ ["x-forwarded-for","203.0.113.7"]]
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ set schema [
+  "@schema-advisory-09c9",
+  {"type":"index","name":"advisory_kind_at","table":"advisory","sql":"CREATE INDEX advisory_kind_at ON advisory(kind, at)","temp":0},
+  "@schema-audit-afcd","@schema-audit-no-delete-2695","@schema-audit-no-update-f1de",
+  {"type":"index","name":"audit_object","table":"audit","sql":"CREATE INDEX audit_object ON audit(object)","temp":0},
+  {"type":"index","name":"audit_object_op_seq","table":"audit","sql":"CREATE INDEX audit_object_op_seq ON audit(object, op, seq)","temp":0},
+  {"type":"index","name":"audit_op_seq","table":"audit","sql":"CREATE INDEX audit_op_seq ON audit(op, seq)","temp":0},
+  {"type":"index","name":"audit_request_id","table":"audit","sql":"CREATE INDEX audit_request_id ON audit(request_id)","temp":0},
+  "@schema-auto-review-jobs-a121","@schema-auto-review-jobs-day-c875","@schema-auto-review-jobs-month-3f21",
+  {
+   "type":"index","name":"auto_review_jobs_state","table":"auto_review_jobs","sql":"CREATE INDEX auto_review_jobs_state ON auto_review_jobs(state)",
+   "temp":0},
+  "@schema-bot-requests-47c3","@schema-bug-reports-a2a7",
+  {"type":"index","name":"bug_reports_day","table":"bug_reports","sql":"CREATE INDEX bug_reports_day ON bug_reports(day)","temp":0},
+  "@schema-controls-6207",
+  {"type":"table","name":"counters","table":"counters","sql":"CREATE TABLE counters (prefix TEXT PRIMARY KEY, next INTEGER NOT NULL)","temp":0},
+  {"type":"table","name":"deliveries","table":"deliveries","sql":"CREATE TABLE deliveries (id TEXT PRIMARY KEY, at TEXT NOT NULL)","temp":0},
+  {"type":"index","name":"deliveries_at","table":"deliveries","sql":"CREATE INDEX deliveries_at ON deliveries(at)","temp":0},
+  "@schema-designations-d9bd","@schema-device-flows-4459",
+  {
+   "type":"index","name":"device_flows_expires_at","table":"device_flows","sql":"CREATE INDEX device_flows_expires_at ON device_flows(expires_at)",
+   "temp":0},
+  "@schema-execution-attestations-9f6f","@schema-execution-attestations-o-7539","@schema-graveyard-mission-items-afc8",
+  "@schema-graveyard-mission-leases-a7f7","@schema-graveyard-mission-leases-33bb","@schema-graveyard-mission-leases-996b",
+  "@schema-graveyard-mission-state-413d","@schema-human-confirmations-1292","@schema-idempotency-959d",
+  {"type":"index","name":"idempotency_at","table":"idempotency","sql":"CREATE INDEX idempotency_at ON idempotency(at)","temp":0},
+  "@schema-implementer-accepted-e0ec","@schema-implementer-entries-22fc","@schema-implementer-entries-kind-cb1d",
+  "@schema-implementer-entries-subj-d35c","@schema-implementer-reservations-9544","@schema-intake-3e75",
+  {"type":"index","name":"intake_pr","table":"intake","sql":"CREATE INDEX intake_pr ON intake(pr)","temp":0},"@schema-lease-ids-c788",
+  {"type":"index","name":"lease_ids_lease","table":"lease_ids","sql":"CREATE INDEX lease_ids_lease ON lease_ids(lease)","temp":0},
+  {"type":"index","name":"lease_ids_person_id","table":"lease_ids","sql":"CREATE INDEX lease_ids_person_id ON lease_ids(person, id)","temp":0},
+  "@schema-lease-reservations-bea8","@schema-lease-reservations-holde-863b","@schema-lease-reservations-one-p-ee09",
+  "@schema-lease-reservations-one-p-d883","@schema-lease-reservations-pendi-d6e0","@schema-leases-77cf","@schema-leases-active-2cb0",
+  {
+   "type":"index","name":"leases_ended_at","table":"leases","sql":"CREATE INDEX leases_ended_at ON leases(ended_at) WHERE ended_at IS NOT NULL",
+   "temp":0},
+  {
+   "type":"index","name":"leases_fulfilled_task","table":"leases",
+   "sql":"CREATE INDEX leases_fulfilled_task ON leases(task) WHERE state = 'fulfilled'","temp":0},
+  {"type":"index","name":"leases_holder","table":"leases","sql":"CREATE INDEX leases_holder ON leases(holder, state)","temp":0},
+  "@schema-leases-holder-picked-5f2a",
+  {
+   "type":"index","name":"leases_holder_state_ended","table":"leases",
+   "sql":"CREATE INDEX leases_holder_state_ended ON leases(holder, state, ended_at)","temp":0},
+  "@schema-leases-one-active-exclus-5c60","@schema-leases-one-active-per-sl-9442",
+  {"type":"index","name":"leases_task","table":"leases","sql":"CREATE INDEX leases_task ON leases(task, state)","temp":0},"@schema-ledger-98ff",
+  {"type":"index","name":"ledger_event_subject","table":"ledger","sql":"CREATE INDEX ledger_event_subject ON ledger(event, subject)","temp":0},
+  "@schema-ledger-no-delete-f398","@schema-ledger-no-update-3c2f",
+  {"type":"index","name":"ledger_person_seq","table":"ledger","sql":"CREATE INDEX ledger_person_seq ON ledger(person, seq)","temp":0},
+  {
+   "type":"index","name":"ledger_reverses","table":"ledger","sql":"CREATE INDEX ledger_reverses ON ledger(reverses) WHERE reverses IS NOT NULL",
+   "temp":0},
+  {
+   "type":"trigger","name":"lose_reply","table":"idempotency",
+   "sql":"CREATE TRIGGER lose_reply BEFORE UPDATE ON idempotency\n      BEGIN SELECT RAISE(FAIL, 'cannot settle'); END","temp":0},
+  {"type":"table","name":"merges","table":"merges","sql":"CREATE TABLE merges (subject TEXT PRIMARY KEY, merged_at TEXT NOT NULL)","temp":0},
+  {"type":"table","name":"meta","table":"meta","sql":"CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)","temp":0},
+  "@schema-mirror-feedback-421f","@schema-mirror-feedback-finding-d685","@schema-mirror-feedback-repo-num-8c8f","@schema-mirror-publications-bd03",
+  "@schema-mirror-publications-repo-2592","@schema-misalignment-checks-bc3e","@schema-misalignment-checks-mis-7822","@schema-misalignments-16d1",
+  "@schema-misalignments-state-crea-ec43",
+  {"type":"index","name":"misalignments_task","table":"misalignments","sql":"CREATE INDEX misalignments_task ON misalignments(task_id)","temp":0},
+  "@schema-notes-ac6a",
+  {"type":"index","name":"notes_lease","table":"notes","sql":"CREATE INDEX notes_lease ON notes(lease, seq)","temp":0},
+  {"type":"index","name":"notes_task","table":"notes","sql":"CREATE INDEX notes_task ON notes(task, seq)","temp":0},"@schema-operator-audit-2ff7",
+  "@schema-orchestrator-credentials-b68d","@schema-orchestrator-runs-52cd","@schema-people-57bb","@schema-prs-6515",
+  "@schema-prs-author-state-updated-f6a7",
+  {"type":"index","name":"prs_lease","table":"prs","sql":"CREATE INDEX prs_lease ON prs(lease) WHERE lease IS NOT NULL","temp":0},
+  "@schema-prs-open-author-1687",
+  {
+   "type":"index","name":"prs_state_lease","table":"prs","sql":"CREATE INDEX prs_state_lease ON prs(state, lease) WHERE state IN ('open', 'merged')",
+   "temp":0},
+  "@schema-question-reviews-8890","@schema-question-reviews-decisio-f421","@schema-quota-jobs-802c",
+  {
+   "type":"index","name":"quota_jobs_person_day","table":"quota_jobs","sql":"CREATE INDEX quota_jobs_person_day ON quota_jobs(person, day, allowed)",
+   "temp":0},
+  "@schema-refresh-retired-895c",
+  {"type":"index","name":"refresh_retired_at","table":"refresh_retired","sql":"CREATE INDEX refresh_retired_at ON refresh_retired(at)","temp":0},
+  "@schema-reports-20bf",
+  {"type":"index","name":"reports_at","table":"reports","sql":"CREATE INDEX reports_at ON reports(at)","temp":0},"@schema-review-history-4067",
+  "@schema-review-history-pair-at-1028","@schema-review-history-violation-eb0d","@schema-runner-approvals-32a2",
+  {"type":"table","name":"schema_version","table":"schema_version","sql":"CREATE TABLE schema_version (version INTEGER NOT NULL)","temp":0},
+  "@schema-sessions-51a2","@schema-sessions-person-active-281e","@schema-sessions-prev-refresh-abb3","@schema-signin-addresses-56eb",
+  {
+   "type":"index","name":"signin_addresses_at","table":"signin_addresses","sql":"CREATE INDEX signin_addresses_at ON signin_addresses(at)",
+   "temp":0},
+  {"type":"table","name":"sqlite_sequence","table":"sqlite_sequence","sql":"CREATE TABLE sqlite_sequence(name,seq)","temp":0},
+  "@schema-submissions-2e77","@schema-submissions-closing-find-af54",
+  {"type":"index","name":"submissions_pr_at","table":"submissions","sql":"CREATE INDEX submissions_pr_at ON submissions(pr, at)","temp":0},
+  "@schema-tasks-4604","@schema-tasks-active-available-86b2","@schema-tasks-backlog-kind-2c6d","@schema-tasks-backlog-order-d08d",
+  "@schema-tasks-base-state-id-e019",
+  {
+   "type":"index","name":"tasks_campaign","table":"tasks","sql":"CREATE INDEX tasks_campaign ON tasks(campaign) WHERE campaign IS NOT NULL",
+   "temp":0},
+  "@schema-tasks-open-available-3f05","@schema-tasks-open-kind-prio-4e7c","@schema-tasks-subject-d41f","@schema-tasks-subject-only-83d1",
+  "@schema-triage-proposals-787d"]
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:7a1380fc672038ea","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_tLFKCm-B4vii"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_uJPks3KxMczP"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_s7VH433fDsDAfQAp","new_state":"contributor","reason":"device",
+  "request_id":"req_uJPks3KxMczP"}
+ given + device_flows {"poll_hash":"7a1380fc672038ead13e008f763bcc65d3d9a955482cba80ccad1dd112d7c2e9","device_code":"","done":1}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_s7VH433fDsDAfQAp","person":501,"access_hash":"db5989f4418a930a9fc536c63df790abdad2c6861de4aae9f190c436f42fdc1a",
+  "refresh_hash":"e989925c4ce22ba533e09366c42bd227959cbf0c845df8b341d1082a32e5785f"}
+ given + signin_addresses {"addr_hash":"1c02e63ba1c23600844e471679e8bfb1","person":501}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],"ok":[{"@like":"@ok-bug-leases-POST-api-v1-l-ea63","body":"@body-Reported-by-reporter1-ht-16bb"}]}
+ calls {"@like":"@calls-a1f2","args.1":"@body-Reported-by-reporter1-ht-16bb"}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers "@headers-authorization-8340"
+ body "@arguments-POST-api-v1-leases-claim-9dc9"
+ answer 503
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"unavailable","reason":"internal-error"}
+ row + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-wH0I_NhVMSQ","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/1","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-wH0I_NhVMSQ","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1"}
+ row + idempotency {
+  "identity":"u501","key":"lost-reply","input_hash":"44e4d58d821abae8713850bfbb7eff3cdf3355622a7a985eb08c7e16656948e0","status":503,
+  "body":{"@json":{"error":"unavailable","reason":"mutation-outcome-unknown","request_id":"{request}"}}}
+step 3 2026-12-10T12:00:00.000Z
+ set schema "@schema-advisory-4ac2"
+ drawn 1
+ request POST "/api/v1/reports/bug"
+ field headers "@headers-authorization-8340"
+ body "@arguments-POST-api-v1-leases-claim-9dc9"
+ answer 503
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"unavailable","reason":"mutation-outcome-unknown"}
+
+trace uo_VPD53UAUFcSmD "bugreport > POST /api/v1/reports/bug > files an issue with labels and server facts, then +1s a near-identical one"
+let idempotency-c7c0 {
+ "identity":"u501","key":"6fe198bb-43f7-4787-8522-276b3a0c6257","input_hash":"44e4d58d821abae8713850bfbb7eff3cdf3355622a7a985eb08c7e16656948e0",
+ "body":{"@json":{
+  "status":"filed","report":"BUG--kJgQ5GGCfc","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1","issue_number":1,
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+let body-a57a {
+ "status":"plus-one","report":"BUG-yu44GMRo7sw","filed":false,"duplicate_of":"https://github.com/shrincsnet/shrincs.review/issues/1",
+ "issue_number":1,"comment_url":null,"comment_skipped":"rate-limited: one +1 per issue per day, at most 25 a day",
+ "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"e19b11a978ed4b1d119f349e46289d18fbe6f7358e01e16b3a41ea606d8f29fc","addressHashKey":"fb5a262f25dc35d683d98c6bd60cb0aa",
+  "botRequestKey":"0782078b10f39e6648d329e8238b4fc9"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:6303dac5e77bf5d1","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_XzxZf2a5eZK3"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_g5a3niu8PIp1"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_EFqeGOkuQw5DGmGg","new_state":"contributor","reason":"device",
+  "request_id":"req_g5a3niu8PIp1"}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG--kJgQ5GGCfc","new_state":"filed","request_id":"req_vT9Uodm_MR-x",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/1","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.plus-one","object":"BUG-M4sNDtE4suw","new_state":"plus-one","request_id":"req_1SDrhVciIs3V",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/1","redacted":1}}}
+ given + bug_reports {
+  "id":"BUG--kJgQ5GGCfc","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1"}
+ given + bug_reports {
+  "id":"BUG-M4sNDtE4suw","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks!","outcome":"plus-one",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1"}
+ given + device_flows {"poll_hash":"6303dac5e77bf5d1624539e39f048182be42b72b61594f3849a1d7b49365cdc9","device_code":"","done":1}
+ given + idempotency "@idempotency-c7c0"
+ given + idempotency {
+  "identity":"u501","key":"debda2ae-d411-46ee-815a-19c25efaecbc","input_hash":"6c6a49ed72e481d563993790449d1fb306798e6f5b08860f47afa75e897046cd",
+  "body":{"@json":{
+   "status":"plus-one","report":"BUG-M4sNDtE4suw","filed":false,"duplicate_of":"https://github.com/shrincsnet/shrincs.review/issues/1",
+   "issue_number":1,"comment_url":"x#1","comment_skipped":null,"redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_EFqeGOkuQw5DGmGg","person":501,"access_hash":"25a62eb0378047a15a60f8b38f11a40b987d26e49ff979e0d23d488824b8d59c",
+  "refresh_hash":"832f67f55e00f18d3954813380ebee77b3a9af71b62036415bd2124453209d9b"}
+ given + signin_addresses {"addr_hash":"f148dee08f4bfe890d1aa3c69e134090","person":501}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],
+  "ok":[
+   {
+    "number":1,"url":"https://github.com/shrincsnet/shrincs.review/issues/1",
+    "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks",
+    "labels":["kind:platform","bug","reported-via-api","component:leases"],
+    "body":{"@lines":[
+     "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG--kJgQ5GGCfc`","",
+     "**Component:** `leases` · **Severity:** `major`","",
+     "### Steps to reproduce",
+     "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+     "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+     "| Request IDs | req_Ab12Cd34Ef |",
+     "| Task | TASK-000412 |",
+     "| Endpoint | POST /api/v1/leases/claim |",
+     "| HTTP status | 500 |",
+     "| Frequency | always |",
+     "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+     "| Reported at | {now} |",
+     "| Reporter | `reporter1` |",
+     "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+     "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+     "_Redacted before filing: 1 GitHub token in error_body._","",
+     "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+     "<!-- shrincs-report: v1 report=BUG--kJgQ5GGCfc reporter_id=501 login=reporter1 kind=bug -->"]}}]}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_ziX2GSX8GcwaTTt6-ylKJupKrNr9taO3NbSIUbHWRbA"],["content-type","application/json"],
+  ["idempotency-key","f7f24d05-b945-4a40-9b75-6ebb36ff80d7"],["x-forwarded-for","203.0.113.7"]]
+ body "@arguments-POST-api-v1-leases-claim-9dc9"
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-a57a"
+ row + audit {
+  "actor":"u501","op":"report.bug.plus-one","object":"BUG-yu44GMRo7sw","new_state":"plus-one","request_id":"{request}",
+  "data":{"@json":{
+   "kind":"bug","component":"leases","severity":"major","issue":null,"redacted":1,
+   "duplicate_of":"https://github.com/shrincsnet/shrincs.review/issues/1","comment_skipped":true}}}
+ row + bug_reports {
+  "id":"BUG-yu44GMRo7sw","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","outcome":"plus-one"}
+ row + idempotency {
+  "identity":"u501","key":"f7f24d05-b945-4a40-9b75-6ebb36ff80d7","input_hash":"44e4d58d821abae8713850bfbb7eff3cdf3355622a7a985eb08c7e16656948e0",
+  "body":{"@json":"@body-a57a"}}
+
+trace fksEFUk3C2SkmWkn "bugreport > POST /api/v1/reports/bug > needs auth"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"fac8c39586c51377db6d2c77bb72a642f65452804dc1a8bc725417f1f0a1c922","addressHashKey":"256048646025a915ca63c4578f322182",
+  "botRequestKey":"9a9cd4ea5fc0d7ac8100051cb90f85d6"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:4e84c1b1942ebc3b","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_lQ8tuQ38Szku"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_l7ydG3u2SPHj"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_y2m0PZqXUJSf6YyB","new_state":"contributor","reason":"device",
+  "request_id":"req_l7ydG3u2SPHj"}
+ given + device_flows {"poll_hash":"4e84c1b1942ebc3b0e6bcf806999691ee729be524cee8d4449ad1d09874fec61","device_code":"","done":1}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_y2m0PZqXUJSf6YyB","person":501,"access_hash":"925783d5c2c9011c0addad0df09939d8cc5364921c1bb7517b5d0b9ffe681ece",
+  "refresh_hash":"d4430904f7ddabb43c400af6040f4ed2e97c19918969bd14e14fe08ce08c9e85"}
+ given + signin_addresses {"addr_hash":"8288b5cd0e290af09336d94ba24cb64c","person":501}
+ drawn 1
+ request POST "/api/v1/reports/bug"
+ field headers [["content-type","application/json"],["idempotency-key","d6bc0c49-8394-43ab-aedf-621a9884bb9e"],["x-forwarded-for","203.0.113.7"]]
+ body "@arguments-POST-api-v1-leases-claim-9dc9"
+ answer 401
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"unauthenticated"}
+
+trace GZk6U-rKP-XwHnlJ "bugreport > POST /api/v1/reports/bug > rate-limits per person per day"
+let ok-bug-leases-distinct-prob-0586 {
+ "number":1,"url":"https://github.com/shrincsnet/shrincs.review/issues/1","title":"bug: leases: distinct problem number 0 in area xyz",
+ "labels":["kind:platform","bug","reported-via-api","component:leases"],
+ "body":{"@lines":[
+  "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-Qxu8lKLO0v0`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `reporter1` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-Qxu8lKLO0v0 reporter_id=501 login=reporter1 kind=bug -->"]}}
+let ok-bug-leases-distinct-prob-83e7 {
+ "number":2,"url":"https://github.com/shrincsnet/shrincs.review/issues/2","title":"bug: leases: distinct problem number 1 in area xyzxyz",
+ "labels":["kind:platform","bug","reported-via-api","component:leases"],
+ "body":{"@lines":[
+  "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-YTNwOn5QIjc`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `reporter1` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-YTNwOn5QIjc reporter_id=501 login=reporter1 kind=bug -->"]}}
+let body-Reported-by-reporter1-ht-38cf {"@lines":[
+ "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-mnulGNSUhGA`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `reporter1` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-mnulGNSUhGA reporter_id=501 login=reporter1 kind=bug -->"]}
+let ok-bug-leases-distinct-prob-2045 {
+ "number":3,"url":"https://github.com/shrincsnet/shrincs.review/issues/3","title":"bug: leases: distinct problem number 2 in area xyzxyzxyz",
+ "labels":["kind:platform","bug","reported-via-api","component:leases"],"body":"@body-Reported-by-reporter1-ht-38cf"}
+let body-bug-leases-distinct-prob-d91a {
+ "status":"filed","report":"BUG-mnulGNSUhGA","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/3","issue_number":3,
+ "title":"bug: leases: distinct problem number 2 in area xyzxyzxyz","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"1a7307b5c37b6ff1b1976e3581490f63fa78a2c8fb87fa4c8e1469923abbdd09","addressHashKey":"e502682142b844964609257fa01d5824",
+  "botRequestKey":"54581159ab05d9322330e122cd9e52e4"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:628ff0135369a0b2","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_KtdpGakkTd1s"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_bfBiC0Gsgo4U"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_nDwWlsZIa7PtA5MU","new_state":"contributor","reason":"device",
+  "request_id":"req_bfBiC0Gsgo4U"}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-Qxu8lKLO0v0","new_state":"filed","request_id":"req_mesBIdV-IzxI",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/1","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-YTNwOn5QIjc","new_state":"filed","request_id":"req_qkEHMczTi5PT",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/2","redacted":1}}}
+ given + bug_reports {
+  "id":"BUG-Qxu8lKLO0v0","reporter":501,"component":"leases","severity":"major","title":"bug: leases: distinct problem number 0 in area xyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1"}
+ given + bug_reports {
+  "id":"BUG-YTNwOn5QIjc","reporter":501,"component":"leases","severity":"major","title":"bug: leases: distinct problem number 1 in area xyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/2"}
+ given + device_flows {"poll_hash":"628ff0135369a0b2672fe3b5e97010cc23d6dd6d0934cf9864f8f5820644273c","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-c7c0","key":"5b53304f-4424-4ce8-8da3-56eac5343e2e",
+  "input_hash":"851215daaa69eebe228b0f051f9f1307adc8f57df5eded4c43d782c579a4d2ed","body.@json.report":"BUG-Qxu8lKLO0v0",
+  "body.@json.title":"bug: leases: distinct problem number 0 in area xyz"}
+ given + idempotency {
+  "identity":"u501","key":"1a90f8f0-0051-4943-a7b7-8a96316c6fcf","input_hash":"f1d939289d0c45a3b4310543ee12c52582803f5b844ccb27769480c326ccbf9d",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-YTNwOn5QIjc","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/2","issue_number":2,
+   "title":"bug: leases: distinct problem number 1 in area xyzxyz","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_nDwWlsZIa7PtA5MU","person":501,"access_hash":"4781cf686258f74df8b4f51426addcbfc5e897ae8f1b616d639d84afe78ea91b",
+  "refresh_hash":"41b8d16056f1a7d02317f02d9cf5cc64c612a3ad662a5a39e24735a98b0758b1"}
+ given + signin_addresses {"addr_hash":"4759409509d3b30edc41fe0df6ad99c0","person":501}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],
+  "ok":["@ok-bug-leases-distinct-prob-0586","@ok-bug-leases-distinct-prob-83e7","@ok-bug-leases-distinct-prob-2045"]}
+ calls {
+  "dep":"issueFiler","fn":"create",
+  "args":[
+   "bug: leases: distinct problem number 2 in area xyzxyzxyz","@body-Reported-by-reporter1-ht-38cf",
+   ["kind:platform","bug","reported-via-api","component:leases"]],
+  "ok":{"number":3,"url":"https://github.com/shrincsnet/shrincs.review/issues/3"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_6uBEzWFXh0v7GEfCN1T1OqZSwxWM2PE84A4rcI_DNhg"],["content-type","application/json"],
+  ["idempotency-key","79071ab3-2180-481d-ae35-d0cc152d03cf"],["x-forwarded-for","203.0.113.7"]]
+ body {"@like":"@arguments-POST-api-v1-leases-claim-9dc9","title":"distinct problem number 2 in area xyzxyzxyz"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-leases-distinct-prob-d91a"
+ row + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-mnulGNSUhGA","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/3","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-mnulGNSUhGA","reporter":501,"component":"leases","severity":"major","title":"bug: leases: distinct problem number 2 in area xyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/3"}
+ row + idempotency {
+  "identity":"u501","key":"79071ab3-2180-481d-ae35-d0cc152d03cf","input_hash":"cf3e834f2f9d79ef5ec82c6b0f2287f9d7f58aecaf65f5ee8a1854be9024a784",
+  "body":{"@json":"@body-bug-leases-distinct-prob-d91a"}}
+let body-Reported-by-reporter1-ht-478d {"@lines":[
+ "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-82_6hY3Qm1Y`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `reporter1` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-82_6hY3Qm1Y reporter_id=501 login=reporter1 kind=bug -->"]}
+let ok-bug-leases-distinct-prob-eaf5 {
+ "number":4,"url":"https://github.com/shrincsnet/shrincs.review/issues/4","title":"bug: leases: distinct problem number 3 in area xyzxyzxyzxyz",
+ "labels":["kind:platform","bug","reported-via-api","component:leases"],"body":"@body-Reported-by-reporter1-ht-478d"}
+let body-bug-leases-distinct-prob-6660 {
+ "status":"filed","report":"BUG-82_6hY3Qm1Y","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/4","issue_number":4,
+ "title":"bug: leases: distinct problem number 3 in area xyzxyzxyzxyz","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}
+step 5 2026-12-10T12:00:00.000Z
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],
+  "ok":[
+   "@ok-bug-leases-distinct-prob-0586",
+   "@ok-bug-leases-distinct-prob-83e7",
+   "@ok-bug-leases-distinct-prob-2045",
+   "@ok-bug-leases-distinct-prob-eaf5"]}
+ calls {
+  "dep":"issueFiler","fn":"create",
+  "args":[
+   "bug: leases: distinct problem number 3 in area xyzxyzxyzxyz","@body-Reported-by-reporter1-ht-478d",
+   ["kind:platform","bug","reported-via-api","component:leases"]],
+  "ok":{"number":4,"url":"https://github.com/shrincsnet/shrincs.review/issues/4"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_6uBEzWFXh0v7GEfCN1T1OqZSwxWM2PE84A4rcI_DNhg"],["content-type","application/json"],
+  ["idempotency-key","74cbc4f7-b537-464b-ad28-9945da202a58"],["x-forwarded-for","203.0.113.7"]]
+ body {"@like":"@arguments-POST-api-v1-leases-claim-9dc9","title":"distinct problem number 3 in area xyzxyzxyzxyz"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-leases-distinct-prob-6660"
+ row + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-82_6hY3Qm1Y","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/4","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-82_6hY3Qm1Y","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 3 in area xyzxyzxyzxyz","issue_url":"https://github.com/shrincsnet/shrincs.review/issues/4"}
+ row + idempotency {
+  "identity":"u501","key":"74cbc4f7-b537-464b-ad28-9945da202a58","input_hash":"da96393038d15607ceba14bf43270bdf336ea7eb697c72894ee3f0fa7b40594e",
+  "body":{"@json":"@body-bug-leases-distinct-prob-6660"}}
+let ok-bug-leases-distinct-prob-9dd4 {
+ "number":5,"url":"https://github.com/shrincsnet/shrincs.review/issues/5",
+ "title":"bug: leases: distinct problem number 4 in area xyzxyzxyzxyzxyz","labels":["kind:platform","bug","reported-via-api","component:leases"],
+ "body":{"@lines":[
+  "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-QG_hUQUVpZc`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `reporter1` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-QG_hUQUVpZc reporter_id=501 login=reporter1 kind=bug -->"]}}
+let body-Reported-by-reporter1-ht-234b {"@lines":[
+ "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-j2CqXvo4WOA`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `reporter1` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-j2CqXvo4WOA reporter_id=501 login=reporter1 kind=bug -->"]}
+let ok-bug-leases-distinct-prob-33f1 {
+ "number":6,"url":"https://github.com/shrincsnet/shrincs.review/issues/6",
+ "title":"bug: leases: distinct problem number 5 in area xyzxyzxyzxyzxyzxyz","labels":["kind:platform","bug","reported-via-api","component:leases"],
+ "body":"@body-Reported-by-reporter1-ht-234b"}
+let body-bug-leases-distinct-prob-fcfd {
+ "status":"filed","report":"BUG-j2CqXvo4WOA","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/6","issue_number":6,
+ "title":"bug: leases: distinct problem number 5 in area xyzxyzxyzxyzxyzxyz","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}
+step 7 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-QG_hUQUVpZc","new_state":"filed","request_id":"req_T3sleHahBcX3",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/5","redacted":1}}}
+ given + bug_reports {
+  "id":"BUG-QG_hUQUVpZc","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 4 in area xyzxyzxyzxyzxyz","issue_url":"https://github.com/shrincsnet/shrincs.review/issues/5"}
+ given + idempotency {
+  "identity":"u501","key":"d8bee447-84eb-41e5-87c0-30b4f6c3f017","input_hash":"8fc80572f8bafb49e97a6d9a98d6dcf223acdd307eab3bc89bb48e7d330b494d",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-QG_hUQUVpZc","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/5","issue_number":5,
+   "title":"bug: leases: distinct problem number 4 in area xyzxyzxyzxyzxyz","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],
+  "ok":[
+   "@ok-bug-leases-distinct-prob-0586",
+   "@ok-bug-leases-distinct-prob-83e7",
+   "@ok-bug-leases-distinct-prob-2045",
+   "@ok-bug-leases-distinct-prob-eaf5",
+   "@ok-bug-leases-distinct-prob-9dd4",
+   "@ok-bug-leases-distinct-prob-33f1"]}
+ calls {
+  "dep":"issueFiler","fn":"create",
+  "args":[
+   "bug: leases: distinct problem number 5 in area xyzxyzxyzxyzxyzxyz","@body-Reported-by-reporter1-ht-234b",
+   ["kind:platform","bug","reported-via-api","component:leases"]],
+  "ok":{"number":6,"url":"https://github.com/shrincsnet/shrincs.review/issues/6"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_6uBEzWFXh0v7GEfCN1T1OqZSwxWM2PE84A4rcI_DNhg"],["content-type","application/json"],
+  ["idempotency-key","1f53a1b7-6687-4287-a435-befc56c0f710"],["x-forwarded-for","203.0.113.7"]]
+ body {"@like":"@arguments-POST-api-v1-leases-claim-9dc9","title":"distinct problem number 5 in area xyzxyzxyzxyzxyzxyz"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-leases-distinct-prob-fcfd"
+ row + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-j2CqXvo4WOA","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/6","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-j2CqXvo4WOA","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 5 in area xyzxyzxyzxyzxyzxyz","issue_url":"https://github.com/shrincsnet/shrincs.review/issues/6"}
+ row + idempotency {
+  "identity":"u501","key":"1f53a1b7-6687-4287-a435-befc56c0f710","input_hash":"57cfbabfa978b497ce0772b5a8ea35b865baf38b2050722cf4c4d1a4db1f9f47",
+  "body":{"@json":"@body-bug-leases-distinct-prob-fcfd"}}
+let body-Reported-by-reporter1-ht-0f06 {"@lines":[
+ "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-CRlmMOvbloQ`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `reporter1` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-CRlmMOvbloQ reporter_id=501 login=reporter1 kind=bug -->"]}
+let body-bug-leases-distinct-prob-3550 {
+ "status":"filed","report":"BUG-CRlmMOvbloQ","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/8","issue_number":8,
+ "title":"bug: leases: distinct problem number 7 in area xyzxyzxyzxyzxyzxyzxyzxyz",
+ "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}
+step 9 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-E7c4m5_Net8","new_state":"filed","request_id":"req_0fhpvGeyfynX",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/7","redacted":1}}}
+ given + bug_reports {
+  "id":"BUG-E7c4m5_Net8","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 6 in area xyzxyzxyzxyzxyzxyzxyz","issue_url":"https://github.com/shrincsnet/shrincs.review/issues/7"}
+ given + idempotency {
+  "identity":"u501","key":"d9748ee8-f79e-415c-a13a-fdd71e679a89","input_hash":"8e5cb7c7551b000099c791b2a33f317226bf304aea07b99326d11777366a34c9",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-E7c4m5_Net8","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/7","issue_number":7,
+   "title":"bug: leases: distinct problem number 6 in area xyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],
+  "ok":[
+   "@ok-bug-leases-distinct-prob-0586","@ok-bug-leases-distinct-prob-83e7","@ok-bug-leases-distinct-prob-2045","@ok-bug-leases-distinct-prob-eaf5",
+   "@ok-bug-leases-distinct-prob-9dd4","@ok-bug-leases-distinct-prob-33f1",
+   {
+    "number":7,"url":"https://github.com/shrincsnet/shrincs.review/issues/7",
+    "title":"bug: leases: distinct problem number 6 in area xyzxyzxyzxyzxyzxyzxyz",
+    "labels":["kind:platform","bug","reported-via-api","component:leases"],
+    "body":{"@lines":[
+     "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-E7c4m5_Net8`","",
+     "**Component:** `leases` · **Severity:** `major`","",
+     "### Steps to reproduce",
+     "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+     "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+     "| Request IDs | req_Ab12Cd34Ef |",
+     "| Task | TASK-000412 |",
+     "| Endpoint | POST /api/v1/leases/claim |",
+     "| HTTP status | 500 |",
+     "| Frequency | always |",
+     "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+     "| Reported at | {now} |",
+     "| Reporter | `reporter1` |",
+     "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+     "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+     "_Redacted before filing: 1 GitHub token in error_body._","",
+     "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+     "<!-- shrincs-report: v1 report=BUG-E7c4m5_Net8 reporter_id=501 login=reporter1 kind=bug -->"]}},
+   {
+    "number":8,"url":"https://github.com/shrincsnet/shrincs.review/issues/8",
+    "title":"bug: leases: distinct problem number 7 in area xyzxyzxyzxyzxyzxyzxyzxyz",
+    "labels":["kind:platform","bug","reported-via-api","component:leases"],"body":"@body-Reported-by-reporter1-ht-0f06"}]}
+ calls {
+  "dep":"issueFiler","fn":"create",
+  "args":[
+   "bug: leases: distinct problem number 7 in area xyzxyzxyzxyzxyzxyzxyzxyz","@body-Reported-by-reporter1-ht-0f06",
+   ["kind:platform","bug","reported-via-api","component:leases"]],
+  "ok":{"number":8,"url":"https://github.com/shrincsnet/shrincs.review/issues/8"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_6uBEzWFXh0v7GEfCN1T1OqZSwxWM2PE84A4rcI_DNhg"],["content-type","application/json"],
+  ["idempotency-key","ade3a2ed-77d3-4697-8ddf-00934e7ebc56"],["x-forwarded-for","203.0.113.7"]]
+ body {"@like":"@arguments-POST-api-v1-leases-claim-9dc9","title":"distinct problem number 7 in area xyzxyzxyzxyzxyzxyzxyzxyz"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-leases-distinct-prob-3550"
+ row + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-CRlmMOvbloQ","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/8","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-CRlmMOvbloQ","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 7 in area xyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/8"}
+ row + idempotency {
+  "identity":"u501","key":"ade3a2ed-77d3-4697-8ddf-00934e7ebc56","input_hash":"b48046842022403dc9c18aa021ac94d3c1d6610ad89f2edd4f98296daef99708",
+  "body":{"@json":"@body-bug-leases-distinct-prob-3550"}}
+step 27 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-W__FG4qabmw","new_state":"filed","request_id":"req_JolA1H71cKy4",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/9","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-I_pnci0yPwU","new_state":"filed","request_id":"req_W9Jpycc1FHB-",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/10","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-6gUOofwwh5E","new_state":"filed","request_id":"req_WBQQmsvfLxzJ",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/11","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-3DmiPNcF4Z4","new_state":"filed","request_id":"req_MSuo1NVEZuWN",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/12","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-bR_pdqpaLDw","new_state":"filed","request_id":"req_ntl424kG1RCd",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/13","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-cVVR4ehgCT0","new_state":"filed","request_id":"req_AOE2JfnDe2ky",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/14","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-WDr0HsjnQik","new_state":"filed","request_id":"req_LuXTuE3t1BHo",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/15","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-fhqlLxpeA9A","new_state":"filed","request_id":"req_UNDKeC4bQtUe",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/16","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-K8ZLUWBL8kU","new_state":"filed","request_id":"req_xCis1NUBgVIG",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/17","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-2HmMAbIlqrk","new_state":"filed","request_id":"req_rSRmqwuddXnA",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/18","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-oaZC7SK19oI","new_state":"filed","request_id":"req_g0RcS15KZsNz",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/19","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-OoS7GhNVnCI","new_state":"filed","request_id":"req_vJ5Hk8N3WoRK",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/20","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-kGKUOsNC4l8","new_state":"filed","request_id":"req_vgBBb2qR7rBS",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/21","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-NM53_5XeNuk","new_state":"filed","request_id":"req_p0Le3-N5bXnv",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/22","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-kgLkyU4m1Bo","new_state":"filed","request_id":"req_g6H62XDdSB7T",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/23","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-KGPATvqtx44","new_state":"filed","request_id":"req_DsIxhvcTKMU8",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/24","redacted":1}}}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-8y1viDnFv6g","new_state":"filed","request_id":"req_YB1NMDstakjg",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/25","redacted":1}}}
+ given + bug_reports {
+  "id":"BUG-W__FG4qabmw","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 8 in area xyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/9"}
+ given + bug_reports {
+  "id":"BUG-I_pnci0yPwU","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 9 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/10"}
+ given + bug_reports {
+  "id":"BUG-6gUOofwwh5E","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 10 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/11"}
+ given + bug_reports {
+  "id":"BUG-3DmiPNcF4Z4","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 11 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/12"}
+ given + bug_reports {
+  "id":"BUG-bR_pdqpaLDw","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 12 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/13"}
+ given + bug_reports {
+  "id":"BUG-cVVR4ehgCT0","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 13 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/14"}
+ given + bug_reports {
+  "id":"BUG-WDr0HsjnQik","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 14 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/15"}
+ given + bug_reports {
+  "id":"BUG-fhqlLxpeA9A","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 15 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/16"}
+ given + bug_reports {
+  "id":"BUG-K8ZLUWBL8kU","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 16 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/17"}
+ given + bug_reports {
+  "id":"BUG-2HmMAbIlqrk","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 17 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/18"}
+ given + bug_reports {
+  "id":"BUG-oaZC7SK19oI","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 18 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/19"}
+ given + bug_reports {
+  "id":"BUG-OoS7GhNVnCI","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 19 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/20"}
+ given + bug_reports {
+  "id":"BUG-kGKUOsNC4l8","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 20 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/21"}
+ given + bug_reports {
+  "id":"BUG-NM53_5XeNuk","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 21 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/22"}
+ given + bug_reports {
+  "id":"BUG-kgLkyU4m1Bo","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 22 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/23"}
+ given + bug_reports {
+  "id":"BUG-KGPATvqtx44","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 23 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/24"}
+ given + bug_reports {
+  "id":"BUG-8y1viDnFv6g","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: distinct problem number 24 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/25"}
+ given + idempotency {
+  "identity":"u501","key":"38089db1-99c9-445a-bec1-bbfcdc0a62e1","input_hash":"aae2b6e70368907e80b57b6715928bc8a97a4d65bd8936faeae323efd58ae030",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-W__FG4qabmw","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/9","issue_number":9,
+   "title":"bug: leases: distinct problem number 8 in area xyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"9f65fcfc-be62-4328-baf9-e02605a4bcf5","input_hash":"138efddfd957f6e496127b73bef9e5e83b87861792eb8a1303b4a35852d254b8",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-I_pnci0yPwU","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/10",
+   "issue_number":10,"title":"bug: leases: distinct problem number 9 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"4089498c-5a2b-4345-a9c2-031523082a60","input_hash":"e563d97b32385cc5f266880bd1283545d76b8679a71e2465c1164ce0d8a5f3ad",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-6gUOofwwh5E","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/11",
+   "issue_number":11,"title":"bug: leases: distinct problem number 10 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"4e2fa101-acb9-4ce5-989f-140f9c87bf5e","input_hash":"2b2ceaf49d11346a1f6879cead900849322a8a913eafbd14a4285b6d8199dfb0",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-3DmiPNcF4Z4","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/12",
+   "issue_number":12,"title":"bug: leases: distinct problem number 11 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"42a16139-2ab0-40a9-b4fa-67a16f16bbfa","input_hash":"e2e236357d222da83563f1e6509428b130a9597fbba4f88154efee30039cc911",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-bR_pdqpaLDw","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/13",
+   "issue_number":13,"title":"bug: leases: distinct problem number 12 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"7c68d2c8-ba60-440c-9cbe-c6f947bdf33d","input_hash":"8ed048965382fd4638b34c81895f81e547d948f310a831569a2205f3418e7ad6",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-cVVR4ehgCT0","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/14",
+   "issue_number":14,"title":"bug: leases: distinct problem number 13 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"442f4a9c-2dc1-4f41-a552-46cd300d560c","input_hash":"9645edc811080da18f06f009890d4c2bf2c367346b999674a7029f12dc429b07",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-WDr0HsjnQik","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/15",
+   "issue_number":15,"title":"bug: leases: distinct problem number 14 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"253df367-3ecf-4684-beba-cce41e970a8b","input_hash":"54ff8619f6ac86150114da8e9ef1e92d6dab00eb219b2f616ffbe52279e6a349",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-fhqlLxpeA9A","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/16",
+   "issue_number":16,"title":"bug: leases: distinct problem number 15 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"8824bb65-9cd6-4c9b-9b12-0e3cb58e3b13","input_hash":"73096122c813306d463f7507d25a8e121d29b94ccdec229da7b028cd79873705",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-K8ZLUWBL8kU","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/17",
+   "issue_number":17,"title":"bug: leases: distinct problem number 16 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"b2a29d35-41c7-47c7-acfe-a609d7d228ea","input_hash":"d9f53a4866239b4c11f23b624a83b1582d597777d54c0e6e90e3bfd46892cb83",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-2HmMAbIlqrk","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/18",
+   "issue_number":18,"title":"bug: leases: distinct problem number 17 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"0953f4ea-d2a2-4cd1-b5df-75d9a87c1b7c","input_hash":"11d07e562ed57096fa028fc0b5e50a7e6bedb837a8e95eca7acdbbf2b9380506",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-oaZC7SK19oI","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/19",
+   "issue_number":19,"title":"bug: leases: distinct problem number 18 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"5d29f823-b0cb-41ae-acfa-c17ee62058eb","input_hash":"6c3891b2eccd112c2b492da3e4863b4c15bbfb3c1ba5ba50faf01cbe01e1a909",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-OoS7GhNVnCI","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/20",
+   "issue_number":20,"title":"bug: leases: distinct problem number 19 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"cabd2f6b-49ba-461a-a787-30a3a10888b3","input_hash":"db91e37ce4207341cee6d990d418aa45ea8bd071c6f08a10741c67c94ca3febe",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-kGKUOsNC4l8","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/21",
+   "issue_number":21,"title":"bug: leases: distinct problem number 20 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"57c8aa02-4d30-4e28-b3d0-d31d011f5f08","input_hash":"c7af01a2866d7c5aeb3bdfefce5b14ea7a2b51a51e8b020889320165ef29fbbc",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-NM53_5XeNuk","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/22",
+   "issue_number":22,"title":"bug: leases: distinct problem number 21 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"a7281862-8d79-4b62-9771-4efd633ba2b3","input_hash":"778cd20524ddf4cb82432d68ed67e402da6e636e601d28a458f3eabf2ea261eb",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-kgLkyU4m1Bo","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/23",
+   "issue_number":23,
+   "title":"bug: leases: distinct problem number 22 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"eb50773f-685c-479a-802b-c868f1e92ebb","input_hash":"2b80bd5c4261b195c9242bdeb429276a5712582014d4b2834da60a67129d454d",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-KGPATvqtx44","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/24",
+   "issue_number":24,
+   "title":"bug: leases: distinct problem number 23 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u501","key":"fbd28170-75c3-4b75-8eb6-12e10d07ac53","input_hash":"27c9c337b22fb500a97562f44dab6bb8c7e52a2b198f2396ea84054f4168f633",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-8y1viDnFv6g","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/25",
+   "issue_number":25,
+   "title":"bug: leases: distinct problem number 24 in area xyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyzxyz",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_6uBEzWFXh0v7GEfCN1T1OqZSwxWM2PE84A4rcI_DNhg"],["content-type","application/json"],
+  ["idempotency-key","b2c8353e-5e42-41fd-a23a-878e45556308"],["x-forwarded-for","203.0.113.7"]]
+ body {"@like":"@arguments-POST-api-v1-leases-claim-9dc9","title":"yet another unrelated thing"}
+ answer 429
+ field headers [
+  ["content-type","application/json"],["retry-after","43200"],["x-content-type-options","nosniff"],["x-request-id","{request}"],
+  ["x-robots-tag","noindex, nofollow"]]
+ body {"error":"rate-limited","reason":"bug-reports-per-person-per-day","retry_after":43200}
+
+trace 029i79Sie5dKBETR "bugreport > POST /api/v1/reports/bug > replays the same manual receipt for the original REST key and retries only with a fresh key"
+let headers-authorization-de94 [
+ ["authorization","Bearer shr_at_a-pQeHZtezS9FjY1L_rrswaCMI-7e7Vx71FSsepveew"],["content-type","application/json"],
+ ["idempotency-key","manual-retry-original"],["x-forwarded-for","203.0.113.7"]]
+let body-bug-leases-POST-api-v1-l-d1a7 {
+ "status":"manual","report":"BUG-fGeYkeuZ0Mc","filed":false,"reason":"issue-filer-unavailable",
+ "operator_step":"nothing was written to GitHub; the reporter broker or GitHub did not answer. Retry this report (for REST, use a fresh Idempotency-Key: the original key replays this receipt and does not retry), or check https://github.com/shrincsnet/shrincs.review/issues?q=is%3Aissue+is%3Aopen+bug%3A+leases%3A+POST+%2Fapi%2Fv1%2Fleases%2Fclaim+returns+500+for+review+tasks and file it by hand only if no matching open issue exists",
+ "outcome_uncertain":false,"retryable":true,
+ "check_url":"https://github.com/shrincsnet/shrincs.review/issues?q=is%3Aissue+is%3Aopen+bug%3A+leases%3A+POST+%2Fapi%2Fv1%2Fleases%2Fclaim+returns+500+for+review+tasks",
+ "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks",
+ "body":{"@lines":[
+  "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-fGeYkeuZ0Mc`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `reporter1` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-fGeYkeuZ0Mc reporter_id=501 login=reporter1 kind=bug -->"]},
+ "redacted":[{"field":"error_body","kind":"GitHub token","count":1}],
+ "form_url":"https://github.com/shrincsnet/shrincs.review/issues/new?template=bug.yml&title=bug%3A+leases%3A+POST+%2Fapi%2Fv1%2Fleases%2Fclaim+returns+500+for+review+tasks&labels=kind%3Aplatform%2Cbug%2Creported-via-api%2Ccomponent%3Aleases&component=leases&severity=major&frequency=always&agent=claude-opus-5-5&steps=1.+next_task+kind%3Dreview%0A2.+claim+TASK-000412&expected=201+with+a+lease&actual=500+internal&context=Request+IDs%3A+req_Ab12Cd34Ef%0ATask%3A+TASK-000412%0AEndpoint%3A+POST+%2Fapi%2Fv1%2Fleases%2Fclaim%0AHTTP+status%3A+500%0AError+body%3A+%7B%22error%22%3A%22internal%22%2C%22token%22%3A%22%5Bremoved%3A+GitHub+token%5D%22%7D",
+ "labels":["kind:platform","bug","reported-via-api","component:leases"],
+ "manual_selections":{"component":"leases","severity":"major","frequency":"always"},"truncated_fields":[],
+ "manual_note":"GitHub Issue Form dropdowns ignore URL query parameters; select the values in manual_selections by hand after opening form_url."}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1ae0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:780af256adc4fc90","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_nsvviznLGD_g"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_KVI65au7gX4g"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_hYfnMubC5XQGnj2q","new_state":"contributor","reason":"device",
+  "request_id":"req_KVI65au7gX4g"}
+ given + device_flows {"poll_hash":"780af256adc4fc9037d4d7ea07d4dd2473e629a7e12d11a2c765fd499d70c326","device_code":"","done":1}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_hYfnMubC5XQGnj2q","person":501,"access_hash":"edf7415690f5bfb31bc9047bbfeed71409fc8fc65a7e466db819d27f96d957d3",
+  "refresh_hash":"eb3ffc0541cb620309fe7d657425bfaabb33a75cf1b4f1c932131fcde9fc08df"}
+ given + signin_addresses {"addr_hash":"c0003e6d7d7a90600d655136a408554d","person":501}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {"dep":"issueFiler","fn":"searchOpenBugs","args":[],"err":{"name":"Error","message":"search 502"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers "@headers-authorization-de94"
+ body "@arguments-POST-api-v1-leases-claim-9dc9"
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-leases-POST-api-v1-l-d1a7"
+ row + audit {
+  "actor":"u501","op":"report.bug.manual","object":"BUG-fGeYkeuZ0Mc","new_state":"manual","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":null,"redacted":1,"outcome_uncertain":false,"retryable":true}}}
+ row + bug_reports {
+  "id":"BUG-fGeYkeuZ0Mc","reporter":501,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","outcome":"manual"}
+ row + idempotency {"@like":"@idempotency-c7c0","key":"manual-retry-original","body.@json":"@body-bug-leases-POST-api-v1-l-d1a7"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/reports/bug"
+ field headers "@headers-authorization-de94"
+ body "@arguments-POST-api-v1-leases-claim-9dc9"
+ answer 200
+ field headers "@headers-content-type-f844"
+ body "@body-bug-leases-POST-api-v1-l-d1a7"
+
+trace A0DKoEmyFrLreryH "bugreport > POST /api/v1/reports/bug > reserves both daily limits before any concurrent provider can finish"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:f0ed117fd58502f7","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_iI6Xyav9qJFD"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_x_xBJa7hHeQ5"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_aXoUVgA-mBByiFN9","new_state":"contributor","reason":"device",
+  "request_id":"req_x_xBJa7hHeQ5"}
+ given + device_flows {"poll_hash":"f0ed117fd58502f75a60d979e230508b9834fef41a401ecb52c335f69ad3a4ec","device_code":"","done":1}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_aXoUVgA-mBByiFN9","person":501,"access_hash":"d899d1e657a58a3f3d928b751737fa5907bf03e093d2cc1a0d479bdc61975503",
+  "refresh_hash":"019ff7b18682e4d045902cf3a32a0c3869b3518ec628858d481c10dea021a155"}
+ given + signin_addresses {"addr_hash":"1152eea4952281543cb3eeb2263568f5","person":501}
+ drawn 0
+ call {"fn":"snapshot.protocolInfo","args":["latest"]}
+ returns "@returns-2189"
+
+trace rxgyaCmiYNvcPc5e "bugreport > POST /api/v1/reports/bug > retries only settlement after a transient DB failure; a persistent failure still returns and replays the issue"
+let body-Reported-by-reporter1-ht-1435 {"@lines":[
+ "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-XS9UlGBSQDk`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `reporter1` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-XS9UlGBSQDk reporter_id=501 login=reporter1 kind=bug -->"]}
+let body-bug-leases-persistent-5968 {
+ "status":"filed","report":"BUG-XS9UlGBSQDk","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/2","issue_number":2,
+ "title":"bug: leases: persistent","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"bd38ab82b86dde8f18fdad47527a02e6d5cae1d46228fc75b4e30575d64f535a","addressHashKey":"c3ae89b2afb3d05cdbed25205cdffaef",
+  "botRequestKey":"52c34e93f04ee3251b5250a3233ad5d7"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ set schema [
+  "@schema-advisory-09c9",
+  {"type":"index","name":"advisory_kind_at","table":"advisory","sql":"CREATE INDEX advisory_kind_at ON advisory(kind, at)","temp":0},
+  "@schema-audit-afcd","@schema-audit-no-delete-2695","@schema-audit-no-update-f1de",
+  {"type":"index","name":"audit_object","table":"audit","sql":"CREATE INDEX audit_object ON audit(object)","temp":0},
+  {"type":"index","name":"audit_object_op_seq","table":"audit","sql":"CREATE INDEX audit_object_op_seq ON audit(object, op, seq)","temp":0},
+  {"type":"index","name":"audit_op_seq","table":"audit","sql":"CREATE INDEX audit_op_seq ON audit(op, seq)","temp":0},
+  {"type":"index","name":"audit_request_id","table":"audit","sql":"CREATE INDEX audit_request_id ON audit(request_id)","temp":0},
+  "@schema-auto-review-jobs-a121","@schema-auto-review-jobs-day-c875","@schema-auto-review-jobs-month-3f21",
+  {
+   "type":"index","name":"auto_review_jobs_state","table":"auto_review_jobs","sql":"CREATE INDEX auto_review_jobs_state ON auto_review_jobs(state)",
+   "temp":0},
+  "@schema-bot-requests-47c3","@schema-bug-reports-a2a7",
+  {"type":"index","name":"bug_reports_day","table":"bug_reports","sql":"CREATE INDEX bug_reports_day ON bug_reports(day)","temp":0},
+  "@schema-controls-6207",
+  {"type":"table","name":"counters","table":"counters","sql":"CREATE TABLE counters (prefix TEXT PRIMARY KEY, next INTEGER NOT NULL)","temp":0},
+  {"type":"table","name":"deliveries","table":"deliveries","sql":"CREATE TABLE deliveries (id TEXT PRIMARY KEY, at TEXT NOT NULL)","temp":0},
+  {"type":"index","name":"deliveries_at","table":"deliveries","sql":"CREATE INDEX deliveries_at ON deliveries(at)","temp":0},
+  "@schema-designations-d9bd","@schema-device-flows-4459",
+  {
+   "type":"index","name":"device_flows_expires_at","table":"device_flows","sql":"CREATE INDEX device_flows_expires_at ON device_flows(expires_at)",
+   "temp":0},
+  "@schema-execution-attestations-9f6f","@schema-execution-attestations-o-7539",
+  {
+   "type":"trigger","name":"fail_settlement","table":"bug_reports",
+   "sql":"CREATE TRIGGER fail_settlement BEFORE UPDATE ON bug_reports BEGIN SELECT RAISE(ABORT, 'failed'); END","temp":0},
+  "@schema-graveyard-mission-items-afc8","@schema-graveyard-mission-leases-a7f7","@schema-graveyard-mission-leases-33bb",
+  "@schema-graveyard-mission-leases-996b","@schema-graveyard-mission-state-413d","@schema-human-confirmations-1292","@schema-idempotency-959d",
+  {"type":"index","name":"idempotency_at","table":"idempotency","sql":"CREATE INDEX idempotency_at ON idempotency(at)","temp":0},
+  "@schema-implementer-accepted-e0ec","@schema-implementer-entries-22fc","@schema-implementer-entries-kind-cb1d",
+  "@schema-implementer-entries-subj-d35c","@schema-implementer-reservations-9544","@schema-intake-3e75",
+  {"type":"index","name":"intake_pr","table":"intake","sql":"CREATE INDEX intake_pr ON intake(pr)","temp":0},"@schema-lease-ids-c788",
+  {"type":"index","name":"lease_ids_lease","table":"lease_ids","sql":"CREATE INDEX lease_ids_lease ON lease_ids(lease)","temp":0},
+  {"type":"index","name":"lease_ids_person_id","table":"lease_ids","sql":"CREATE INDEX lease_ids_person_id ON lease_ids(person, id)","temp":0},
+  "@schema-lease-reservations-bea8","@schema-lease-reservations-holde-863b","@schema-lease-reservations-one-p-ee09",
+  "@schema-lease-reservations-one-p-d883","@schema-lease-reservations-pendi-d6e0","@schema-leases-77cf","@schema-leases-active-2cb0",
+  {
+   "type":"index","name":"leases_ended_at","table":"leases","sql":"CREATE INDEX leases_ended_at ON leases(ended_at) WHERE ended_at IS NOT NULL",
+   "temp":0},
+  {
+   "type":"index","name":"leases_fulfilled_task","table":"leases",
+   "sql":"CREATE INDEX leases_fulfilled_task ON leases(task) WHERE state = 'fulfilled'","temp":0},
+  {"type":"index","name":"leases_holder","table":"leases","sql":"CREATE INDEX leases_holder ON leases(holder, state)","temp":0},
+  "@schema-leases-holder-picked-5f2a",
+  {
+   "type":"index","name":"leases_holder_state_ended","table":"leases",
+   "sql":"CREATE INDEX leases_holder_state_ended ON leases(holder, state, ended_at)","temp":0},
+  "@schema-leases-one-active-exclus-5c60","@schema-leases-one-active-per-sl-9442",
+  {"type":"index","name":"leases_task","table":"leases","sql":"CREATE INDEX leases_task ON leases(task, state)","temp":0},"@schema-ledger-98ff",
+  {"type":"index","name":"ledger_event_subject","table":"ledger","sql":"CREATE INDEX ledger_event_subject ON ledger(event, subject)","temp":0},
+  "@schema-ledger-no-delete-f398","@schema-ledger-no-update-3c2f",
+  {"type":"index","name":"ledger_person_seq","table":"ledger","sql":"CREATE INDEX ledger_person_seq ON ledger(person, seq)","temp":0},
+  {
+   "type":"index","name":"ledger_reverses","table":"ledger","sql":"CREATE INDEX ledger_reverses ON ledger(reverses) WHERE reverses IS NOT NULL",
+   "temp":0},
+  {"type":"table","name":"merges","table":"merges","sql":"CREATE TABLE merges (subject TEXT PRIMARY KEY, merged_at TEXT NOT NULL)","temp":0},
+  {"type":"table","name":"meta","table":"meta","sql":"CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)","temp":0},
+  "@schema-mirror-feedback-421f","@schema-mirror-feedback-finding-d685","@schema-mirror-feedback-repo-num-8c8f","@schema-mirror-publications-bd03",
+  "@schema-mirror-publications-repo-2592","@schema-misalignment-checks-bc3e","@schema-misalignment-checks-mis-7822","@schema-misalignments-16d1",
+  "@schema-misalignments-state-crea-ec43",
+  {"type":"index","name":"misalignments_task","table":"misalignments","sql":"CREATE INDEX misalignments_task ON misalignments(task_id)","temp":0},
+  "@schema-notes-ac6a",
+  {"type":"index","name":"notes_lease","table":"notes","sql":"CREATE INDEX notes_lease ON notes(lease, seq)","temp":0},
+  {"type":"index","name":"notes_task","table":"notes","sql":"CREATE INDEX notes_task ON notes(task, seq)","temp":0},"@schema-operator-audit-2ff7",
+  "@schema-orchestrator-credentials-b68d","@schema-orchestrator-runs-52cd","@schema-people-57bb","@schema-prs-6515",
+  "@schema-prs-author-state-updated-f6a7",
+  {"type":"index","name":"prs_lease","table":"prs","sql":"CREATE INDEX prs_lease ON prs(lease) WHERE lease IS NOT NULL","temp":0},
+  "@schema-prs-open-author-1687",
+  {
+   "type":"index","name":"prs_state_lease","table":"prs","sql":"CREATE INDEX prs_state_lease ON prs(state, lease) WHERE state IN ('open', 'merged')",
+   "temp":0},
+  "@schema-question-reviews-8890","@schema-question-reviews-decisio-f421","@schema-quota-jobs-802c",
+  {
+   "type":"index","name":"quota_jobs_person_day","table":"quota_jobs","sql":"CREATE INDEX quota_jobs_person_day ON quota_jobs(person, day, allowed)",
+   "temp":0},
+  "@schema-refresh-retired-895c",
+  {"type":"index","name":"refresh_retired_at","table":"refresh_retired","sql":"CREATE INDEX refresh_retired_at ON refresh_retired(at)","temp":0},
+  "@schema-reports-20bf",
+  {"type":"index","name":"reports_at","table":"reports","sql":"CREATE INDEX reports_at ON reports(at)","temp":0},"@schema-review-history-4067",
+  "@schema-review-history-pair-at-1028","@schema-review-history-violation-eb0d","@schema-runner-approvals-32a2",
+  {"type":"table","name":"schema_version","table":"schema_version","sql":"CREATE TABLE schema_version (version INTEGER NOT NULL)","temp":0},
+  "@schema-sessions-51a2","@schema-sessions-person-active-281e","@schema-sessions-prev-refresh-abb3","@schema-signin-addresses-56eb",
+  {
+   "type":"index","name":"signin_addresses_at","table":"signin_addresses","sql":"CREATE INDEX signin_addresses_at ON signin_addresses(at)",
+   "temp":0},
+  {"type":"table","name":"sqlite_sequence","table":"sqlite_sequence","sql":"CREATE TABLE sqlite_sequence(name,seq)","temp":0},
+  "@schema-submissions-2e77","@schema-submissions-closing-find-af54",
+  {"type":"index","name":"submissions_pr_at","table":"submissions","sql":"CREATE INDEX submissions_pr_at ON submissions(pr, at)","temp":0},
+  "@schema-tasks-4604","@schema-tasks-active-available-86b2","@schema-tasks-backlog-kind-2c6d","@schema-tasks-backlog-order-d08d",
+  "@schema-tasks-base-state-id-e019",
+  {
+   "type":"index","name":"tasks_campaign","table":"tasks","sql":"CREATE INDEX tasks_campaign ON tasks(campaign) WHERE campaign IS NOT NULL",
+   "temp":0},
+  "@schema-tasks-open-available-3f05","@schema-tasks-open-kind-prio-4e7c","@schema-tasks-subject-d41f","@schema-tasks-subject-only-83d1",
+  "@schema-triage-proposals-787d"]
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:53849dffd3dcdac8","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_j-yLOlwojKnV"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_RegwwPqAF7bz"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_DjZX2ko1YopKB0Ul","new_state":"contributor","reason":"device",
+  "request_id":"req_RegwwPqAF7bz"}
+ given + audit {
+  "actor":"u501","op":"report.bug.filed","object":"BUG-qnemwpGxd6Q","new_state":"filed","request_id":"req_Eu5Pgajo7d9I",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/1","redacted":1}}}
+ given + bug_reports {
+  "id":"BUG-qnemwpGxd6Q","reporter":501,"component":"leases","severity":"major","title":"bug: leases: transient",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1"}
+ given + device_flows {"poll_hash":"53849dffd3dcdac80e706b61ab6d274f4a8fa03b3b8c5c01aea3ff9479967a98","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-c7c0","key":"transient","input_hash":"131be7080be87cc85d6e42c677291049fe0b199ceb5ddd56a23a38555f170934",
+  "body.@json.report":"BUG-qnemwpGxd6Q","body.@json.title":"bug: leases: transient"}
+ given + people {"id":501,"login":"reporter1"}
+ given + sessions {
+  "id":"ses_DjZX2ko1YopKB0Ul","person":501,"access_hash":"2226558d09ef7cedb1cacb5dedd58402f4b34b509d60e70fd3a7b3fcf948d051",
+  "refresh_hash":"5700aff5661b1bc3325d9f9078ad8a81647b9e550c367fe4b9bf5024ba4cc860"}
+ given + signin_addresses {"addr_hash":"63ccc1670f10b04bd44a3c0b53a4fb41","person":501}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],
+  "ok":[
+   {
+    "number":1,"url":"https://github.com/shrincsnet/shrincs.review/issues/1","title":"bug: leases: transient",
+    "labels":["kind:platform","bug","reported-via-api","component:leases"],
+    "body":{"@lines":[
+     "**Reported by:** [`reporter1`](https://github.com/reporter1) (GitHub ID `501`) · report `BUG-qnemwpGxd6Q`","",
+     "**Component:** `leases` · **Severity:** `major`","",
+     "### Steps to reproduce",
+     "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+     "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+     "| Request IDs | req_Ab12Cd34Ef |",
+     "| Task | TASK-000412 |",
+     "| Endpoint | POST /api/v1/leases/claim |",
+     "| HTTP status | 500 |",
+     "| Frequency | always |",
+     "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+     "| Reported at | {now} |",
+     "| Reporter | `reporter1` |",
+     "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+     "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+     "_Redacted before filing: 1 GitHub token in error_body._","",
+     "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+     "<!-- shrincs-report: v1 report=BUG-qnemwpGxd6Q reporter_id=501 login=reporter1 kind=bug -->"]}},
+   {"@like":"@ok-bug-leases-distinct-prob-83e7","title":"bug: leases: persistent","body":"@body-Reported-by-reporter1-ht-1435"}]}
+ calls {
+  "dep":"issueFiler","fn":"create",
+  "args":["bug: leases: persistent","@body-Reported-by-reporter1-ht-1435",["kind:platform","bug","reported-via-api","component:leases"]],
+  "ok":{"number":2,"url":"https://github.com/shrincsnet/shrincs.review/issues/2"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_occaTQDidr3O-eS-w9-00NSnuV2hK7wNygU-7ZrGfZM"],["content-type","application/json"],["idempotency-key","persistent"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {"@like":"@arguments-POST-api-v1-leases-claim-9dc9","title":"persistent"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-leases-persistent-5968"
+ row + bug_reports {
+  "id":"BUG-XS9UlGBSQDk","reporter":501,"component":"leases","severity":"major","title":"bug: leases: persistent","outcome":"pending"}
+ row + idempotency {
+  "identity":"u501","key":"persistent","input_hash":"fbce8652ae8aca470cf769f93438fb1325cfb21cd2b85944e297b9e89b0685fc",
+  "body":{"@json":"@body-bug-leases-persistent-5968"}}
+
+trace v4EE54Q776-8h49L "bugreport > reporter attribution (bug credits) > labels trusted-reporter issues and waives per-person daily report and +1 limits while keeping per-issue dedupe"
+let body-Reported-by-MrHodlX-http-b093 {"@lines":[
+ "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-SoznZxSK2aw`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `MrHodlX` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-SoznZxSK2aw reporter_id=289396684 login=MrHodlX kind=bug -->"]}
+let ok-bug-leases-POST-api-v1-l-d8c6 {
+ "@like":"@ok-bug-leases-POST-api-v1-l-ea63","labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":"@body-Reported-by-MrHodlX-http-b093"}
+let body-bug-leases-POST-api-v1-l-3c00 {
+ "status":"filed","report":"BUG-SoznZxSK2aw","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1","issue_number":1,
+ "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"257ac70e3515aefe2716f1d9e0c0f3dc038a5f0a3e513e81cedc3601c286ccc0","addressHashKey":"3f7a93974685f345974b10abb3906146",
+  "botRequestKey":"af7b7e3e738cb3c13a36e6ff3251702d"}
+ set policy "@policy-00ee"
+ set governance {
+  "@like":"@governance-71a3",
+  "trusted_reporters":[{"id":289396684,"login":"MrHodlX","reason":"trusted","granted_by":"Rob1Ham","granted_at":"2026-12-10","expires":"2026-12-11"}]}
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":true,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:a37d5e0b60c7c272","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_WbXnUowi-qk6"}
+ given + audit {"@like":"@audit-b7e1","request_id":"req_y00OAQIOAco7"}
+ given + audit {
+  "actor":"u501","op":"auth.session.create","object":"ses_YfE_vGsExB2hhIW5","new_state":"contributor","reason":"device",
+  "request_id":"req_y00OAQIOAco7"}
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:42eb199fa13b0314","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_KhWn_m7atyIi"}
+ given + audit {
+  "actor":"u289396684","op":"person.tier","object":"u289396684","new_state":"T1","reason":"sign-in","request_id":"req_L_YQ-1EKdODr",
+  "data":{"@json":{"login":"MrHodlX","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u289396684","op":"auth.session.create","object":"ses_GQMi7mPD6_mnfQxd","new_state":"contributor","reason":"device",
+  "request_id":"req_L_YQ-1EKdODr"}
+ given + device_flows {"poll_hash":"a37d5e0b60c7c272294913b9a6d10b17aa35f35aacc8dd0c217fa2045be0a233","device_code":"","done":1}
+ given + device_flows {"poll_hash":"42eb199fa13b0314478a12be636cd0446b42886b8ab6e87c8dade4bfe26f863a","device_code":"","done":1}
+ given + people {"id":501,"login":"reporter1"}
+ given + people {"id":289396684,"login":"MrHodlX"}
+ given + sessions {
+  "id":"ses_YfE_vGsExB2hhIW5","person":501,"access_hash":"427adb91ab85049aba4d669d4573ebc3180a084d686644e36c477114ef79de16",
+  "refresh_hash":"7fc1faa3541c5f52d196e150dabb930b69184f66b1dca501fbd0a039dba03e5c"}
+ given + sessions {
+  "id":"ses_GQMi7mPD6_mnfQxd","person":289396684,"access_hash":"c42cff0e545b443c5f1e87ad1a1261f09af33fa51badd3607f308afae0139dfd",
+  "refresh_hash":"02fdfdb3ec62af83b02291d7c1572ce560030efb17c34c14ed0242f2afe9d1ae"}
+ given + signin_addresses {"addr_hash":"3b2f42e6a8f232280a45ac4316c5d9ab","person":501}
+ given + signin_addresses {"addr_hash":"3b2f42e6a8f232280a45ac4316c5d9ab","person":289396684}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {"dep":"issueFiler","fn":"searchOpenBugs","args":[],"ok":["@ok-bug-leases-POST-api-v1-l-d8c6"]}
+ calls {
+  "@like":"@calls-a1f2","args.1":"@body-Reported-by-MrHodlX-http-b093",
+  "args.2":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"]}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_ksFK__Ra4J1V5xk5DdIz4_E2a6E01GidiaxmKjHpEcQ"],["content-type","application/json"],
+  ["idempotency-key","d8944419-e506-4dde-a406-6e5d8dfdb726"],["x-forwarded-for","203.0.113.7"]]
+ body "@arguments-POST-api-v1-leases-claim-9dc9"
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-leases-POST-api-v1-l-3c00"
+ row + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-SoznZxSK2aw","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/1","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-SoznZxSK2aw","reporter":289396684,"component":"leases","severity":"major",
+  "title":"bug: leases: POST /api/v1/leases/claim returns 500 for review tasks","issue_url":"https://github.com/shrincsnet/shrincs.review/issues/1"}
+ row + idempotency {
+  "identity":"u289396684","key":"d8944419-e506-4dde-a406-6e5d8dfdb726",
+  "input_hash":"44e4d58d821abae8713850bfbb7eff3cdf3355622a7a985eb08c7e16656948e0","body":{"@json":"@body-bug-leases-POST-api-v1-l-3c00"}}
+let body-Reported-by-MrHodlX-http-bdc1 {"@lines":[
+ "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-fh4gsyz-rII`","",
+ "**Component:** `api` · **Severity:** `minor` · **Kind:** `feature`","","### Suggestion",
+ "One call, no browser.","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `MrHodlX` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `enhancement`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-fh4gsyz-rII reporter_id=289396684 login=MrHodlX kind=feature -->"]}
+let ok-feature-api-Return-open-e759 {
+ "number":2,"url":"https://github.com/shrincsnet/shrincs.review/issues/2",
+ "title":"feature: api: Return open PR link directly from POST /api/v1/pulls",
+ "labels":["kind:platform","enhancement","component:api","trusted-reporter"],"body":"@body-Reported-by-MrHodlX-http-bdc1"}
+let body-feature-api-Return-open-6b48 {
+ "status":"filed","report":"BUG-fh4gsyz-rII","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/2","issue_number":2,
+ "title":"feature: api: Return open PR link directly from POST /api/v1/pulls","redacted":[]}
+step 5 2026-12-10T12:00:00.000Z
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {"dep":"issueFiler","fn":"searchOpenBugs","args":[],"ok":["@ok-bug-leases-POST-api-v1-l-d8c6","@ok-feature-api-Return-open-e759"]}
+ calls {
+  "dep":"issueFiler","fn":"create",
+  "args":[
+   "feature: api: Return open PR link directly from POST /api/v1/pulls","@body-Reported-by-MrHodlX-http-bdc1",
+   ["kind:platform","enhancement","component:api","trusted-reporter"]],
+  "ok":{"number":2,"url":"https://github.com/shrincsnet/shrincs.review/issues/2"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_ksFK__Ra4J1V5xk5DdIz4_E2a6E01GidiaxmKjHpEcQ"],["content-type","application/json"],
+  ["idempotency-key","ec81161c-f64c-4272-8ccf-1a7d833fd53b"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "kind":"feature","title":"Return open PR link directly from POST /api/v1/pulls","component":"api","severity":"minor",
+  "suggestion":"One call, no browser."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-feature-api-Return-open-6b48"
+ row + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-fh4gsyz-rII","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"feature","component":"api","severity":"minor","issue":"https://github.com/shrincsnet/shrincs.review/issues/2","redacted":0}}}
+ row + bug_reports {
+  "id":"BUG-fh4gsyz-rII","reporter":289396684,"title":"feature: api: Return open PR link directly from POST /api/v1/pulls",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/2"}
+ row + idempotency {
+  "identity":"u289396684","key":"ec81161c-f64c-4272-8ccf-1a7d833fd53b",
+  "input_hash":"e1cae3d0e19fdbf1ac594f24747fa3f6ac90028f7a71da5f9cfe850d9eb9d293","body":{"@json":"@body-feature-api-Return-open-6b48"}}
+let body-Reported-by-MrHodlX-http-6294 {"@lines":[
+ "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-fMe2sV7-7SY`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `MrHodlX` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-fMe2sV7-7SY reporter_id=289396684 login=MrHodlX kind=bug -->"]}
+let ok-bug-leases-Incident-case-4963 {
+ "number":3,"url":"https://github.com/shrincsnet/shrincs.review/issues/3","title":"bug: leases: Incident case0 topic0 failure0 detail0",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],"body":"@body-Reported-by-MrHodlX-http-6294"}
+let body-bug-leases-Incident-case-59d8 {
+ "status":"filed","report":"BUG-fMe2sV7-7SY","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/3","issue_number":3,
+ "title":"bug: leases: Incident case0 topic0 failure0 detail0","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}
+step 6 2026-12-10T12:00:00.000Z
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],
+  "ok":["@ok-bug-leases-POST-api-v1-l-d8c6","@ok-feature-api-Return-open-e759","@ok-bug-leases-Incident-case-4963"]}
+ calls {
+  "dep":"issueFiler","fn":"create",
+  "args":[
+   "bug: leases: Incident case0 topic0 failure0 detail0","@body-Reported-by-MrHodlX-http-6294",
+   ["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"]],
+  "ok":{"number":3,"url":"https://github.com/shrincsnet/shrincs.review/issues/3"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_ksFK__Ra4J1V5xk5DdIz4_E2a6E01GidiaxmKjHpEcQ"],["content-type","application/json"],
+  ["idempotency-key","a8c07d9e-1e38-4798-b23a-521b6784019a"],["x-forwarded-for","203.0.113.7"]]
+ body {"@like":"@arguments-POST-api-v1-leases-claim-9dc9","title":"Incident case0 topic0 failure0 detail0"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-leases-Incident-case-59d8"
+ row + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-fMe2sV7-7SY","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/3","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-fMe2sV7-7SY","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case0 topic0 failure0 detail0",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/3"}
+ row + idempotency {
+  "identity":"u289396684","key":"a8c07d9e-1e38-4798-b23a-521b6784019a",
+  "input_hash":"b4dd10c9e3889eed2b94bcd84cea149341fbb75a5afefb05264ce1df580e78fe","body":{"@json":"@body-bug-leases-Incident-case-59d8"}}
+let ok-bug-leases-Incident-case-3354 {
+ "number":4,"url":"https://github.com/shrincsnet/shrincs.review/issues/4","title":"bug: leases: Incident case1 topic1 failure1 detail1",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":{"@lines":[
+  "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-TbeNQYe-kDk`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `MrHodlX` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-TbeNQYe-kDk reporter_id=289396684 login=MrHodlX kind=bug -->"]}}
+let ok-bug-leases-Incident-case-4006 {
+ "number":5,"url":"https://github.com/shrincsnet/shrincs.review/issues/5","title":"bug: leases: Incident case2 topic2 failure2 detail2",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":{"@lines":[
+  "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-5jkF7s5Gay4`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `MrHodlX` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-5jkF7s5Gay4 reporter_id=289396684 login=MrHodlX kind=bug -->"]}}
+let ok-bug-leases-Incident-case-0d41 {
+ "number":6,"url":"https://github.com/shrincsnet/shrincs.review/issues/6","title":"bug: leases: Incident case3 topic3 failure3 detail3",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":{"@lines":[
+  "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-A0h15Qrl9TU`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `MrHodlX` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-A0h15Qrl9TU reporter_id=289396684 login=MrHodlX kind=bug -->"]}}
+let ok-bug-leases-Incident-case-bd33 {
+ "number":7,"url":"https://github.com/shrincsnet/shrincs.review/issues/7","title":"bug: leases: Incident case4 topic4 failure4 detail4",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":{"@lines":[
+  "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-cjcJ_UUoWN8`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `MrHodlX` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-cjcJ_UUoWN8 reporter_id=289396684 login=MrHodlX kind=bug -->"]}}
+let ok-bug-leases-Incident-case-6022 {
+ "number":8,"url":"https://github.com/shrincsnet/shrincs.review/issues/8","title":"bug: leases: Incident case5 topic5 failure5 detail5",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":{"@lines":[
+  "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-CgdNkLCOxhU`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `MrHodlX` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-CgdNkLCOxhU reporter_id=289396684 login=MrHodlX kind=bug -->"]}}
+let body-Reported-by-MrHodlX-http-0954 {"@lines":[
+ "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-_hh33AzBWqY`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `MrHodlX` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-_hh33AzBWqY reporter_id=289396684 login=MrHodlX kind=bug -->"]}
+let ok-bug-leases-Incident-case-8f6b {
+ "number":9,"url":"https://github.com/shrincsnet/shrincs.review/issues/9","title":"bug: leases: Incident case6 topic6 failure6 detail6",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],"body":"@body-Reported-by-MrHodlX-http-0954"}
+let body-bug-leases-Incident-case-20f5 {
+ "status":"filed","report":"BUG-_hh33AzBWqY","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/9","issue_number":9,
+ "title":"bug: leases: Incident case6 topic6 failure6 detail6","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}
+step 12 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-TbeNQYe-kDk","new_state":"filed","request_id":"req_1mRlk5W85Nwa",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/4","redacted":1}}}
+ given + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-5jkF7s5Gay4","new_state":"filed","request_id":"req_FT68VH_KLtAt",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/5","redacted":1}}}
+ given + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-A0h15Qrl9TU","new_state":"filed","request_id":"req_k9tA8v2u4ghL",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/6","redacted":1}}}
+ given + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-cjcJ_UUoWN8","new_state":"filed","request_id":"req_-AkHPVNL4LKo",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/7","redacted":1}}}
+ given + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-CgdNkLCOxhU","new_state":"filed","request_id":"req_2iQWoJfSS0G_",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/8","redacted":1}}}
+ given + bug_reports {
+  "id":"BUG-TbeNQYe-kDk","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case1 topic1 failure1 detail1",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/4"}
+ given + bug_reports {
+  "id":"BUG-5jkF7s5Gay4","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case2 topic2 failure2 detail2",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/5"}
+ given + bug_reports {
+  "id":"BUG-A0h15Qrl9TU","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case3 topic3 failure3 detail3",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/6"}
+ given + bug_reports {
+  "id":"BUG-cjcJ_UUoWN8","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case4 topic4 failure4 detail4",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/7"}
+ given + bug_reports {
+  "id":"BUG-CgdNkLCOxhU","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case5 topic5 failure5 detail5",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/8"}
+ given + idempotency {
+  "identity":"u289396684","key":"3211b165-8bc4-4ae7-922a-91d867d92448",
+  "input_hash":"21de210890b6c42b9bba761fa47679c6a49201f0752908727c481b8ce98d69bd",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-TbeNQYe-kDk","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/4","issue_number":4,
+   "title":"bug: leases: Incident case1 topic1 failure1 detail1","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u289396684","key":"99be105d-8043-4598-8005-8099ed2fe0ed",
+  "input_hash":"22431229da45ce741eb50f011cafb6d8738b2bcc6e7822ec668322d0d737318a",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-5jkF7s5Gay4","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/5","issue_number":5,
+   "title":"bug: leases: Incident case2 topic2 failure2 detail2","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u289396684","key":"3fb48e52-933e-4ee5-96d7-8b48f236f457",
+  "input_hash":"9a092578e25b194786e571cad1a8568f0c20ed1b674309a27c8fa63cdcb367c9",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-A0h15Qrl9TU","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/6","issue_number":6,
+   "title":"bug: leases: Incident case3 topic3 failure3 detail3","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u289396684","key":"dd270f9d-9369-4a3a-82d2-5fa17ca11987",
+  "input_hash":"ec781e047ad23472507fabfbc709116467d05f18ebaa20b9b074a7f47c4dce56",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-cjcJ_UUoWN8","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/7","issue_number":7,
+   "title":"bug: leases: Incident case4 topic4 failure4 detail4","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u289396684","key":"2a195536-00ed-4ece-9a20-767b6ceeb049",
+  "input_hash":"03a42d202b0cb91355f2abddfc4a0268826a6d331a406e365a2b6f5098dc779a",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-CgdNkLCOxhU","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/8","issue_number":8,
+   "title":"bug: leases: Incident case5 topic5 failure5 detail5","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],
+  "ok":[
+   "@ok-bug-leases-POST-api-v1-l-d8c6",
+   "@ok-feature-api-Return-open-e759",
+   "@ok-bug-leases-Incident-case-4963",
+   "@ok-bug-leases-Incident-case-3354",
+   "@ok-bug-leases-Incident-case-4006",
+   "@ok-bug-leases-Incident-case-0d41",
+   "@ok-bug-leases-Incident-case-bd33",
+   "@ok-bug-leases-Incident-case-6022",
+   "@ok-bug-leases-Incident-case-8f6b"]}
+ calls {
+  "dep":"issueFiler","fn":"create",
+  "args":[
+   "bug: leases: Incident case6 topic6 failure6 detail6","@body-Reported-by-MrHodlX-http-0954",
+   ["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"]],
+  "ok":{"number":9,"url":"https://github.com/shrincsnet/shrincs.review/issues/9"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_ksFK__Ra4J1V5xk5DdIz4_E2a6E01GidiaxmKjHpEcQ"],["content-type","application/json"],
+  ["idempotency-key","2e0a472d-c07b-4042-ba79-a72f78eb5d6d"],["x-forwarded-for","203.0.113.7"]]
+ body {"@like":"@arguments-POST-api-v1-leases-claim-9dc9","title":"Incident case6 topic6 failure6 detail6"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-leases-Incident-case-20f5"
+ row + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-_hh33AzBWqY","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/9","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-_hh33AzBWqY","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case6 topic6 failure6 detail6",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/9"}
+ row + idempotency {
+  "identity":"u289396684","key":"2e0a472d-c07b-4042-ba79-a72f78eb5d6d",
+  "input_hash":"1ee8e3254e41e7e10eb3164ee5893ed081da18be4b7fda6beba1bab2913634c3","body":{"@json":"@body-bug-leases-Incident-case-20f5"}}
+let ok-bug-leases-Incident-case-f188 {
+ "number":10,"url":"https://github.com/shrincsnet/shrincs.review/issues/10","title":"bug: leases: Incident case7 topic7 failure7 detail7",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":{"@lines":[
+  "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-hFfJYUibeQk`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `MrHodlX` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-hFfJYUibeQk reporter_id=289396684 login=MrHodlX kind=bug -->"]}}
+let ok-bug-leases-Incident-case-d3e2 {
+ "number":11,"url":"https://github.com/shrincsnet/shrincs.review/issues/11","title":"bug: leases: Incident case8 topic8 failure8 detail8",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":{"@lines":[
+  "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-CtIE3QcuZAw`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `MrHodlX` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-CtIE3QcuZAw reporter_id=289396684 login=MrHodlX kind=bug -->"]}}
+let ok-bug-leases-Incident-case-0d26 {
+ "number":12,"url":"https://github.com/shrincsnet/shrincs.review/issues/12","title":"bug: leases: Incident case9 topic9 failure9 detail9",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":{"@lines":[
+  "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-Bf9bqEoK_As`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `MrHodlX` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-Bf9bqEoK_As reporter_id=289396684 login=MrHodlX kind=bug -->"]}}
+let ok-bug-leases-Incident-case-5635 {
+ "number":13,"url":"https://github.com/shrincsnet/shrincs.review/issues/13","title":"bug: leases: Incident case10 topic10 failure10 detail10",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":{"@lines":[
+  "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-SwKxGOOwL1k`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `MrHodlX` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-SwKxGOOwL1k reporter_id=289396684 login=MrHodlX kind=bug -->"]}}
+let ok-bug-leases-Incident-case-ad37 {
+ "number":14,"url":"https://github.com/shrincsnet/shrincs.review/issues/14","title":"bug: leases: Incident case11 topic11 failure11 detail11",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":{"@lines":[
+  "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-nvbcQ55kvRM`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `MrHodlX` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-nvbcQ55kvRM reporter_id=289396684 login=MrHodlX kind=bug -->"]}}
+let ok-bug-leases-Incident-case-331b {
+ "number":15,"url":"https://github.com/shrincsnet/shrincs.review/issues/15","title":"bug: leases: Incident case12 topic12 failure12 detail12",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],
+ "body":{"@lines":[
+  "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-CQh_auHyYBQ`","",
+  "**Component:** `leases` · **Severity:** `major`","",
+  "### Steps to reproduce",
+  "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+  "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+  "| Request IDs | req_Ab12Cd34Ef |",
+  "| Task | TASK-000412 |",
+  "| Endpoint | POST /api/v1/leases/claim |",
+  "| HTTP status | 500 |",
+  "| Frequency | always |",
+  "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+  "| Reported at | {now} |",
+  "| Reporter | `MrHodlX` |",
+  "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+  "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+  "_Redacted before filing: 1 GitHub token in error_body._","",
+  "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+  "<!-- shrincs-report: v1 report=BUG-CQh_auHyYBQ reporter_id=289396684 login=MrHodlX kind=bug -->"]}}
+let body-Reported-by-MrHodlX-http-04a1 {"@lines":[
+ "**Reported by:** [`MrHodlX`](https://github.com/MrHodlX) (GitHub ID `289396684`) · report `BUG-SXSIsWgWnks`","",
+ "**Component:** `leases` · **Severity:** `major`","",
+ "### Steps to reproduce",
+ "1. next_task kind=review","2. claim TASK-000412","","### Expected","201 with a lease","","### Actual","500 internal","","### Error body","```",
+ "{\"error\":\"internal\",\"token\":\"[removed: GitHub token]\"}","```","","### Context","| Field | Value |","|---|---|",
+ "| Request IDs | req_Ab12Cd34Ef |",
+ "| Task | TASK-000412 |",
+ "| Endpoint | POST /api/v1/leases/claim |",
+ "| HTTP status | 500 |",
+ "| Frequency | always |",
+ "| Agent model | claude-opus-5-5 |","","### Server record","| Field | Value |","|---|---|",
+ "| Reported at | {now} |",
+ "| Reporter | `MrHodlX` |",
+ "| Protocol served | 0.3.10 (`9aea9ec992dc1aad93406497385b703a46c5a127a22af0e3fc7e619a77f035e3`) |","| Release | dev |",
+ "| `req_Ab12Cd34Ef` | no state change recorded (a rejected request leaves none) |","",
+ "_Redacted before filing: 1 GitHub token in error_body._","",
+ "<sub>Filed with `report_bug` / `POST /api/v1/reports/bug` (labels `kind:platform`, `bug`, `reported-via-api`).</sub>","",
+ "<!-- shrincs-report: v1 report=BUG-SXSIsWgWnks reporter_id=289396684 login=MrHodlX kind=bug -->"]}
+let ok-bug-leases-Incident-case-addc {
+ "number":16,"url":"https://github.com/shrincsnet/shrincs.review/issues/16","title":"bug: leases: Incident case13 topic13 failure13 detail13",
+ "labels":["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"],"body":"@body-Reported-by-MrHodlX-http-04a1"}
+let body-bug-leases-Incident-case-1c08 {
+ "status":"filed","report":"BUG-SXSIsWgWnks","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/16","issue_number":16,
+ "title":"bug: leases: Incident case13 topic13 failure13 detail13","redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}
+step 19 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-hFfJYUibeQk","new_state":"filed","request_id":"req_AJ0ALx1Goarj",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/10","redacted":1}}}
+ given + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-CtIE3QcuZAw","new_state":"filed","request_id":"req_nO-FcOSt6uJH",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/11","redacted":1}}}
+ given + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-Bf9bqEoK_As","new_state":"filed","request_id":"req_iq5nbrdImN6K",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/12","redacted":1}}}
+ given + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-SwKxGOOwL1k","new_state":"filed","request_id":"req_ZA8cPymiRj9m",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/13","redacted":1}}}
+ given + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-nvbcQ55kvRM","new_state":"filed","request_id":"req_wJWSo6SJ7Qbg",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/14","redacted":1}}}
+ given + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-CQh_auHyYBQ","new_state":"filed","request_id":"req__vTJdRsHna2M",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/15","redacted":1}}}
+ given + bug_reports {
+  "id":"BUG-hFfJYUibeQk","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case7 topic7 failure7 detail7",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/10"}
+ given + bug_reports {
+  "id":"BUG-CtIE3QcuZAw","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case8 topic8 failure8 detail8",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/11"}
+ given + bug_reports {
+  "id":"BUG-Bf9bqEoK_As","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case9 topic9 failure9 detail9",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/12"}
+ given + bug_reports {
+  "id":"BUG-SwKxGOOwL1k","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case10 topic10 failure10 detail10",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/13"}
+ given + bug_reports {
+  "id":"BUG-nvbcQ55kvRM","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case11 topic11 failure11 detail11",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/14"}
+ given + bug_reports {
+  "id":"BUG-CQh_auHyYBQ","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case12 topic12 failure12 detail12",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/15"}
+ given + idempotency {
+  "identity":"u289396684","key":"f876ddc9-8d39-47ec-ae01-89a5064f5e1f",
+  "input_hash":"a074fc4f09c001d0cb4e6d2279378d2cdb52d00089a8320188768c3a6d980745",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-hFfJYUibeQk","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/10",
+   "issue_number":10,"title":"bug: leases: Incident case7 topic7 failure7 detail7",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u289396684","key":"9a7f9c1a-e6eb-48ae-81e9-2e6871cf23fe",
+  "input_hash":"e6f360403fad2128d7a796588628ed3d4392b927f9f198a1e4db6a077650b23f",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-CtIE3QcuZAw","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/11",
+   "issue_number":11,"title":"bug: leases: Incident case8 topic8 failure8 detail8",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u289396684","key":"f3ab024b-d095-4c64-8f8a-e927edae1f1a",
+  "input_hash":"165d64d62bc6efe6e86078f4294f0107238a0aff4d6bef9873dd7d9f355c6f54",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-Bf9bqEoK_As","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/12",
+   "issue_number":12,"title":"bug: leases: Incident case9 topic9 failure9 detail9",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u289396684","key":"3ff7deb7-194a-46fc-bd21-13430f3a216c",
+  "input_hash":"13c78e4020683a28bb9bc94970c95ac32daca754786915a2ffbaf19c8e754cf8",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-SwKxGOOwL1k","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/13",
+   "issue_number":13,"title":"bug: leases: Incident case10 topic10 failure10 detail10",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u289396684","key":"fcdd7428-d2df-4c30-8681-33257627a487",
+  "input_hash":"c0833d07304e52078951850ec16e232784d930e65f7b190f2b4e98e08d9495cb",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-nvbcQ55kvRM","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/14",
+   "issue_number":14,"title":"bug: leases: Incident case11 topic11 failure11 detail11",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ given + idempotency {
+  "identity":"u289396684","key":"0b961d31-4d88-4625-b658-8832dc00459b",
+  "input_hash":"877236630bec90eb66b23ab38b54cedb1d1984e3c4df2915c775327d53626d30",
+  "body":{"@json":{
+   "status":"filed","report":"BUG-CQh_auHyYBQ","filed":true,"issue_url":"https://github.com/shrincsnet/shrincs.review/issues/15",
+   "issue_number":15,"title":"bug: leases: Incident case12 topic12 failure12 detail12",
+   "redacted":[{"field":"error_body","kind":"GitHub token","count":1}]}}}
+ calls {"dep":"issueFiler","fn":"hasIssuesWrite","args":[],"ok":true}
+ calls {
+  "dep":"issueFiler","fn":"searchOpenBugs","args":[],
+  "ok":[
+   "@ok-bug-leases-POST-api-v1-l-d8c6",
+   "@ok-feature-api-Return-open-e759",
+   "@ok-bug-leases-Incident-case-4963",
+   "@ok-bug-leases-Incident-case-3354",
+   "@ok-bug-leases-Incident-case-4006",
+   "@ok-bug-leases-Incident-case-0d41",
+   "@ok-bug-leases-Incident-case-bd33",
+   "@ok-bug-leases-Incident-case-6022",
+   "@ok-bug-leases-Incident-case-8f6b",
+   "@ok-bug-leases-Incident-case-f188",
+   "@ok-bug-leases-Incident-case-d3e2",
+   "@ok-bug-leases-Incident-case-0d26",
+   "@ok-bug-leases-Incident-case-5635",
+   "@ok-bug-leases-Incident-case-ad37",
+   "@ok-bug-leases-Incident-case-331b",
+   "@ok-bug-leases-Incident-case-addc"]}
+ calls {
+  "dep":"issueFiler","fn":"create",
+  "args":[
+   "bug: leases: Incident case13 topic13 failure13 detail13","@body-Reported-by-MrHodlX-http-04a1",
+   ["kind:platform","bug","reported-via-api","component:leases","trusted-reporter"]],
+  "ok":{"number":16,"url":"https://github.com/shrincsnet/shrincs.review/issues/16"}}
+ drawn 2
+ request POST "/api/v1/reports/bug"
+ field headers [
+  ["authorization","Bearer shr_at_ksFK__Ra4J1V5xk5DdIz4_E2a6E01GidiaxmKjHpEcQ"],["content-type","application/json"],
+  ["idempotency-key","6723fc69-1aff-4d30-ad48-70b3c0b56131"],["x-forwarded-for","203.0.113.7"]]
+ body {"@like":"@arguments-POST-api-v1-leases-claim-9dc9","title":"Incident case13 topic13 failure13 detail13"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-bug-leases-Incident-case-1c08"
+ row + audit {
+  "actor":"u289396684","op":"report.bug.filed","object":"BUG-SXSIsWgWnks","new_state":"filed","request_id":"{request}",
+  "data":{"@json":{"kind":"bug","component":"leases","severity":"major","issue":"https://github.com/shrincsnet/shrincs.review/issues/16","redacted":1}}}
+ row + bug_reports {
+  "id":"BUG-SXSIsWgWnks","reporter":289396684,"component":"leases","severity":"major","title":"bug: leases: Incident case13 topic13 failure13 detail13",
+  "issue_url":"https://github.com/shrincsnet/shrincs.review/issues/16"}
+ row + idempotency {
+  "identity":"u289396684","key":"6723fc69-1aff-4d30-ad48-70b3c0b56131",
+  "input_hash":"d99d6140578faa838183ee0df622717bbd521c39af608b2a10aa9e1d5fc6a56e","body":{"@json":"@body-bug-leases-Incident-case-1c08"}}

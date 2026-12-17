@@ -1,0 +1,1074 @@
+trace R1jDTeqPrwfkqjF7 "http-parity > HEAD requests > dispatches HEAD to GET handlers with empty body while preserving status and headers"
+let intake-FND-000042-99d3 {
+ "id":"FND-000042","pr":42,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/42","title":"Sample intake","claim":"Sample claim",
+ "body":"Sample body","finding_type":"spec-ambiguity","author":1,"author_login":"alice","state":"open"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-9454"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + intake "@intake-FND-000042-99d3"
+ drawn 1
+ request HEAD "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-b22d"
+ text ""
+step 2 2026-12-10T12:00:05.000Z
+ drawn 1
+ request HEAD "/findings/FND-000042"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-87fe"
+ text ""
+step 3 2026-12-10T12:00:05.000Z
+ drawn 1
+ request HEAD "/api/v1/mcp"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 405
+ field headers "@headers-allow-6fdd"
+ text ""
+step 4 2026-12-10T12:00:05.000Z
+ drawn 1
+ request HEAD "/api/v1/me"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ text ""
+step 5 2026-12-10T12:00:05.000Z
+ drawn 1
+ request HEAD "/api/v1/leases/claim"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [
+  ["content-length","53"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],
+  ["x-robots-tag","noindex, nofollow"]]
+ text ""
+
+trace kq4E7gKLy2tOU0jK "http-parity > HTTP methods and route-not-found semantics > applies sensitive headers to 404s under sensitive prefixes and disabled admin controls"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-5099"
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/auth/nonexistent"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"not-found: route"}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/admin/controls"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers "@headers-cache-control-9a47"
+ body {"error":"invalid-input","reason":"not-found: route"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/control"
+ field headers [["content-type","application/json"],["idempotency-key","ec0881f0-5657-404f-9be5-e5366279e0e0"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 404
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"not-found: route"}
+
+trace 4E-2NTQbSHsnHSSD "http-parity > HTTP methods and route-not-found semantics > returns 404 route-not-found JSON with security headers for unknown paths and wrong methods"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/does-not-exist"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: route"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: route"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request DELETE "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: route"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request OPTIONS "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: route"}
+
+trace -UFnRL31KOK3Vyg7 "http-parity > HTTP methods and route-not-found semantics > returns 405 JSON-RPC with Allow: POST on /api/v1/mcp for GET/DELETE/PUT/PATCH and 404 for OPTIONS"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1ae0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/mcp"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 405
+ field headers [
+  ["allow","POST"],["cache-control","no-store"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"jsonrpc":"2.0","id":null,"error":{"code":-32000,"message":"method not allowed: POST JSON-RPC messages to this endpoint"}}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request DELETE "/api/v1/mcp"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 405
+ field headers "@headers-allow-6fdd"
+ body {"jsonrpc":"2.0","id":null,"error":{"code":-32000,"message":"method not allowed: POST JSON-RPC messages to this endpoint"}}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request PUT "/api/v1/mcp"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 405
+ field headers "@headers-allow-6fdd"
+ body {"jsonrpc":"2.0","id":null,"error":{"code":-32000,"message":"method not allowed: POST JSON-RPC messages to this endpoint"}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request PATCH "/api/v1/mcp"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 405
+ field headers "@headers-allow-6fdd"
+ body {"jsonrpc":"2.0","id":null,"error":{"code":-32000,"message":"method not allowed: POST JSON-RPC messages to this endpoint"}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request OPTIONS "/api/v1/mcp"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: route"}
+
+trace I6ahHAQWiXNdX9wh "http-parity > caching behavior > caches 404s from cached() endpoints and preserves custom/uncached Cache-Control on watch and grace leases"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-6e98"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks/TASK-999999"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: task"}
+step 1 2026-12-10T12:00:05.000Z
+ drawn 1
+ request GET "/api/v1/tasks/TASK-999999"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [
+  ["cache-control","public, max-age=10"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: task"}
+step 2 2026-12-10T12:00:05.000Z
+ drawn 2
+ request GET "/api/v1/implementer/watch?scope=bip"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=60"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"generated_at":"{now}","scope":["bip"],"items":[],"next_cursor":null,"total_matching":0}
+step 3 2026-12-10T12:00:05.000Z
+ drawn 2
+ request GET "/api/v1/implementer/watch?scope=bip&format=rss"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=60"],["content-type","application/rss+xml; charset=utf-8"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ text "<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"><channel><title>shrincs.review watch: bip</title><link>https://shrincs.review/</link><description>Public records touching bip. Same data as the public site, at the same time.</description></channel></rss>"
+
+trace PV6U4UWr9-zLk7vw "http-parity > caching behavior > caches public reads for 15 s with remaining max-age, ignores junk params, and normalizes param order"
+let body-5069 {"generated_at":"{now}","tasks":"@tasks-TASK-000001-18b3"}
+step 3 2026-12-10T12:00:05.000Z
+ set config "@config-24a6"
+ set secrets {
+  "internalHmacKey":"815bb6da5aacfef5984325b132aa06688c5e8598052fc81f95f67ea9b4c9557a","addressHashKey":"d305e33b5ea4475647796e3b532c2f2e",
+  "botRequestKey":"040a2037052619b193d03daa3893e44f"}
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks?state=open&kind=area-review"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-83b7"
+ body "@body-5069"
+step 5 2026-12-10T12:00:15.000Z
+ drawn 1
+ request GET "/api/v1/tasks?kind=area-review"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-83b7"
+ body "@body-5069"
+
+trace EBrz2ryxvlu8LxPt "http-parity > encoded paths and trailing slashes > decodes percent-encoded route parameters and sensitive prefixes"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-35a2"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + intake "@intake-FND-000042-99d3"
+ drawn 1
+ request GET "/api/v1/protocol/0%2E3%2E10"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-f624"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/%6de"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-9a47"
+ body {"error":"unauthenticated"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/%61uth/sessions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated"}
+let headers-authorization-b643 [
+ ["authorization","Bearer shr_at_U4MOdUFo9z5iHNYLdrNJGSfhc8QljAcNcoUXAimXh4g"],["content-type","application/json"],["idempotency-key","enc-path-idem-1"],
+ ["x-forwarded-for","203.0.113.7"]]
+step 7 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:3086f93a76e2a2a9","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_0LCtLEzURhVb"}
+ given + audit {
+  "actor":"u9250","op":"person.tier","object":"u9250","new_state":"T1","reason":"sign-in","request_id":"req_2iCDd_1n0fkf",
+  "data":{"@json":{"login":"encidem","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9250","op":"auth.session.create","object":"ses_PN-3jk3lqNhHTc9_","new_state":"contributor","reason":"device",
+  "request_id":"req_2iCDd_1n0fkf"}
+ given + device_flows {"poll_hash":"3086f93a76e2a2a9ba85627f181a22472d4af6a8cc5905a08b4d9149f7c2e3e9","device_code":"","done":1}
+ given + people {"id":9250,"login":"encidem"}
+ given + sessions {
+  "id":"ses_PN-3jk3lqNhHTc9_","person":9250,"access_hash":"a17e1e452b722668964fd948c082f3def53c3a14c162c0fa6c3a814526a13181",
+  "refresh_hash":"6dd1bf34536513b033da06fd26e3804eab9284a68f0ff6d0a9b0146582053e8d"}
+ given + signin_addresses {"addr_hash":"cdc44ccbef3ca60989ef3535353118ec","person":9250}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers "@headers-authorization-b643"
+ body {"tracks":["writing"]}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["writing"],"tools":[],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "actor":"u9250","op":"person.profile","object":"u9250","prior_state":"{}",
+  "new_state":{"@json":{"languages":[],"time_budget_minutes":null,"tools":[],"tracks":["writing"]}},"request_id":"{request}",
+  "data":{"@json":{"capability":{"tracks":["writing"],"tools":[],"time_budget_minutes":null,"languages":[]}}}}
+ row + idempotency {
+  "identity":"u9250","key":"enc-path-idem-1","input_hash":"bc43bbc4bba47f633b05a9a55f3a6cb9ad449f54e9bd98a102e010d141c6200f",
+  "body":{"@json":{"capability":{"tracks":["writing"],"tools":[],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [9250] {"capability":{"@json":{"tracks":["writing"],"tools":[],"time_budget_minutes":null,"languages":[]}}}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request PUT "/api/v1/%6de/profile"
+ field headers "@headers-authorization-b643"
+ body {"tracks":["writing"]}
+ answer 200
+ field headers "@headers-cache-control-22f8"
+ body {"capability":{"tracks":["writing"],"tools":[],"time_budget_minutes":null,"languages":[]}}
+
+trace zjsR-SVB6CwAwlMs "http-parity > encoded paths and trailing slashes > distinguishes malformed and escaped percent signs in idempotency keys"
+let headers-authorization-d302 [
+ ["authorization","Bearer shr_at_06qQRI4Q_3Cu35yuRbz07kHmgEhR5ijRBe4aBbL_E3o"],["content-type","application/json"],
+ ["idempotency-key","malformed-path-1"],["x-forwarded-for","203.0.113.7"]]
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c7c7"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:bd515593c53fe46b","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_zwDebp8joiAP"}
+ given + audit {
+  "actor":"u9251","op":"person.tier","object":"u9251","new_state":"T1","reason":"sign-in","request_id":"req_192uPk6a4FW-",
+  "data":{"@json":{"login":"malformed","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9251","op":"auth.session.create","object":"ses_Ily_cfa1BZp2tPi_","new_state":"contributor","reason":"device",
+  "request_id":"req_192uPk6a4FW-"}
+ given + device_flows {"poll_hash":"bd515593c53fe46bf7763eed6de08ff59364042546074db5f00d7b2f0e3e654a","device_code":"","done":1}
+ given + people {"id":9251,"login":"malformed"}
+ given + sessions {
+  "id":"ses_Ily_cfa1BZp2tPi_","person":9251,"access_hash":"2803843765fc94fef27eedac41dfda34df06387eba0db5919c6ccf831c4b6876",
+  "refresh_hash":"66ee862feac7a40f8b81dabc5b3c88a888c498496f62e0e54d1f704f4b6863ff"}
+ given + signin_addresses {"addr_hash":"2134bc096b12ea5dfb094324adb7fa67","person":9251}
+ drawn 1
+ request POST "/api/v1/leases/abc%ZZ/notes"
+ field headers "@headers-authorization-d302"
+ body {"type":"progress","content":"Checking notes."}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: abc%ZZ"}
+ row + idempotency {
+  "identity":"u9251","key":"malformed-path-1","input_hash":"46104bc56e9bb20c28e4e4b7b3f76b7856cfe4c3449a8203b0ee061ee731cd35","status":404,
+  "body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: abc%ZZ\"}"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/%61bc%ZZ/notes"
+ field headers "@headers-authorization-d302"
+ body {"type":"progress","content":"Checking notes."}
+ answer 404
+ field headers "@headers-content-type-f844"
+ body {"error":"invalid-input","reason":"not-found: abc%ZZ"}
+
+trace UfQNqdPmU8SRnBqC "http-parity > encoded paths and trailing slashes > handles encoded slashes, malformed percent-encoding, and strict trailing slashes without 5xx"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-52bc"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/tasks/%ZZ"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: task"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks/%E0%A4%A"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: task"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status/"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: route"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/Status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: route"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api//v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: route"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks/%ZZ/"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: route"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks//"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"invalid-input","reason":"not-found: route"}
+
+trace 6ydSwjX0LmjM1Kw1 "http-parity > encoded paths and trailing slashes > rejects idempotency replay between a synthesized escape and a question ID"
+let headers-authorization-c146 [
+ ["authorization","Bearer shr_at_zi1TrjVQb2Qp1lE_TPapBqr4vATbzGn_lZCNvK88xiY"],["content-type","application/json"],["idempotency-key","idem-c02-0001"],
+ ["x-forwarded-for","203.0.113.7"]]
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-e9cd"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:15a8f2b05e058145","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_ewatJV26ms36"}
+ given + audit {
+  "actor":"u9252","op":"person.tier","object":"u9252","new_state":"T1","reason":"sign-in","request_id":"req_al6DBTUZ8hc-",
+  "data":{"@json":{"login":"literal","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9252","op":"auth.session.create","object":"ses_PmqUeNxUCVb1i_QQ","new_state":"contributor","reason":"device",
+  "request_id":"req_al6DBTUZ8hc-"}
+ given + device_flows {"poll_hash":"15a8f2b05e058145eb119f850c3caea1c16e036aa02d6099fd25d86ac46b3a25","device_code":"","done":1}
+ given + people {"id":9252,"login":"literal"}
+ given + sessions {
+  "id":"ses_PmqUeNxUCVb1i_QQ","person":9252,"access_hash":"d36934613e5c0e33fa67ef0151bddcc6894bc5b12bbb27999eb1bf0952636d16",
+  "refresh_hash":"99dc65a9bf256a89d6573cabbe07ec594517a769f3836d95c7f992c2d1f4a6de"}
+ given + signin_addresses {"addr_hash":"35740f545fe8ab6aa4c8760662d48879","person":9252}
+ drawn 1
+ request POST "/api/v1/leases/Q%%32%331/notes"
+ field headers "@headers-authorization-c146"
+ body {"type":"progress","content":"Checking notes."}
+ answer 404
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"not-found: Q%231"}
+ row + idempotency {
+  "identity":"u9252","key":"idem-c02-0001","input_hash":"a5c956500f607c46823cc2229c17aa0b58ba51cdbf9ef85923416cdb4240a3af","status":404,
+  "body":"{\"error\":\"invalid-input\",\"reason\":\"not-found: Q%231\"}"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/Q%231/notes"
+ field headers "@headers-authorization-c146"
+ body {"type":"progress","content":"Checking notes."}
+ answer 409
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-9e99"
+
+trace jmz7yWIQo-1scpR8 "http-parity > error response headers and status mapping > preserves security headers on ApiError responses (401, 400, 413)"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f378"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/auth/sessions"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/events"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"missing-signature-headers"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-length","65537"],["content-type","text/plain;charset=UTF-8"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 413
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body larger than 65536 bytes"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","text/plain;charset=UTF-8"],["x-forwarded-for","203.0.113.7"]]
+ text {"@text":[["x",65537]]}
+ answer 413
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body larger than 65536 bytes"}
+
+trace 5TRcPidZOPUJ5h2c "http-parity > error response headers and status mapping > preserves security headers on unexpected 503 internal-error responses"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-8c89"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ calls {"dep":"github","fn":"startDeviceFlow","args":[],"err":{"name":"Error","message":"unexpected boom"}}
+ drawn 1
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 503
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unavailable","reason":"internal-error"}
+
+trace VJj4FO3Kkv5WL4-1 "http-parity > error response headers and status mapping > sets Idempotent-Replayed on replayed mutations (200 and cached 4xx) and 409 on payload conflict"
+let headers-authorization-32e4 [
+ ["authorization","Bearer shr_at_KZ14-OmZF0vFahp0pcshK8DQqxe5Zlhspccqa04aM8k"],["content-type","application/json"],["idempotency-key","idem-ok-0001"],
+ ["x-forwarded-for","203.0.113.7"]]
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-181c"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:d4e18adde2d954fe","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_LDFDzOaL_j36"}
+ given + audit {
+  "actor":"u9101","op":"person.tier","object":"u9101","new_state":"T1","reason":"sign-in","request_id":"req_Ro-xxsXAEYLM","data":"@data-1e6c"}
+ given + audit {
+  "actor":"u9101","op":"auth.session.create","object":"ses_zQDv0k3GXnuMXAb5","new_state":"contributor","reason":"device",
+  "request_id":"req_Ro-xxsXAEYLM"}
+ given + audit {
+  "@like":"@audit-0590","actor":"u9101","object":"u9101","new_state.@json.tracks":["cryptography"],"request_id":"req_GMZdLIkzF7Ib",
+  "data.@json.capability.tracks":["cryptography"]}
+ given + device_flows {"poll_hash":"d4e18adde2d954feedc098b104d0320232a52877bea7f077bf0b887f6c882c45","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9101","key":"idem-ok-0001","input_hash":"20a8d4825bbec55b8e36f79eaca4fd6de5554a1acf7eef0d77d83a151c5e3ec0",
+  "body":{"@json":{"capability":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}}}
+ given + people {"id":9101,"login":"idem","capability":{"@json":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}}
+ given + sessions {
+  "id":"ses_zQDv0k3GXnuMXAb5","person":9101,"access_hash":"749caeb79e570034661c81e791450cae767929940153535fdd77d105bb2e0a9e",
+  "refresh_hash":"85231d0ef832ac72d23828de727fdb9078fadf556801cc5a2aae6502372a69d8"}
+ given + signin_addresses {"addr_hash":"8b161334507cfffd59ca4e29756d5bcf","person":9101}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers "@headers-authorization-32e4"
+ body {"tracks":["cryptography"]}
+ answer 200
+ field headers "@headers-cache-control-22f8"
+ body {"capability":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers "@headers-authorization-32e4"
+ body {"tracks":["writing"]}
+ answer 409
+ field headers "@headers-cache-control-e43e"
+ body {"error":"idempotency-conflict"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_KZ14-OmZF0vFahp0pcshK8DQqxe5Zlhspccqa04aM8k"],["content-type","application/json"],["idempotency-key","idem-err-0001"],
+  ["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {
+  "error":"invalid-input",
+  "reason":"no profile field; send tracks, skill_tracks, tools, time_budget_minutes, languages (top level or inside capability)"}
+ row + idempotency "@idempotency-612d"
+
+trace ytdk-A_2PVNNKqFu "http-parity > error response headers and status mapping > sets Retry-After alongside security headers on 429 rate-limited responses (REST and MCP)"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-66db"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 8 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 9 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 10 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 11 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 12 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 13 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 14 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 15 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 16 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 17 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 18 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 19 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 20 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 21 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 22 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 23 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 24 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 25 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 26 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 27 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 28 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 29 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body "@ok-7bf2"
+step 30 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/status"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 429
+ field headers [["content-type","application/json"],["retry-after","1"],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"error":"rate-limited","reason":"public-reads","retry_after":1}
+step 31 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/mcp"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"jsonrpc":"2.0","id":1,"method":"ping"}
+ answer 429
+ field headers "@headers-cache-control-d53a"
+ body {"jsonrpc":"2.0","id":null,"error":{"code":-32000,"message":"rate-limited: public-reads","data":{"retry_after":1}}}
+
+trace Qvm3PhLku2458aC9 "http-parity > route aliases > serves identical intake HTML and security headers across /findings/:id, /findings/:id/, and /findings/:id/index.html"
+let text-doctype-html-266f {"@lines":[
+ "<!doctype html>",
+ "<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+ "<meta name=\"color-scheme\" content=\"light dark\"><meta name=\"robots\" content=\"noindex, nofollow\"><title>[UNVERIFIED CLAIM] FND-000042 · shrincs.review</title>",
+ "<link rel=\"canonical\" href=\"https://shrincs.review/findings/FND-000042/\">",
+ "<meta property=\"og:type\" content=\"website\">",
+ "<meta property=\"og:site_name\" content=\"shrincs.review\">",
+ "<meta property=\"og:title\" content=\"[UNVERIFIED CLAIM] FND-000042 · shrincs.review\">",
+ "<meta property=\"og:description\" content=\"Unmerged finding intake on shrincs.review, an open security review of SHRINCS. Not reviewed.\">",
+ "<meta property=\"og:url\" content=\"https://shrincs.review/findings/FND-000042/\">",
+ "<meta property=\"og:image\" content=\"https://shrincs.review/og.png\">",
+ "<meta property=\"og:image:type\" content=\"image/png\">",
+ "<meta property=\"og:image:width\" content=\"1200\">",
+ "<meta property=\"og:image:height\" content=\"630\">",
+ "<meta property=\"og:image:alt\" content=\"shrincs.review: Open security review of SHRINCS\">",
+ "<meta name=\"twitter:card\" content=\"summary_large_image\">",
+ "<meta name=\"twitter:title\" content=\"[UNVERIFIED CLAIM] FND-000042 · shrincs.review\">",
+ "<meta name=\"twitter:description\" content=\"Unmerged finding intake on shrincs.review, an open security review of SHRINCS. Not reviewed.\">",
+ "<meta name=\"twitter:image\" content=\"https://shrincs.review/og.png\">",
+ "<meta name=\"twitter:image:alt\" content=\"shrincs.review: Open security review of SHRINCS\">",
+ "<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">",
+ "<link rel=\"icon\" href=\"/favicon-32.png\" type=\"image/png\" sizes=\"32x32\">",
+ "<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\" sizes=\"180x180\"></head>",
+ "<body><header><a href=\"/\">shrincs.review</a> · <a href=\"/findings\">Findings</a></header><main><article>",
+ "<p><strong>State:</strong> open (unmerged pull request; not reviewed)</p>",
+ "<h1>[UNVERIFIED CLAIM] FND-000042: Sample intake</h1>",
+ "<dl><dt>Type</dt><dd>spec-ambiguity</dd><dt>Claimed severity</dt><dd>[UNVERIFIED CLAIM] claimed low</dd>",
+ "<dt>Author</dt><dd><a href=\"/people/u1\">alice</a></dd><dt>Received</dt><dd>{now}</dd>",
+ "<dt>Pull request</dt><dd><a href=\"https://github.com/shrincsnet/shrincs.review/pull/42\" rel=\"ugc nofollow noopener\">https://github.com/shrincsnet/shrincs.review/pull/42</a></dd></dl>",
+ "<section><h2>Claim</h2><p>Sample claim</p></section>",
+ "<section><h2>Body</h2><p>Sample body</p></section></article></main>",
+ "<footer><p>Contributor content is untrusted data. Licensed MIT.</p></footer></body></html>"]}
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-c3d9"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + intake "@intake-FND-000042-99d3"
+ drawn 1
+ request GET "/findings/FND-000042/"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-87fe"
+ text "@text-doctype-html-266f"
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/findings/FND-000042/index.html"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-87fe"
+ text "@text-doctype-html-266f"
+let text-doctype-html-87af {"@lines":[
+ "<!doctype html>",
+ "<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+ "<meta name=\"color-scheme\" content=\"light dark\"><meta name=\"robots\" content=\"noindex, nofollow\"><title>Not found · shrincs.review</title>",
+ "<link rel=\"canonical\" href=\"https://shrincs.review/findings/FND-999999/\">",
+ "<meta property=\"og:type\" content=\"website\">",
+ "<meta property=\"og:site_name\" content=\"shrincs.review\">",
+ "<meta property=\"og:title\" content=\"Not found · shrincs.review\">",
+ "<meta property=\"og:description\" content=\"Unmerged finding intake on shrincs.review, an open security review of SHRINCS. Not reviewed.\">",
+ "<meta property=\"og:url\" content=\"https://shrincs.review/findings/FND-999999/\">",
+ "<meta property=\"og:image\" content=\"https://shrincs.review/og.png\">",
+ "<meta property=\"og:image:type\" content=\"image/png\">",
+ "<meta property=\"og:image:width\" content=\"1200\">",
+ "<meta property=\"og:image:height\" content=\"630\">",
+ "<meta property=\"og:image:alt\" content=\"shrincs.review: Open security review of SHRINCS\">",
+ "<meta name=\"twitter:card\" content=\"summary_large_image\">",
+ "<meta name=\"twitter:title\" content=\"Not found · shrincs.review\">",
+ "<meta name=\"twitter:description\" content=\"Unmerged finding intake on shrincs.review, an open security review of SHRINCS. Not reviewed.\">",
+ "<meta name=\"twitter:image\" content=\"https://shrincs.review/og.png\">",
+ "<meta name=\"twitter:image:alt\" content=\"shrincs.review: Open security review of SHRINCS\">",
+ "<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">",
+ "<link rel=\"icon\" href=\"/favicon-32.png\" type=\"image/png\" sizes=\"32x32\">",
+ "<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\" sizes=\"180x180\"></head>",
+ "<body><header><a href=\"/\">shrincs.review</a> · <a href=\"/findings\">Findings</a></header><main><h1>Not found</h1><p>No intake item FND-999999. Merged findings are on the static site.</p></main>",
+ "<footer><p>Contributor content is untrusted data. Licensed MIT.</p></footer></body></html>"]}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/findings/FND-999999"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers "@headers-cache-control-87fe"
+ text "@text-doctype-html-87af"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/findings/FND-999999/"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers "@headers-cache-control-87fe"
+ text "@text-doctype-html-87af"
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/findings/FND-999999/index.html"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 404
+ field headers "@headers-cache-control-87fe"
+ text "@text-doctype-html-87af"
+
+trace v8oHjvLMdzqKlEci "http-parity > route aliases > serves identical session listing and current-session revocation on /api/v1/auth/sessions and /auth/sessions"
+step 4 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-6ffa"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:2ae0aa5e174a78b6","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_9YyaJgmjc2nj"}
+ given + audit {
+  "actor":"u9301","op":"person.tier","object":"u9301","new_state":"T1","reason":"sign-in","request_id":"req_qTqnzKdpwNVY",
+  "data":{"@json":{"login":"aliasuser","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9301","op":"auth.session.create","object":"ses_-Rc7rCUr1rv_8qgs","new_state":"contributor","reason":"device",
+  "request_id":"req_qTqnzKdpwNVY"}
+ given + device_flows {"poll_hash":"2ae0aa5e174a78b680fc1410e3aed4a276095ed9bb88ab7a7932aaa38691c430","device_code":"","done":1}
+ given + people {"id":9301,"login":"aliasuser"}
+ given + sessions {
+  "id":"ses_-Rc7rCUr1rv_8qgs","person":9301,"access_hash":"250f47bff888751f6b6a2e78835baa7168b3aaff364db3e0b355af55fd3ab2cb",
+  "refresh_hash":"2d4635944128513025c87ea32a6098720fd9cd1c4fec5653b03f935d1b84ad0a"}
+ given + signin_addresses {"addr_hash":"8cf102afed8446f1c5003b494c128d48","person":9301}
+ drawn 1
+ request DELETE "/auth/sessions/current"
+ field headers [["authorization","Bearer shr_at_vfVAQsOlDnh3axdLKWDqwyihYVnkYXs5BDeYjYwwNes"],["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"Idempotency-Key header required (8-200 chars)"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request DELETE "/auth/sessions/current"
+ field headers [
+  ["authorization","Bearer shr_at_vfVAQsOlDnh3axdLKWDqwyihYVnkYXs5BDeYjYwwNes"],["idempotency-key","98318ace-5c4c-4175-8ae1-9db39d584aee"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"session_id":"ses_-Rc7rCUr1rv_8qgs","state":"revoked"}
+ row + audit {
+  "actor":"u9301","op":"auth.session.revoke","object":"ses_-Rc7rCUr1rv_8qgs","prior_state":"active","new_state":"revoked","request_id":"{request}"}
+ row + idempotency {
+  "identity":"u9301","key":"98318ace-5c4c-4175-8ae1-9db39d584aee","input_hash":"c6f07d2f39c2ae6d8e5fe02a1fb8ffc2a4ef7563fe71350c40b6232004160101",
+  "body":"{\"session_id\":\"ses_-Rc7rCUr1rv_8qgs\",\"state\":\"revoked\"}"}
+ row ~ sessions ["ses_-Rc7rCUr1rv_8qgs"] {"revoked_at":"{now}"}

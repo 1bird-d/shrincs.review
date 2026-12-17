@@ -1,0 +1,77 @@
+trace MEU3CzWcIEJNvNWQ "github > HttpGitHubClient > returns 503 and preserves the poll token across transient/unknown OAuth errors in createApp"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{"device_code":"dc","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 2
+ request POST "/api/v1/auth/device/start"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_l3_l7PuvUTNDm3yX1MGOKhWFft2hYNyeb_SvuG9Pv64",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "actor":"public","op":"auth.device.start","object":"device:9d2517927ef99f69","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {"poll_hash":"9d2517927ef99f692b70916aa9d66874348b7a14c804339d10d77b522987e070","device_code":"dc"}
+let calls-08d6 {
+ "dep":"github","fn":"pollDeviceFlow","args":["dc"],
+ "err":{
+  "name":"Error","message":"unavailable: github-device-poll-unavailable","category":"unavailable","reason":"github-device-poll-unavailable",
+  "httpStatus":503}}
+step 1 2026-12-10T12:00:00.000Z
+ calls "@calls-08d6"
+ drawn 1
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_l3_l7PuvUTNDm3yX1MGOKhWFft2hYNyeb_SvuG9Pv64"}
+ answer 503
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unavailable","reason":"github-device-poll-unavailable"}
+step 2 2026-12-10T12:00:00.000Z
+ calls "@calls-08d6"
+ drawn 1
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_l3_l7PuvUTNDm3yX1MGOKhWFft2hYNyeb_SvuG9Pv64"}
+ answer 503
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unavailable","reason":"github-device-poll-unavailable"}
+step 3 2026-12-10T12:00:00.000Z
+ calls "@calls-08d6"
+ drawn 1
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_l3_l7PuvUTNDm3yX1MGOKhWFft2hYNyeb_SvuG9Pv64"}
+ answer 503
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unavailable","reason":"github-device-poll-unavailable"}
+step 4 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc"],"ok":{"status":"pending"}}
+ drawn 1
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_l3_l7PuvUTNDm3yX1MGOKhWFft2hYNyeb_SvuG9Pv64"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"status":"pending","interval":5}
+step 5 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc"],"ok":{"status":"expired"}}
+ drawn 1
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_l3_l7PuvUTNDm3yX1MGOKhWFft2hYNyeb_SvuG9Pv64"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"status":"expired"}
+ row ~ device_flows ["9d2517927ef99f692b70916aa9d66874348b7a14c804339d10d77b522987e070"] {"device_code":"","done":1}

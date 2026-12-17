@@ -1,0 +1,507 @@
+trace J4pxUk6hNi2oIYWI "import-task-id-collision > repo task with the ID of a generated task > gets the ID with no leases; the generated task keeps its active and fulfilled leases under a new ID"
+let nodes-graph-spec-SPC-c2-md-eacf {"@like":"@nodes-graph-spec-SPC-c1-md-04b6","path":"graph/spec/SPC-c2.md","data.id":"SPC-c2"}
+let nodes-graph-code-COD-bip-impl-e6b5 [
+ "@nodes-graph-code-COD-bip-impl-32d0",
+ "@nodes-graph-concepts-CON-merkl-b0da",
+ "@nodes-graph-concepts-CON-one-t-7664",
+ "@nodes-graph-implementations-IM-ed3e",
+ "@nodes-graph-questions-QST-0000-d994",
+ "@nodes-graph-questions-QST-0000-18d3",
+ "@nodes-graph-spec-SPC-shrincs-o-eba2",
+ "@nodes-graph-spec-SPC-state-man-10dc",
+ "@nodes-graph-spec-SPC-c1-md-04b6",
+ "@nodes-graph-spec-SPC-c2-md-eacf"]
+let repo-4501 {"@like":"@repo-f6dc","nodes":"@nodes-graph-code-COD-bip-impl-e6b5"}
+let audit-object-review-3574 {
+ "actor":"system:import","op":"task.synthesize","object":"TASK-900010","new_state":"open","reason":"object-review for SPC-c1 round 1",
+ "request_id":"r1","data":{"@json":{"kind":"object-review","subject":"SPC-c1","round":1,"slots":3,"available_at":"{now}"}}}
+let audit-object-review-83bd {
+ "actor":"system:import","op":"task.synthesize","object":"TASK-900011","new_state":"open","reason":"object-review for SPC-c2 round 1",
+ "request_id":"r1","data":{"@json":{"kind":"object-review","subject":"SPC-c2","round":1,"slots":3,"available_at":"{now}"}}}
+let tasks-TASK-900011-654e {
+ "id":"TASK-900011","kind":"object-review","title":"Object review of SPC-c2",
+ "scope":"Assigned object-review of SPC-c2 (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"SPC-c2\"]","baseline":"R1",
+ "pins":"[]","slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md","subject":"SPC-c2","subject_round":1,
+ "subject_authors":"[7001]"}
+let tasks-tasks-TASK-000801-md-9601 {
+ "@like":"@tasks-tasks-TASK-000001-md-7f9c","path":"tasks/TASK-000801.md","data.id":"TASK-000801","data.title":"Question TASK-000801",
+ "data.kind":"lead-research"}
+let args-ba86 {
+ "@like":"@repo-f6dc",
+ "tasks":[
+  "@tasks-tasks-TASK-000001-md-7f9c",
+  "@tasks-tasks-TASK-000002-md-b357",
+  "@tasks-tasks-TASK-000003-md-6f00",
+  "@tasks-tasks-TASK-000004-md-b73d",
+  "@tasks-tasks-TASK-000005-md-a4bf",
+  "@tasks-tasks-TASK-000801-md-9601"],
+ "nodes":"@nodes-graph-code-COD-bip-impl-e6b5"}
+let call-87c2 {"fn":"tasks.importRepo","args":["r2","system:import","@args-ba86"]}
+let loaded-c01d {"repo":"@args-ba86"}
+let audit-tasks-TASK-000801-md-cb56 {
+ "actor":"system:import","op":"task.import","object":"TASK-000801","new_state":"open","request_id":"r2",
+ "data":{"@json":{"kind":"lead-research","slots":3,"path":"tasks/TASK-000801.md"}}}
+let tasks-TASK-000001-51f8 [
+ "TASK-000001","area-review","Review the state-management section for reuse hazards",
+ "In scope: the named target at R0. Out of scope: everything else.",0,"[\"SPC-state-management\"]","R0","[\"PIN-R0-bip\"]","cryptography","T1","[]",
+ 3,0,50,"by-outcome","See the task kind template.","open",0,null,null,"[]",null,"{now}",0,"tasks/TASK-000001.md","{now}",0,
+ null,null,0,null,null,null]
+let tasks-TASK-000002-6ed5 [
+ "TASK-000002","crosstest-vectors","Write negative vectors for malformed signature lengths",
+ "In scope: the named target at R0. Out of scope: everything else.",0,"[\"SPC-shrincs-overview\"]","R0","[\"PIN-R0-bip\",\"PIN-R0-bip-impl\"]",
+ "engineering","T1","[\"python\"]",1,0,50,"1200","See the task kind template.","open",0,null,null,"[]",null,"{now}",0,
+ "tasks/TASK-000002.md","{now}",0,null,null,0,null,null,null]
+let tasks-TASK-000003-726c [
+ "TASK-000003","graph-curation","Curate concept nodes for one-time signatures","In scope: the named target at R0. Out of scope: everything else.",
+ 0,"[\"CON-one-time-signature\"]","R0","[\"PIN-R0-bip\"]","general","T1","[]",2,0,50,"300","See the task kind template.","open",0,
+ null,null,"[]",null,"{now}",0,"tasks/TASK-000003.md","{now}",0,null,null,0,null,null,null]
+let tasks-TASK-000004-a46e [
+ "TASK-000004","lead-research","Investigate the lead on counter restore after backup",
+ "In scope: the named target at R0. Out of scope: everything else.",0,"[\"LEAD-000001\"]","R0","[\"PIN-R0-bip\"]","cryptography","T1","[]",2,
+ 0,45,"by-outcome","See the task kind template.","paused",0,null,null,"[]",null,"{now}",0,"tasks/TASK-000004.md","{now}",1,
+ null,null,0,null,null,null]
+let tasks-TASK-000005-5198 [
+ "TASK-000005","proof-recheck","Recheck an upstream formal artifact build","In scope: the named target at R0. Out of scope: everything else.",0,
+ "[\"SPC-shrincs-overview\"]","R0","[\"PIN-R0-bip\"]","formal-methods","T2","[\"rocq\"]",1,0,50,"2000","See the task kind template.","retired",
+ 0,null,null,"[]",null,"{now}",0,"tasks/TASK-000005.md","{now}",0,null,null,0,null,null,null]
+let tasks-TASK-900001-cf9b [
+ "TASK-900001","finding-review","Review FND-000004 (round 1)",
+ "Assigned finding-review of FND-000004 (review round 1). Follow protocol/templates/finding-review.md.",1,"[\"FND-000004\"]","R0",
+ "[\"PIN-R0-bip\",\"PIN-R0-bip-impl\"]","general","T2","[]",4,1,60,"by-outcome","One review file: findings/<FND>/reviews/<REV>.md","open",
+ 1,"FND-000004",1,"[9000002]","high","{now}",0,null,"{now}",0,null,null,0,null,null,null]
+let tasks-TASK-900002-b74a [
+ "TASK-900002","object-review","Object review of COD-bip-impl-sign",
+ "Assigned object-review of COD-bip-impl-sign (review round 1). Follow protocol/templates/object-review.md.",1,"[\"COD-bip-impl-sign\"]","R0",
+ "[\"PIN-R0-bip-impl\"]","general","T1","[]",3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"COD-bip-impl-sign",1,
+ "[9000003]",null,"{now}",0,null,"{now}",0,null,null,0,null,null,null]
+let tasks-TASK-900003-7579 [
+ "TASK-900003","object-review","Object review of CON-merkle-tree",
+ "Assigned object-review of CON-merkle-tree (review round 1). Follow protocol/templates/object-review.md.",1,"[\"CON-merkle-tree\"]","R0","[]",
+ "general","T1","[]",3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"CON-merkle-tree",1,"[9000003]",null,
+ "{now}",0,null,"{now}",0,null,null,0,null,null,null]
+let tasks-TASK-900004-aaac [
+ "TASK-900004","object-review","Object review of CON-one-time-signature",
+ "Assigned object-review of CON-one-time-signature (review round 1). Follow protocol/templates/object-review.md.",1,"[\"CON-one-time-signature\"]",
+ "R0","[]","general","T1","[]",3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"CON-one-time-signature",1,
+ "[9000003]",null,"{now}",0,null,"{now}",0,null,null,0,null,null,null]
+let tasks-TASK-900005-7557 [
+ "TASK-900005","object-review","Object review of IMP-bip-impl",
+ "Assigned object-review of IMP-bip-impl (review round 1). Follow protocol/templates/object-review.md.",1,"[\"IMP-bip-impl\"]","R0",
+ "[\"PIN-R0-bip-impl\"]","general","T1","[]",3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"IMP-bip-impl",1,
+ "[9000003]",null,"{now}",0,null,"{now}",0,null,null,0,null,null,null]
+let tasks-TASK-900006-c82e [
+ "TASK-900006","object-review","Object review of QST-000001",
+ "Assigned object-review of QST-000001 (review round 1). Follow protocol/templates/object-review.md.",1,"[\"QST-000001\"]","R0","[]","general","T1",
+ "[]",3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"QST-000001",1,"[9000003]",null,"{now}",0,null,
+ "{now}",0,null,null,0,null,null,null]
+let tasks-TASK-900007-1018 [
+ "TASK-900007","object-review","Object review of QST-000002",
+ "Assigned object-review of QST-000002 (review round 1). Follow protocol/templates/object-review.md.",1,"[\"QST-000002\"]","R0","[]","general","T1",
+ "[]",3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"QST-000002",1,"[9000003]",null,"{now}",0,null,
+ "{now}",0,null,null,0,null,null,null]
+let tasks-TASK-900008-afe7 [
+ "TASK-900008","object-review","Object review of SPC-shrincs-overview",
+ "Assigned object-review of SPC-shrincs-overview (review round 1). Follow protocol/templates/object-review.md.",1,"[\"SPC-shrincs-overview\"]","R0",
+ "[\"PIN-R0-bip\"]","general","T1","[]",3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"SPC-shrincs-overview",1,
+ "[9000003]",null,"{now}",0,null,"{now}",0,null,null,0,null,null,null]
+let tasks-TASK-900009-582a [
+ "TASK-900009","object-review","Object review of SPC-state-management",
+ "Assigned object-review of SPC-state-management (review round 1). Follow protocol/templates/object-review.md.",1,"[\"SPC-state-management\"]","R0",
+ "[\"PIN-R0-bip\"]","general","T1","[]",3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"SPC-state-management",1,
+ "[9000003]",null,"{now}",0,null,"{now}",0,null,null,0,null,null,null]
+let tasks-TASK-000801-af91 [
+ "TASK-000801","lead-research","Question TASK-000801","In scope: the named target at R0. Out of scope: everything else.",0,
+ "[\"SPC-state-management\"]","R0","[\"PIN-R0-bip\"]","cryptography","T1","[]",3,0,45,"by-outcome","See the task kind template.","open",0,
+ null,null,"[]",null,"{now}",0,"tasks/TASK-000801.md","{now}",0,null,null,0,null,null,null]
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-aec5"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-4501"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + audit "@audit-object-review-3574"
+ given + audit "@audit-object-review-83bd"
+ given ~ counters ["TASKGEN"] {"next":900012}
+ given + leases {
+  "id":"LSE-000901","task":"TASK-000801","holder":7001,"kind":"object-review","agent":"{}","issued_at":"2026-12-13T01:00:00.000Z",
+  "last_heartbeat_at":"2026-12-13T01:00:00.000Z","expires_at":"2026-12-13T01:00:00.000Z","hard_deadline":"2026-12-13T01:00:00.000Z",
+  "last_checkpoint_at":"2026-12-13T01:00:00.000Z"}
+ given + leases {
+  "id":"LSE-000902","task":"TASK-000801","slot":2,"holder":7002,"kind":"object-review","agent":"{}","issued_at":"2026-12-13T01:00:00.000Z",
+  "last_heartbeat_at":"2026-12-13T01:00:00.000Z","expires_at":"2026-12-13T01:00:00.000Z","hard_deadline":"2026-12-13T01:00:00.000Z",
+  "state":"fulfilled","ended_at":"2026-12-13T01:00:00.000Z","last_checkpoint_at":"2026-12-13T01:00:00.000Z"}
+ given + tasks {
+  "id":"TASK-000801","kind":"object-review","title":"Object review of SPC-c1",
+  "scope":"Assigned object-review of SPC-c1 (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"SPC-c1\"]","baseline":"R1",
+  "pins":"[]","slots":3,"priority":0,"deliverable":"One review file: reviews/<REV>.md","base_state":"done","subject":"SPC-c1",
+  "subject_round":1,"subject_authors":"[7001]"}
+ given + tasks "@tasks-TASK-900011-654e"
+ drawn 0
+ call "@call-87c2"
+ returns {"ok":{"imported":1,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded "@loaded-c01d"
+ row + audit {
+  "actor":"system:import","op":"task.reid","object":"TASK-000801","prior_state":"done","new_state":"done","reason":"task-id-collision",
+  "request_id":"r2","data":{"@json":{"to":"TASK-900012","kind":"object-review","subject":"SPC-c1","round":1,"leases":["LSE-000901","LSE-000902"]}}}
+ row + audit "@audit-tasks-TASK-000801-md-cb56"
+ row ~ counters ["TASK"] {"next":802}
+ row ~ counters ["TASKGEN"] {"next":900013}
+ row ~ leases ["LSE-000901"] {"task":"TASK-900012"}
+ row ~ leases ["LSE-000902"] {"task":"TASK-900012"}
+ row all tasks [
+  "@tasks-TASK-000001-51f8","@tasks-TASK-000002-6ed5","@tasks-TASK-000003-726c","@tasks-TASK-000004-a46e","@tasks-TASK-000005-5198",
+  "@tasks-unsolicited-finding-aaae","@tasks-TASK-900001-cf9b","@tasks-TASK-900002-b74a","@tasks-TASK-900003-7579","@tasks-TASK-900004-aaac",
+  "@tasks-TASK-900005-7557","@tasks-TASK-900006-c82e","@tasks-TASK-900007-1018","@tasks-TASK-900008-afe7","@tasks-TASK-900009-582a",
+  [
+   "TASK-900012","object-review","Object review of SPC-c1",
+   "Assigned object-review of SPC-c1 (review round 1). Follow protocol/templates/object-review.md.",1,"[\"SPC-c1\"]","R1","[]","general","T1","[]",
+   3,0,0,"by-outcome","One review file: reviews/<REV>.md","done",1,"SPC-c1",1,"[7001]",null,"{now}",0,null,"{now}",0,
+   null,null,0,null,null,null],
+  [
+   "TASK-900011","object-review","Object review of SPC-c2",
+   "Assigned object-review of SPC-c2 (review round 1). Follow protocol/templates/object-review.md.",1,"[\"SPC-c2\"]","R1","[]","general","T1","[]",
+   3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"SPC-c2",1,"[7001]",null,"{now}",0,null,"{now}",0,
+   null,null,0,null,null,null],
+  "@tasks-TASK-000801-af91"]
+
+trace uWOpgNKBtJfgzDr2 "import-task-id-collision > repo task with the ID of a generated task > repairs a collision that release 372b570 resolved in place: earlier leases go to the generated task"
+let args-737c {
+ "root":"/repo/tests/fixtures/content","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-i-7ede",
+ "tasks":[
+  "@tasks-tasks-TASK-000001-md-7f9c","@tasks-tasks-TASK-000002-md-b357","@tasks-tasks-TASK-000003-md-6f00","@tasks-tasks-TASK-000004-md-b73d",
+  "@tasks-tasks-TASK-000005-md-a4bf",
+  {
+   "@like":"@tasks-tasks-TASK-000001-md-7f9c","path":"tasks/TASK-003701.md","data.id":"TASK-003701","data.title":"Question TASK-003701",
+   "data.kind":"lead-research"}],
+ "findings":"@findings-findings-FND-000001-d464","reviews":"@reviews-reviews-REV-000100-md-4314",
+ "decisions":"@decisions-decisions-DEC-000002-md-7add","leads":"@leads-leads-LEAD-000001-md-30a2",
+ "graveyard":"@graveyard-graveyard-GRV-000001-md-df5e","nodes":"@nodes-graph-code-COD-bip-impl-e6b5",
+ "coverage":"@coverage-findings-coverage-COV-LS-fe0e","people":"@people-people-u9000001-md-c4a5","governance":"@governance-a009","campaigns":[]}
+let tasks-TASK-900010-6565 {
+ "@like":"@tasks-TASK-900011-654e","id":"TASK-900010","title":"Object review of SPC-c1",
+ "scope":"Assigned object-review of SPC-c1 (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"SPC-c1\"]","subject":"SPC-c1"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d05b"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0,0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@args-737c"]}
+ returns {"ok":{"imported":1,"changed":0,"retired":0,"synthesized":2,"ledger_posted":0}}
+ loaded {"repo":"@args-737c"}
+ row + audit {
+  "actor":"system:import","op":"task.import","object":"TASK-003701","new_state":"open","request_id":"r1",
+  "data":{"@json":{"kind":"lead-research","slots":3,"path":"tasks/TASK-003701.md"}}}
+ row + audit "@audit-object-review-3574"
+ row + audit "@audit-object-review-83bd"
+ row ~ counters ["TASK"] {"next":3702}
+ row ~ counters ["TASKGEN"] {"next":900012}
+ row + tasks {
+  "id":"TASK-003701","kind":"lead-research","title":"Question TASK-003701","scope":"In scope: the named target at R0. Out of scope: everything else.",
+  "scope_by_maintainer":0,"targets":"[\"SPC-state-management\"]","pins":"[\"PIN-R0-bip\"]","skill_track":"cryptography","slots":3,
+  "priority":45,"deliverable":"See the task kind template.","synthetic":0,"path":"tasks/TASK-003701.md"}
+ row + tasks "@tasks-TASK-900010-6565"
+ row + tasks "@tasks-TASK-900011-654e"
+step 1 2026-12-10T12:00:00.000Z
+ given + audit {
+  "at":"2026-12-13T01:56:55.000Z","actor":"system:import","op":"task.import","object":"TASK-003701","reason":"task-id-collision","request_id":"x",
+  "data":{"@json":{"replaced":{"kind":"object-review","subject":"SPC-c1","round":1}}},"hash":"h"}
+ given + leases {
+  "id":"LSE-000911","task":"TASK-003701","holder":7001,"kind":"object-review","agent":"{}","issued_at":"2026-12-13T01:20:00.000Z",
+  "last_heartbeat_at":"2026-12-13T01:20:00.000Z","expires_at":"2026-12-13T01:20:00.000Z","hard_deadline":"2026-12-13T01:20:00.000Z",
+  "state":"fulfilled","ended_at":"2026-12-13T01:20:00.000Z","last_checkpoint_at":"2026-12-13T01:20:00.000Z"}
+ given + leases {
+  "id":"LSE-000912","task":"TASK-003701","slot":2,"holder":7002,"kind":"lead-research","agent":"{}","issued_at":"2026-12-13T01:30:00.000Z",
+  "last_heartbeat_at":"2026-12-13T01:30:00.000Z","expires_at":"2026-12-13T01:30:00.000Z","hard_deadline":"2026-12-13T01:30:00.000Z",
+  "last_checkpoint_at":"2026-12-13T01:30:00.000Z"}
+ given + leases {
+  "id":"LSE-000913","task":"TASK-003701","slot":3,"holder":7003,"kind":"lead-research","agent":"{}","issued_at":"2026-12-13T02:10:00.000Z",
+  "last_heartbeat_at":"2026-12-13T02:10:00.000Z","expires_at":"2026-12-13T02:10:00.000Z","hard_deadline":"2026-12-13T02:10:00.000Z",
+  "last_checkpoint_at":"2026-12-13T02:10:00.000Z"}
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r2","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ row + audit {
+  "actor":"system:import","op":"lease.retask","object":"TASK-003701","reason":"task-id-collision","request_id":"r2",
+  "data":"{\"to\":\"TASK-900010\",\"leases\":[\"LSE-000911\",\"LSE-000912\"]}"}
+ row ~ leases ["LSE-000911"] {"task":"TASK-900010"}
+ row ~ leases ["LSE-000912"] {"task":"TASK-900010"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace RZD5ojDL8CkICANz "import-task-id-collision > repo task with the ID of a generated task > two collisions on the same subject no longer stop the import"
+let tasks-TASK-900012-e4ae [
+ "TASK-900012","object-review","Object review of SPC-c1",
+ "Assigned object-review of SPC-c1 (review round 1). Follow protocol/templates/object-review.md.",1,"[\"SPC-c1\"]","R1","[]","general","T1","[]",
+ 3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"SPC-c1",1,"[7001]",null,"{now}",0,null,"{now}",0,
+ null,null,0,null,null,null]
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1220"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-4501"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + audit "@audit-object-review-3574"
+ given + audit "@audit-object-review-83bd"
+ given ~ counters ["TASKGEN"] {"next":900012}
+ given + tasks {
+  "@like":"@tasks-TASK-900011-654e","id":"TASK-000801","title":"Object review of SPC-c1",
+  "scope":"Assigned object-review of SPC-c1 (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"SPC-c1\"]","subject":"SPC-c1"}
+ given + tasks {"@like":"@tasks-TASK-900011-654e","id":"TASK-000802"}
+ drawn 0
+ call "@call-87c2"
+ returns {"ok":{"imported":1,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded "@loaded-c01d"
+ row + audit {
+  "actor":"system:import","op":"task.reid","object":"TASK-000801","prior_state":"open","new_state":"open","reason":"task-id-collision",
+  "request_id":"r2","data":{"@json":{"to":"TASK-900012","kind":"object-review","subject":"SPC-c1","round":1,"leases":[]}}}
+ row + audit "@audit-tasks-TASK-000801-md-cb56"
+ row ~ counters ["TASK"] {"next":802}
+ row ~ counters ["TASKGEN"] {"next":900013}
+ row all tasks [
+  "@tasks-TASK-000001-51f8","@tasks-TASK-000002-6ed5","@tasks-TASK-000003-726c","@tasks-TASK-000004-a46e","@tasks-TASK-000005-5198",
+  "@tasks-unsolicited-finding-aaae","@tasks-TASK-900001-cf9b","@tasks-TASK-900002-b74a","@tasks-TASK-900003-7579","@tasks-TASK-900004-aaac",
+  "@tasks-TASK-900005-7557","@tasks-TASK-900006-c82e","@tasks-TASK-900007-1018","@tasks-TASK-900008-afe7","@tasks-TASK-900009-582a",
+  "@tasks-TASK-900012-e4ae",
+  [
+   "TASK-000802","object-review","Object review of SPC-c2",
+   "Assigned object-review of SPC-c2 (review round 1). Follow protocol/templates/object-review.md.",1,"[\"SPC-c2\"]","R1","[]","general","T1","[]",
+   3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"SPC-c2",1,"[7001]",null,"{now}",0,null,"{now}",0,
+   null,null,0,null,null,null],
+  "@tasks-TASK-000801-af91"]
+let args-027a {
+ "root":"/repo/tests/fixtures/content","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-i-7ede",
+ "tasks":[
+  "@tasks-tasks-TASK-000001-md-7f9c","@tasks-tasks-TASK-000002-md-b357","@tasks-tasks-TASK-000003-md-6f00","@tasks-tasks-TASK-000004-md-b73d",
+  "@tasks-tasks-TASK-000005-md-a4bf","@tasks-tasks-TASK-000801-md-9601",
+  {
+   "@like":"@tasks-tasks-TASK-000001-md-7f9c","path":"tasks/TASK-000802.md","data.id":"TASK-000802","data.title":"Question TASK-000802",
+   "data.kind":"lead-research"}],
+ "findings":"@findings-findings-FND-000001-d464","reviews":"@reviews-reviews-REV-000100-md-4314",
+ "decisions":"@decisions-decisions-DEC-000002-md-7add","leads":"@leads-leads-LEAD-000001-md-30a2",
+ "graveyard":"@graveyard-graveyard-GRV-000001-md-df5e","nodes":"@nodes-graph-code-COD-bip-impl-e6b5",
+ "coverage":"@coverage-findings-coverage-COV-LS-fe0e","people":"@people-people-u9000001-md-c4a5","governance":"@governance-a009","campaigns":[]}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import","@args-027a"]}
+ returns {"ok":{"imported":1,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+ loaded {"repo":"@args-027a"}
+ row + audit {
+  "actor":"system:import","op":"task.reid","object":"TASK-000802","prior_state":"open","new_state":"open","reason":"task-id-collision",
+  "request_id":"r3","data":{"@json":{"to":"TASK-900013","kind":"object-review","subject":"SPC-c2","round":1,"leases":[]}}}
+ row + audit {
+  "actor":"system:import","op":"task.import","object":"TASK-000802","new_state":"open","request_id":"r3",
+  "data":{"@json":{"kind":"lead-research","slots":3,"path":"tasks/TASK-000802.md"}}}
+ row ~ counters ["TASK"] {"next":803}
+ row ~ counters ["TASKGEN"] {"next":900014}
+ row all tasks [
+  "@tasks-TASK-000001-51f8","@tasks-TASK-000002-6ed5","@tasks-TASK-000003-726c","@tasks-TASK-000004-a46e","@tasks-TASK-000005-5198",
+  "@tasks-unsolicited-finding-aaae","@tasks-TASK-900001-cf9b","@tasks-TASK-900002-b74a","@tasks-TASK-900003-7579","@tasks-TASK-900004-aaac",
+  "@tasks-TASK-900005-7557","@tasks-TASK-900006-c82e","@tasks-TASK-900007-1018","@tasks-TASK-900008-afe7","@tasks-TASK-900009-582a",
+  "@tasks-TASK-900012-e4ae",
+  [
+   "TASK-900013","object-review","Object review of SPC-c2",
+   "Assigned object-review of SPC-c2 (review round 1). Follow protocol/templates/object-review.md.",1,"[\"SPC-c2\"]","R1","[]","general","T1","[]",
+   3,0,0,"by-outcome","One review file: reviews/<REV>.md","open",1,"SPC-c2",1,"[7001]",null,"{now}",0,null,"{now}",0,
+   null,null,0,null,null,null],
+  "@tasks-TASK-000801-af91",
+  [
+   "TASK-000802","lead-research","Question TASK-000802","In scope: the named target at R0. Out of scope: everything else.",0,
+   "[\"SPC-state-management\"]","R0","[\"PIN-R0-bip\"]","cryptography","T1","[]",3,0,45,"by-outcome","See the task kind template.","open",
+   0,null,null,"[]",null,"{now}",0,"tasks/TASK-000802.md","{now}",0,null,null,0,null,null,null]]
+
+trace T_AnM4SbYzeC8_lN "import-task-id-collision > task ID ranges > TASK reservations never return numbers above the floor, at the floor + 1 boundary and without a prior import (issue 3363)"
+let inputs-5f7c {"@like":"@inputs-2b51","account_age_days":4000,"contributions":500}
+let tier-inputs-e375 {"@json":"@inputs-5f7c"}
+let people-c695 {"id":7101,"login":"reserver2","created_at":"2015-12-28T00:00:00.000Z","tier_inputs":"@tier-inputs-e375"}
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1ae0"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-4501"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + audit "@audit-object-review-3574"
+ given + audit "@audit-object-review-83bd"
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:669e876baded4ef5","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_UdopT7szInnt"}
+ given + audit {
+  "actor":"u7101","op":"person.tier","object":"u7101","new_state":"T1","reason":"sign-in","request_id":"req_-9CgktU7-zyQ",
+  "data":{"@json":{"login":"reserver2","inputs":"@inputs-5f7c"}}}
+ given + audit {
+  "actor":"u7101","op":"auth.session.create","object":"ses_ZWUboMP3IT-6uZwx","new_state":"contributor","reason":"device",
+  "request_id":"req_-9CgktU7-zyQ"}
+ given ~ counters ["TASK"] {"next":900001}
+ given ~ counters ["TASKGEN"] {"next":900012}
+ given + device_flows {"poll_hash":"669e876baded4ef5d954711259a2fc8620ae2ce11783d1d15b358fab82abdee3","device_code":"","done":1}
+ given + people "@people-c695"
+ given + sessions {
+  "id":"ses_ZWUboMP3IT-6uZwx","person":7101,"access_hash":"a44fbbd7248c4a2481bd465ca168ca63f37f92d37c5a6e05a3aec58582d38d3b",
+  "refresh_hash":"4a6d41522422db696d6f2733c0ac8beb1f4cd5d391116f5dd4c1d9d0ceb72b02"}
+ given + signin_addresses {"addr_hash":"c0003e6d7d7a90600d655136a408554d","person":7101}
+ given + tasks "@tasks-TASK-900010-6565"
+ given + tasks "@tasks-TASK-900011-654e"
+ drawn 1
+ request POST "/api/v1/ids/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_4pwewqgbvl4B5BY72giXO-uMT13NemjoHQA8oVZH_VI"],["content-type","application/json"],
+  ["idempotency-key","0005b2e5-cfe3-4359-9806-5d8b4b6ed138"],["x-forwarded-for","203.0.113.7"]]
+ body {"prefix":"TASK"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"ids":["TASK-000006"],"lease":null}
+ row + audit {
+  "actor":"u7101","op":"id.reserve","object":"u7101","new_state":"TASK-000006","request_id":"{request}",
+  "data":{"@json":{"ids":["TASK-000006"],"prefix":"TASK","lease":null,"person":7101}}}
+ row ~ counters ["TASK"] {"next":7}
+ row + idempotency {
+  "identity":"u7101","key":"0005b2e5-cfe3-4359-9806-5d8b4b6ed138","input_hash":"5c06f59c6907e5aa22f29493cba464895d7bb371d39be9f119665fe9f63b9119",
+  "body":"{\"ids\":[\"TASK-000006\"],\"lease\":null}"}
+ row + lease_ids {"id":"TASK-000006","prefix":"TASK","person":7101,"preallocated":0}
+step 4 2026-12-10T12:00:00.000Z
+ given ~ counters ["TASK"] {"next":900500}
+ drawn 1
+ request POST "/api/v1/ids/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_4pwewqgbvl4B5BY72giXO-uMT13NemjoHQA8oVZH_VI"],["content-type","application/json"],
+  ["idempotency-key","54149794-62fa-42d7-93d8-70838861ef79"],["x-forwarded-for","203.0.113.7"]]
+ body {"prefix":"TASK"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"ids":["TASK-000007"],"lease":null}
+ row + audit {
+  "actor":"u7101","op":"id.reserve","object":"u7101","new_state":"TASK-000007","request_id":"{request}",
+  "data":{"@json":{"ids":["TASK-000007"],"prefix":"TASK","lease":null,"person":7101}}}
+ row ~ counters ["TASK"] {"next":8}
+ row ~ counters ["TASKGEN"] {"next":900500}
+ row + idempotency {
+  "identity":"u7101","key":"54149794-62fa-42d7-93d8-70838861ef79","input_hash":"5c06f59c6907e5aa22f29493cba464895d7bb371d39be9f119665fe9f63b9119",
+  "body":"{\"ids\":[\"TASK-000007\"],\"lease\":null}"}
+ row + lease_ids {"id":"TASK-000007","prefix":"TASK","person":7101,"preallocated":0}
+step 5 2026-12-10T12:00:00.000Z
+ given ~ counters ["TASK"] {"next":900001}
+ given + lease_ids {"id":"TASK-900000","prefix":"TASK","person":7101,"at":"2026-12-13T01:00:00.000Z","preallocated":0}
+ drawn 1
+ request POST "/api/v1/ids/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_4pwewqgbvl4B5BY72giXO-uMT13NemjoHQA8oVZH_VI"],["content-type","application/json"],
+  ["idempotency-key","f3008fdb-15df-4057-a2a6-1b2885cf074f"],["x-forwarded-for","203.0.113.7"]]
+ body {"prefix":"TASK"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"limit-reached","reason":"task-id-range-exhausted"}
+ row + idempotency {
+  "identity":"u7101","key":"f3008fdb-15df-4057-a2a6-1b2885cf074f","input_hash":"5c06f59c6907e5aa22f29493cba464895d7bb371d39be9f119665fe9f63b9119",
+  "status":403,"body":"{\"error\":\"limit-reached\",\"reason\":\"task-id-range-exhausted\"}"}
+
+trace 6HO7VqxWWgEVtvZa "import-task-id-collision > task ID ranges > a database whose shared counter already passed the floor is put right at the next import"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-671b"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-4501"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ given + audit "@audit-object-review-3574"
+ given + audit "@audit-object-review-83bd"
+ given ~ counters ["TASK"] {"next":778}
+ given ~ counters ["TASKGEN"] {"next":900154}
+ given + lease_ids {"id":"TASK-000777","prefix":"TASK","person":7100,"at":"2026-12-13T01:00:00.000Z","preallocated":0}
+ given + tasks "@tasks-TASK-900010-6565"
+ given + tasks "@tasks-TASK-900011-654e"
+ drawn 0
+ call {"fn":"tasks.nextId","args":["TASK"]}
+ returns {"ok":"TASK-000778"}
+ row ~ counters ["TASK"] {"next":779}
+let args-06ce {
+ "@like":"@repo-f6dc",
+ "nodes":[
+  "@nodes-graph-code-COD-bip-impl-32d0","@nodes-graph-concepts-CON-merkl-b0da","@nodes-graph-concepts-CON-one-t-7664",
+  "@nodes-graph-implementations-IM-ed3e","@nodes-graph-questions-QST-0000-d994","@nodes-graph-questions-QST-0000-18d3",
+  "@nodes-graph-spec-SPC-shrincs-o-eba2","@nodes-graph-spec-SPC-state-man-10dc","@nodes-graph-spec-SPC-c1-md-04b6","@nodes-graph-spec-SPC-c2-md-eacf",
+  {"@like":"@nodes-graph-spec-SPC-c1-md-04b6","path":"graph/spec/SPC-c3.md","data.id":"SPC-c3"}]}
+step 3 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r3","system:import","@args-06ce"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":1,"ledger_posted":0}}
+ loaded {"repo":"@args-06ce"}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900154","new_state":"open","reason":"object-review for SPC-c3 round 1",
+  "request_id":"r3","data":{"@json":{"kind":"object-review","subject":"SPC-c3","round":1,"slots":3,"available_at":"{now}"}}}
+ row ~ counters ["TASKGEN"] {"next":900155}
+ row + tasks {
+  "@like":"@tasks-TASK-900011-654e","id":"TASK-900154","title":"Object review of SPC-c3",
+  "scope":"Assigned object-review of SPC-c3 (review round 1). Follow protocol/templates/object-review.md.","targets":"[\"SPC-c3\"]","subject":"SPC-c3"}
+
+trace uaErKrmcOuBn1WG_ "import-task-id-collision > task ID ranges > generated tasks take IDs above the floor and leave the reservation counter alone"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ randoms [0,0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["r1","system:import","@repo-4501"]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":2,"ledger_posted":0}}
+ loaded {"repo":"@repo-4501"}
+ row + audit "@audit-object-review-3574"
+ row + audit "@audit-object-review-83bd"
+ row ~ counters ["TASKGEN"] {"next":900012}
+ row + tasks "@tasks-TASK-900010-6565"
+ row + tasks "@tasks-TASK-900011-654e"
+step 3 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:333e430ce504e87d","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req__SMbohk0WQy9"}
+ given + audit {
+  "actor":"u7100","op":"person.tier","object":"u7100","new_state":"T1","reason":"sign-in","request_id":"req_0UWPSG1iYApr",
+  "data":{"@json":{"login":"reserver","inputs":"@inputs-5f7c"}}}
+ given + audit {
+  "actor":"u7100","op":"auth.session.create","object":"ses_v5tQbE8AAxXsZ1Kn","new_state":"contributor","reason":"device",
+  "request_id":"req_0UWPSG1iYApr"}
+ given + device_flows {"poll_hash":"333e430ce504e87d271403da2dd7346c588f10745626ed5b749f1667deaf0d39","device_code":"","done":1}
+ given + people {"@like":"@people-c695","id":7100,"login":"reserver"}
+ given + sessions {
+  "id":"ses_v5tQbE8AAxXsZ1Kn","person":7100,"access_hash":"1c94008c464726c0ba1c2230c3d9ba05a36ba1bf63deb738a76e1b4351941597",
+  "refresh_hash":"66bd17175df8f84957be758372692fe424b87092a8382c24752d7f813dd3c1c0"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":7100}
+ drawn 1
+ request POST "/api/v1/ids/reserve"
+ field headers [
+  ["authorization","Bearer shr_at_ZVWp_SrGvgobm74SUCs_QHy5GWi9KnazCeXqqf0wR-I"],["content-type","application/json"],
+  ["idempotency-key","85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f"],["x-forwarded-for","203.0.113.7"]]
+ body {"prefix":"TASK"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"ids":["TASK-000006"],"lease":null}
+ row + audit {
+  "actor":"u7100","op":"id.reserve","object":"u7100","new_state":"TASK-000006","request_id":"{request}",
+  "data":{"@json":{"ids":["TASK-000006"],"prefix":"TASK","lease":null,"person":7100}}}
+ row ~ counters ["TASK"] {"next":7}
+ row + idempotency {
+  "identity":"u7100","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"5c06f59c6907e5aa22f29493cba464895d7bb371d39be9f119665fe9f63b9119",
+  "body":"{\"ids\":[\"TASK-000006\"],\"lease\":null}"}
+ row + lease_ids {"id":"TASK-000006","prefix":"TASK","person":7100,"preallocated":0}

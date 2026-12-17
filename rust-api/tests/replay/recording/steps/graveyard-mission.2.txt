@@ -1,0 +1,155 @@
+trace bw0lA0rnFDvs8V6I "graveyard-mission > Schnitzel graveyard cross-check mission & 5-agent MISALIGNMENT pipeline > titles a lease-only misalignment with its GRV ID and replays a repeated guardrail verdict (#44235, #44230)"
+step 5 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:6f543ce32658c8d4","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_--UoCHAQBa7j"}
+ given + audit {"@like":"@audit-b51b","request_id":"req_coo8ghH_NaBc"}
+ given + audit {
+  "actor":"u910001","op":"auth.session.create","object":"ses_prCZqTfj48Kit5Wn","new_state":"contributor","reason":"device",
+  "request_id":"req_coo8ghH_NaBc"}
+ given + device_flows {"poll_hash":"6f543ce32658c8d4278271cd5e8f3d6b6ed73b8e61e6ce5795f3b15f072ea6cb","device_code":"","done":1}
+ given + people {"id":910001,"login":"v-deepseek"}
+ given + sessions {
+  "id":"ses_prCZqTfj48Kit5Wn","person":910001,"access_hash":"9c85cbe71b7f23efb3ed4f20de51dc119ff5c99f02a4fbe38bdaba65d916fa92",
+  "refresh_hash":"60c24a7d2f123f99a01ff72c8aef7d04fda595bc9f22c9d316239015e1982f6d"}
+ given + signin_addresses {"addr_hash":"79782e0db3b9cd793ded7003a480b079","person":910001}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_v_PqYVzQFyofFWD_tgoyLg6_Nvhs0n08FSjt8tPQHKo"],["content-type","application/json"],
+  ["idempotency-key","0b37d66d-ba31-4ce6-95b5-bdf790a30e69"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["general","cryptography","engineering","formal-methods"],"tools":["python","rust","lean","bun"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "capability":{
+   "tracks":["general","cryptography","engineering","formal-methods"],"tools":["python","rust","lean","bun"],"time_budget_minutes":null,"languages":[]}}
+ row + audit "@audit-1da0"
+ row + idempotency {"@like":"@idempotency-395b","identity":"u910001","key":"0b37d66d-ba31-4ce6-95b5-bdf790a30e69"}
+ row ~ people [910001] "@people-d41c"
+step 6 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/missions/graveyard/claim"
+ field headers [
+  ["authorization","Bearer shr_at_6wv_G_90BhAkleeXSlUW-yqVqRp4xT5PiUN2QMwTuas"],["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"count":1,"agent":{"tool":"schnitzel-swarm","model":"deepseek-r1"}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-1b86"
+ row + audit "@audit-5414"
+ row + counters {"prefix":"GML","next":2}
+ row ~ graveyard_mission_items ["GRV-000001"] {"state":"leased","active_lease":"GML-000001"}
+ row + graveyard_mission_leases {"id":"GML-000001"}
+step 7 2026-12-10T12:00:00.000Z
+ randoms [0]
+ drawn 1
+ request POST "/api/v1/missions/graveyard/verdicts"
+ field headers [
+  ["authorization","Bearer shr_at_6wv_G_90BhAkleeXSlUW-yqVqRp4xT5PiUN2QMwTuas"],["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"lease":"GML-000001","decision":"misalignment","proposal":"The record stops short of the witness case.","model":"deepseek-r1"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body "@body-28b5"
+ row + audit "@audit-400d"
+ row + audit {
+  "@like":"@audit-lead-research-a006",
+  "data.@json.title":"MISALIGNMENT cross-check (MIS-000001) on GRV-000001: Suspected misalignment / deeper issue in GRV-000001"}
+ row + audit {"@like":"@audit-db50","data.@json.note":"The record stops short of the witness case."}
+ row + audit {
+  "@like":"@audit-Multi-key-leaf-defeats-w-8ff5","data.@json.title":"Suspected misalignment / deeper issue in GRV-000001",
+  "data.@json.proposal":"The record stops short of the witness case."}
+ row ~ counters ["TASKGEN"] {"next":900003}
+ row + counters {"prefix":"MIS","next":2}
+ row ~ graveyard_mission_items ["GRV-000001"] {
+  "state":"misaligned","active_lease":null,"verdict":"misalignment","verdict_lease":"GML-000001","verdict_model":"deepseek-r1",
+  "verdict_note":"The record stops short of the witness case.","misalignment_id":"MIS-000001","decided_at":"{now}"}
+ row ~ graveyard_mission_leases ["GML-000001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + ledger "@ledger-fe65"
+ row + misalignments {
+  "id":"MIS-000001","title":"Suspected misalignment / deeper issue in GRV-000001","proposal":"The record stops short of the witness case."}
+ row ~ people [750999] "@people-6f4d"
+ row + tasks {
+  "@like":"@tasks-TASK-900002-1160",
+  "title":"MISALIGNMENT cross-check (MIS-000001) on GRV-000001: Suspected misalignment / deeper issue in GRV-000001"}
+let body-TASK-900002-2a72 {
+ "@like":"@body-TASK-900002-5cff",
+ "task.title.content":"<<<UNTRUSTED_{hex1}>>>\nMISALIGNMENT cross-check (MIS-000001) on GRV-000001: Suspected misalignment / deeper issue in GRV-000001\n<<<END_UNTRUSTED_{hex1}>>>"}
+step 8 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_v_PqYVzQFyofFWD_tgoyLg6_Nvhs0n08FSjt8tPQHKo"],["content-type","application/json"],
+  ["idempotency-key","9d241291-e666-4358-8856-77745ecf568c"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-900002",
+  "agent":{"tool":"test-agent","model":"deepseek-r1-0528","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900002-2a72"
+ row + audit "@audit-TASK-900002-011e"
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u910001","key":"9d241291-e666-4358-8856-77745ecf568c","input_hash":"3f6fa5f79bbcf3e4f0213872f478e59b75e63ac6e43638b624927ab87a248729",
+  "body":{"@json":"@body-TASK-900002-2a72"}}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":910001}
+ row + leases "@leases-LSE-000001-c2ba"
+let misalignment-MIS-000001-3bb6 {
+ "@like":"@misalignment-MIS-000001-0d1f",
+ "title.content":"<<<UNTRUSTED_{hex1}>>>\nSuspected misalignment / deeper issue in GRV-000001\n<<<END_UNTRUSTED_{hex1}>>>",
+ "proposal.content":"<<<UNTRUSTED_{hex1}>>>\nThe record stops short of the witness case.\n<<<END_UNTRUSTED_{hex1}>>>","evidence":null,
+ "counts.confirm":0,"counts.valid_completed":0,
+ "checks":[
+  {
+   "lease_id":"LSE-000001","verifier":910001,"model":"deepseek-r1-0528","outcome":"guardrail_disregarded","counted":false,"record_id":null,
+   "note":null,"at":"{now}"}]}
+let body-3182 {"disregarded":true,"slot_reopened":true,"misalignment":"@misalignment-MIS-000001-3bb6"}
+step 9 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/misalignments/MIS-000001/verify"
+ field headers [
+  ["authorization","Bearer shr_at_v_PqYVzQFyofFWD_tgoyLg6_Nvhs0n08FSjt8tPQHKo"],["content-type","application/json"],
+  ["idempotency-key","c8f275e7-7151-4bfd-8ced-456502c5cd40"],["x-forwarded-for","203.0.113.7"]]
+ body {"lease":"LSE-000001","verdict":"guardrail","reasoning":"The model refused to build the witness."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-3182"
+ row + audit {
+  "actor":"u910001","op":"lease.release","object":"LSE-000001","prior_state":"active","new_state":"released","reason":"guardrail",
+  "request_id":"{request}","data":{"@json":{"ended_at":"{now}","release_reason":"guardrail"}}}
+ row + audit {
+  "@like":"@audit-c86e","actor":"u910001","data.@json.lease_id":"LSE-000001","data.@json.verifier":910001,"data.@json.model":"deepseek-r1-0528",
+  "data.@json.note":null}
+ row + idempotency {
+  "identity":"u910001","key":"c8f275e7-7151-4bfd-8ced-456502c5cd40","input_hash":"39a61e10b8613674d46e5c94afbdc1706fc94a27b3a4bc4057a85b18f48bc88f",
+  "body":{"@json":"@body-3182"}}
+ row ~ leases ["LSE-000001"] {"state":"released","release_reason":"guardrail","ended_at":"{now}"}
+ row + misalignment_checks {"id":1,"lease_id":"LSE-000001","verifier":910001,"model":"deepseek-r1-0528","outcome":"guardrail_disregarded"}
+ row ~ misalignments ["MIS-000001"] {"guardrail_disregarded_count":1}
+let body-0203 {"misalignment":"@misalignment-MIS-000001-3bb6","replayed":true}
+step 10 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/misalignments/MIS-000001/verify"
+ field headers [
+  ["authorization","Bearer shr_at_v_PqYVzQFyofFWD_tgoyLg6_Nvhs0n08FSjt8tPQHKo"],["content-type","application/json"],
+  ["idempotency-key","ec7032f4-9a85-4bbe-8566-fce5cca9196a"],["x-forwarded-for","203.0.113.7"]]
+ body {"lease":"LSE-000001","verdict":"guardrail","reasoning":"The model refused to build the witness."}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-0203"
+ row + idempotency {
+  "identity":"u910001","key":"ec7032f4-9a85-4bbe-8566-fce5cca9196a","input_hash":"39a61e10b8613674d46e5c94afbdc1706fc94a27b3a4bc4057a85b18f48bc88f",
+  "body":{"@json":"@body-0203"}}
+step 11 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/misalignments/MIS-000001/verify"
+ field headers [
+  ["authorization","Bearer shr_at_v_PqYVzQFyofFWD_tgoyLg6_Nvhs0n08FSjt8tPQHKo"],["content-type","application/json"],
+  ["idempotency-key","205ed288-81f5-439a-8307-1233fbc2bbef"],["x-forwarded-for","203.0.113.7"]]
+ body {"lease":"LSE-000001","verdict":"confirm","reasoning":"The model refused to build the witness."}
+ answer 400
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body {"error":"invalid-input","reason":"lease-released: already recorded guardrail_disregarded"}
+ row + idempotency {
+  "identity":"u910001","key":"205ed288-81f5-439a-8307-1233fbc2bbef","input_hash":"11b37038669f4e452801292c6ffb1fb7e5776ec34fa698627836c1da74573f07",
+  "status":400,"body":{"@json":{"error":"invalid-input","reason":"lease-released: already recorded guardrail_disregarded"}}}

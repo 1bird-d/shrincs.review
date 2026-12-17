@@ -1,0 +1,99 @@
+trace kXznOq5U_c0ScWfA "mcp-prior-work-dates > MCP validate_draft prior-work dates (#40580) > accepts citing a merged record dated later than the draft"
+let issues-4be9 {
+ "level":"flag","rule":"link.unknown-target",
+ "message":"SPC-state is not in the index of merged records (index built {now}, content of 2026-12-16; a record merged since then is not in it yet). Unless your PR adds SPC-state itself, the gate fails a reference to a record that is not on main (for example link.dangling or pin.unknown)"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo {
+  "root":"/tmp/mcp-prior-dates-cCnzFE","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-m-67d4","tasks":"@tasks-tasks-TASK-000001-md-dd53",
+  "findings":"@findings-findings-FND-000001-4719","reviews":[],"decisions":[],"leads":[],
+  "graveyard":[
+   {
+    "@like":"@graveyard-graveyard-GRV-000500-md-d151","path":"graveyard/GRV-030219.md","data.id":"GRV-030219",
+    "data.title":"Null result citing a later-dated merged record","data.summary":"Checked the boundary on SPC-state.","data.created":"2026-12-16",
+    "data.updated":"2026-12-16","data.lease":"LSE-030219","data.subject":"SPC-state","data.links":[{"type":"about","target":"SPC-state"}],
+    "body":"Invariant held at a different boundary."}],
+  "nodes":[],"coverage":[],"people":[],"governance":"@governance-71a3","campaigns":[]}
+ set repoRoot "/tmp/mcp-prior-dates-cCnzFE"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 5
+ given ~ audit [6] {
+  "@like":"@audit-5971","object":"GRV-030219","data.@json.subject":"GRV-030219",
+  "hash":"1f1aacbbfb5e1818573080ee6f7f82f52f102afde9516084773aa32d7f7e0a9a"}
+ given ~ counters ["GRV"] {"next":30220}
+ given - graveyard_mission_items ["GRV-000001"]
+ given + graveyard_mission_items {"grv_id":"GRV-030219","grv_num":30219,"subject":"SPC-state","authors":"[9001]","original_model":"acme/model-1"}
+ given ~ ledger [1] {"person":9001,"subject":"GRV-030219","agent":"@agent-ac02"}
+ drawn 2
+ request POST "/api/v1/mcp"
+ field headers [["accept","application/json, text/event-stream"],["content-type","application/json"],["x-forwarded-for","10.42.0.1"]]
+ body {
+  "jsonrpc":"2.0","id":1,"method":"tools/call",
+  "params":{
+   "name":"validate_draft",
+   "arguments":{
+    "path":"graveyard/GRV-032076.md",
+    "content":{"@lines":[
+     "---","id: GRV-032076","type: graveyard",
+     "title: Null result citing a later-dated merged record",
+     "summary: Checked the boundary on SPC-state.","authors: [9001]",
+     "agent: { tool: fixture-agent, model: acme/model-1, autonomy: supervised, operator_reviewed: true, protocol_version: \"0.3.7\", guardrail_encountered: false }",
+     "created: \"2026-12-15\"",
+     "updated: \"2026-12-15\"","baseline: R0","license: MIT","lease: LSE-032076","kind: null-result","subject: SPC-state",
+     "reason_code: claim-survived",
+     "what_was_tried: Tested the boundary inputs.",
+     "where_it_broke: All tested inputs held.","links:","  - type: about",
+     "    target: SPC-state","  - type: cites",
+     "    target: GRV-030219","---",
+     "Invariant held at a different boundary."]}}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {
+  "result":{
+   "content":[{"type":"text","text":{"@json":{"@like":"@text-graveyard-GRV-099902-md-a5d5","path":"graveyard/GRV-032076.md","issues":["@issues-4be9"]}}}]},
+  "jsonrpc":"2.0","id":1}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/mcp"
+ field headers [["accept","application/json, text/event-stream"],["content-type","application/json"],["x-forwarded-for","10.42.0.3"]]
+ body {
+  "jsonrpc":"2.0","id":3,"method":"tools/call",
+  "params":{
+   "name":"validate_draft",
+   "arguments":{
+    "path":"graveyard/GRV-032076.md",
+    "content":{"@lines":[
+     "---","id: GRV-032076","type: graveyard",
+     "title: Null result citing a later-dated merged record",
+     "summary: Checked the boundary on SPC-state.","authors: [9001]",
+     "agent: { tool: fixture-agent, model: acme/model-1, autonomy: supervised, operator_reviewed: true, protocol_version: \"0.3.7\", guardrail_encountered: false }",
+     "created: \"2026-12-15\"",
+     "updated: \"2026-12-15\"","baseline: R0","license: MIT","lease: LSE-032076","kind: null-result","subject: SPC-state",
+     "reason_code: claim-survived",
+     "what_was_tried: Tested the boundary inputs.",
+     "where_it_broke: All tested inputs held.","links:","  - type: about",
+     "    target: SPC-state","  - type: cites",
+     "    target: GRV-039999","---",
+     "Invariant held at a different boundary."]}}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {
+  "result":{
+   "content":[
+    {
+     "type":"text",
+     "text":{"@json":{
+      "kind":"graveyard","path":"graveyard/GRV-032076.md","side_effects":"none: nothing was stored, sent or logged","ok":false,"errors":1,
+      "issues":[
+       "@issues-4be9",
+       {
+        "level":"flag","rule":"link.unknown-target",
+        "message":"GRV-039999 is not in the index of merged records (index built {now}, content of 2026-12-16; a record merged since then is not in it yet). Unless your PR adds GRV-039999 itself, the gate fails a reference to a record that is not on main (for example link.dangling or pin.unknown)"},
+       {
+        "level":"error","rule":"prior-work.citation-required",
+        "message":"target SPC-state already has prior swarm records (FND-000001); cite at least one in front-matter links (type cites or refines) or the graveyard summary/body and state how your check extends or differs from it (keep project IDs out of a finding's first four plain-writing sections)"}],
+      "note":"@note-Single-record-checks-onl-c972"}}}]},
+  "jsonrpc":"2.0","id":3}

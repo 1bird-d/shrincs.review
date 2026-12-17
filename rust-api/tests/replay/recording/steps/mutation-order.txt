@@ -1,0 +1,119 @@
+trace 5kGXmxF52LWJH_IZ "mutation-order > admits a mutation in auth, JSON, maintainer, CSRF, rate and key order"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-8d55"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"u88101","op":"person.tier","object":"u88101","new_state":"T1","reason":"sign-in","request_id":"req_gHJ6UGa1VGiC",
+  "data":{"@json":{"login":"ordering","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u88101","op":"auth.session.create","object":"ses_BNWp10nB0bnv-ork","new_state":"contributor","reason":"browser",
+  "request_id":"req_gHJ6UGa1VGiC"}
+ given + people {"id":88101,"login":"ordering"}
+ given + sessions {
+  "id":"ses_BNWp10nB0bnv-ork","person":88101,"channel":"browser","access_hash":"01a1e5fe8ac0fa95028628236c1886cb17c70b0518715d6e91eb538e0832e855",
+  "refresh_hash":"0100fc5ef9cffa0da1321250ae4e1f5adafe657f009f7bb74cdfe3c2146dab77",
+  "csrf_hash":"dd1f58301083b9cb1fe4c124c516fffd6caddc9840760e8ec53c4536d4566858"}
+ drawn 1
+ request POST "/api/v1/admin/leases/missing/revoke"
+ field headers [["content-type","application/json"],["idempotency-key","85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f"],["x-forwarded-for","203.0.113.7"]]
+ text "["
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/leases/missing/revoke"
+ field headers [
+  ["content-type","application/json"],["cookie","__Host-shrincs_session=shr_at_w62ZQ4XR_qP62-T8_XZ66ikv5GCp6bo04Zht92rqf84"],
+  ["idempotency-key","61ad0188-81b6-426d-900a-8e3fcb223078"],["x-forwarded-for","203.0.113.7"]]
+ body []
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"body must be a JSON object"}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/api/v1/admin/leases/missing/revoke"
+ field headers [
+  ["cookie","__Host-shrincs_session=shr_at_w62ZQ4XR_qP62-T8_XZ66ikv5GCp6bo04Zht92rqf84"],["idempotency-key","0eea1086-0536-4c67-ba23-6990870512e8"],
+  ["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 403
+ field headers "@headers-cache-control-e43e"
+ body {"error":"not-eligible","reason":"maintainer-role-required"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [["cookie","__Host-shrincs_session=shr_at_w62ZQ4XR_qP62-T8_XZ66ikv5GCp6bo04Zht92rqf84"],["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"origin-mismatch"}
+let headers-cookie-e9db [
+ ["cookie","__Host-shrincs_session=shr_at_w62ZQ4XR_qP62-T8_XZ66ikv5GCp6bo04Zht92rqf84"],["origin","https://shrincs.review"],
+ ["x-csrf-token","nQethhf1Bmcde5Fm_wjOHi-LcF-ArmzU"],["x-forwarded-for","203.0.113.7"]]
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers "@headers-cookie-e9db"
+ text ""
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"Idempotency-Key header required (8-200 chars)"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers "@headers-cookie-e9db"
+ text ""
+ answer 429
+ field headers "@headers-cache-control-96a3"
+ body {"error":"rate-limited","reason":"contributor-mutations","retry_after":60}
+
+trace OY-PkSz6GSG3Rq65 "mutation-order > checks the signature before JSON and consumes a credential delivery only after object parsing"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1b04"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ drawn 1
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","text/plain;charset=UTF-8"],["x-shrincs-delivery","credential-order"],
+  ["x-shrincs-signature-256","sha256=32db3e573b321375a6031040eb7a7feb450835e53d786164b5f90634c6004d52"],
+  ["x-shrincs-signature-v2-256","sha256=bff0808c4395147259b0277d8c7e42c8368f1eb82d48433f47219fce1e17002c"],["x-shrincs-timestamp","1796904000"]]
+ text "["
+ answer 401
+ field headers "@headers-cache-control-e43e"
+ body {"error":"unauthenticated","reason":"bad-signature"}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","text/plain;charset=UTF-8"],["x-shrincs-delivery","credential-order"],
+  ["x-shrincs-signature-256","sha256=d3ff9f5897cc1071b1fd1990ad989fa7d64ba0dc7a449505d5b7ebe81034fc6b"],
+  ["x-shrincs-signature-v2-256","sha256=080b88c2504d6a58943913746357d2868d2aa4f41526f8025e5cd54ee50b396d"],["x-shrincs-timestamp","1796904000"]]
+ text " { } "
+ answer 400
+ field headers "@headers-cache-control-e43e"
+ body {"error":"invalid-input","reason":"run_id"}
+ row + deliveries {"id":"credential-order"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request POST "/internal/orchestrator/credential"
+ field headers [
+  ["content-type","text/plain;charset=UTF-8"],["x-shrincs-delivery","credential-order"],
+  ["x-shrincs-signature-256","sha256=f85cac44aa9cdd4ae36c02c7d269cdb9310e27769bab65cdfc9214856386728c"],
+  ["x-shrincs-signature-v2-256","sha256=5eb16b7121f4e377e04d260884d200c28b452ad78f5a4ee994093899a2ebdb13"],["x-shrincs-timestamp","1796904000"]]
+ body {"run_id":"ok"}
+ answer 409
+ field headers "@headers-cache-control-e43e"
+ body {"error":"idempotency-conflict","reason":"duplicate-delivery"}

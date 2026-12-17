@@ -1,0 +1,637 @@
+trace 2oUzKubCXCYYmDT0 "new-account > new accounts > a young account is T1 and is stopped at the allowance; an old account is not"
+let tiers-65fb {
+ "version":"tiers-7","entry_bar":{"account_age_days":0,"min_contributions":0,"min_distinct_months":0,"window_days":[60,365]},
+ "probation":{"points_below":-1000,"refuted_findings_min":3,"acceptance_rate_below":0.25,"pause_days":7,"or_matched_reviews":4},
+ "tiers":"@tiers-9e1c","promotion":"@promotion-72b7","tier_rates":"@tier-rates-e60b","recheck_per_day":10,"launch_open_tiers":true,
+ "new_account":{"under_days":90,"lease_total":2}}
+let inputs-38b2 {"@like":"@inputs-2b51","account_age_days":5}
+let audit-8e25 {
+ "at":"{now}","actor":"u9101","op":"person.tier","object":"u9101","new_state":"T1","reason":"sign-in","request_id":"req_ADhNr-67Fh1O",
+ "data":{"@json":{"login":"young","inputs":"@inputs-38b2"}}}
+let tier-inputs-069e {"@json":"@inputs-38b2"}
+let people-f7ac {
+ "id":9101,"login":"young","created_at":"2026-12-05T00:00:00.000Z","tier_inputs":"@tier-inputs-069e","tier_checked_at":"{now}","updated_at":"{now}"}
+step 2 2026-12-10T12:16:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy {"@like":"@policy-16c7","tiers":"@tiers-65fb","dispatch":"@dispatch-62b6"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:9493f2fec9d07470","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_icX2b0eATeyH"}
+ given + audit "@audit-8e25"
+ given + audit {
+  "at":"{now}","actor":"u9101","op":"auth.session.create","object":"ses_Zu1-tg6MZ-Zbkhu-","new_state":"contributor","reason":"device",
+  "request_id":"req_ADhNr-67Fh1O"}
+ given + device_flows {
+  "poll_hash":"9493f2fec9d07470ec74731a7b36b630f399567429cda2d6bb8a74211613e46b","device_code":"","expires_at":"2026-12-10T12:31:00.000Z",
+  "created_at":"{now}","done":1}
+ given + people "@people-f7ac"
+ given + sessions {
+  "id":"ses_Zu1-tg6MZ-Zbkhu-","person":9101,"access_hash":"1b57f18981f1c9f146e5a55414351853da3fba1406ed908ff38f87628aa1f5e4",
+  "access_expires":"2026-12-11T12:16:00.000Z","refresh_hash":"9ea8a8bdeee6d8d756233f9ebf27c4f01aabfe9d6b84d67da5555f7526d01d61",
+  "refresh_expires":"2027-01-09T12:16:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":9101,"at":"{now}"}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_yfUX3LHCoiJUtFc_7qgtHSQtxtRVTbpk7aO_Yvex6no"],["content-type","application/json"],
+  ["idempotency-key","85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "@like":"@audit-8aa8","actor":"u9101","object":"u9101","new_state.@json.tracks":["cryptography","engineering"],
+  "data.@json.capability.tracks":["cryptography","engineering"]}
+ row + idempotency {
+  "identity":"u9101","key":"85fdfa2c-2c3b-4cd9-89dd-f7c40e1cf08f","input_hash":"0257c441353a860b0de9c0db5e1119c9f1deff9775b4e3bcc52fa5c47ce5a5ab",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},"at":"{now}"}
+ row ~ people [9101] {"capability":{"@json":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+step 5 2026-12-10T12:16:00.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:9144a286c895d837","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_2a1Cr1-RP5Gn"}
+ given + audit {"@like":"@audit-91c4","actor":"u9102","object":"u9102","request_id":"req_4EIpyipjZ-XJ","data.@json.login":"old"}
+ given + audit {
+  "at":"{now}","actor":"u9102","op":"auth.session.create","object":"ses_ucpYi2MOKKVbZXq8","new_state":"contributor","reason":"device",
+  "request_id":"req_4EIpyipjZ-XJ"}
+ given + device_flows {
+  "poll_hash":"9144a286c895d837b41d5234c8e0145c854a81ce314ab152caeb8f1bb2107d77","device_code":"","expires_at":"2026-12-10T12:31:00.000Z",
+  "created_at":"{now}","done":1}
+ given + people {"id":9102,"login":"old","tier_checked_at":"{now}","updated_at":"{now}"}
+ given + sessions {
+  "id":"ses_ucpYi2MOKKVbZXq8","person":9102,"access_hash":"3b18727a6630bd279d732e173b1063ca3a9b02f968945186bb3e08ed5dc75553",
+  "access_expires":"2026-12-11T12:16:00.000Z","refresh_hash":"e6510c932e9bb5c43ed929fc7704abbfd1ef0a2b9e98d0db1e85ce37f04ed109",
+  "refresh_expires":"2027-01-09T12:16:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":9102,"at":"{now}"}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_jpp8tq9aVGsfWG41ViNOEK1BU1VvJHa52An63JqqonE"],["content-type","application/json"],
+  ["idempotency-key","0eea1086-0536-4c67-ba23-6990870512e8"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "@like":"@audit-8aa8","actor":"u9102","object":"u9102","new_state.@json.tracks":["cryptography","engineering"],
+  "data.@json.capability.tracks":["cryptography","engineering"]}
+ row + idempotency {
+  "identity":"u9102","key":"0eea1086-0536-4c67-ba23-6990870512e8","input_hash":"0257c441353a860b0de9c0db5e1119c9f1deff9775b4e3bcc52fa5c47ce5a5ab",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},"at":"{now}"}
+ row ~ people [9102] {"capability":{"@json":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let ok-ce04 {
+ "id":9101,"login":"young","created_at":"2026-12-05T00:00:00.000Z","tier":"T1","tier_inputs":"@tier-inputs-069e","tier_checked_at":"{now}",
+ "capability":{"@json":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}},"cooldown_until":null,
+ "probation_started":null,"suspended_reason":null,"updated_at":"{now}"}
+let returns-f4ce {"ok":"@ok-ce04"}
+step 6 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9101]}
+ returns "@returns-f4ce"
+step 7 2026-12-10T12:16:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_yfUX3LHCoiJUtFc_7qgtHSQtxtRVTbpk7aO_Yvex6no"],["content-type","application/json"],
+  ["idempotency-key","ec0881f0-5657-404f-9be5-e5366279e0e0"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-unsolicited-finding-3453"
+ row + audit {
+  "@like":"@audit-unsolicited-finding-e9c0","actor":"u9101","object":"LSE-000001","data.@json.slot":1,"data.@json.holder":9101,
+  "data.@json.reserved_ids":["FND-000002"]}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u9101","key":"ec0881f0-5657-404f-9be5-e5366279e0e0","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "body":{"@json":"@body-unsolicited-finding-3453"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":9101,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000001","task":"unsolicited-finding","holder":9101,"kind":"unsolicited-finding","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:16:00.000Z","hard_deadline":"2026-12-10T16:16:00.000Z","last_checkpoint_at":"{now}"}
+let body-unsolicited-finding-41ef {
+ "@like":"@body-unsolicited-finding-3453","lease.id":"LSE-000002","lease.slot":2,"lease.reserved_ids":["FND-000003"],"reserved_ids":["FND-000003"]}
+step 8 2026-12-10T12:16:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_yfUX3LHCoiJUtFc_7qgtHSQtxtRVTbpk7aO_Yvex6no"],["content-type","application/json"],
+  ["idempotency-key","92c106e2-79ce-4531-a3f0-84f492123c40"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-unsolicited-finding-41ef"
+ row + audit {"@like":"@audit-unsolicited-finding-e9c0","actor":"u9101","data.@json.holder":9101}
+ row ~ counters ["FND"] {"next":4}
+ row ~ counters ["LSE"] {"next":3}
+ row + idempotency {
+  "identity":"u9101","key":"92c106e2-79ce-4531-a3f0-84f492123c40","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "body":{"@json":"@body-unsolicited-finding-41ef"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000003","lease":"LSE-000002","person":9101,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000002","task":"unsolicited-finding","slot":2,"holder":9101,"kind":"unsolicited-finding","issued_at":"{now}",
+  "last_heartbeat_at":"{now}","expires_at":"2026-12-10T13:16:00.000Z","hard_deadline":"2026-12-10T16:16:00.000Z","last_checkpoint_at":"{now}"}
+step 9 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9101]}
+ returns "@returns-f4ce"
+step 10 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {"fn":"people.newAccountAllowance","args":["@ok-ce04"]}
+ returns {"ok":{"total":2,"used":2,"under_days":90}}
+let body-94d8 {
+ "error":"limit-reached",
+ "reason":"new-account-leases: a GitHub account under 90 days old can take 2 leases in all. The limit ends when one of your outputs is accepted (tier T2) or a maintainer extends it: file an eligibility exception request."}
+step 11 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_yfUX3LHCoiJUtFc_7qgtHSQtxtRVTbpk7aO_Yvex6no"],["content-type","application/json"],
+  ["idempotency-key","c3e31456-bd7c-48c7-9955-124aa3f1e4f6"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-94d8"
+ row + idempotency {
+  "identity":"u9101","key":"c3e31456-bd7c-48c7-9955-124aa3f1e4f6","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "status":403,"body":{"@json":"@body-94d8"},"at":"{now}"}
+let ok-aa6d {"@like":"@ok-ce04","id":9102,"login":"old","created_at":"2025-11-05T00:00:00.000Z","tier_inputs.@json.account_age_days":400}
+step 12 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {"fn":"people.requirePerson","args":[9102]}
+ returns {"ok":"@ok-aa6d"}
+step 13 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {"fn":"people.newAccountAllowance","args":["@ok-aa6d"]}
+ returns {"ok":{"$":"undefined"}}
+let body-unsolicited-finding-b333 {
+ "@like":"@body-unsolicited-finding-3453","lease.id":"LSE-000003","lease.slot":3,"lease.holder":9102,"lease.holder_login":"old",
+ "lease.reserved_ids":["FND-000004"],"reserved_ids":["FND-000004"]}
+step 14 2026-12-10T12:16:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_jpp8tq9aVGsfWG41ViNOEK1BU1VvJHa52An63JqqonE"],["content-type","application/json"],
+  ["idempotency-key","116de8ce-85f7-4d47-877b-522157c3307b"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-unsolicited-finding-b333"
+ row + audit {
+  "@like":"@audit-unsolicited-finding-e9c0","actor":"u9102","object":"LSE-000003","data.@json.slot":3,"data.@json.holder":9102,
+  "data.@json.reserved_ids":["FND-000004"]}
+ row ~ counters ["FND"] {"next":5}
+ row ~ counters ["LSE"] {"next":4}
+ row + idempotency {
+  "identity":"u9102","key":"116de8ce-85f7-4d47-877b-522157c3307b","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "body":{"@json":"@body-unsolicited-finding-b333"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000004","lease":"LSE-000003","person":9102,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000003","task":"unsolicited-finding","slot":3,"holder":9102,"kind":"unsolicited-finding","issued_at":"{now}",
+  "last_heartbeat_at":"{now}","expires_at":"2026-12-10T13:16:00.000Z","hard_deadline":"2026-12-10T16:16:00.000Z","last_checkpoint_at":"{now}"}
+let body-unsolicited-finding-2e6a {
+ "@like":"@body-unsolicited-finding-3453","lease.id":"LSE-000004","lease.slot":4,"lease.holder":9102,"lease.holder_login":"old",
+ "lease.reserved_ids":["FND-000005"],"reserved_ids":["FND-000005"]}
+step 15 2026-12-10T12:16:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_jpp8tq9aVGsfWG41ViNOEK1BU1VvJHa52An63JqqonE"],["content-type","application/json"],
+  ["idempotency-key","5af18a94-0e1f-467c-a0ce-a35ad3f5f287"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-unsolicited-finding-2e6a"
+ row + audit {
+  "@like":"@audit-unsolicited-finding-e9c0","actor":"u9102","object":"LSE-000004","data.@json.slot":4,"data.@json.holder":9102,
+  "data.@json.reserved_ids":["FND-000005"]}
+ row ~ counters ["FND"] {"next":6}
+ row ~ counters ["LSE"] {"next":5}
+ row + idempotency {
+  "identity":"u9102","key":"5af18a94-0e1f-467c-a0ce-a35ad3f5f287","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "body":{"@json":"@body-unsolicited-finding-2e6a"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000005","lease":"LSE-000004","person":9102,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000004","task":"unsolicited-finding","slot":4,"holder":9102,"kind":"unsolicited-finding","issued_at":"{now}",
+  "last_heartbeat_at":"{now}","expires_at":"2026-12-10T13:16:00.000Z","hard_deadline":"2026-12-10T16:16:00.000Z","last_checkpoint_at":"{now}"}
+let body-ff9f {
+ "@like":"@body-a40a","lease.id":"LSE-000003","lease.slot":3,"lease.holder":9102,"lease.holder_login":"old",
+ "lease.expires_at":"2026-12-10T13:16:00.000Z","lease.hard_deadline":"2026-12-10T16:16:00.000Z","lease.release_reason":"already-reported",
+ "lease.reserved_ids":["FND-000004"]}
+step 16 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/LSE-000003/release"
+ field headers [
+  ["authorization","Bearer shr_at_jpp8tq9aVGsfWG41ViNOEK1BU1VvJHa52An63JqqonE"],["content-type","application/json"],
+  ["idempotency-key","0005b2e5-cfe3-4359-9806-5d8b4b6ed138"],["x-forwarded-for","203.0.113.7"]]
+ body {"reason":"already-reported"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-ff9f"
+ row + audit {
+  "at":"{now}","actor":"u9102","op":"lease.release","object":"LSE-000003","prior_state":"active","new_state":"released","reason":"already-reported",
+  "request_id":"{request}","data":{"@json":{"ended_at":"{now}","release_reason":"already-reported"}}}
+ row + idempotency {
+  "identity":"u9102","key":"0005b2e5-cfe3-4359-9806-5d8b4b6ed138","input_hash":"630ae396935036252d7ee21be65b9233c55b579825c8248722d572ca4d64c1ea",
+  "body":{"@json":"@body-ff9f"},"at":"{now}"}
+ row ~ leases ["LSE-000003"] {"state":"released","release_reason":"already-reported","ended_at":"{now}"}
+let body-unsolicited-finding-ac39 {
+ "@like":"@body-unsolicited-finding-3453","lease.id":"LSE-000005","lease.slot":5,"lease.holder":9102,"lease.holder_login":"old",
+ "lease.expires_at":"2026-12-10T14:17:00.000Z","lease.hard_deadline":"2026-12-10T17:17:00.000Z","lease.reserved_ids":["FND-000006"],
+ "knowledge_context.snapshot.built_at":"2026-12-10T12:16:00.000Z","reserved_ids":["FND-000006"]}
+step 17 2026-12-10T13:17:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_jpp8tq9aVGsfWG41ViNOEK1BU1VvJHa52An63JqqonE"],["content-type","application/json"],
+  ["idempotency-key","54149794-62fa-42d7-93d8-70838861ef79"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-unsolicited-finding-ac39"
+ row + audit {
+  "at":"{now}","actor":"system:sweeper","op":"lease.expire","object":"LSE-000001","prior_state":"active","new_state":"expired",
+  "reason":"heartbeat-silence","request_id":"sweep-{now}","data":"{\"ended_at\":\"2026-12-10T13:16:00.000Z\"}"}
+ row + audit {
+  "at":"{now}","actor":"system:sweeper","op":"lease.expire","object":"LSE-000002","prior_state":"active","new_state":"expired",
+  "reason":"heartbeat-silence","request_id":"sweep-{now}","data":"{\"ended_at\":\"2026-12-10T13:16:00.000Z\"}"}
+ row + audit {
+  "at":"{now}","actor":"system:sweeper","op":"lease.expire","object":"LSE-000004","prior_state":"active","new_state":"expired",
+  "reason":"heartbeat-silence","request_id":"sweep-{now}","data":"{\"ended_at\":\"2026-12-10T13:16:00.000Z\"}"}
+ row + audit {
+  "@like":"@audit-unsolicited-finding-e9c0","actor":"u9102","object":"LSE-000005","data.@json.slot":5,"data.@json.holder":9102,
+  "data.@json.expires_at":"2026-12-10T14:17:00.000Z","data.@json.hard_deadline":"2026-12-10T17:17:00.000Z","data.@json.reserved_ids":["FND-000006"]}
+ row ~ counters ["FND"] {"next":7}
+ row ~ counters ["LSE"] {"next":6}
+ row + idempotency {
+  "identity":"u9102","key":"54149794-62fa-42d7-93d8-70838861ef79","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "body":{"@json":"@body-unsolicited-finding-ac39"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000006","lease":"LSE-000005","person":9102,"at":"{now}"}
+ row ~ leases ["LSE-000001"] {"state":"expired","ended_at":"2026-12-10T13:16:00.000Z"}
+ row ~ leases ["LSE-000002"] {"state":"expired","ended_at":"2026-12-10T13:16:00.000Z"}
+ row ~ leases ["LSE-000004"] {"state":"expired","ended_at":"2026-12-10T13:16:00.000Z"}
+ row + leases {
+  "id":"LSE-000005","task":"unsolicited-finding","slot":5,"holder":9102,"kind":"unsolicited-finding","issued_at":"{now}",
+  "last_heartbeat_at":"{now}","expires_at":"2026-12-10T14:17:00.000Z","hard_deadline":"2026-12-10T17:17:00.000Z","last_checkpoint_at":"{now}"}
+
+trace ezf1bxS5s3OZ8XGH "new-account > new accounts > an eligibility exception, a throughput profile or tier T2 ends the allowance"
+step 2 2026-12-10T12:16:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f378"
+ set policy {"@like":"@policy-16c7","tiers":{"@like":"@tiers-65fb","new_account.lease_total":1},"dispatch":"@dispatch-62b6"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:52b05c99ca0239e3","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_xBjFuiVif5wn"}
+ given + audit {"@like":"@audit-8e25","actor":"u9111","object":"u9111","request_id":"req_NPzA5Uzxdv6-","data.@json.login":"a"}
+ given + audit {
+  "at":"{now}","actor":"u9111","op":"auth.session.create","object":"ses_BVXGkQ4xIe1krI6A","new_state":"contributor","reason":"device",
+  "request_id":"req_NPzA5Uzxdv6-"}
+ given + device_flows {
+  "poll_hash":"52b05c99ca0239e374ff0166d8d29879614903685943acee5f4d4d44dabd29d7","device_code":"","expires_at":"2026-12-10T12:31:00.000Z",
+  "created_at":"{now}","done":1}
+ given + people {"@like":"@people-f7ac","id":9111,"login":"a"}
+ given + sessions {
+  "id":"ses_BVXGkQ4xIe1krI6A","person":9111,"access_hash":"fb9c43d6db143c981425dfb26960d0534ecd5d2c7e88fb74706b3fca1ffbe322",
+  "access_expires":"2026-12-11T12:16:00.000Z","refresh_hash":"8ee3820d8f298c1dd3a50da2a07c25786d742156400c65878998b257338bb078",
+  "refresh_expires":"2027-01-09T12:16:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"158f22e77d7e7c4aa74f609da0b03643","person":9111,"at":"{now}"}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_tYc9f0hY8KeWVaieJn0Ur5gbbha0Cm4OT3Sbcm_bdkM"],["content-type","application/json"],
+  ["idempotency-key","0a11e105-8d42-456c-b591-7902db5a2143"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "@like":"@audit-8aa8","actor":"u9111","object":"u9111","new_state.@json.tracks":["cryptography","engineering"],
+  "data.@json.capability.tracks":["cryptography","engineering"]}
+ row + idempotency {
+  "identity":"u9111","key":"0a11e105-8d42-456c-b591-7902db5a2143","input_hash":"0257c441353a860b0de9c0db5e1119c9f1deff9775b4e3bcc52fa5c47ce5a5ab",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},"at":"{now}"}
+ row ~ people [9111] {"capability":{"@json":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+step 5 2026-12-10T12:16:00.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:1d1d4085e55f7b43","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_Tsi7HdOJxtob"}
+ given + audit {"@like":"@audit-8e25","actor":"u9112","object":"u9112","request_id":"req_AJTUE_OVgerj","data.@json.login":"b"}
+ given + audit {
+  "at":"{now}","actor":"u9112","op":"auth.session.create","object":"ses_d83-M-MIve_H7Jo-","new_state":"contributor","reason":"device",
+  "request_id":"req_AJTUE_OVgerj"}
+ given + device_flows {
+  "poll_hash":"1d1d4085e55f7b43bfe35a77eaa64bf489935dc942e3efb4811d7bb181494e6e","device_code":"","expires_at":"2026-12-10T12:31:00.000Z",
+  "created_at":"{now}","done":1}
+ given + people {"@like":"@people-f7ac","id":9112,"login":"b"}
+ given + sessions {
+  "id":"ses_d83-M-MIve_H7Jo-","person":9112,"access_hash":"4fc79073a30e238dd52b1b2774a3db15de15c0c8e0e3f72b03ba72cc36561c43",
+  "access_expires":"2026-12-11T12:16:00.000Z","refresh_hash":"92bd20b554b99ff5595f23155b1ab86bda43e7f5c4a8d345d0d549a99fbb9f3a",
+  "refresh_expires":"2027-01-09T12:16:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"158f22e77d7e7c4aa74f609da0b03643","person":9112,"at":"{now}"}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_pN0P_O0lQslSuuRGxeyTfqEXUELfKgBmZr6dRDpHG_g"],["content-type","application/json"],
+  ["idempotency-key","95c49d87-58d2-4465-87c3-a9690fc3751f"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "@like":"@audit-8aa8","actor":"u9112","object":"u9112","new_state.@json.tracks":["cryptography","engineering"],
+  "data.@json.capability.tracks":["cryptography","engineering"]}
+ row + idempotency {
+  "identity":"u9112","key":"95c49d87-58d2-4465-87c3-a9690fc3751f","input_hash":"0257c441353a860b0de9c0db5e1119c9f1deff9775b4e3bcc52fa5c47ce5a5ab",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},"at":"{now}"}
+ row ~ people [9112] {"capability":{"@json":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+step 8 2026-12-10T12:16:00.000Z
+ given + audit {
+  "at":"{now}","actor":"public","op":"auth.device.start","object":"device:6f7a672aac1843be","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_O4CpgQ1skefC"}
+ given + audit {"@like":"@audit-8e25","actor":"u9113","object":"u9113","request_id":"req_7skbVVUoBaDa","data.@json.login":"c"}
+ given + audit {
+  "at":"{now}","actor":"u9113","op":"auth.session.create","object":"ses_sAN7x2bY3n2oN5UD","new_state":"contributor","reason":"device",
+  "request_id":"req_7skbVVUoBaDa"}
+ given + device_flows {
+  "poll_hash":"6f7a672aac1843beca23be6944b7dab0a1c33711a75a3ec9eb3d36c4d089415b","device_code":"","expires_at":"2026-12-10T12:31:00.000Z",
+  "created_at":"{now}","done":1}
+ given + people {"@like":"@people-f7ac","id":9113,"login":"c"}
+ given + sessions {
+  "id":"ses_sAN7x2bY3n2oN5UD","person":9113,"access_hash":"a9aaace7ebdc08ef33824d649c6770ee001001fa60865dc49d0d88792fe5e7f6",
+  "access_expires":"2026-12-11T12:16:00.000Z","refresh_hash":"808a19c702486869e95b43974ac34e0dea2c077ff8f0fd555237dacb3c60bfbb",
+  "refresh_expires":"2027-01-09T12:16:00.000Z","created_at":"{now}","authenticated_at":"{now}"}
+ given + signin_addresses {"addr_hash":"158f22e77d7e7c4aa74f609da0b03643","person":9113,"at":"{now}"}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_syftnNOnkpSZY2F6Iob1yk156yG2VGTV_c-nMHDkiU4"],["content-type","application/json"],
+  ["idempotency-key","223b55d0-0d16-4585-8349-f3f2ae61d3ea"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "@like":"@audit-8aa8","actor":"u9113","object":"u9113","new_state.@json.tracks":["cryptography","engineering"],
+  "data.@json.capability.tracks":["cryptography","engineering"]}
+ row + idempotency {
+  "identity":"u9113","key":"223b55d0-0d16-4585-8349-f3f2ae61d3ea","input_hash":"0257c441353a860b0de9c0db5e1119c9f1deff9775b4e3bcc52fa5c47ce5a5ab",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}},"at":"{now}"}
+ row ~ people [9113] {"capability":{"@json":{"tracks":["cryptography","engineering"],"tools":["python"],"time_budget_minutes":null,"languages":[]}}}
+let body-unsolicited-finding-c242 {"@like":"@body-unsolicited-finding-3453","lease.holder":9111,"lease.holder_login":"a"}
+step 9 2026-12-10T12:16:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_tYc9f0hY8KeWVaieJn0Ur5gbbha0Cm4OT3Sbcm_bdkM"],["content-type","application/json"],
+  ["idempotency-key","1830e7cc-851c-40de-9abd-94003d0591fd"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-unsolicited-finding-c242"
+ row + audit {
+  "@like":"@audit-unsolicited-finding-e9c0","actor":"u9111","object":"LSE-000001","data.@json.slot":1,"data.@json.holder":9111,
+  "data.@json.reserved_ids":["FND-000002"]}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u9111","key":"1830e7cc-851c-40de-9abd-94003d0591fd","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "body":{"@json":"@body-unsolicited-finding-c242"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":9111,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000001","task":"unsolicited-finding","holder":9111,"kind":"unsolicited-finding","issued_at":"{now}","last_heartbeat_at":"{now}",
+  "expires_at":"2026-12-10T13:16:00.000Z","hard_deadline":"2026-12-10T16:16:00.000Z","last_checkpoint_at":"{now}"}
+let body-unsolicited-finding-08fb {
+ "@like":"@body-unsolicited-finding-3453","lease.id":"LSE-000002","lease.slot":2,"lease.holder":9112,"lease.holder_login":"b",
+ "lease.reserved_ids":["FND-000003"],"reserved_ids":["FND-000003"]}
+step 10 2026-12-10T12:16:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_pN0P_O0lQslSuuRGxeyTfqEXUELfKgBmZr6dRDpHG_g"],["content-type","application/json"],
+  ["idempotency-key","2d24340a-7a57-44ef-a8f4-d978f7449809"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-unsolicited-finding-08fb"
+ row + audit {"@like":"@audit-unsolicited-finding-e9c0","actor":"u9112","data.@json.holder":9112}
+ row ~ counters ["FND"] {"next":4}
+ row ~ counters ["LSE"] {"next":3}
+ row + idempotency {
+  "identity":"u9112","key":"2d24340a-7a57-44ef-a8f4-d978f7449809","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "body":{"@json":"@body-unsolicited-finding-08fb"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000003","lease":"LSE-000002","person":9112,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000002","task":"unsolicited-finding","slot":2,"holder":9112,"kind":"unsolicited-finding","issued_at":"{now}",
+  "last_heartbeat_at":"{now}","expires_at":"2026-12-10T13:16:00.000Z","hard_deadline":"2026-12-10T16:16:00.000Z","last_checkpoint_at":"{now}"}
+let body-unsolicited-finding-74c6 {
+ "@like":"@body-unsolicited-finding-3453","lease.id":"LSE-000003","lease.slot":3,"lease.holder":9113,"lease.holder_login":"c",
+ "lease.reserved_ids":["FND-000004"],"reserved_ids":["FND-000004"]}
+step 11 2026-12-10T12:16:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_syftnNOnkpSZY2F6Iob1yk156yG2VGTV_c-nMHDkiU4"],["content-type","application/json"],
+  ["idempotency-key","81832238-d08e-488d-84cc-c7098ce025ef"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-unsolicited-finding-74c6"
+ row + audit {
+  "@like":"@audit-unsolicited-finding-e9c0","actor":"u9113","object":"LSE-000003","data.@json.slot":3,"data.@json.holder":9113,
+  "data.@json.reserved_ids":["FND-000004"]}
+ row ~ counters ["FND"] {"next":5}
+ row ~ counters ["LSE"] {"next":4}
+ row + idempotency {
+  "identity":"u9113","key":"81832238-d08e-488d-84cc-c7098ce025ef","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "body":{"@json":"@body-unsolicited-finding-74c6"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000004","lease":"LSE-000003","person":9113,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000003","task":"unsolicited-finding","slot":3,"holder":9113,"kind":"unsolicited-finding","issued_at":"{now}",
+  "last_heartbeat_at":"{now}","expires_at":"2026-12-10T13:16:00.000Z","hard_deadline":"2026-12-10T16:16:00.000Z","last_checkpoint_at":"{now}"}
+let body-8f6e {
+ "error":"limit-reached",
+ "reason":"new-account-leases: a GitHub account under 90 days old can take 1 leases in all. The limit ends when one of your outputs is accepted (tier T2) or a maintainer extends it: file an eligibility exception request."}
+let body-8682 {"@json":"@body-8f6e"}
+let idempotency-fd44 {
+ "identity":"u9111","key":"0fcd9cf4-d424-4630-9553-822660df0b6a","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+ "status":403,"body":"@body-8682","at":"{now}"}
+step 12 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_tYc9f0hY8KeWVaieJn0Ur5gbbha0Cm4OT3Sbcm_bdkM"],["content-type","application/json"],
+  ["idempotency-key","0fcd9cf4-d424-4630-9553-822660df0b6a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-8f6e"
+ row + idempotency "@idempotency-fd44"
+step 13 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_pN0P_O0lQslSuuRGxeyTfqEXUELfKgBmZr6dRDpHG_g"],["content-type","application/json"],
+  ["idempotency-key","881e4b46-5c25-4653-9db3-cc475571946f"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-8f6e"
+ row + idempotency {"@like":"@idempotency-fd44","identity":"u9112","key":"881e4b46-5c25-4653-9db3-cc475571946f"}
+step 14 2026-12-10T12:16:00.000Z
+ drawn 1
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_syftnNOnkpSZY2F6Iob1yk156yG2VGTV_c-nMHDkiU4"],["content-type","application/json"],
+  ["idempotency-key","79b136d5-b500-451f-b036-5c07c1008a13"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-8f6e"
+ row + idempotency {"@like":"@idempotency-fd44","identity":"u9113","key":"79b136d5-b500-451f-b036-5c07c1008a13"}
+let exceptions-c332 [
+ {"id":9111,"login":"u9111","tier":"T1","reason":"test","issue":1,"granted_by":"Rob1Ham","granted_at":"2026-12-01","expires":"2999-01-01"},
+ {"id":9113,"login":"u9113","tier":"T2","reason":"test","issue":1,"granted_by":"Rob1Ham","granted_at":"2026-12-01","expires":"2999-01-01"}]
+let inputs-bb4d {"@like":"@inputs-2b51","account_age_days":5,"exception":{"tier":"T1","issue":1,"expires":"2999-01-01","granted_by":"Rob1Ham"}}
+step 15 2026-12-10T12:16:00.000Z
+ set governance {"@like":"@governance-71a3","exceptions":"@exceptions-c332"}
+ drawn 0
+ call {"fn":"people.refreshTier","args":[9111]}
+ returns {"ok":{"prior":"T1","tier":"T1","inputs":"@inputs-bb4d"}}
+ row + audit {
+  "@like":"@audit-3fcf","object":"u9111","data.@json.exception.id":9111,"data.@json.exception.login":"u9111",
+  "data.@json.exception.granted_by":"Rob1Ham","data.@json.exception.granted_at":"2026-12-01"}
+ row ~ people [9111] {"tier_inputs":{"@json":"@inputs-bb4d"}}
+let inputs-be5b {"@like":"@inputs-2b51","account_age_days":5,"exception":{"tier":"T2","issue":1,"expires":"2999-01-01","granted_by":"Rob1Ham"}}
+step 16 2026-12-10T12:16:00.000Z
+ drawn 0
+ call {"fn":"people.refreshTier","args":[9113]}
+ returns {"ok":{"prior":"T1","tier":"T2","inputs":"@inputs-be5b"}}
+ row + audit {
+  "at":"{now}","actor":"system:tiers","op":"person.tier-exception.applied","object":"u9113","new_state":"T2",
+  "reason":"exception issue #1, expires 2999-01-01","request_id":"system",
+  "data":{"@json":{
+   "exception":{
+    "id":9113,"login":"u9113","tier":"T2","reason":"test","issue":1,"granted_by":"Rob1Ham","granted_at":"2026-12-01","expires":"2999-01-01"},
+   "prior_exception":null,"computed_tier":"T1"}}}
+ row ~ people [9113] {"tier":"T2","tier_inputs":{"@json":"@inputs-be5b"}}
+let body-unsolicited-finding-9c58 {
+ "@like":"@body-unsolicited-finding-3453","lease.id":"LSE-000004","lease.slot":4,"lease.holder":9111,"lease.holder_login":"a",
+ "lease.reserved_ids":["FND-000005"],"reserved_ids":["FND-000005"]}
+step 17 2026-12-10T12:16:00.000Z
+ set governance {
+  "@like":"@governance-71a3","exceptions":"@exceptions-c332",
+  "throughput":[{"id":9112,"login":"b","profile":"partner","reason":"test","granted_by":"Rob1Ham","granted_at":"2026-12-01","expires":"2027-01-01"}]}
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_tYc9f0hY8KeWVaieJn0Ur5gbbha0Cm4OT3Sbcm_bdkM"],["content-type","application/json"],
+  ["idempotency-key","12cb4a92-94cb-4128-a83d-89a1f7f7a9b2"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-unsolicited-finding-9c58"
+ row + audit {
+  "@like":"@audit-unsolicited-finding-e9c0","actor":"u9111","object":"LSE-000004","data.@json.slot":4,"data.@json.holder":9111,
+  "data.@json.reserved_ids":["FND-000005"]}
+ row ~ counters ["FND"] {"next":6}
+ row ~ counters ["LSE"] {"next":5}
+ row + idempotency {
+  "identity":"u9111","key":"12cb4a92-94cb-4128-a83d-89a1f7f7a9b2","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "body":{"@json":"@body-unsolicited-finding-9c58"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000005","lease":"LSE-000004","person":9111,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000004","task":"unsolicited-finding","slot":4,"holder":9111,"kind":"unsolicited-finding","issued_at":"{now}",
+  "last_heartbeat_at":"{now}","expires_at":"2026-12-10T13:16:00.000Z","hard_deadline":"2026-12-10T16:16:00.000Z","last_checkpoint_at":"{now}"}
+let body-unsolicited-finding-682a {
+ "@like":"@body-unsolicited-finding-3453","lease.id":"LSE-000005","lease.slot":5,"lease.holder":9112,"lease.holder_login":"b",
+ "lease.reserved_ids":["FND-000006"],"reserved_ids":["FND-000006"]}
+step 18 2026-12-10T12:16:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_pN0P_O0lQslSuuRGxeyTfqEXUELfKgBmZr6dRDpHG_g"],["content-type","application/json"],
+  ["idempotency-key","09467e07-429c-415d-8fe5-e8790dc2cd9f"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-unsolicited-finding-682a"
+ row + audit "@audit-f5bf"
+ row + audit {
+  "@like":"@audit-unsolicited-finding-e9c0","actor":"u9112","object":"LSE-000005","data.@json.slot":5,"data.@json.holder":9112,
+  "data.@json.reserved_ids":["FND-000006"]}
+ row ~ counters ["FND"] {"next":7}
+ row ~ counters ["LSE"] {"next":6}
+ row + idempotency {
+  "identity":"u9112","key":"09467e07-429c-415d-8fe5-e8790dc2cd9f","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "body":{"@json":"@body-unsolicited-finding-682a"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000006","lease":"LSE-000005","person":9112,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000005","task":"unsolicited-finding","slot":5,"holder":9112,"kind":"unsolicited-finding","issued_at":"{now}",
+  "last_heartbeat_at":"{now}","expires_at":"2026-12-10T13:16:00.000Z","hard_deadline":"2026-12-10T16:16:00.000Z","last_checkpoint_at":"{now}"}
+let body-unsolicited-finding-e458 {
+ "@like":"@body-unsolicited-finding-3453","lease.id":"LSE-000006","lease.slot":6,"lease.holder":9113,"lease.holder_login":"c",
+ "lease.reserved_ids":["FND-000007"],"reserved_ids":["FND-000007"]}
+step 19 2026-12-10T12:16:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_syftnNOnkpSZY2F6Iob1yk156yG2VGTV_c-nMHDkiU4"],["content-type","application/json"],
+  ["idempotency-key","0744ca09-2895-44fa-a20d-3b0323331ccf"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"unsolicited-finding"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-unsolicited-finding-e458"
+ row + audit {
+  "@like":"@audit-unsolicited-finding-e9c0","actor":"u9113","object":"LSE-000006","data.@json.slot":6,"data.@json.holder":9113,
+  "data.@json.reserved_ids":["FND-000007"]}
+ row ~ counters ["FND"] {"next":8}
+ row ~ counters ["LSE"] {"next":7}
+ row + idempotency {
+  "identity":"u9113","key":"0744ca09-2895-44fa-a20d-3b0323331ccf","input_hash":"fae8206669af3c54cba5a03dac1a59964aa00aa393204015b8fd9bd19293d568",
+  "body":{"@json":"@body-unsolicited-finding-e458"},"at":"{now}"}
+ row + lease_ids {"id":"FND-000007","lease":"LSE-000006","person":9113,"at":"{now}"}
+ row + leases {
+  "id":"LSE-000006","task":"unsolicited-finding","slot":6,"holder":9113,"kind":"unsolicited-finding","issued_at":"{now}",
+  "last_heartbeat_at":"{now}","expires_at":"2026-12-10T13:16:00.000Z","hard_deadline":"2026-12-10T16:16:00.000Z","last_checkpoint_at":"{now}"}

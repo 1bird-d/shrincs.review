@@ -1,0 +1,159 @@
+trace dDyus0DvMUxLqc01 "ledger-reversal-reasons > ledger reversal explanations > annotates reversals and reconcile-adjust rows without changing balances"
+let data-b651 {
+ "seq":1,"person":611,"centipoints":40,"event":"null-result-accepted","subject":"GRV-999999","policy_version":"points-11","at":"{now}",
+ "agent":null,"reverses":null}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:98d54f3f361a9e97","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_CaCE9HB9YNuM"}
+ given + audit {
+  "actor":"u611","op":"person.tier","object":"u611","new_state":"T1","reason":"sign-in","request_id":"req_bsjuHRSx9R7v",
+  "data":{"@json":{"login":"ledger-reason","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u611","op":"auth.session.create","object":"ses_2xOwFSBFCate1zoa","new_state":"contributor","reason":"device",
+  "request_id":"req_bsjuHRSx9R7v"}
+ given + device_flows {"poll_hash":"98d54f3f361a9e979087a7c6ff81300cbc4da6b1c1f6a776a993ecd8e684b609","device_code":"","done":1}
+ given + people {"id":611,"login":"ledger-reason"}
+ given + sessions {
+  "id":"ses_2xOwFSBFCate1zoa","person":611,"access_hash":"7a3f3f0966cad499bd6fa07cb94f3dfefa5916d94c004b32dea6f42c3469b82d",
+  "refresh_hash":"eb30849c2f4369aff50f699567cbec4ad3879721d604d8edbf4497459676d621"}
+ given + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":611}
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":611,"centipoints":40,"event":"null-result-accepted","subject":"GRV-999999"},"internal:outcome","r1"]}
+ returns {"ok":1}
+ row + audit {
+  "actor":"internal:outcome","op":"ledger.post","object":"GRV-999999","new_state":"40","reason":"null-result-accepted","request_id":"r1",
+  "data":{"@json":"@data-b651"}}
+ row + ledger {"seq":1,"person":611,"centipoints":40,"event":"null-result-accepted","subject":"GRV-999999","agent":null}
+ row ~ people [611] {"@like":"@people-c8a3","tier_inputs.@json.centipoints":40}
+let people-9017 {"tier_inputs":"@tier-inputs-fb69"}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.reverseLedger","args":[1,"internal:outcome","r2"]}
+ returns {"ok":2}
+ row + audit {
+  "actor":"internal:outcome","op":"ledger.post","object":"GRV-999999","new_state":"-40","reason":"reversal","request_id":"r2",
+  "data":{"@json":{
+   "seq":2,"person":611,"centipoints":-40,"event":"reversal","subject":"GRV-999999","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":1}}}
+ row + ledger {"seq":2,"person":611,"centipoints":-40,"event":"reversal","subject":"GRV-999999","agent":null,"reverses":1}
+ row ~ people [611] "@people-9017"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {
+  "fn":"ops.postLedger","args":[{"person":611,"centipoints":-10,"event":"reconcile-adjust","subject":"GRV-999999"},"internal:outcome","r3",1]}
+ returns {"ok":3}
+ row + audit {
+  "actor":"internal:outcome","op":"ledger.post","object":"GRV-999999","new_state":"-10","reason":"reconcile-adjust","request_id":"r3",
+  "data":{"@json":{
+   "seq":3,"person":611,"centipoints":-10,"event":"reconcile-adjust","subject":"GRV-999999","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":1}}}
+ row + ledger {"seq":3,"person":611,"centipoints":-10,"event":"reconcile-adjust","subject":"GRV-999999","agent":null,"reverses":1}
+ row ~ people [611] {"@like":"@people-9017","tier_inputs.@json.centipoints":-10}
+let entries-0528 [
+ "@data-b651",
+ {
+  "seq":2,"person":611,"centipoints":-40,"event":"reversal","subject":"GRV-999999","policy_version":"points-11","at":"{now}","agent":null,
+  "reverses":1,"reason_code":"other",
+  "note":"Reason unknown: the ledger does not record why the outcome stopped standing; reverses seq 1 (null-result-accepted)."},
+ {
+  "seq":3,"person":611,"centipoints":-10,"event":"reconcile-adjust","subject":"GRV-999999","policy_version":"points-11","at":"{now}",
+  "agent":null,"reverses":1,"reason_code":"repricing",
+  "note":"Amount changed while the outcome still stood (repricing); reverses seq 1 (null-result-accepted)."}]
+let ok-c8dc {
+ "generated_at":"{now}","ledger_entry_count":3,"ledger_max_seq":3,"entries":"@entries-0528","total_centipoints":-10,"holds":[],
+ "policy_version":"points-11"}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.myLedger","args":[611]}
+ returns {"ok":"@ok-c8dc"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"snapshot.ledgerEntries","args":[]}
+ returns {"ok":"@entries-0528"}
+step 7 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/me/ledger"
+ field headers [["authorization","Bearer shr_at_pJ0Bb6Z1YOqY-vFboKq-OGTbEUEWD6yEtfmf2cym3u4"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body "@ok-c8dc"
+
+trace TUluju8QkuUZNlYU "ledger-reversal-reasons > ledger reversal explanations > keeps reversal reasons unknown even when current content shows a duplicate or refuted record"
+let data-476f {
+ "seq":16,"person":612,"centipoints":50,"event":"finding-accepted","subject":"FND-000006","policy_version":"points-11","at":"{now}",
+ "agent":null,"reverses":null}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-21fe"
+ set policy "@policy-00ee"
+ set governance "@governance-a009"
+ set repo "@repo-f6dc"
+ set repoRoot "/repo/tests/fixtures/content"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 2
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":612,"centipoints":50,"event":"finding-accepted","subject":"FND-000006"},"internal:outcome","r1"]}
+ returns {"ok":16}
+ row + audit {
+  "actor":"internal:outcome","op":"ledger.post","object":"FND-000006","new_state":"50","reason":"finding-accepted","request_id":"r1",
+  "data":{"@json":"@data-476f"}}
+ row + ledger {"seq":16,"person":612,"centipoints":50,"event":"finding-accepted","subject":"FND-000006","agent":null}
+step 1 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.reverseLedger","args":[16,"internal:outcome","r2"]}
+ returns {"ok":17}
+ row + audit {
+  "actor":"internal:outcome","op":"ledger.post","object":"FND-000006","new_state":"-50","reason":"reversal","request_id":"r2",
+  "data":{"@json":{
+   "seq":17,"person":612,"centipoints":-50,"event":"reversal","subject":"FND-000006","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":16}}}
+ row + ledger {"seq":17,"person":612,"centipoints":-50,"event":"reversal","subject":"FND-000006","agent":null,"reverses":16}
+let data-7854 {
+ "seq":18,"person":612,"centipoints":50,"event":"finding-accepted","subject":"FND-000002","policy_version":"points-11","at":"{now}",
+ "agent":null,"reverses":null}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":612,"centipoints":50,"event":"finding-accepted","subject":"FND-000002"},"internal:outcome","r3"]}
+ returns {"ok":18}
+ row + audit {
+  "actor":"internal:outcome","op":"ledger.post","object":"FND-000002","new_state":"50","reason":"finding-accepted","request_id":"r3",
+  "data":{"@json":"@data-7854"}}
+ row + ledger {"seq":18,"person":612,"centipoints":50,"event":"finding-accepted","subject":"FND-000002","agent":null}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.reverseLedger","args":[18,"internal:outcome","r4"]}
+ returns {"ok":19}
+ row + audit {
+  "actor":"internal:outcome","op":"ledger.post","object":"FND-000002","new_state":"-50","reason":"reversal","request_id":"r4",
+  "data":{"@json":{
+   "seq":19,"person":612,"centipoints":-50,"event":"reversal","subject":"FND-000002","policy_version":"points-11","at":"{now}","agent":null,
+   "reverses":18}}}
+ row + ledger {"seq":19,"person":612,"centipoints":-50,"event":"reversal","subject":"FND-000002","agent":null,"reverses":18}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.myLedger","args":[612]}
+ returns {
+  "ok":{
+   "generated_at":"{now}","ledger_entry_count":19,"ledger_max_seq":19,
+   "entries":[
+    "@data-476f",
+    {
+     "seq":17,"person":612,"centipoints":-50,"event":"reversal","subject":"FND-000006","policy_version":"points-11","at":"{now}","agent":null,
+     "reverses":16,"reason_code":"other",
+     "note":"Reason unknown: the ledger does not record why the outcome stopped standing; reverses seq 16 (finding-accepted)."},
+    "@data-7854",
+    {
+     "seq":19,"person":612,"centipoints":-50,"event":"reversal","subject":"FND-000002","policy_version":"points-11","at":"{now}","agent":null,
+     "reverses":18,"reason_code":"other",
+     "note":"Reason unknown: the ledger does not record why the outcome stopped standing; reverses seq 18 (finding-accepted)."}],
+   "total_centipoints":0,"holds":[],"policy_version":"points-11"}}

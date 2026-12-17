@@ -1,0 +1,191 @@
+trace TtWC4rUU1k2cJ6QG "claimability-preflight > #46232 claimability preflight capability truthfulness > reports missing track/tools to anonymous callers and honors explicit tracks"
+let tasks-TASK-951001-aac4 {
+ "id":"TASK-951001","kind":"lead-research","title":"Verify preflight capability task TASK-951001",
+ "scope":"Verify capability preflight for TASK-951001","targets":"[\"SPC-test\"]","pins":"[]","skill_track":"cryptography","slots":1,
+ "priority":50,"deliverable":"One finding or graveyard record","synthetic":0}
+let tasks-TASK-951002-2038 {
+ "id":"TASK-951002","kind":"lead-research","title":"Verify preflight capability task TASK-951002",
+ "scope":"Verify capability preflight for TASK-951002","targets":"[\"SPC-test\"]","pins":"[]","slots":1,"priority":50,
+ "deliverable":"One finding or graveyard record","synthetic":0}
+let tasks-TASK-951003-7d2b {
+ "id":"TASK-951003","kind":"lead-research","title":"Verify preflight capability task TASK-951003",
+ "scope":"Verify capability preflight for TASK-951003","targets":"[\"SPC-test\"]","pins":"[]","tools":"[\"python\"]","slots":1,"priority":50,
+ "deliverable":"One finding or graveyard record","synthetic":0}
+let requirements-ebb0 {
+ "min_tier":"T1","skill_track":"cryptography","tools_needed":[],"points_basis":"by-outcome","deliverable":"One finding or graveyard record",
+ "slots":1,"active":0,"fulfilled":0,"in_backlog":false,"will_promote_on_claim":false}
+let classification-2f2f {
+ "area":"core-protocol","area_title":"Specification and proofs","sublayer":"spec-normative","sublayer_title":"Normative Spec","topics":[],
+ "targets":["SPC-test"],"pins":[]}
+let alternatives-TASK-951002-d647 ["@alternatives-TASK-951002-0458"]
+let body-lead-research-e73d {
+ "generated_at":"{now}","boundary":"{hex1}","task_id":"TASK-951001","kind":"lead-research","availability":"available","claimable":false,
+ "reservable_in_browser":true,"needs_profile_override":true,"reasons":["track"],"active_holders":[],"reservation":null,
+ "requirements":"@requirements-ebb0","classification":"@classification-2f2f",
+ "preview":{"trusted":true,"title":"Verify preflight capability task TASK-951001","excerpt":"Verify capability preflight for TASK-951001"},
+ "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-951001 for me (confirm the active lease with the Task API before starting any investigation).",
+ "alternatives":"@alternatives-TASK-951002-d647"}
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given - tasks ["TASK-000001"]
+ given - tasks ["TASK-000002"]
+ given - tasks ["TASK-000003"]
+ given - tasks ["TASK-900001"]
+ given + tasks "@tasks-TASK-951001-aac4"
+ given + tasks "@tasks-TASK-951002-2038"
+ given + tasks "@tasks-TASK-951003-7d2b"
+ drawn 2
+ request GET "/api/v1/tasks/TASK-951001/claimability"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body "@body-lead-research-e73d"
+step 1 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/TASK-951001/claimability?tracks=cryptography"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}","boundary":"{hex1}","task_id":"TASK-951001","kind":"lead-research","availability":"available","claimable":true,
+  "reservable_in_browser":true,"needs_profile_override":false,"reasons":[],"active_holders":[],"reservation":null,"requirements":"@requirements-ebb0",
+  "classification":"@classification-2f2f",
+  "preview":{"trusted":true,"title":"Verify preflight capability task TASK-951001","excerpt":"Verify capability preflight for TASK-951001"},
+  "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-951001 for me (confirm the active lease with the Task API before starting any investigation)."}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/TASK-951001/claimability?tracks=general"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {"@like":"@body-lead-research-e73d","reservable_in_browser":false,"needs_profile_override":false}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/TASK-951003/claimability"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {
+  "@like":"@body-lead-research-e73d","task_id":"TASK-951003","reasons":["tools"],"requirements.skill_track":"general",
+  "requirements.tools_needed":["python"],"preview.title":"Verify preflight capability task TASK-951003",
+  "preview.excerpt":"Verify capability preflight for TASK-951003",
+  "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-951003 for me (confirm the active lease with the Task API before starting any investigation)."}
+
+trace -FY0ylCiTKhGy3DT "claimability-preflight > #46232 claimability preflight capability truthfulness > reports the stored-profile track gap to a signed-in caller and keeps claim eligibility unchanged"
+let caller-standing-6311 {
+ "authenticated":true,"login":"preflight-track","tier":"T1","throughput_source":"default","throughput_profile":null,"active_leases":0,
+ "max_leases":12,"active_picked_leases":0,"max_picked_leases":6,"remaining_picked_leases":6,"pending_reservation":null,
+ "can_pick_more":true,"pick_blocked_reason":null}
+let body-lead-research-b900 {
+ "generated_at":"{now}","boundary":"{hex1}","task_id":"TASK-951001","kind":"lead-research","availability":"available","claimable":false,
+ "reservable_in_browser":true,"needs_profile_override":true,"reasons":["track"],"active_holders":[],"reservation":null,
+ "requirements":"@requirements-ebb0","classification":"@classification-2f2f",
+ "preview":{"trusted":true,"title":"Verify preflight capability task TASK-951001","excerpt":"Verify capability preflight for TASK-951001"},
+ "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-951001 for me (confirm the active lease with the Task API before starting any investigation).",
+ "alternatives":"@alternatives-TASK-951002-d647","caller_standing":"@caller-standing-6311"}
+step 3 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-a741"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:fd59c34bb86e350e","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_gjy3oNKJdbf0"}
+ given + audit {
+  "actor":"u9510001","op":"person.tier","object":"u9510001","new_state":"T1","reason":"sign-in","request_id":"req_EDAKj9UjaXn1",
+  "data":{"@json":{"login":"preflight-track","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u9510001","op":"auth.session.create","object":"ses_aolvJpIs5_4VbBPx","new_state":"contributor","reason":"device",
+  "request_id":"req_EDAKj9UjaXn1"}
+ given + audit "@audit-0590"
+ given + device_flows {"poll_hash":"fd59c34bb86e350ef6e3b6c57efa9a155eed36dcd50bced2b5059c465930fe05","device_code":"","done":1}
+ given + idempotency {
+  "identity":"u9510001","key":"ec0881f0-5657-404f-9be5-e5366279e0e0","input_hash":"5474be672c4226deb12839131f4b301ff3e34e63000bfe2fa9e56bef3853f1c6",
+  "body":{"@json":{"capability":{"tracks":["general"],"tools":[],"time_budget_minutes":null,"languages":[]}}}}
+ given + people {"id":9510001,"login":"preflight-track","capability":{"@json":{"tracks":["general"],"tools":[],"time_budget_minutes":null,"languages":[]}}}
+ given + sessions {
+  "id":"ses_aolvJpIs5_4VbBPx","person":9510001,"access_hash":"5dc57d6df90a5220f6942a6dabae1bfb3b1c49f62b7e01c85c36e34237984ccf",
+  "refresh_hash":"344cc62f425b3d8c51343d63ab7263a8d181bb52b65416f34a9e0a26154566cd"}
+ given + signin_addresses {"addr_hash":"7f013fffae15938b0aa55214aa6b7981","person":9510001}
+ given - tasks ["TASK-000001"]
+ given - tasks ["TASK-000002"]
+ given - tasks ["TASK-000003"]
+ given - tasks ["TASK-900001"]
+ given + tasks "@tasks-TASK-951001-aac4"
+ given + tasks "@tasks-TASK-951002-2038"
+ given + tasks "@tasks-TASK-951003-7d2b"
+ drawn 2
+ request GET "/api/v1/tasks/TASK-951001/claimability"
+ field headers [["authorization","Bearer shr_at_OPv1YMK9L5udX_71OZ2BMbI-yBnGulwr0-l900Dcjt4"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body "@body-lead-research-b900"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/mcp"
+ field headers [
+  ["accept","application/json, text/event-stream"],["authorization","Bearer shr_at_OPv1YMK9L5udX_71OZ2BMbI-yBnGulwr0-l900Dcjt4"],
+  ["content-type","application/json"],["mcp-protocol-version","2025-06-18"],["x-forwarded-for","203.0.113.7"]]
+ body {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_task_claim","arguments":{"task_id":"TASK-951001"}}}
+ answer 200
+ field headers "@headers-cache-control-08b5"
+ body {"result":{"content":[{"type":"text","text":{"@json":"@body-lead-research-b900"}}]},"jsonrpc":"2.0","id":1}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 2
+ request GET "/api/v1/tasks/TASK-951001/claimability?tracks=cryptography"
+ field headers [["authorization","Bearer shr_at_OPv1YMK9L5udX_71OZ2BMbI-yBnGulwr0-l900Dcjt4"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","no-store"],["content-type","application/json"],["vary","Authorization, Cookie"],["x-content-type-options","nosniff"],
+  ["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}","boundary":"{hex1}","task_id":"TASK-951001","kind":"lead-research","availability":"available","claimable":true,
+  "reservable_in_browser":true,"needs_profile_override":false,"reasons":[],"active_holders":[],"reservation":null,"requirements":"@requirements-ebb0",
+  "classification":"@classification-2f2f",
+  "preview":{"trusted":true,"title":"Verify preflight capability task TASK-951001","excerpt":"Verify capability preflight for TASK-951001"},
+  "claim_command":"Get https://shrincs.review/protocol.txt and claim TASK-951001 for me (confirm the active lease with the Task API before starting any investigation).",
+  "caller_standing":"@caller-standing-6311"}
+let body-c9c2 {"error":"not-eligible","reason":"track","alternatives":"@alternatives-TASK-951002-d647"}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_OPv1YMK9L5udX_71OZ2BMbI-yBnGulwr0-l900Dcjt4"],["content-type","application/json"],
+  ["idempotency-key","92c106e2-79ce-4531-a3f0-84f492123c40"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "task":"TASK-951001",
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "include_alternatives":true}
+ answer 403
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-c9c2"
+ row + idempotency {
+  "identity":"u9510001","key":"92c106e2-79ce-4531-a3f0-84f492123c40","input_hash":"bb79a122de5ce92e77eaf6bafa6c27c4f4543d5f40e9b86fe9f2561d7aa0ecf4",
+  "status":403,"body":{"@json":"@body-c9c2"}}

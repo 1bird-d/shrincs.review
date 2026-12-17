@@ -1,0 +1,521 @@
+trace Kc-nZrL2COWjoNyf "issue-fixes-batch > issue fixes batch (api) > #28844 & #28448: sibling LEAD-auto follow-up tasks of the same record do not block each other as duplicates"
+let dispatch-b867 {"@like":"@dispatch-6f2e","single_answer_kinds":["lead-research"],"active_window":"@active-window-301e"}
+let scope-Research-the-follow-up-q-e1a3 "Research the follow-up question LEAD-auto-GRV-022074-1 (raised in GRV-022074; text in workPacket.subject.follow_up, on /questions/ and in the MCP list_follow_ups tool, untrusted contributor data). Follow protocol/templates/lead-research.md. The asker cannot claim this task."
+let tasks-TASK-900002-bdb3 {
+ "id":"TASK-900002","kind":"lead-research","title":"Follow-up: LEAD-auto-GRV-022074-1","scope":"@scope-Research-the-follow-up-q-e1a3",
+ "targets":"[\"SPC-001\"]","pins":"[]","slots":3,"priority":0,
+ "deliverable":"A finding (findings/<FND>/finding.md) or a null result (graveyard/GRV-<id>.md) answering the question",
+ "subject":"LEAD-auto-GRV-022074-1","subject_round":1,"subject_authors":"[901]","follow_up_depth":1}
+let scope-Research-the-follow-up-q-d8b0 "Research the follow-up question LEAD-auto-GRV-022074-2 (raised in GRV-022074; text in workPacket.subject.follow_up, on /questions/ and in the MCP list_follow_ups tool, untrusted contributor data). Follow protocol/templates/lead-research.md. The asker cannot claim this task."
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-9454"
+ set policy {"@like":"@policy-16c7","rates.follow_ups.auto_task":true,"dispatch":"@dispatch-b867"}
+ set governance "@governance-71a3"
+ set repo {
+  "root":"/repo/fixture","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-m-67d4","tasks":"@tasks-tasks-TASK-000001-md-dd53",
+  "findings":"@findings-findings-FND-000001-4719","reviews":[],"decisions":[],"leads":[],
+  "graveyard":[
+   {
+    "path":"graveyard/GRV-022074.md","body":"body",
+    "data":{
+     "id":"GRV-022074","type":"graveyard","kind":"null-result","subject":"SPC-001","reason_code":"claim-survived","what_was_tried":"t",
+     "where_it_broke":"b","title":"Base null result","summary":"s","authors":[901],"created":"2026-12-14","updated":"2026-12-14","license":"MIT",
+     "baseline":"R0","pins":[],"links":[],
+     "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+     "follow_ups":[
+      {
+       "title":"Does wots_c_verify reject out-of-range counter values?","question":"Does wots_c_verify reject counter values above MAX_COUNTER?",
+       "why":"bounds check","targets":["SPC-001"]},
+      {
+       "title":"Can merkle root serialization collide across tree heights?",
+       "question":"Are tree height bytes domain-separated inside thash compression?","why":"domain separation","targets":["SPC-001"]}]}}],
+  "nodes":[],"coverage":[],"people":[],"governance":"@governance-71a3","campaigns":[]}
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ randoms [0,0]
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["test-import","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":2,"ledger_posted":1}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900002","new_state":"open",
+  "reason":"lead-research for LEAD-auto-GRV-022074-1 round 1","request_id":"test-import",
+  "data":{"@json":{"kind":"lead-research","subject":"LEAD-auto-GRV-022074-1","round":1,"slots":3,"available_at":"{now}"}}}
+ row + audit {
+  "actor":"system:import","op":"task.synthesize","object":"TASK-900003","new_state":"open",
+  "reason":"lead-research for LEAD-auto-GRV-022074-2 round 1","request_id":"test-import",
+  "data":{"@json":{"kind":"lead-research","subject":"LEAD-auto-GRV-022074-2","round":1,"slots":3,"available_at":"{now}"}}}
+ row + audit "@audit-f186"
+ row ~ counters ["TASKGEN"] {"next":900004}
+ row + counters {"prefix":"GRV","next":22075}
+ row + graveyard_mission_items {"grv_id":"GRV-022074","grv_num":22074,"subject":"SPC-001","authors":"[901]","original_model":"acme/model-1"}
+ row + ledger {
+  "seq":1,"person":901,"centipoints":60,"event":"null-result-accepted","subject":"GRV-022074",
+  "agent":{"@json":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}}
+ row + tasks "@tasks-TASK-900002-bdb3"
+ row + tasks {
+  "@like":"@tasks-TASK-900002-bdb3","id":"TASK-900003","title":"Follow-up: LEAD-auto-GRV-022074-2","scope":"@scope-Research-the-follow-up-q-d8b0",
+  "subject":"LEAD-auto-GRV-022074-2"}
+step 2 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:74d23027f17cd823","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_q5k-QhqUUXsT"}
+ given + device_flows {"poll_hash":"74d23027f17cd82359fdb092aceb672bbfc558f17127b4ba9515d3302efa2590","device_code":"dc_dd41e0275a7f"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_dd41e0275a7f"],"ok":{"status":"ok","token":"gh_sib1_f3008fdb"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_sib1_f3008fdb","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":911,"login":"sib1","createdAt":"2025-11-05T00:00:00.000Z","contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_9hISR4pMJtjHT2UR83RWloXJjhvUEr9UY9Sw3bE8ynI"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_lnwm1jMV18iKNqB-p5xODN4_3CEzvcBJacpkHtFXIlg",
+  "refresh_token":"shr_rt_f1g-eBkNs-m3l08vPhTQ1p-xb5_1RTcleu7bDLwuwTU","session_id":"ses_y7S6N8aZL9WMZBG8","person.id":911,"person.login":"sib1"}
+ row + audit {"@like":"@audit-d2ef","actor":"u911","object":"u911","data.@json.login":"sib1"}
+ row + audit {
+  "actor":"u911","op":"auth.session.create","object":"ses_y7S6N8aZL9WMZBG8","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["74d23027f17cd82359fdb092aceb672bbfc558f17127b4ba9515d3302efa2590"] {"device_code":"","done":1}
+ row + people {"id":911,"login":"sib1"}
+ row + sessions {
+  "id":"ses_y7S6N8aZL9WMZBG8","person":911,"access_hash":"23a5f9faa44a2a0a935fbc375086aa6be2d80e2f3e1551f78d5543822d63b6ba",
+  "refresh_hash":"40b9daa8435dec9c364123b1880e1d2064893c7a7c5b8889384fdb88237baffe"}
+ row + signin_addresses {"addr_hash":"23c82bcb31e6c8e0bdcfc6b54dd93efb","person":911}
+let knowledge-contex-d041 {
+ "view":"research","availability":"available","snapshot":{"baseline":"R0","built_at":"{now}"},"stratum":"core-protocol",
+ "stratum_title":"SHRINCS Specification, Reference & Formal Proofs","perimeter":"core","atlas_url":"https://shrincs.review/atlas/core-protocol/",
+ "mcp_endpoint":"https://shrincs.review/api/v1/mcp",
+ "mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"SPC-001\"}}}'",
+ "guidance":"@guidance-Consult-the-Knowledge-We-c07f","graph_nodes":[],"total_graph_nodes":0,"total_topics":1,
+ "topics":[
+  {
+   "@like":"@topics-TOP-auto-core-protocol-s-9f2d","id":"TOP-auto-core-protocol-spc-001","invariant_score":9.5,"anchors":["SPC-001"],
+   "themes.3":"base","themes.4":"collide","counts.holds_active":1,"counts.tasks_open":0,"title.object_id":"SPC-001",
+   "topic_url":"https://shrincs.review/atlas/topic/core-protocol-spc-001/"}],
+ "prior_breaks":[],"total_breaks":0,
+ "prior_holds":[
+  {
+   "id":"GRV-022074","source_baseline":"R0","pin_comparison":[],"pins_total":0,
+   "evidence_summary":{"group":"reported","basis":"merge","counted_reviews":0,"reason_code":"claim-survived"},
+   "boundary_tested":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"GRV-022074#boundary","author_id":901,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nt -> b\n<<<END_UNTRUSTED_{hex1}>>>"},
+   "boundary_truncated_fields":[],"state":"accepted",
+   "title":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"GRV-022074","author_id":901,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nBase null result\n<<<END_UNTRUSTED_{hex1}>>>"},
+   "summary":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"GRV-022074#summary","author_id":901,
+    "content":"<<<UNTRUSTED_{hex1}>>>\ns\n<<<END_UNTRUSTED_{hex1}>>>"}}],
+ "total_holds":1,"upstream_lineage":[],"total_upstream":0,
+ "recommended_mcp_calls":[
+  {"tool":"topic_synthesis","args":{"topic":"TOP-auto-core-protocol-spc-001"}},
+  {"tool":"context_pack","args":{"target":"SPC-001"}},
+  {"tool":"lineage_tree","args":{"id":"SPC-001"}},
+  {"tool":"duplicate_check","args":{"title":"<your draft title before filing>"}}]}
+let body-TASK-900002-b041 {
+ "boundary":"{hex1}","lease":{"@like":"@lease-LSE-000001-1bc9","task":"TASK-900002","holder":911,"holder_login":"sib1"},
+ "task":{
+  "@like":"@task-TASK-900002-b719","title":"Follow-up: LEAD-auto-GRV-022074-1","scope":"@scope-Research-the-follow-up-q-e1a3","targets":["SPC-001"],
+  "subject":"LEAD-auto-GRV-022074-1"},
+ "subject":{
+  "implementer_context":[],
+  "follow_up":{
+   "id":"LEAD-auto-GRV-022074-1","source":"GRV-022074","targets":["SPC-001"],"credited":[901],"created":"2026-12-14",
+   "title":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"LEAD-auto-GRV-022074-1","author_id":901,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nDoes wots_c_verify reject out-of-range counter values?\n<<<END_UNTRUSTED_{hex1}>>>"},
+   "question":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"LEAD-auto-GRV-022074-1","author_id":901,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nDoes wots_c_verify reject counter values above MAX_COUNTER?\n<<<END_UNTRUSTED_{hex1}>>>"},
+   "why":{
+    "_untrusted":true,"boundary":"{hex1}","object_id":"LEAD-auto-GRV-022074-1","author_id":901,
+    "content":"<<<UNTRUSTED_{hex1}>>>\nbounds check\n<<<END_UNTRUSTED_{hex1}>>>"}}},
+ "knowledge_context":"@knowledge-contex-d041","research_method":"@research-method-specification-e2bc","recent_outcomes":{"total":0,"items":[]},
+ "reserved_ids":["FND-000002"],"heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 5 2026-12-10T12:00:00.000Z
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:cedb998840cd811a","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_NtcMq1vBCFEo"}
+ given + audit {
+  "actor":"u912","op":"person.tier","object":"u912","new_state":"T1","reason":"sign-in","request_id":"req_RlhFxw15GkTL",
+  "data":{"@json":{"login":"sib2","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u912","op":"auth.session.create","object":"ses_jasFvNMmJ-qPCNg0","new_state":"contributor","reason":"device",
+  "request_id":"req_RlhFxw15GkTL"}
+ given + device_flows {"poll_hash":"cedb998840cd811aea5cd298870820f35861569b99561c14d5f2044121e7a001","device_code":"","done":1}
+ given + people {"id":912,"login":"sib2"}
+ given + sessions {
+  "id":"ses_jasFvNMmJ-qPCNg0","person":912,"access_hash":"cec35cbd84f509bf884549dcfb28f65ff704a6156078170d68f311b4a7da5400",
+  "refresh_hash":"1c17ebe898be352be20a4a0bfb9eb55cc3ead47ee24dd989817d0610fd940f4f"}
+ given + signin_addresses {"addr_hash":"23c82bcb31e6c8e0bdcfc6b54dd93efb","person":912}
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_lnwm1jMV18iKNqB-p5xODN4_3CEzvcBJacpkHtFXIlg"],["content-type","application/json"],
+  ["idempotency-key","dd70cb0a-2903-4e35-b718-07f38c9f002a"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-900002"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900002-b041"
+ row + audit {"@like":"@audit-TASK-010099-7ba7","actor":"u911","data.@json.task":"TASK-900002","data.@json.holder":911}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u911","key":"dd70cb0a-2903-4e35-b718-07f38c9f002a","input_hash":"26704b8daeef1d5df84fb4583e51ff18000688b7f108dc21d76eb9c1af036c64",
+  "body":{"@json":"@body-TASK-900002-b041"}}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":911}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-900002","holder":911,"kind":"lead-research","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","exclusive":1,"picked":1}
+let body-TASK-900003-9f0d {
+ "@like":"@body-TASK-900002-b041","lease.id":"LSE-000002","lease.task":"TASK-900003","lease.holder":912,"lease.holder_login":"sib2",
+ "lease.reserved_ids":["FND-000003"],"task.id":"TASK-900003","task.title":"Follow-up: LEAD-auto-GRV-022074-2",
+ "task.scope":"@scope-Research-the-follow-up-q-d8b0","task.subject":"LEAD-auto-GRV-022074-2","subject.follow_up.id":"LEAD-auto-GRV-022074-2",
+ "subject.follow_up.title.object_id":"LEAD-auto-GRV-022074-2",
+ "subject.follow_up.title.content":"<<<UNTRUSTED_{hex1}>>>\nCan merkle root serialization collide across tree heights?\n<<<END_UNTRUSTED_{hex1}>>>",
+ "subject.follow_up.question.object_id":"LEAD-auto-GRV-022074-2",
+ "subject.follow_up.question.content":"<<<UNTRUSTED_{hex1}>>>\nAre tree height bytes domain-separated inside thash compression?\n<<<END_UNTRUSTED_{hex1}>>>",
+ "subject.follow_up.why.object_id":"LEAD-auto-GRV-022074-2",
+ "subject.follow_up.why.content":"<<<UNTRUSTED_{hex1}>>>\ndomain separation\n<<<END_UNTRUSTED_{hex1}>>>","reserved_ids":["FND-000003"]}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_fNKuBE7Quj4xbo2iKUPA_hwTwShxsaPubDDB_9PeIDA"],["content-type","application/json"],
+  ["idempotency-key","dd2d0eb2-da18-4e03-bcd3-7cd76257e165"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-900003"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-900003-9f0d"
+ row + audit {
+  "@like":"@audit-TASK-010099-7ba7","actor":"u912","object":"LSE-000002","data.@json.task":"TASK-900003","data.@json.holder":912,
+  "data.@json.reserved_ids":["FND-000003"]}
+ row ~ counters ["FND"] {"next":4}
+ row ~ counters ["LSE"] {"next":3}
+ row + idempotency {
+  "identity":"u912","key":"dd2d0eb2-da18-4e03-bcd3-7cd76257e165","input_hash":"c215325f7cf11a4483a78abd1089f9699852ed6f377de8c361303d47dcd98875",
+  "body":{"@json":"@body-TASK-900003-9f0d"}}
+ row + lease_ids {"id":"FND-000003","lease":"LSE-000002","person":912}
+ row + leases {
+  "id":"LSE-000002","task":"TASK-900003","holder":912,"kind":"lead-research","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","exclusive":1,"picked":1}
+
+trace 10QTTzfeWmN_0-xx "issue-fixes-batch > issue fixes batch (api) > #28884: applyWorkerOutageGrace extends active lease deadlines after a >= 3-minute worker gap"
+step 4 2026-12-10T12:45:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-4825"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"2026-12-10T12:00:00.000Z"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:a52e2e252288b0e2","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req__JFv0NcBJfc5"}
+ given + audit {
+  "actor":"u960","op":"person.tier","object":"u960","new_state":"T1","reason":"sign-in","request_id":"req_D8E6ZY900HNi","data":"@data-3287"}
+ given + audit {
+  "actor":"u960","op":"auth.session.create","object":"ses_NjDQBBStP2hgI1bm","new_state":"contributor","reason":"device",
+  "request_id":"req_D8E6ZY900HNi"}
+ given + audit "@audit-TASK-000002-65d5"
+ given + counters {"prefix":"LSE","next":2}
+ given + device_flows {"poll_hash":"a52e2e252288b0e22356dfa87de2ff0bada76ff6c1eacd63fc43158816fc3c8d","device_code":"","done":1}
+ given + idempotency {
+  "@like":"@idempotency-a9f8","identity":"u960","key":"0fcd9cf4-d424-4630-9553-822660df0b6a",
+  "input_hash":"9d9badf22b9eda32be7caa9cdc2727886719346e049a9d2360f28e400c1ef2a3","body.@json.boundary":"1705671309b2809a7707707d1dc9141e",
+  "body.@json.lease.id":"LSE-000001","body.@json.lease.holder":960,"body.@json.lease.holder_login":"graceuser",
+  "body.@json.lease.issued_at":"2026-12-10T12:00:00.000Z","body.@json.lease.last_heartbeat_at":"2026-12-10T12:00:00.000Z",
+  "body.@json.knowledge_context.snapshot.built_at":"2026-12-10T12:00:00.000Z",
+  "body.@json.knowledge_context.topics":[
+   {
+    "@like":"@topics-TOP-auto-core-protocol-c-dc52","title.boundary":"1705671309b2809a7707707d1dc9141e",
+    "title.content":"<<<UNTRUSTED_1705671309b2809a7707707d1dc9141e>>>\nSpec & Formal Proofs: General & Unanchored Records\n<<<END_UNTRUSTED_1705671309b2809a7707707d1dc9141e>>>"}]}
+ given + leases {
+  "id":"LSE-000001","task":"TASK-000002","holder":960,"kind":"graph-curation","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T18:00:00.000Z","points_locked":300,"exclusive":1,"picked":1}
+ given + meta {"key":"worker_sweep_at"}
+ given + people {"id":960,"login":"graceuser"}
+ given + sessions {
+  "id":"ses_NjDQBBStP2hgI1bm","person":960,"access_hash":"7ec4677478ffea085d6db9c42e24c4793ca6bab130c92964ef805b18118153dc",
+  "refresh_hash":"14637cb154a99c36cd62f3472b1a09ae4d7a134429d5a1a48787617448154f5c"}
+ given + signin_addresses {"addr_hash":"5033f2de1bcb3186ac25d23678d60f76","person":960}
+ drawn 0
+ call {"fn":"leases.applyWorkerOutageGrace","args":[]}
+ returns {"ok":1}
+ row + audit "@audit-efa7"
+ row ~ leases ["LSE-000001"] {"expires_at":"2026-12-10T13:45:00.000Z","hard_deadline":"2026-12-10T18:45:00.000Z"}
+ row ~ meta ["worker_sweep_at"] {"value":"{now}"}
+ row + meta {"key":"outage_grace:LSE-000001","value":"{now}"}
+
+trace utvtkX5owndjxHaB "issue-fixes-batch > issue fixes batch (api) > #28967 & #29617: replays cached idempotent responses without deducting mutation rate-limit quota"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1220"
+ set policy "@policy-8d55"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ calls {
+  "dep":"github","fn":"startDeviceFlow","args":[],
+  "ok":{
+   "device_code":"dc_07e97d1d074d","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","interval":5,"expires_in":900}}
+ drawn 3
+ request POST "/api/v1/auth/device/start"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ text ""
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","poll_token":"shr_pt_GyNmZbJ0GIWQictjYv1wCetbmNDiGY82Wi0y3hJs2tk",
+  "interval":5,"expires_in":900}
+ row + audit {
+  "actor":"public","op":"auth.device.start","object":"device:45cbee4f130132dc","new_state":"pending","reason":"device_code redacted",
+  "request_id":"{request}"}
+ row + device_flows {"poll_hash":"45cbee4f130132dc5cb8bbcc27c1af0b5100f748bdffcc5fe73ad4d3a0ac2612","device_code":"dc_07e97d1d074d"}
+step 1 2026-12-10T12:00:00.000Z
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_07e97d1d074d"],"ok":{"status":"ok","token":"gh_idemuser_cf246467"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_idemuser_cf246467","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":950,"login":"idemuser","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_GyNmZbJ0GIWQictjYv1wCetbmNDiGY82Wi0y3hJs2tk"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_J2igxoRfhZsqtIht0jtPalu2bfEl0StbABVGMQZV0Bg",
+  "refresh_token":"shr_rt_DTZ-s9UJ1e0Khv8igQw-JRBghoBCiin__GrRLe1zg3g","session_id":"ses_BNs-qt1n6IWqN2pn","person.id":950,
+  "person.login":"idemuser"}
+ row + audit {"@like":"@audit-d2ef","actor":"u950","object":"u950","data.@json.login":"idemuser"}
+ row + audit {
+  "actor":"u950","op":"auth.session.create","object":"ses_BNs-qt1n6IWqN2pn","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["45cbee4f130132dc5cb8bbcc27c1af0b5100f748bdffcc5fe73ad4d3a0ac2612"] {"device_code":"","done":1}
+ row + people {"id":950,"login":"idemuser"}
+ row + sessions {
+  "id":"ses_BNs-qt1n6IWqN2pn","person":950,"access_hash":"3a55a31d1b8469639ffbd940677b289be95268a98f1f3eb63a6bacc179daeb2a",
+  "refresh_hash":"f5c8c7ed4c906a06a9c95a2b97843ad354f18273c918f7d5867ad7b427980914"}
+ row + signin_addresses {"addr_hash":"a5afd05f0b790ddbe7ff597afefba981","person":950}
+step 2 2026-12-10T12:00:00.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_J2igxoRfhZsqtIht0jtPalu2bfEl0StbABVGMQZV0Bg"],["content-type","application/json"],
+  ["idempotency-key","idem-replay-rate-limit-0001"],["x-forwarded-for","203.0.113.7"]]
+ body {"tracks":["cryptography"]}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}
+ row + audit {
+  "actor":"u950","op":"person.profile","object":"u950","prior_state":"{}",
+  "new_state":{"@json":{"languages":[],"time_budget_minutes":null,"tools":[],"tracks":["cryptography"]}},"request_id":"{request}",
+  "data":{"@json":{"capability":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}}}
+ row + idempotency {
+  "identity":"u950","key":"idem-replay-rate-limit-0001","input_hash":"20a8d4825bbec55b8e36f79eaca4fd6de5554a1acf7eef0d77d83a151c5e3ec0",
+  "body":{"@json":{"capability":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [950] {"capability":{"@json":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_J2igxoRfhZsqtIht0jtPalu2bfEl0StbABVGMQZV0Bg"],["content-type","application/json"],
+  ["idempotency-key","idem-fresh-key-0002"],["x-forwarded-for","203.0.113.7"]]
+ body {"tracks":["writing"]}
+ answer 429
+ field headers "@headers-cache-control-96a3"
+ body {"error":"rate-limited","reason":"contributor-mutations","retry_after":60}
+
+trace HfJ-NZv9fg-u2wsS "issue-fixes-batch > issue fixes batch (api) > #29229 & #28957: exposes withheld reason and ?claimable=true filter on GET /tasks and eligible_tracks on GET /me"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-671b"
+ set policy {"@like":"@policy-16c7","dispatch":"@dispatch-b867"}
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:8a5a7b5787c43ba8","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_gYgtndB0ksPz"}
+ given + device_flows {"poll_hash":"8a5a7b5787c43ba8d1685f68d0ffff97562929f8debc11224e897214c3a9581d","device_code":"dc_8561bb2bea3b"}
+ given + tasks {
+  "id":"TASK-000901","kind":"lead-research","title":"Question: Distinct unique test question alpha beta gamma?","scope":"s","targets":"[]",
+  "pins":"[]","tools":"[\"none\"]","slots":3,"priority":50,"deliverable":"d","synthetic":0,"available_at":"2026-12-10T00:00:00Z",
+  "imported_at":"2026-12-10T00:00:00Z"}
+ given + tasks {
+  "id":"TASK-000902","kind":"lead-research","title":"Question: Completely unrelated delta epsilon zeta eta?","scope":"s","targets":"[]","pins":"[]",
+  "tools":"[\"none\"]","slots":3,"priority":50,"deliverable":"d","synthetic":0,"available_at":"2026-12-10T00:00:00Z",
+  "imported_at":"2026-12-10T00:00:00Z"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_8561bb2bea3b"],"ok":{"status":"ok","token":"gh_holder1_92c106e2"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_holder1_92c106e2","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":801,"login":"holder1","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_R-jSHbZwPYdewxPdO1BF-Je4DAjWiF7DLOQ4NzrwwdY"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_I4WJUuMsfbna2yyasv9K1s3G2nCML7hkDKfVvhIJ11k",
+  "refresh_token":"shr_rt_6W-0fnG-IrN2Hry0Ipx8U2kbf4ryf61TJrNqaVKI7sQ","session_id":"ses_2YaM90FcSkuwh8oB","person.id":801,"person.login":"holder1"}
+ row + audit {"@like":"@audit-2556","request_id":"{request}","data.@json.login":"holder1"}
+ row + audit {
+  "actor":"u801","op":"auth.session.create","object":"ses_2YaM90FcSkuwh8oB","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["8a5a7b5787c43ba8d1685f68d0ffff97562929f8debc11224e897214c3a9581d"] {"device_code":"","done":1}
+ row + people {"id":801,"login":"holder1"}
+ row + sessions {
+  "id":"ses_2YaM90FcSkuwh8oB","person":801,"access_hash":"f254d78d8460318d08cf51c0261f80ecf529abea4d25bd93b55f669159230be6",
+  "refresh_hash":"be5b3dc99912c1c39d3364f4d09f3af80056a3ce808561496ba15df94e61f3e5"}
+ row + signin_addresses {"addr_hash":"d9759051a4aab5f72fcf8254d65e853c","person":801}
+step 3 2026-12-10T12:00:00.000Z
+ given + audit {"@like":"@audit-c9fc","actor":"u801","object":"u801","prior_state":"{}","request_id":"req_kD15c5IV8SJG"}
+ given + idempotency {
+  "identity":"u801","key":"c3e31456-bd7c-48c7-9955-124aa3f1e4f6","input_hash":"20a8d4825bbec55b8e36f79eaca4fd6de5554a1acf7eef0d77d83a151c5e3ec0",
+  "body":{"@json":{"capability":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}}}
+ given ~ people [801] {"capability":{"@json":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]}}}
+ drawn 1
+ request GET "/api/v1/me"
+ field headers [["authorization","Bearer shr_at_I4WJUuMsfbna2yyasv9K1s3G2nCML7hkDKfVvhIJ11k"],["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers "@headers-cache-control-9a47"
+ body {
+  "@like":"@body-882e","id":801,"login":"holder1","capability":{"tracks":["cryptography"],"tools":[],"time_budget_minutes":null,"languages":[]},
+  "eligible_tracks":["general","cryptography"]}
+let body-TASK-000901-fd18 {
+ "@like":"@body-TASK-900002-5cff","lease.task":"TASK-000901","lease.holder":801,"lease.holder_login":"holder1",
+ "lease.agent_declared.model":"acme/model-1","task":"@task-TASK-000901-c5f8","subject":{},
+ "knowledge_context.mcp_curl_example":"curl -s -X POST https://shrincs.review/api/v1/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"context_pack\",\"arguments\":{\"target\":\"TASK-000901\"}}}'",
+ "knowledge_context.recommended_mcp_calls":[
+  {"tool":"atlas_map","args":{"stratum":"core-protocol"}},
+  {"tool":"lineage_tree","args":{"id":"TASK-000901"}},
+  {"tool":"duplicate_check","args":{"title":"<your draft title before filing>"}}]}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_I4WJUuMsfbna2yyasv9K1s3G2nCML7hkDKfVvhIJ11k"],["content-type","application/json"],
+  ["idempotency-key","116de8ce-85f7-4d47-877b-522157c3307b"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000901"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000901-fd18"
+ row + audit {"@like":"@audit-TASK-010099-7ba7","actor":"u801","data.@json.task":"TASK-000901","data.@json.holder":801}
+ row ~ counters ["FND"] {"next":3}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u801","key":"116de8ce-85f7-4d47-877b-522157c3307b","input_hash":"ff7e36cf123fb4175ccefd16311377f6b4fd80262180c86ab56c988eee303e35",
+  "body":{"@json":"@body-TASK-000901-fd18"}}
+ row + lease_ids {"id":"FND-000002","lease":"LSE-000001","person":801}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000901","holder":801,"kind":"lead-research","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-11T12:00:00.000Z","exclusive":1,"picked":1}
+let tasks-TASK-000902-948a {
+ "@like":"@ok-TASK-010001-fc63","id":"TASK-000902","title":"Question: Completely unrelated delta epsilon zeta eta?","slots":3,"priority":50,
+ "targets":[],"available_at":"2026-12-10T00:00:00Z","path":null}
+step 5 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?kind=lead-research&state=open"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"de7dd4dc77d104b06a185563b9d8977395042b9cbcb3837452e2e8d9b23af6cc\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {
+  "generated_at":"{now}",
+  "tasks":[
+   {
+    "id":"TASK-000901","kind":"lead-research","title":"Question: Distinct unique test question alpha beta gamma?","state":"open",
+    "withheld":"in-progress","slots":3,"active":1,"fulfilled":0,"holders":[{"id":801,"login":"holder1","lease":"LSE-000001"}],
+    "flagged":false,"skill_track":"general","min_tier":"T1","tools_needed":["none"],"priority":50,"points_basis":"by-outcome","targets":[],
+    "baseline":"R0","synthetic":false,"subject":null,"available_at":"2026-12-10T00:00:00Z","path":null},
+   "@tasks-TASK-000902-948a"]}
+step 6 2026-12-10T12:00:00.000Z
+ drawn 1
+ request GET "/api/v1/tasks?kind=lead-research&claimable=true"
+ field headers [["x-forwarded-for","203.0.113.7"]]
+ field body null
+ answer 200
+ field headers [
+  ["cache-control","public, max-age=15"],["content-type","application/json"],
+  ["etag","W/\"2ab98e78e9b47850122bd3badc75a979e6e1d4ec41670808dfd82f717d6f7e9f\""],["x-content-type-options","nosniff"],["x-request-id","{request}"]]
+ body {"generated_at":"{now}","tasks":["@tasks-TASK-000902-948a"]}
+
+trace 6pR8EvjbTp8z0fx6 "issue-fixes-batch > issue fixes batch (api) > #29977 & #28787: includes evidence size/omission metadata and subject_blob_sha + review_round in workPacket"
+step 1 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-f6b0"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo {
+  "root":"/repo/fixture","baselineCurrent":"R0","pins":"@pins-baseline-R0-PIN-R0-bip-m-67d4","tasks":"@tasks-tasks-TASK-000001-md-dd53",
+  "findings":[
+   {
+    "dir":"findings/FND-000500",
+    "finding":{
+     "path":"findings/FND-000500/finding.md","body":"body",
+     "data":{
+      "id":"FND-000500","type":"finding","title":"Test finding","summary":"Summary","claim":"Claim","claimed_severity":"medium",
+      "finding_type":"impl-bug","authors":[701],"created":"2026-12-15","updated":"2026-12-15","license":"MIT","baseline":"R0","targets":["SPC-001"],
+      "pins":[],"links":[],
+      "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"}}},
+    "reviews":[],"decisions":[],
+    "evidence":["findings/FND-000500/evidence/small.txt","findings/FND-000500/evidence/oversized.lean","findings/FND-000500/evidence/missing.txt"]}],
+  "reviews":[],"decisions":[],"leads":[],"graveyard":[],"nodes":[],"coverage":[],"people":[],"governance":"@governance-71a3","campaigns":[]}
+ set repoRoot "/tmp/shrincs-wp-LIy47y"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:5ea4bdcf73e24f94","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_MswByUE8z4gx"}
+ given + device_flows {"poll_hash":"5ea4bdcf73e24f94315fea655a06ccd97b2d2fc748fc84752e7551b3d8c94674","device_code":"dc_c14ddd96f5c4"}
+ given + tasks {
+  "id":"TASK-900500","kind":"finding-review","title":"Review FND-000500","scope":"scope","targets":"[\"FND-000500\"]","pins":"[]","tools":"[\"none\"]",
+  "slots":3,"priority":60,"deliverable":"review","subject":"FND-000500","subject_round":2,"subject_authors":"[701]",
+  "available_at":"2026-12-15T00:00:00Z","imported_at":"2026-12-15T00:00:00Z"}
+ calls {"dep":"github","fn":"pollDeviceFlow","args":["dc_c14ddd96f5c4"],"ok":{"status":"ok","token":"gh_reviewer1_8b6e9046"}}
+ calls {
+  "dep":"github","fn":"fetchViewer","args":["gh_reviewer1_8b6e9046","2025-12-10T12:00:00.000Z","{now}"],
+  "ok":{
+   "databaseId":702,"login":"reviewer1","createdAt":"2025-11-05T00:00:00.000Z",
+   "contributionsByMonth":{"2026-06":4,"2026-08":4,"2026-10":4}}}
+ drawn 4
+ request POST "/api/v1/auth/device/poll"
+ field headers [["content-type","application/json"],["x-forwarded-for","203.0.113.7"]]
+ body {"poll_token":"shr_pt_wR73LxYFB7XOOSXOK5SJp-j7IcNJifZe35MuGY9bkXo"}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {
+  "@like":"@body-f905","access_token":"shr_at_Nwh4f3LiwlDVWFcYQrrkYJb3wwbEL0yvBnp9TSgKzKk",
+  "refresh_token":"shr_rt_Gd-19BoDDp7o85FTLWsZRZg9wfKxkleypBwqOxr8eR0","session_id":"ses_1eur32Uj_EiQr_aK","person.id":702,
+  "person.login":"reviewer1"}
+ row + audit {"@like":"@audit-7fc8","request_id":"{request}","data.@json.login":"reviewer1"}
+ row + audit {
+  "actor":"u702","op":"auth.session.create","object":"ses_1eur32Uj_EiQr_aK","new_state":"contributor","reason":"device","request_id":"{request}"}
+ row ~ device_flows ["5ea4bdcf73e24f94315fea655a06ccd97b2d2fc748fc84752e7551b3d8c94674"] {"device_code":"","done":1}
+ row + people {"id":702,"login":"reviewer1"}
+ row + sessions {
+  "id":"ses_1eur32Uj_EiQr_aK","person":702,"access_hash":"0f45cecb43741f20f51e0a1110dff1bb5a1c7b837d82b9d50d423bdd890f57f7",
+  "refresh_hash":"f13309d6dc870b1e570a0091487c05c786cc0075693b277dd974542f9e84b60b"}
+ row + signin_addresses {"addr_hash":"6755603d8410fafbbfc55418421c6b3e","person":702}

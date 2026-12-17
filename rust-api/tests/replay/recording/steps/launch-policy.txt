@@ -1,0 +1,777 @@
+trace INQM2dXWVOHths_Q "launch-policy > launch policy (ADR 0032) > a T1 account may claim a T2 task while launch_open_tiers is on"
+let audit-8f8a {
+ "actor":"u403","op":"person.profile","object":"u403","prior_state":"{}",
+ "new_state":{"@json":{"languages":[],"time_budget_minutes":null,"tools":["python","lean"],"tracks":["cryptography","engineering","formal-methods"]}},
+ "request_id":"{request}",
+ "data":{"@json":{"capability":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"],"time_budget_minutes":null,"languages":[]}}}}
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-5a36"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:686760d2d705dbe7","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_T-vGCPQA-XTx"}
+ given + audit {
+  "actor":"u403","op":"person.tier","object":"u403","new_state":"T1","reason":"sign-in","request_id":"req_r8u4dWtaCwr3",
+  "data":{"@json":{"login":"t1","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u403","op":"auth.session.create","object":"ses_xrrBZa0BYbLwCO8W","new_state":"contributor","reason":"device",
+  "request_id":"req_r8u4dWtaCwr3"}
+ given + device_flows {"poll_hash":"686760d2d705dbe7d3cadf7845abfba52e8382a61c0e8424876efc704e6e7cda","device_code":"","done":1}
+ given + people {"id":403,"login":"t1"}
+ given + sessions {
+  "id":"ses_xrrBZa0BYbLwCO8W","person":403,"access_hash":"930310336a83bb0c6df48e15ae1959b1c9c49bd1c032418312c454895e948ebe",
+  "refresh_hash":"9638e4c474c9452277f4d6931bb6800dee2446e373bcca51e30089599358cb19"}
+ given + signin_addresses {"addr_hash":"b6443a510dd2320c1913b90fcaa795f4","person":403}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_Ip0rjzS7svRNqAJTzT8-_jyD_dREc_Bc80kUcORf9c4"],["content-type","application/json"],
+  ["idempotency-key","95c49d87-58d2-4465-87c3-a9690fc3751f"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"],"time_budget_minutes":null,"languages":[]}}
+ row + audit "@audit-8f8a"
+ row + idempotency {
+  "identity":"u403","key":"95c49d87-58d2-4465-87c3-a9690fc3751f","input_hash":"b3d9352bfbaee0ef099a17bf1ded7649ecce0cd77a5d11441e782fc81f802f4f",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [403] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"],"time_budget_minutes":null,"languages":[]}}}
+let body-TASK-000003-cc93 {
+ "boundary":"{hex1}",
+ "lease":{
+  "@like":"@lease-LSE-000001-1bc9","task":"TASK-000003","holder":403,"holder_login":"t1","kind":"proof-new",
+  "hard_deadline":"2026-12-12T12:00:00.000Z","points_locked":1000,"reserved_ids":[]},
+ "task":{
+  "id":"TASK-000003","kind":"proof-new","title":"New Lean statement for WOTS checksum","scope":"State the checksum lemma.","scope_trusted":true,
+  "targets":["SPC-wots"],"baseline":"R0","pins":["PIN-R0-bip"],"deliverable":"proofs/lean/**","record_path":"tasks/TASK-000003.md",
+  "record_url":"https://github.com/shrincsnet/shrincs.review/blob/main/tasks/TASK-000003.md","record_trusted":true,
+  "record_sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","record_text":"","template":"protocol/templates/proof-new.md",
+  "template_omitted":"missing","skill_track":"formal-methods","subject":null},
+ "subject":{},"knowledge_context":"@knowledge-contex-6adb","research_method":"@research-method-proof-scope-bc76",
+ "recent_outcomes":{"total":0,"items":[]},"reserved_ids":[],"heartbeat":{"interval_minutes":10,"min_interval_minutes":5},"notes":[]}
+step 4 2026-12-10T12:00:00.000Z
+ drawn 2
+ request POST "/api/v1/leases/claim"
+ field headers [
+  ["authorization","Bearer shr_at_Ip0rjzS7svRNqAJTzT8-_jyD_dREc_Bc80kUcORf9c4"],["content-type","application/json"],
+  ["idempotency-key","cf246467-4ac0-4cc7-98eb-eb9d8d8d9ca1"],["x-forwarded-for","203.0.113.7"]]
+ body {
+  "agent":{"tool":"test-agent","model":"acme/model-1","autonomy":"supervised","operator_reviewed":true,"protocol_version":"0.1.0"},
+  "task":"TASK-000003"}
+ answer 200
+ field headers [["content-type","application/json"],["x-content-type-options","nosniff"],["x-request-id","{request}"],["x-robots-tag","noindex, nofollow"]]
+ body "@body-TASK-000003-cc93"
+ row + audit {
+  "@like":"@audit-TASK-010099-7ba7","actor":"u403","data.@json.task":"TASK-000003","data.@json.holder":403,"data.@json.kind":"proof-new",
+  "data.@json.hard_deadline":"2026-12-12T12:00:00.000Z","data.@json.points_locked":1000,"data.@json.reserved_ids":[]}
+ row + counters {"prefix":"LSE","next":2}
+ row + idempotency {
+  "identity":"u403","key":"cf246467-4ac0-4cc7-98eb-eb9d8d8d9ca1","input_hash":"c49dad9f9c1657bf09979ac09e5983ccb4d520c20fe1fc2db20bfb910ce3fd84",
+  "body":{"@json":"@body-TASK-000003-cc93"}}
+ row + leases {
+  "id":"LSE-000001","task":"TASK-000003","holder":403,"kind":"proof-new","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-12T12:00:00.000Z","points_locked":1000,"exclusive":1,"picked":1}
+
+trace Fa5QZEtYflFNMthn "launch-policy > launch policy (ADR 0032) > flags (does not refuse) a submission within 5 minutes of the claim"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-1e15"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:a4f9c4f25a95c9a0","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_1O2iG0xZNjd_"}
+ given + audit {
+  "actor":"u405","op":"person.tier","object":"u405","new_state":"T1","reason":"sign-in","request_id":"req_ppsw2himxEzn",
+  "data":{"@json":{"login":"quick","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u405","op":"auth.session.create","object":"ses_NjI6sdFthRM__83l","new_state":"contributor","reason":"device",
+  "request_id":"req_ppsw2himxEzn"}
+ given + device_flows {"poll_hash":"a4f9c4f25a95c9a04752ee26402b25e959a103c6f93018d572d3d5d5fb2b2e09","device_code":"","done":1}
+ given + people {"id":405,"login":"quick"}
+ given + sessions {
+  "id":"ses_NjI6sdFthRM__83l","person":405,"access_hash":"2a6380910a64abe7bb47a4cc13080a1ef650eb0d9d91992ef11c31d334063963",
+  "refresh_hash":"ee6057ef4a8d789a59011e87525f2ff91dd363d7c1f08656d7c1cb23a391cc10"}
+ given + signin_addresses {"addr_hash":"54598426f403be654086a313f2a22b9d","person":405}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at_G7NNGdOTnHoPUxOMinwYsRVxyVKrLBkwGjmatrKFIKc"],["content-type","application/json"],
+  ["idempotency-key","0744ca09-2895-44fa-a20d-3b0323331ccf"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-8f8a","actor":"u405","object":"u405"}
+ row + idempotency {
+  "identity":"u405","key":"0744ca09-2895-44fa-a20d-3b0323331ccf","input_hash":"b3d9352bfbaee0ef099a17bf1ded7649ecce0cd77a5d11441e782fc81f802f4f",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [405] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"],"time_budget_minutes":null,"languages":[]}}}
+step 4 2026-12-10T12:00:00.000Z
+ given + audit {
+  "@like":"@audit-TASK-000002-65d5","actor":"u405","request_id":"req_PGlUc8iiGmn8","data.@json.holder":405,"data.@json.issued_at":"{now}"}
+ given + counters {"prefix":"LSE","next":2}
+ given + idempotency {
+  "@like":"@idempotency-a9f8","identity":"u405","key":"1e43580e-2e4a-4946-b3e2-5ff7839c8937",
+  "input_hash":"9d9badf22b9eda32be7caa9cdc2727886719346e049a9d2360f28e400c1ef2a3","body.@json.boundary":"aa747abd13a7d23e85572ae110308df2",
+  "body.@json.lease.id":"LSE-000001","body.@json.lease.holder":405,"body.@json.lease.holder_login":"quick",
+  "body.@json.knowledge_context.topics":[
+   {
+    "@like":"@topics-TOP-auto-core-protocol-c-dc52","title.boundary":"aa747abd13a7d23e85572ae110308df2",
+    "title.content":"<<<UNTRUSTED_aa747abd13a7d23e85572ae110308df2>>>\nSpec & Formal Proofs: General & Unanchored Records\n<<<END_UNTRUSTED_aa747abd13a7d23e85572ae110308df2>>>"}]}
+ given + leases {
+  "id":"LSE-000001","task":"TASK-000002","holder":405,"kind":"graph-curation","expires_at":"2026-12-10T13:00:00.000Z",
+  "hard_deadline":"2026-12-10T18:00:00.000Z","points_locked":300,"exclusive":1,"picked":1}
+ drawn 0
+ call {
+  "fn":"leases.linkSubmission",
+  "args":[
+   "u405",
+   {
+    "@like":"@args-LSE-000001-d2e0","task":"TASK-000002","holder":405,"kind":"graph-curation","expires_at":"2026-12-10T13:00:00.000Z",
+    "hard_deadline":"2026-12-10T18:00:00.000Z","points_locked":300,"exclusive":1},
+   {"pr":77},"q1"]}
+ returns {
+  "ok":{
+   "lease":"LSE-000001","pr":77,"state":"fulfilled","receipt_time":"{now}",
+   "claim_hash":"90d30fec4ae37fa8d5cea7ac36187dd1639f66e180526599c568a1e5d3dd1572","closing":true,"flags":["quick-submission"]}}
+ row + advisory {"kind":"quick-submission","object":"LSE-000001#pr77"}
+ row + audit "@audit-f78c"
+ row + audit {
+  "actor":"u405","op":"lease.fulfill","object":"LSE-000001","prior_state":"active","new_state":"fulfilled","request_id":"q1","data":"{\"pr\":77}"}
+ row ~ leases ["LSE-000001"] {"state":"fulfilled","ended_at":"{now}"}
+ row + submissions {
+  "lease":"LSE-000001","pr":77,"pr_url":"https://github.com/shrincsnet/shrincs.review/pull/77",
+  "claim_hash":"90d30fec4ae37fa8d5cea7ac36187dd1639f66e180526599c568a1e5d3dd1572"}
+
+trace fahEDV2dmbXFkdZ8 "launch-policy > launch policy (ADR 0032) > launch-phase limits (ADR 0037): the repository policy carries the owner's values and the API loads it"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-513d"
+ set policy "@policy-00ee"
+ set governance "@governance-606c"
+ set repo "@repo-c275"
+ set repoRoot "/repo"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ given + audit "@audit-tasks-TASK-000003-md-c810"
+ given + audit "@audit-tasks-TASK-000006-md-08f7"
+ given + audit "@audit-tasks-TASK-000007-md-3b7b"
+ given + audit "@audit-tasks-TASK-000008-md-eafc"
+ given + audit "@audit-tasks-TASK-000009-md-2483"
+ given + audit "@audit-tasks-TASK-000010-md-6c05"
+ given + audit "@audit-tasks-TASK-000041-md-e0fe"
+ given + audit "@audit-tasks-TASK-000301-md-aa9b"
+ given + audit "@audit-tasks-TASK-000302-md-9dd2"
+ given + audit "@audit-tasks-TASK-003112-md-1c5c"
+ given + audit "@audit-tasks-TASK-032002-md-08e8"
+ given + audit "@audit-tasks-TASK-032006-md-97a1"
+ given + audit "@audit-tasks-TASK-032008-md-c255"
+ given + audit "@audit-tasks-TASK-032010-md-356f"
+ given + audit "@audit-tasks-TASK-032011-md-445d"
+ given + audit "@audit-tasks-TASK-032012-md-fb98"
+ given + audit "@audit-tasks-TASK-032014-md-72e8"
+ given + audit "@audit-tasks-TASK-032015-md-b86a"
+ given + audit "@audit-tasks-TASK-032016-md-9fd7"
+ given + audit "@audit-tasks-TASK-032017-md-d698"
+ given + audit "@audit-tasks-TASK-032018-md-2544"
+ given + audit "@audit-tasks-TASK-032019-md-31d1"
+ given + audit "@audit-tasks-TASK-039142-md-deee"
+ given + audit "@audit-tasks-TASK-039167-md-573c"
+ given + audit "@audit-tasks-TASK-039170-md-3236"
+ given + audit "@audit-tasks-TASK-039173-md-80f5"
+ given + audit "@audit-tasks-TASK-043849-md-d818"
+ given + audit "@audit-tasks-TASK-044134-md-2291"
+ given + audit "@audit-tasks-TASK-044137-md-f4cc"
+ given + audit "@audit-tasks-TASK-044140-md-417b"
+ given + audit "@audit-tasks-TASK-046097-md-dfc8"
+ given + audit "@audit-tasks-TASK-046098-md-0a7b"
+ given + audit "@audit-tasks-TASK-046099-md-2cc7"
+ given + audit "@audit-tasks-TASK-046100-md-1810"
+ given + audit {"actor":"system:import","op":"task.synthesize","object":"unsolicited-finding","new_state":"open"}
+ given + audit "@audit-finding-review-1903"
+ given + audit "@audit-finding-review-8fc9"
+ given + audit "@audit-finding-review-a8ca"
+ given + audit "@audit-finding-review-a6fd"
+ given + audit "@audit-finding-review-e51b"
+ given + audit "@audit-finding-review-be58"
+ given + audit "@audit-finding-review-8c3f"
+ given + audit "@audit-finding-review-c705"
+ given + audit "@audit-finding-review-148c"
+ given + audit "@audit-finding-review-8e18"
+ given + audit "@audit-finding-review-6503"
+ given + audit "@audit-finding-review-2512"
+ given + audit "@audit-finding-review-7534"
+ given + audit "@audit-finding-review-cc37"
+ given + audit "@audit-finding-review-ab19"
+ given + audit "@audit-finding-review-effb"
+ given + audit "@audit-object-review-aec1"
+ given + audit "@audit-object-review-58a7"
+ given + audit "@audit-object-review-415e"
+ given + audit "@audit-object-review-4126"
+ given + audit "@audit-object-review-f4f5"
+ given + audit "@audit-object-review-a7fb"
+ given + audit "@audit-object-review-c1f0"
+ given + audit "@audit-object-review-62a9"
+ given + audit "@audit-object-review-7cc0"
+ given + audit "@audit-object-review-12a3"
+ given + audit "@audit-object-review-ea4e"
+ given + audit "@audit-object-review-b3a4"
+ given + audit "@audit-object-review-be48"
+ given + audit "@audit-object-review-e609"
+ given + audit "@audit-object-review-59a5"
+ given + audit "@audit-object-review-9f03"
+ given + audit "@audit-object-review-8b75"
+ given + audit "@audit-object-review-59bf"
+ given + audit "@audit-object-review-a795"
+ given + audit "@audit-object-review-efa4"
+ given + audit "@audit-object-review-8822"
+ given + audit "@audit-object-review-b5b4"
+ given + audit "@audit-object-review-9a7d"
+ given + audit "@audit-object-review-83d9"
+ given + audit "@audit-object-review-68bd"
+ given + audit "@audit-object-review-6160"
+ given + audit "@audit-object-review-73c6"
+ given + audit "@audit-object-review-5413"
+ given + audit "@audit-object-review-91e4"
+ given + audit "@audit-object-review-5ce4"
+ given + audit "@audit-object-review-9363"
+ given + audit "@audit-object-review-290f"
+ given + audit "@audit-object-review-aa33"
+ given + audit "@audit-object-review-311c"
+ given + audit "@audit-object-review-edda"
+ given + audit "@audit-object-review-eddd"
+ given + audit "@audit-object-review-c184"
+ given + audit "@audit-object-review-490d"
+ given + audit "@audit-object-review-c89b"
+ given + audit "@audit-object-review-e832"
+ given + audit "@audit-object-review-9048"
+ given + audit "@audit-object-review-d82b"
+ given + audit "@audit-object-review-8443"
+ given + audit "@audit-object-review-9ccb"
+ given + audit "@audit-object-review-c419"
+ given + audit "@audit-object-review-652f"
+ given + audit "@audit-object-review-a145"
+ given + audit "@audit-object-review-7794"
+ given + audit "@audit-object-review-6c58"
+ given + audit "@audit-object-review-ef7e"
+ given + audit "@audit-object-review-39a5"
+ given + audit "@audit-object-review-86ff"
+ given + audit "@audit-object-review-1a0b"
+ given + audit "@audit-object-review-aecf"
+ given + audit "@audit-object-review-20f9"
+ given + audit "@audit-object-review-c2a7"
+ given + audit "@audit-object-review-3bec"
+ given + audit "@audit-object-review-3a9e"
+ given + audit "@audit-object-review-ef54"
+ given + audit "@audit-object-review-a318"
+ given + audit "@audit-object-review-c695"
+ given + audit "@audit-object-review-a7e6"
+ given + audit "@audit-object-review-e92b"
+ given + audit "@audit-object-review-dd8c"
+ given + audit "@audit-object-review-78f2"
+ given + audit "@audit-object-review-d049"
+ given + audit "@audit-object-review-9498"
+ given + audit "@audit-object-review-97c0"
+ given + audit "@audit-object-review-2329"
+ given + audit "@audit-object-review-6754"
+ given + audit "@audit-object-review-576a"
+ given + audit "@audit-object-review-47ac"
+ given + audit "@audit-object-review-ae1a"
+ given + audit "@audit-object-review-5c57"
+ given + audit "@audit-object-review-04b9"
+ given + audit "@audit-object-review-ae50"
+ given + audit "@audit-object-review-c526"
+ given + audit "@audit-object-review-dfc4"
+ given + audit "@audit-object-review-0d09"
+ given + audit "@audit-object-review-019d"
+ given + audit "@audit-object-review-f374"
+ given + audit "@audit-object-review-ca07"
+ given + audit "@audit-object-review-aaee"
+ given + audit "@audit-object-review-f692"
+ given + audit "@audit-object-review-7f83"
+ given + audit "@audit-object-review-197f"
+ given + audit "@audit-object-review-52dd"
+ given + audit "@audit-object-review-a52e"
+ given + audit "@audit-object-review-31b9"
+ given + audit "@audit-object-review-e521"
+ given + audit "@audit-object-review-17e3"
+ given + audit "@audit-object-review-bb30"
+ given + audit "@audit-object-review-d2d7"
+ given + audit "@audit-object-review-014e"
+ given + audit "@audit-object-review-5a98"
+ given + audit "@audit-object-review-3c7c"
+ given + audit "@audit-object-review-25ee"
+ given + audit "@audit-object-review-fdaf"
+ given + audit "@audit-object-review-3023"
+ given + audit "@audit-object-review-ab0d"
+ given + audit "@audit-object-review-d6a4"
+ given + audit "@audit-object-review-33ed"
+ given + audit "@audit-object-review-fc60"
+ given + audit "@audit-object-review-8fba"
+ given + audit "@audit-object-review-b374"
+ given + audit "@audit-object-review-9d3c"
+ given + audit "@audit-object-review-acd3"
+ given + audit "@audit-object-review-9c8c"
+ given + audit "@audit-object-review-21d7"
+ given + audit "@audit-object-review-91ea"
+ given + audit "@audit-object-review-d8e1"
+ given + audit "@audit-object-review-7adf"
+ given + audit "@audit-object-review-8cd2"
+ given + audit "@audit-object-review-1e70"
+ given + audit "@audit-statement-check-96ce"
+ given + audit "@audit-statement-check-f457"
+ given + audit "@audit-statement-check-dc7f"
+ given + audit "@audit-object-review-d493"
+ given + audit "@audit-object-review-4d92"
+ given + audit "@audit-object-review-f7b6"
+ given + audit {
+  "actor":"system:import","op":"task.answered","object":"TASK-003112","new_state":"answered",
+  "data":"{\"answers\":[\"GRV-000500\"],\"leases\":[\"LSE-002009\"]}"}
+ given + audit "@audit-3513"
+ given + audit "@audit-1baa"
+ given + audit "@audit-8670"
+ given + audit "@audit-9467"
+ given + audit "@audit-5249"
+ given + audit "@audit-44e9"
+ given + audit "@audit-f76a"
+ given + audit "@audit-5bb5"
+ given + audit "@audit-6741"
+ given + audit "@audit-0da0"
+ given + audit "@audit-921b"
+ given + audit "@audit-b098"
+ given + audit "@audit-81d4"
+ given + audit "@audit-f6e8"
+ given + audit "@audit-cd25"
+ given + audit "@audit-74e1"
+ given + audit "@audit-3160"
+ given + audit "@audit-01ae"
+ given + audit "@audit-c878"
+ given + audit "@audit-4ba1"
+ given + audit "@audit-24ce"
+ given + audit "@audit-c647"
+ given + audit "@audit-9ada"
+ given + audit "@audit-e878"
+ given + audit "@audit-7219"
+ given + audit "@audit-7da7"
+ given + audit "@audit-ad4a"
+ given + audit "@audit-9912"
+ given + audit "@audit-012a"
+ given + audit "@audit-5dc1"
+ given + audit "@audit-f652"
+ given + audit "@audit-1c5a"
+ given + audit "@audit-d518"
+ given + audit "@audit-36fc"
+ given + audit "@audit-fe43"
+ given + audit "@audit-d8e1"
+ given + audit "@audit-5abc"
+ given + audit "@audit-2e02"
+ given + audit "@audit-73cb"
+ given + audit "@audit-1c23"
+ given + audit "@audit-2a89"
+ given + audit "@audit-6b69"
+ given + audit "@audit-06ea"
+ given + audit "@audit-7fe0"
+ given + audit "@audit-07ad"
+ given + audit "@audit-655f"
+ given + audit "@audit-3eb9"
+ given + audit "@audit-bece"
+ given + audit "@audit-ea92"
+ given + audit "@audit-9e19"
+ given + counters {"prefix":"TASK","next":46101}
+ given + counters {"prefix":"FND","next":69941}
+ given + counters {"prefix":"REV","next":9736}
+ given + counters {"prefix":"GRV","next":46532}
+ given + counters {"prefix":"PRF","next":37}
+ given + counters {"prefix":"TVS","next":63}
+ given + counters {"prefix":"TASKGEN","next":900137}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000001","grv_num":1,"subject":"TASK-000460","authors":"[23396902]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000002","grv_num":2,"subject":"TASK-000459","authors":"[23396902]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000003","grv_num":3,"subject":"TASK-000462","authors":"[23396902]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000004","grv_num":4,"subject":"TASK-000465","authors":"[23396902]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000154","grv_num":154,"subject":"SPC-net-node-p2mr-standardness","authors":"[86735675]","original_model":"deepseek-v4.1-flash"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000338","grv_num":338,"subject":"COD-net-node-p2mr-witness","authors":"[265171537]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000371","grv_num":371,"subject":"COD-net-node-p2mr-checksignature","authors":"[265171537]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000375","grv_num":375,"subject":"COD-net-node-p2mr-witness","authors":"[101609705]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {"grv_id":"GRV-000500","grv_num":500,"subject":"TASK-003112","authors":"[51443485]","original_model":"gemini"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000503","grv_num":503,"subject":"COD-net-node-p2mr-output-policy","authors":"[86306035]","original_model":"gpt-6.3-astra"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000609","grv_num":609,"subject":"COD-net-node-tripwire-eviction","authors":"[101609705]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000699","grv_num":699,"subject":"COD-net-miniscript-mr-keys","authors":"[101609705]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000700","grv_num":700,"subject":"IMP-net-wallet","authors":"[101609705]","original_model":"claude-opus-5-5"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-000755","grv_num":755,"subject":"COD-net-node-tripwire-eviction","authors":"[86735675]","original_model":"deepseek-v4.1-flash"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-001030","grv_num":1030,"subject":"COD-net-node-p2mr-output-policy","authors":"[283309534]","original_model":"gpt-6.2-sol"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-001377","grv_num":1377,"subject":"COD-net-node-rpc-tripwire","authors":"[52606626]","original_model":"grok-bot"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-002214","grv_num":2214,"subject":"COD-net-node-rpc-tripwire","authors":"[86735675]","original_model":"deepseek-v4.1-flash"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-004400","grv_num":4400,"subject":"TASK-029912","authors":"[454908]","original_model":"Grok Bot","state":"excluded_scope"}
+ given + graveyard_mission_items {"grv_id":"GRV-004410","grv_num":4410,"subject":"TASK-029773","authors":"[182709522]","original_model":"gpt-6"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-046527","grv_num":46527,"subject":"SPC-shrincs-algorithms","authors":"[1548902]","original_model":"grok-4.7"}
+ given + graveyard_mission_items {
+  "grv_id":"GRV-046531","grv_num":46531,"subject":"SPC-shrincs-algorithms","authors":"[139420814]","original_model":"builder-ai/builder-code"}
+ given + ledger "@ledger-db39"
+ given + ledger "@ledger-b9d4"
+ given + ledger "@ledger-23a5"
+ given + ledger "@ledger-755f"
+ given + ledger "@ledger-e47f"
+ given + ledger "@ledger-3e52"
+ given + ledger "@ledger-552f"
+ given + ledger "@ledger-5fbb"
+ given + ledger "@ledger-8dfd"
+ given + ledger "@ledger-0c7e"
+ given + ledger "@ledger-9afe"
+ given + ledger "@ledger-778b"
+ given + ledger "@ledger-44ba"
+ given + ledger "@ledger-87c0"
+ given + ledger "@ledger-b8c4"
+ given + ledger "@ledger-d514"
+ given + ledger "@ledger-19b0"
+ given + ledger "@ledger-bde5"
+ given + ledger "@ledger-718f"
+ given + ledger "@ledger-7940"
+ given + ledger "@ledger-c7aa"
+ given + ledger "@ledger-c994"
+ given + ledger {"seq":23,"person":261454507,"centipoints":200,"event":"bug-report-accepted","subject":"ISSUE-24522","agent":null}
+ given + ledger "@ledger-c836"
+ given + ledger "@ledger-5a9f"
+ given + ledger "@ledger-0e0a"
+ given + ledger "@ledger-293e"
+ given + ledger "@ledger-2ac9"
+ given + ledger "@ledger-c907"
+ given + ledger "@ledger-7653"
+ given + ledger "@ledger-cb77"
+ given + ledger "@ledger-0614"
+ given + ledger "@ledger-93a3"
+ given + ledger "@ledger-8aa7"
+ given + ledger "@ledger-92d7"
+ given + ledger "@ledger-df61"
+ given + ledger "@ledger-1cfb"
+ given + ledger "@ledger-5ac6"
+ given + ledger "@ledger-6160"
+ given + ledger "@ledger-8ac9"
+ given + ledger "@ledger-73b1"
+ given + ledger "@ledger-6bf9"
+ given + ledger "@ledger-e200"
+ given + ledger "@ledger-e9d1"
+ given + ledger "@ledger-910d"
+ given + ledger "@ledger-cd53"
+ given + ledger "@ledger-4dad"
+ given + ledger "@ledger-2318"
+ given + ledger "@ledger-1f1c"
+ given + review_history {"reviewer":23396902,"author":289396684,"subject":"FND-000004","at":"2026-12-10"}
+ given + review_history {"reviewer":3104223,"author":289396684,"subject":"FND-000004","at":"2026-12-10"}
+ given + review_history {"reviewer":86306035,"author":289396684,"subject":"FND-000004","at":"2026-12-10"}
+ given + review_history {"reviewer":15256660,"author":289396684,"subject":"FND-000004","at":"2026-12-12"}
+ given + review_history {"reviewer":7247459,"author":289396684,"subject":"FND-000004","at":"2026-12-13"}
+ given + review_history {"reviewer":3104223,"author":23396902,"subject":"FND-000126","at":"2026-12-11","matched":null}
+ given + review_history {"reviewer":3104223,"author":23396902,"subject":"FND-000153","at":"2026-12-12"}
+ given + review_history {"reviewer":86735675,"author":23396902,"subject":"FND-000153","at":"2026-12-12"}
+ given + review_history {"reviewer":55131432,"author":255730659,"subject":"FND-021198","at":"2026-12-14"}
+ given + review_history {"reviewer":2043411,"author":255730659,"subject":"FND-021198","at":"2026-12-14"}
+ given + review_history {"reviewer":62437654,"author":255730659,"subject":"FND-021198","at":"2026-12-14"}
+ given + review_history {"reviewer":317542901,"author":51443485,"subject":"FND-032586","at":"2026-12-15","matched":null}
+ given + review_history {"reviewer":308190700,"author":51443485,"subject":"FND-032586","at":"2026-12-15","matched":null}
+ given + review_history {"reviewer":368412096,"author":51443485,"subject":"FND-032586","at":"2026-12-14","matched":null}
+ given + review_history {"reviewer":81634424,"author":51443485,"subject":"FND-032973","at":"2026-12-15"}
+ given + review_history {"reviewer":289396684,"author":51443485,"subject":"FND-032973","at":"2026-12-15"}
+ given + review_history {"reviewer":260147220,"author":51443485,"subject":"FND-032973","at":"2026-12-15"}
+ given + review_history {"reviewer":170255503,"author":23396902,"subject":"FND-069743","at":"2026-12-16"}
+ given + review_history {"reviewer":100320,"author":23396902,"subject":"FND-069743","at":"2026-12-16"}
+ given + review_history {"reviewer":368503351,"author":35456075,"subject":"FND-069909","at":"2026-12-16"}
+ given + review_history {"reviewer":1548902,"author":35456075,"subject":"FND-069909","at":"2026-12-16"}
+ given + review_history {"reviewer":39974921,"author":35456075,"subject":"FND-069909","at":"2026-12-16"}
+ given + review_history {"reviewer":6526666,"author":132156916,"subject":"FND-069940","at":"2026-12-16"}
+ given + review_history {"reviewer":80006453,"author":132156916,"subject":"FND-069940","at":"2026-12-16"}
+ given + review_history {"reviewer":3104223,"author":6456095,"subject":"CON-buff-security","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":3104223,"author":6456095,"subject":"CON-bitcoin-state-reuse","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":23396902,"author":6456095,"subject":"CON-adrs","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":23396902,"author":3104223,"subject":"CON-adrs","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":23396902,"author":6456095,"subject":"CON-checksigmux","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":23396902,"author":3104223,"subject":"CON-checksigmux","at":"2026-12-10","matched":null}
+ given + schema_version {"version":27}
+ given + tasks "@tasks-TASK-000003-7735"
+ given + tasks "@tasks-TASK-000006-7f78"
+ given + tasks "@tasks-TASK-000007-feb1"
+ given + tasks "@tasks-TASK-000008-d2ee"
+ given + tasks "@tasks-TASK-000009-6c00"
+ given + tasks "@tasks-TASK-000010-e3c6"
+ given + tasks "@tasks-TASK-000041-8beb"
+ given + tasks "@tasks-TASK-000301-5b31"
+ given + tasks "@tasks-TASK-000302-c353"
+ given + tasks "@tasks-TASK-003112-b2e8"
+ given + tasks "@tasks-TASK-032002-96ba"
+ given + tasks "@tasks-TASK-032006-407d"
+ given + tasks "@tasks-TASK-032008-6fb6"
+ given + tasks "@tasks-TASK-032010-ea1e"
+ given + tasks "@tasks-TASK-032011-5537"
+ given + tasks "@tasks-TASK-032012-ac6d"
+ given + tasks "@tasks-TASK-032014-c9da"
+ given + tasks "@tasks-TASK-032015-b2e9"
+ given + tasks "@tasks-TASK-032016-aeaa"
+ given + tasks "@tasks-TASK-032017-dfe3"
+ given + tasks "@tasks-TASK-032018-d593"
+ given + tasks "@tasks-TASK-032019-f49f"
+ given + tasks "@tasks-TASK-039142-75b0"
+ given + tasks "@tasks-TASK-039167-290a"
+ given + tasks "@tasks-TASK-039170-5fba"
+ given + tasks "@tasks-TASK-039173-d187"
+ given + tasks "@tasks-TASK-043849-1d46"
+ given + tasks "@tasks-TASK-044134-ab67"
+ given + tasks "@tasks-TASK-044137-e577"
+ given + tasks "@tasks-TASK-044140-18c6"
+ given + tasks "@tasks-TASK-046097-9b3a"
+ given + tasks "@tasks-TASK-046098-dc2f"
+ given + tasks "@tasks-TASK-046099-2e0f"
+ given + tasks "@tasks-TASK-046100-f5c3"
+ given + tasks "@tasks-unsolicited-finding-1038"
+ given + tasks "@tasks-TASK-900001-79fb"
+ given + tasks "@tasks-TASK-900002-2656"
+ given + tasks "@tasks-TASK-900003-708c"
+ given + tasks "@tasks-TASK-900004-9214"
+ given + tasks "@tasks-TASK-900005-05e0"
+ given + tasks "@tasks-TASK-900006-dc36"
+ given + tasks "@tasks-TASK-900007-7aaa"
+ given + tasks "@tasks-TASK-900008-65ed"
+ given + tasks "@tasks-TASK-900009-d691"
+ given + tasks "@tasks-TASK-900010-a070"
+ given + tasks "@tasks-TASK-900011-5fcf"
+ given + tasks "@tasks-TASK-900012-4acd"
+ given + tasks "@tasks-TASK-900013-5d85"
+ given + tasks "@tasks-TASK-900014-3a1f"
+ given + tasks "@tasks-TASK-900015-2c50"
+ given + tasks "@tasks-TASK-900016-7c82"
+ given + tasks "@tasks-TASK-900017-37ac"
+ given + tasks "@tasks-TASK-900018-8d50"
+ given + tasks "@tasks-TASK-900019-6dc1"
+ given + tasks "@tasks-TASK-900020-2283"
+ given + tasks "@tasks-TASK-900021-2b7b"
+ given + tasks "@tasks-TASK-900022-0013"
+ given + tasks "@tasks-TASK-900023-614e"
+ given + tasks "@tasks-TASK-900024-1070"
+ given + tasks "@tasks-TASK-900025-79ed"
+ given + tasks "@tasks-TASK-900026-e15c"
+ given + tasks "@tasks-TASK-900027-ac94"
+ given + tasks "@tasks-TASK-900028-8cbd"
+ given + tasks "@tasks-TASK-900029-08cc"
+ given + tasks "@tasks-TASK-900030-5246"
+ given + tasks "@tasks-TASK-900031-a74b"
+ given + tasks "@tasks-TASK-900032-17eb"
+ given + tasks "@tasks-TASK-900033-fbed"
+ given + tasks "@tasks-TASK-900034-e35b"
+ given + tasks "@tasks-TASK-900035-5c0a"
+ given + tasks "@tasks-TASK-900036-96f2"
+ given + tasks "@tasks-TASK-900037-f1a7"
+ given + tasks "@tasks-TASK-900038-cbaa"
+ given + tasks "@tasks-TASK-900039-6e09"
+ given + tasks "@tasks-TASK-900040-fc52"
+ given + tasks "@tasks-TASK-900041-f9d9"
+ given + tasks "@tasks-TASK-900042-890e"
+ given + tasks "@tasks-TASK-900043-ea23"
+ given + tasks "@tasks-TASK-900044-2bb0"
+ given + tasks "@tasks-TASK-900045-f2b6"
+ given + tasks "@tasks-TASK-900046-6f6b"
+ given + tasks "@tasks-TASK-900047-ad5b"
+ given + tasks "@tasks-TASK-900048-9863"
+ given + tasks "@tasks-TASK-900049-297b"
+ given + tasks "@tasks-TASK-900050-111a"
+ given + tasks "@tasks-TASK-900051-2ab0"
+ given + tasks "@tasks-TASK-900052-19e9"
+ given + tasks "@tasks-TASK-900053-f336"
+ given + tasks "@tasks-TASK-900054-32a6"
+ given + tasks "@tasks-TASK-900055-5546"
+ given + tasks "@tasks-TASK-900056-4211"
+ given + tasks "@tasks-TASK-900057-0875"
+ given + tasks "@tasks-TASK-900058-4795"
+ given + tasks "@tasks-TASK-900059-6e6b"
+ given + tasks "@tasks-TASK-900060-be3d"
+ given + tasks "@tasks-TASK-900061-19f9"
+ given + tasks "@tasks-TASK-900062-5d1b"
+ given + tasks "@tasks-TASK-900063-448b"
+ given + tasks "@tasks-TASK-900064-df64"
+ given + tasks "@tasks-TASK-900065-2fae"
+ given + tasks "@tasks-TASK-900066-0573"
+ given + tasks "@tasks-TASK-900067-1e81"
+ given + tasks "@tasks-TASK-900068-a135"
+ given + tasks "@tasks-TASK-900069-2077"
+ given + tasks "@tasks-TASK-900070-ec5e"
+ given + tasks "@tasks-TASK-900071-8822"
+ given + tasks "@tasks-TASK-900072-9bcb"
+ given + tasks "@tasks-TASK-900073-98dc"
+ given + tasks "@tasks-TASK-900074-e48c"
+ given + tasks "@tasks-TASK-900075-d125"
+ given + tasks "@tasks-TASK-900076-2eea"
+ given + tasks "@tasks-TASK-900077-09fc"
+ given + tasks "@tasks-TASK-900078-74e5"
+ given + tasks "@tasks-TASK-900079-610b"
+ given + tasks "@tasks-TASK-900080-2ccd"
+ given + tasks "@tasks-TASK-900081-10ea"
+ given + tasks "@tasks-TASK-900082-9061"
+ given + tasks "@tasks-TASK-900083-a4c9"
+ given + tasks "@tasks-TASK-900084-5af0"
+ given + tasks "@tasks-TASK-900085-6651"
+ given + tasks "@tasks-TASK-900086-572a"
+ given + tasks "@tasks-TASK-900087-6cea"
+ given + tasks "@tasks-TASK-900088-4a94"
+ given + tasks "@tasks-TASK-900089-f839"
+ given + tasks "@tasks-TASK-900090-1e51"
+ given + tasks "@tasks-TASK-900091-d187"
+ given + tasks "@tasks-TASK-900092-d557"
+ given + tasks "@tasks-TASK-900093-b965"
+ given + tasks "@tasks-TASK-900094-16f6"
+ given + tasks "@tasks-TASK-900095-b13e"
+ given + tasks "@tasks-TASK-900096-cb31"
+ given + tasks "@tasks-TASK-900097-9516"
+ given + tasks "@tasks-TASK-900098-e726"
+ given + tasks "@tasks-TASK-900099-6826"
+ given + tasks "@tasks-TASK-900100-7233"
+ given + tasks "@tasks-TASK-900101-51a0"
+ given + tasks "@tasks-TASK-900102-6168"
+ given + tasks "@tasks-TASK-900103-8e2a"
+ given + tasks "@tasks-TASK-900104-0f40"
+ given + tasks "@tasks-TASK-900105-2b7e"
+ given + tasks "@tasks-TASK-900106-2553"
+ given + tasks "@tasks-TASK-900107-525b"
+ given + tasks "@tasks-TASK-900108-b33f"
+ given + tasks "@tasks-TASK-900109-4fe3"
+ given + tasks "@tasks-TASK-900110-ed3e"
+ given + tasks "@tasks-TASK-900111-e155"
+ given + tasks "@tasks-TASK-900112-7d5b"
+ given + tasks "@tasks-TASK-900113-6f31"
+ given + tasks "@tasks-TASK-900114-e063"
+ given + tasks "@tasks-TASK-900115-2be6"
+ given + tasks "@tasks-TASK-900116-b3c9"
+ given + tasks "@tasks-TASK-900117-8fd3"
+ given + tasks "@tasks-TASK-900118-7009"
+ given + tasks "@tasks-TASK-900119-c3ee"
+ given + tasks "@tasks-TASK-900120-7da8"
+ given + tasks "@tasks-TASK-900121-ab54"
+ given + tasks "@tasks-TASK-900122-1767"
+ given + tasks "@tasks-TASK-900123-6ed5"
+ given + tasks "@tasks-TASK-900124-0076"
+ given + tasks "@tasks-TASK-900125-0dc1"
+ given + tasks "@tasks-TASK-900126-2b2e"
+ given + tasks "@tasks-TASK-900127-3255"
+ given + tasks "@tasks-TASK-900128-4061"
+ given + tasks "@tasks-TASK-900129-c777"
+ given + tasks "@tasks-TASK-900130-e3ea"
+ given + tasks "@tasks-TASK-900131-4fd8"
+ given + tasks "@tasks-TASK-900132-e374"
+ given + tasks "@tasks-TASK-900133-5182"
+ given + tasks "@tasks-TASK-900134-6ec0"
+ given + tasks "@tasks-TASK-900135-cc5d"
+ given + tasks "@tasks-TASK-900136-cef0"
+ drawn 0
+ call {"fn":"tasks.importRepo","args":["launch-phase","system:import",{"$":"ctx.repo"}]}
+ returns {"ok":{"imported":0,"changed":0,"retired":0,"synthesized":0,"ledger_posted":0}}
+
+trace 4iZ9y_TisuhkM2gU "launch-policy > launch policy (ADR 0032) > marks counted reviews matched or mismatched from the decided outcome, never over an explicit result"
+step 0 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-d577"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + review_history {"reviewer":501,"author":9001,"subject":"FND-000099","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":502,"author":9001,"subject":"FND-000099","at":"2026-12-10","matched":null}
+ given + review_history {"reviewer":503,"author":9001,"subject":"FND-000099","at":"2026-12-10","matched":0}
+ drawn 0
+ call {
+  "fn":"tasks.markMatched",
+  "args":["FND-000099","support",[{"reviewer":501,"verdict":"valid"},{"reviewer":502,"verdict":"invalid"},{"reviewer":503,"verdict":"valid"}]]}
+ returns {"ok":{"$":"undefined"}}
+ row ~ review_history [501] {"matched":1}
+ row ~ review_history [502] {"matched":0}
+
+trace veUKzrUekseYzlPq "launch-policy > launch policy (ADR 0032) > three accepted outputs promote to T2 at once, and every import re-checks tiers"
+step 2 2026-12-10T12:00:00.000Z
+ set config "@config-24a6"
+ set secrets "@secrets-4825"
+ set policy "@policy-00ee"
+ set governance "@governance-71a3"
+ set repo "@repo-8ab0"
+ set repoRoot "/repo/fixture"
+ set flags {"contentSync":false,"pullReader":false,"issueFiler":false,"startedAt":"{now}"}
+ start 1
+ given + audit {
+  "actor":"public","op":"auth.device.start","object":"device:85511936aacf1cd6","new_state":"pending","reason":"device_code redacted",
+  "request_id":"req_9wzL4Hql0DkR"}
+ given + audit {
+  "actor":"u404","op":"person.tier","object":"u404","new_state":"T1","reason":"sign-in","request_id":"req_tnT7zCARhWYr",
+  "data":{"@json":{"login":"fast","inputs":"@inputs-2b51"}}}
+ given + audit {
+  "actor":"u404","op":"auth.session.create","object":"ses_CBWeTtVX8oy1wUfw","new_state":"contributor","reason":"device",
+  "request_id":"req_tnT7zCARhWYr"}
+ given + device_flows {"poll_hash":"85511936aacf1cd6324a18a84aef257e3174ec469d9fa2b32e63aa72f082c130","device_code":"","done":1}
+ given + people {"id":404,"login":"fast"}
+ given + sessions {
+  "id":"ses_CBWeTtVX8oy1wUfw","person":404,"access_hash":"a159e0fdc628083c852f1128ba2fcf6ccd255fa5ba40184745bec16be1fafe6a",
+  "refresh_hash":"fb3eb64a2ac885bcd26580d80a549b1553100d0c65133dbf4c559cff3ccef63d"}
+ given + signin_addresses {"addr_hash":"5033f2de1bcb3186ac25d23678d60f76","person":404}
+ drawn 1
+ request PUT "/api/v1/me/profile"
+ field headers [
+  ["authorization","Bearer shr_at__GL_EOOr3zAatwXcnEzdDVaw_yAVk5a7franMr3Ukt8"],["content-type","application/json"],
+  ["idempotency-key","0fcd9cf4-d424-4630-9553-822660df0b6a"],["x-forwarded-for","203.0.113.7"]]
+ body {"capability":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"]}}
+ answer 200
+ field headers "@headers-cache-control-e43e"
+ body {"capability":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"],"time_budget_minutes":null,"languages":[]}}
+ row + audit {"@like":"@audit-8f8a","actor":"u404","object":"u404"}
+ row + idempotency {
+  "identity":"u404","key":"0fcd9cf4-d424-4630-9553-822660df0b6a","input_hash":"b3d9352bfbaee0ef099a17bf1ded7649ecce0cd77a5d11441e782fc81f802f4f",
+  "body":{"@json":{"capability":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"],"time_budget_minutes":null,"languages":[]}}}}
+ row ~ people [404] {
+  "capability":{"@json":{"tracks":["cryptography","engineering","formal-methods"],"tools":["python","lean"],"time_budget_minutes":null,"languages":[]}}}
+step 3 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":404,"centipoints":100,"event":"answer-accepted","subject":"QST-launch-1"},"test","r1"]}
+ returns {"ok":1}
+ row + audit {
+  "actor":"test","op":"ledger.post","object":"QST-launch-1","new_state":"100","reason":"answer-accepted","request_id":"r1",
+  "data":{"@json":{
+   "seq":1,"person":404,"centipoints":100,"event":"answer-accepted","subject":"QST-launch-1","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":null}}}
+ row + audit "@audit-7e88"
+ row + ledger {"seq":1,"person":404,"centipoints":100,"event":"answer-accepted","subject":"QST-launch-1","agent":null}
+ row ~ people [404] "@people-9e51"
+step 4 2026-12-10T12:00:00.000Z
+ drawn 0
+ call {"fn":"ops.postLedger","args":[{"person":404,"centipoints":100,"event":"answer-accepted","subject":"QST-launch-2"},"test","r2"]}
+ returns {"ok":2}
+ row + audit {
+  "actor":"test","op":"ledger.post","object":"QST-launch-2","new_state":"100","reason":"answer-accepted","request_id":"r2",
+  "data":{"@json":{
+   "seq":2,"person":404,"centipoints":100,"event":"answer-accepted","subject":"QST-launch-2","policy_version":"points-11","at":"{now}",
+   "agent":null,"reverses":null}}}
+ row + ledger {"seq":2,"person":404,"centipoints":100,"event":"answer-accepted","subject":"QST-launch-2","agent":null}
+ row ~ people [404] "@people-4814"
