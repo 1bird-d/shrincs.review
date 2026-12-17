@@ -251,19 +251,26 @@ fn earned_throughput_of(ctx: &Ctx, p: &PersonRow, limits_key: &str, earned_tier:
     }.unwrap_or_default();
 
     let (accepted, matched, match_rate) = (input("accepted_outputs"), input("matched_reviews"), input("match_rate"));
+    let centipoints = input("centipoints");
     let (findings_accepted, findings_refuted) = (input("findings_accepted"), input("findings_refuted"));
     let decided = findings_accepted + findings_refuted;
     let refutation_rate = if decided > 0.0 { findings_refuted / decided } else { 0.0 };
 
     let list = |v: Option<&Value>| v.and_then(Value::as_array).cloned().unwrap_or_default();
+    let required_tier_rank = |t: &str| ["T0", "T1", "T2", "T3", "T4", "T5"].iter().position(|x| *x == t).map_or(i64::MAX, |i| i as i64);
+    let tier_ok = |obj: &Value| obj.get("min_tier").and_then(Value::as_str).is_none_or(|t| tier_rank(earned_tier) >= required_tier_rank(t));
+    let points_ok = |obj: &Value| obj.get("min_centipoints").and_then(Value::as_f64).is_none_or(|min| centipoints >= min);
+    let refute_ok = |obj: &Value| obj.get("max_refutation_rate").and_then(Value::as_f64).is_none_or(|max| decided <= 0.0 || refutation_rate <= max);
+
     for r in list(auto.get("rungs")) {
         let n = |k: &str| r.get(k).and_then(Value::as_f64);
         let Some(profile) = r.get("profile").and_then(Value::as_str).filter(|p| known(ctx, p)) else { continue };
-        let fits = r.get("min_tier").and_then(Value::as_str).is_none_or(|t| tier_rank(earned_tier) >= tier_rank(t))
+        let fits = tier_ok(&r)
             && accepted >= n("accepted_outputs").unwrap_or(0.0)
             && matched >= n("matched_reviews").unwrap_or(0.0)
             && (n("matched_reviews").unwrap_or(0.0) <= 0.0 || match_rate >= n("min_match_rate").unwrap_or(0.0))
-            && n("max_refutation_rate").is_none_or(|max| decided <= 0.0 || refutation_rate <= max);
+            && points_ok(&r)
+            && refute_ok(&r);
         if fits {
             out.profile = Some(profile.to_owned());
         }
@@ -275,17 +282,29 @@ fn earned_throughput_of(ctx: &Ctx, p: &PersonRow, limits_key: &str, earned_tier:
     // PRs closed unmerged inside the window are tracked but never clean, so closing junk PRs lowers the ratio.
     let tracked = open_clean + open_failing + merged_total + activity.closed_window as f64;
     let clean_ratio = if tracked > 0.0 { (open_clean + merged_total) / tracked } else { 1.0 };
-    // Productive-work quality gate: requires at least 1 accepted output or 1 merged PR, and clean passing PR hygiene.
-    let productive = accepted >= 1.0 || merged_total >= 1.0;
-    if !productive || open_failing > n("max_failing_open_prs", 2.0) || clean_ratio < n("min_clean_pr_ratio", 0.85) {
+    // Productive-work quality gate: when policy sets `min_accepted_outputs`, require peer-verified accepted outputs
+    // (closing the unreviewed null-result GRV `merged_total` loophole); legacy policies without it fall back to accepted || merged.
+    let productive = match hc.get("min_accepted_outputs").and_then(Value::as_f64) {
+        Some(min_acc) => accepted >= min_acc,
+        None => accepted >= 1.0 || merged_total >= 1.0,
+    };
+    if !tier_ok(hc) || !points_ok(hc) || !refute_ok(hc) || !productive || open_failing > n("max_failing_open_prs", 2.0) || clean_ratio < n("min_clean_pr_ratio", 0.85) {
         return Ok(out);
     }
     let limits = |profile: Option<&str>| resolve_throughput(&ctx.policy, limits_key, profile);
     let clean_24h = activity.fulfilled_window.max(activity.merged_window) as f64;
     for vr in list(hc.get("velocity_rungs")) {
         let Some(profile) = vr.get("profile").and_then(Value::as_str).filter(|p| known(ctx, p)) else { continue };
-        if vr.get("clean_24h").and_then(Value::as_f64).is_some_and(|c| clean_24h >= c)
-            && limits(Some(profile)).get("leases").unwrap_or(0.0) >= limits(out.profile.as_deref()).get("leases").unwrap_or(0.0) {
+        let vnum = |k: &str| vr.get(k).and_then(Value::as_f64);
+        let quality_ok = tier_ok(&vr)
+            && vnum("accepted_outputs").is_none_or(|min_acc| accepted >= min_acc)
+            && vnum("matched_reviews").is_none_or(|min_mr| matched >= min_mr && (min_mr <= 0.0 || match_rate >= vnum("min_match_rate").unwrap_or(0.0)))
+            && points_ok(&vr)
+            && refute_ok(&vr);
+        if quality_ok
+            && vnum("clean_24h").is_some_and(|c| clean_24h >= c)
+            && limits(Some(profile)).get("leases").unwrap_or(0.0) >= limits(out.profile.as_deref()).get("leases").unwrap_or(0.0)
+        {
             out.profile = Some(profile.to_owned());
         }
     }

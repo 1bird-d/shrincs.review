@@ -3,7 +3,7 @@
 // A profile only ever raises throughput; it never touches quorum, independence, points, eligibility or probation.
 import { checkControlChars, date, int, object, opt, req, str, type VCtx } from "./fields.ts";
 import { err, type Issue } from "./issues.ts";
-import type { GovernanceRoster } from "./model.ts";
+import { TIER_RANK, type GovernanceRoster } from "./model.ts";
 import type { Policy } from "./policy.ts";
 
 /** Every limit a profile may set. Counts are "at most N"; *_interval_seconds are "at least N seconds apart". */
@@ -33,9 +33,90 @@ export const MAX_TERM_DAYS = 366;
 /** Resolved limits. `null` means unlimited (M's submissions_per_day). */
 export type ThroughputLimits = Record<ThroughputKey, number | null>;
 
+export interface AutoClimbRung {
+  profile: string;
+  min_tier?: string;
+  accepted_outputs?: number;
+  matched_reviews?: number;
+  min_match_rate?: number;
+  min_centipoints?: number;
+  max_refutation_rate?: number;
+}
+
+export interface VelocityRung {
+  clean_24h: number;
+  profile: string;
+  min_tier?: string;
+  accepted_outputs?: number;
+  matched_reviews?: number;
+  min_match_rate?: number;
+  min_centipoints?: number;
+  max_refutation_rate?: number;
+}
+
+export interface HighClipPolicy {
+  enabled?: boolean;
+  window_hours?: number;
+  min_clean_pr_ratio?: number;
+  max_failing_open_prs?: number;
+  min_tier?: string;
+  min_accepted_outputs?: number;
+  min_centipoints?: number;
+  max_refutation_rate?: number;
+  velocity_rungs?: VelocityRung[];
+  open_pr_headroom_trigger?: number;
+  open_pr_headroom_multiplier?: number;
+  max_open_prs?: number;
+  lease_headroom_trigger?: number;
+  lease_headroom_multiplier?: number;
+  max_leases?: number;
+}
+
+export interface AutoClimbPolicy {
+  enabled?: boolean;
+  rungs?: AutoClimbRung[];
+  high_clip?: HighClipPolicy;
+}
+
 export interface ThroughputPolicy {
   version: string;
   profiles: Record<string, Partial<Record<ThroughputKey, number>>>;
+  auto_climb?: AutoClimbPolicy;
+}
+
+export interface EarnedTierInputs {
+  accepted_outputs?: number;
+  matched_reviews?: number;
+  match_rate?: number;
+  centipoints?: number;
+  findings_accepted?: number;
+  findings_refuted?: number;
+  reversal_last_30d?: boolean;
+  independence_violations?: number;
+}
+
+export interface EarnedActivity {
+  open_clean?: number;
+  open_failing?: number;
+  merged_total?: number;
+  merged_window?: number;
+  closed_window?: number;
+  fulfilled_window?: number;
+  active_healthy?: number;
+}
+
+export interface EarnedThroughputInput {
+  limitsKey: string;
+  earnedTier: string;
+  onProbation?: boolean;
+  suspended?: boolean;
+  tierInputs?: EarnedTierInputs;
+  activity?: EarnedActivity;
+}
+
+export interface EarnedThroughputResult {
+  profile: string | null;
+  overrides: Partial<Record<ThroughputKey, number>>;
 }
 
 export interface ThroughputGrant {
@@ -61,7 +142,7 @@ const RATE_DEFAULTS: Record<Exclude<ThroughputKey, "leases" | "open_prs" | "subm
 
 export function throughputPolicy(policy: Policy): ThroughputPolicy {
   const t = policy.throughput as ThroughputPolicy | undefined;
-  return { version: t?.version ?? "throughput-0", profiles: t?.profiles ?? {} };
+  return { version: t?.version ?? "throughput-0", profiles: t?.profiles ?? {}, auto_climb: t?.auto_climb };
 }
 
 /** The defaults for one limits key (T0-T5, E, M): tier values from tiers.yaml, rate values from tiers.yaml `tier_rates` or rates.yaml. */
@@ -146,6 +227,133 @@ export function resolveThroughput(policy: Policy, limitsKey: string, profile: st
   return out;
 }
 
+function tierRank(tier: string): number {
+  return TIER_RANK[tier] ?? 0;
+}
+
+function requiredTierRank(tier: string): number {
+  return Object.hasOwn(TIER_RANK, tier) ? TIER_RANK[tier]! : Number.POSITIVE_INFINITY;
+}
+
+/**
+ * Self-driving reputation & dynamic high-clip velocity evaluation (mirrors rust-api/src/throughput.rs `earned_throughput_of`).
+ * Never grants eligibility at T0, never applies while suspended/on probation or within 30 days of a reversal or
+ * independence violation, and enforces policy-configured tier, peer-verified accepted-output, net-centipoints, and
+ * refutation-rate floors on both `high_clip` and every `velocity_rungs` entry.
+ */
+export function evaluateEarnedThroughput(policy: Policy, input: EarnedThroughputInput): EarnedThroughputResult {
+  const out: EarnedThroughputResult = { profile: null, overrides: {} };
+  const tp = throughputPolicy(policy);
+  const auto = tp.auto_climb;
+  if (!auto || auto.enabled === false || input.limitsKey === "T0") return out;
+  if (input.suspended || input.onProbation) return out;
+
+  const ti = input.tierInputs ?? {};
+  if (ti.reversal_last_30d === true || (ti.independence_violations ?? 0) > 0) return out;
+
+  const known = (name: string | undefined): name is string => typeof name === "string" && Object.hasOwn(tp.profiles, name);
+  const accepted = ti.accepted_outputs ?? 0;
+  const matched = ti.matched_reviews ?? 0;
+  const matchRate = ti.match_rate ?? 0;
+  const centipoints = ti.centipoints ?? 0;
+  const findingsAccepted = ti.findings_accepted ?? 0;
+  const findingsRefuted = ti.findings_refuted ?? 0;
+  const decided = findingsAccepted + findingsRefuted;
+  const refutationRate = decided > 0 ? findingsRefuted / decided : 0;
+
+  const tierOk = (minTier?: string): boolean => minTier === undefined || tierRank(input.earnedTier) >= requiredTierRank(minTier);
+  const pointsOk = (minCenti?: number): boolean => minCenti === undefined || centipoints >= minCenti;
+  const refuteOk = (maxRate?: number): boolean => maxRate === undefined || decided <= 0 || refutationRate <= maxRate;
+
+  for (const r of auto.rungs ?? []) {
+    if (!known(r.profile)) continue;
+    const minMatched = r.matched_reviews ?? 0;
+    const fits =
+      tierOk(r.min_tier) &&
+      accepted >= (r.accepted_outputs ?? 0) &&
+      matched >= minMatched &&
+      (minMatched <= 0 || matchRate >= (r.min_match_rate ?? 0)) &&
+      pointsOk(r.min_centipoints) &&
+      refuteOk(r.max_refutation_rate);
+    if (fits) out.profile = r.profile;
+  }
+
+  const hc = auto.high_clip;
+  if (!hc || hc.enabled === false) return out;
+
+  const act = input.activity ?? {};
+  const openClean = act.open_clean ?? 0;
+  const openFailing = act.open_failing ?? 0;
+  const mergedTotal = act.merged_total ?? 0;
+  const mergedWindow = act.merged_window ?? 0;
+  const closedWindow = act.closed_window ?? 0;
+  const fulfilledWindow = act.fulfilled_window ?? 0;
+  const activeHealthy = act.active_healthy ?? 0;
+
+  const tracked = openClean + openFailing + mergedTotal + closedWindow;
+  const cleanRatio = tracked > 0 ? (openClean + mergedTotal) / tracked : 1.0;
+  const productive =
+    hc.min_accepted_outputs !== undefined ? accepted >= hc.min_accepted_outputs : accepted >= 1 || mergedTotal >= 1;
+  if (
+    !tierOk(hc.min_tier) ||
+    !pointsOk(hc.min_centipoints) ||
+    !refuteOk(hc.max_refutation_rate) ||
+    !productive ||
+    openFailing > (hc.max_failing_open_prs ?? 2) ||
+    cleanRatio < (hc.min_clean_pr_ratio ?? 0.85)
+  ) {
+    return out;
+  }
+
+  const limits = (profile: string | null) => resolveThroughput(policy, input.limitsKey, profile);
+  const clean24h = Math.max(fulfilledWindow, mergedWindow);
+  for (const vr of hc.velocity_rungs ?? []) {
+    if (!known(vr.profile)) continue;
+    const minMatched = vr.matched_reviews;
+    const qualityOk =
+      tierOk(vr.min_tier) &&
+      (vr.accepted_outputs === undefined || accepted >= vr.accepted_outputs) &&
+      (minMatched === undefined || (matched >= minMatched && (minMatched <= 0 || matchRate >= (vr.min_match_rate ?? 0)))) &&
+      pointsOk(vr.min_centipoints) &&
+      refuteOk(vr.max_refutation_rate);
+    if (
+      qualityOk &&
+      typeof vr.clean_24h === "number" &&
+      clean24h >= vr.clean_24h &&
+      (limits(vr.profile).leases ?? 0) >= (limits(out.profile).leases ?? 0)
+    ) {
+      out.profile = vr.profile;
+    }
+  }
+
+  const current = limits(out.profile);
+  const openPrs = current.open_prs ?? 200;
+  if (openClean >= Math.ceil(openPrs * (hc.open_pr_headroom_trigger ?? 0.7))) {
+    const expanded = Math.min(hc.max_open_prs ?? 5000, Math.ceil((openClean * (hc.open_pr_headroom_multiplier ?? 2.0)) / 100) * 100);
+    if (expanded > openPrs) {
+      out.overrides.open_prs = expanded;
+      out.overrides.submissions_per_day = Math.max(current.submissions_per_day ?? expanded, expanded);
+      out.overrides.follow_ups_per_window = Math.max(current.follow_ups_per_window ?? 500, expanded * 3);
+    }
+  }
+
+  const leases = current.leases ?? 12;
+  if (activeHealthy >= Math.ceil(leases * (hc.lease_headroom_trigger ?? 0.75)) && clean24h >= Math.max(4, Math.ceil(leases * 0.5))) {
+    const expanded = Math.min(hc.max_leases ?? 240, Math.ceil((activeHealthy * (hc.lease_headroom_multiplier ?? 1.5)) / 12) * 12);
+    if (expanded > leases) {
+      out.overrides.leases = expanded;
+      out.overrides.contributor_mutations_per_minute = Math.max(current.contributor_mutations_per_minute ?? 30, expanded * 3);
+      const gap = expanded >= 48 ? 1 : 2;
+      out.overrides.next_task_min_interval_seconds = Math.min(current.next_task_min_interval_seconds ?? 10, gap);
+    }
+  }
+
+  if (out.profile === null && Object.keys(out.overrides).length > 0 && known("earned-proven")) {
+    out.profile = "earned-proven";
+  }
+  return out;
+}
+
 const GRANT = object(
   { id: req(int(1)), login: opt(str), profile: req(str), reason: req(str), granted_by: req(str), granted_at: req(date), expires: req(date) },
   { closed: true },
@@ -186,6 +394,9 @@ export function validateThroughput(policy: Policy, g: GovernanceRoster): Issue[]
       }
     }
   }
+  if (raw?.auto_climb !== undefined) {
+    validateAutoClimb(raw.auto_climb, profiles, pPath, out);
+  }
   const gPath = "governance/throughput.yaml";
   const list = g.throughput as unknown;
   if (list === undefined) return out;
@@ -210,4 +421,96 @@ export function validateThroughput(policy: Policy, g: GovernanceRoster): Issue[]
     else if ((to - from) / 86_400_000 > MAX_TERM_DAYS) out.push(err(gPath, "throughput.expiry", `throughput[${i}]: term over ${MAX_TERM_DAYS} days; renew with a new PR instead`));
   });
   return out;
+}
+
+function validateAutoClimb(raw: unknown, profiles: Record<string, unknown>, pPath: string, out: Issue[]): void {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
+    out.push(err(pPath, "throughput.policy-shape", "auto_climb: must be an object"));
+    return;
+  }
+  const ac = raw as Record<string, unknown>;
+  const checkTier = (v: unknown, field: string) => {
+    if (v !== undefined && (typeof v !== "string" || !Object.hasOwn(TIER_RANK, v))) {
+      out.push(err(pPath, "throughput.policy-shape", `${field}: must be a known tier (${Object.keys(TIER_RANK).join(", ")})`));
+    }
+  };
+  const checkNonNeg = (v: unknown, field: string) => {
+    if (v !== undefined && (typeof v !== "number" || !Number.isFinite(v) || v < 0)) {
+      out.push(err(pPath, "throughput.policy-shape", `${field}: must be a non-negative number`));
+    }
+  };
+  const checkRatio = (v: unknown, field: string) => {
+    if (v !== undefined && (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 1)) {
+      out.push(err(pPath, "throughput.policy-shape", `${field}: must be a number in [0, 1]`));
+    }
+  };
+  const checkNum = (v: unknown, field: string) => {
+    if (v !== undefined && (typeof v !== "number" || !Number.isFinite(v))) {
+      out.push(err(pPath, "throughput.policy-shape", `${field}: must be a finite number`));
+    }
+  };
+
+  if (ac.rungs !== undefined) {
+    if (!Array.isArray(ac.rungs)) {
+      out.push(err(pPath, "throughput.policy-shape", "auto_climb.rungs: must be a list"));
+    } else {
+      ac.rungs.forEach((item, i) => {
+        const f = `auto_climb.rungs[${i}]`;
+        if (item === null || typeof item !== "object" || Array.isArray(item)) {
+          out.push(err(pPath, "throughput.policy-shape", `${f}: must be an object`));
+          return;
+        }
+        const r = item as Record<string, unknown>;
+        if (typeof r.profile !== "string" || !Object.hasOwn(profiles, r.profile)) {
+          out.push(err(pPath, "throughput.unknown-profile", `${f}.profile: unknown profile "${String(r.profile ?? "")}"`));
+        }
+        checkTier(r.min_tier, `${f}.min_tier`);
+        checkNonNeg(r.accepted_outputs, `${f}.accepted_outputs`);
+        checkNonNeg(r.matched_reviews, `${f}.matched_reviews`);
+        checkRatio(r.min_match_rate, `${f}.min_match_rate`);
+        checkNum(r.min_centipoints, `${f}.min_centipoints`);
+        checkRatio(r.max_refutation_rate, `${f}.max_refutation_rate`);
+      });
+    }
+  }
+
+  if (ac.high_clip !== undefined) {
+    if (ac.high_clip === null || typeof ac.high_clip !== "object" || Array.isArray(ac.high_clip)) {
+      out.push(err(pPath, "throughput.policy-shape", "auto_climb.high_clip: must be an object"));
+      return;
+    }
+    const hc = ac.high_clip as Record<string, unknown>;
+    checkTier(hc.min_tier, "auto_climb.high_clip.min_tier");
+    checkNonNeg(hc.min_accepted_outputs, "auto_climb.high_clip.min_accepted_outputs");
+    checkNum(hc.min_centipoints, "auto_climb.high_clip.min_centipoints");
+    checkRatio(hc.max_refutation_rate, "auto_climb.high_clip.max_refutation_rate");
+    checkRatio(hc.min_clean_pr_ratio, "auto_climb.high_clip.min_clean_pr_ratio");
+    checkNonNeg(hc.max_failing_open_prs, "auto_climb.high_clip.max_failing_open_prs");
+    if (hc.velocity_rungs !== undefined) {
+      if (!Array.isArray(hc.velocity_rungs)) {
+        out.push(err(pPath, "throughput.policy-shape", "auto_climb.high_clip.velocity_rungs: must be a list"));
+      } else {
+        hc.velocity_rungs.forEach((item, i) => {
+          const f = `auto_climb.high_clip.velocity_rungs[${i}]`;
+          if (item === null || typeof item !== "object" || Array.isArray(item)) {
+            out.push(err(pPath, "throughput.policy-shape", `${f}: must be an object`));
+            return;
+          }
+          const vr = item as Record<string, unknown>;
+          if (typeof vr.clean_24h !== "number" || !Number.isFinite(vr.clean_24h) || vr.clean_24h <= 0) {
+            out.push(err(pPath, "throughput.policy-shape", `${f}.clean_24h: must be a positive number`));
+          }
+          if (typeof vr.profile !== "string" || !Object.hasOwn(profiles, vr.profile)) {
+            out.push(err(pPath, "throughput.unknown-profile", `${f}.profile: unknown profile "${String(vr.profile ?? "")}"`));
+          }
+          checkTier(vr.min_tier, `${f}.min_tier`);
+          checkNonNeg(vr.accepted_outputs, `${f}.accepted_outputs`);
+          checkNonNeg(vr.matched_reviews, `${f}.matched_reviews`);
+          checkRatio(vr.min_match_rate, `${f}.min_match_rate`);
+          checkNum(vr.min_centipoints, `${f}.min_centipoints`);
+          checkRatio(vr.max_refutation_rate, `${f}.max_refutation_rate`);
+        });
+      }
+    }
+  }
 }

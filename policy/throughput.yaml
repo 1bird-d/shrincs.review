@@ -13,7 +13,7 @@
 #   job_quota_per_day, follow_ups_per_window  defaults in policy/rates.yaml
 # Validation (`bun run validate`, rules throughput.*): every count must be >= the highest default among T1, T2, T3
 # and E, and every *_interval_seconds must be <= its default (and >= 1), so a profile never lowers anyone's limits.
-version: throughput-8
+version: throughput-9
 # ADR 0037 (launch-phase limits): the tier and rate defaults rose, so the counts below rose with them to stay at or
 # above the floor (rule throughput.below-default), keeping the earlier ratio to the default (2x, 2x, 3x, 3x).
 # throughput-3 (2026-12-13): adds the `high-volume` profile.
@@ -28,6 +28,10 @@ version: throughput-8
 # throughput-8 (owner decision 2026-12-15): adds self-driving earned reputation rungs (`earned-proven` .. `earned-hyper`)
 # and dynamic high-clip / elastic headroom scaling (`auto_climb`) so productive high-compute contributors scale up
 # automatically without waiting on manual governance/throughput.yaml PRs.
+# throughput-9 (2026-12-17): closes the `high_clip` / `velocity_rungs` loophole where brand-new T1 accounts could jump
+# straight to `earned-proven`..`earned-hyper` (up to 192 leases) via unreviewed null-result GRV volume (`merged_total >= 1`).
+# Adds explicit `min_tier`, peer-verified `min_accepted_outputs`/`accepted_outputs`, positive `min_centipoints`, and
+# `max_refutation_rate` quality floors on both `high_clip` and every `velocity_rungs` entry.
 profiles:
   earned-proven:
     leases: 24
@@ -160,11 +164,15 @@ auto_climb:
     window_hours: 24
     min_clean_pr_ratio: 0.85
     max_failing_open_prs: 2
+    min_tier: T2
+    min_accepted_outputs: 1
+    min_centipoints: 1
+    max_refutation_rate: 0.25
     velocity_rungs:
-      - { clean_24h: 8, profile: earned-proven }
-      - { clean_24h: 20, profile: earned-trusted }
-      - { clean_24h: 50, profile: earned-fleet }
-      - { clean_24h: 100, profile: earned-hyper }
+      - { clean_24h: 8, profile: earned-proven, min_tier: T2, accepted_outputs: 2, min_centipoints: 100, max_refutation_rate: 0.25 }
+      - { clean_24h: 20, profile: earned-trusted, min_tier: T2, accepted_outputs: 5, min_centipoints: 500, max_refutation_rate: 0.20 }
+      - { clean_24h: 50, profile: earned-fleet, min_tier: T3, accepted_outputs: 10, min_centipoints: 1000, max_refutation_rate: 0.15 }
+      - { clean_24h: 100, profile: earned-hyper, min_tier: T3, accepted_outputs: 25, min_centipoints: 2500, max_refutation_rate: 0.15 }
     open_pr_headroom_trigger: 0.70
     open_pr_headroom_multiplier: 2.0
     max_open_prs: 5000

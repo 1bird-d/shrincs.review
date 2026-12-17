@@ -756,6 +756,242 @@ pub fn classify_target_id_stratum(target: &str, policy: &Policy) -> Res<Stratum>
     Ok(Strata::of(policy)?.classify_target_id_stratum(target))
 }
 
+// ---- deterministic structural locus primitives (for structural dedup & overlap scoring) ----
+
+/// Inclusive 1-based source line span parsed from a pin's `lines` field (e.g. `"42"` or `"10-25"`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
+pub struct LineSpan {
+    pub start: u32,
+    pub end: u32,
+}
+
+impl LineSpan {
+    /// Parse a line number or inclusive range (`"42"`, `"10-25"`, `"L10-L25"`). Returns None for 0 or invalid input.
+    pub fn parse(raw: &str) -> Option<LineSpan> {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            return None;
+        }
+        let parse_num = |s: &str| {
+            let s = s.trim();
+            let s = s.strip_prefix('L').or_else(|| s.strip_prefix('l')).unwrap_or(s);
+            if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+            s.parse::<u32>().ok().filter(|&n| n > 0)
+        };
+        if let Some((a, b)) = trimmed.split_once('-') {
+            let (s, e) = (parse_num(a)?, parse_num(b)?);
+            Some(LineSpan { start: s.min(e), end: s.max(e) })
+        } else {
+            let n = parse_num(trimmed)?;
+            Some(LineSpan { start: n, end: n })
+        }
+    }
+
+    /// Number of lines covered by the inclusive span.
+    pub const fn len(&self) -> u32 {
+        self.end - self.start + 1
+    }
+
+    /// Number of shared lines between two inclusive spans (0 when disjoint).
+    pub const fn overlap_lines(&self, other: &LineSpan) -> u32 {
+        if self.end < other.start || other.end < self.start {
+            return 0;
+        }
+        let lo = if self.start > other.start { self.start } else { other.start };
+        let hi = if self.end < other.end { self.end } else { other.end };
+        hi - lo + 1
+    }
+
+    /// Intersection-over-Union (Jaccard) of two inclusive line spans, in `[0.0, 1.0]`.
+    pub fn overlap_iou(&self, other: &LineSpan) -> f64 {
+        let inter = self.overlap_lines(other);
+        if inter == 0 {
+            return 0.0;
+        }
+        let union = self.len() + other.len() - inter;
+        f64::from(inter) / f64::from(union)
+    }
+
+    /// Containment ratio `overlap / min(len_a, len_b)` in `[0.0, 1.0]`, catching a narrow pin inside a broader span.
+    pub fn overlap_containment(&self, other: &LineSpan) -> f64 {
+        let inter = self.overlap_lines(other);
+        if inter == 0 {
+            return 0.0;
+        }
+        f64::from(inter) / f64::from(self.len().min(other.len()))
+    }
+
+    /// Combined overlap score in `[0.0, 1.0]`: `0.5 * IoU + 0.5 * containment` when overlapping, `0.0` when disjoint.
+    pub fn overlap_score(&self, other: &LineSpan) -> f64 {
+        if self.overlap_lines(other) == 0 {
+            return 0.0;
+        }
+        0.5 * self.overlap_iou(other) + 0.5 * self.overlap_containment(other)
+    }
+}
+
+/// Normalize a pinned source path for deterministic structural comparison:
+/// slashes unified to `/`, leading `./` and `/` stripped, repeated `/` collapsed, trailing `/` stripped, ASCII-lowercased.
+pub fn normalize_locus_path(raw: &str) -> String {
+    let replaced = raw.trim().replace('\\', "/");
+    let mut s = replaced.as_str();
+    loop {
+        if let Some(rest) = s.strip_prefix("./") {
+            s = rest;
+        } else if let Some(rest) = s.strip_prefix('/') {
+            s = rest;
+        } else {
+            break;
+        }
+    }
+    let mut out = String::with_capacity(s.len());
+    let mut prev_slash = false;
+    for ch in s.chars() {
+        if ch == '/' {
+            if !prev_slash {
+                out.push('/');
+            }
+            prev_slash = true;
+        } else {
+            out.push(ch.to_ascii_lowercase());
+            prev_slash = false;
+        }
+    }
+    while out.ends_with('/') {
+        out.pop();
+    }
+    out
+}
+
+/// Normalized structural code locus `(pin_key, normalized_path, line_span, symbol)` extracted from a record's `pins`.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
+pub struct StructuralLocus {
+    pub pin_key: String,
+    pub path: String,
+    pub lines: Option<LineSpan>,
+    pub symbol: Option<String>,
+}
+
+/// Aggregated deterministic overlap between two sets of `StructuralLocus`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
+pub struct LocusOverlap {
+    /// Combined structural overlap in `[0.0, 1.0]`.
+    pub score: f64,
+    /// Strongest inclusive line-span overlap in `[0.0, 1.0]` across matched `(pin_key, path)` pairs.
+    pub best_line_overlap: f64,
+    /// Distinct `(pin_key, normalized_path)` pairs shared between both sets.
+    pub matched_files: usize,
+    /// Number of shared `(pin_key, normalized_path)` pairs with overlapping line spans.
+    pub overlapping_line_spans: usize,
+    /// Whether any matched locus shares the exact normalized symbol name.
+    pub same_symbol: bool,
+}
+
+impl StructuralLocus {
+    /// Construct a normalized structural locus from raw pin ID/key, path, optional line span, and optional symbol.
+    pub fn new(pin: &str, path: &str, lines: Option<&str>, symbol: Option<&str>) -> Option<StructuralLocus> {
+        let pin_key = strip_pin(pin.trim()).trim().to_ascii_lowercase();
+        let path = normalize_locus_path(path);
+        if pin_key.is_empty() || path.is_empty() || path == "." {
+            return None;
+        }
+        let lines = lines.and_then(LineSpan::parse);
+        let symbol = symbol.map(|s| s.trim().to_ascii_lowercase()).filter(|s| !s.is_empty());
+        Some(StructuralLocus { pin_key, path, lines, symbol })
+    }
+
+    /// Extract a normalized structural locus from a front-matter pin object (`{ pin, path, lines?, symbol? }`).
+    pub fn from_pin(pin: &Value) -> Option<StructuralLocus> {
+        StructuralLocus::new(
+            text(pin, "pin"),
+            text(pin, "path"),
+            pin.get("lines").and_then(Value::as_str),
+            pin.get("symbol").and_then(Value::as_str),
+        )
+    }
+
+    /// Canonical `(pin_key, normalized_path)` key used for inverted structural posting lists.
+    pub fn file_key(&self) -> (&str, &str) {
+        (&self.pin_key, &self.path)
+    }
+
+    /// Deterministic pairwise overlap in `[0.0, 1.0]`.
+    /// - Different `(pin_key, path)` -> `0.0`.
+    /// - Same file + overlapping `lines` -> `LineSpan::overlap_score` in `(0.0, 1.0]` (boosted to at least `0.85` if same symbol too).
+    /// - Same file + disjoint `lines` -> `0.55` if same symbol, else `0.15` (weak file-only signal).
+    /// - Same file + missing `lines` on one/both -> `0.85` if same symbol, else `0.45`.
+    pub fn overlap(&self, other: &StructuralLocus) -> f64 {
+        if self.pin_key != other.pin_key || self.path != other.path {
+            return 0.0;
+        }
+        let same_sym = matches!((&self.symbol, &other.symbol), (Some(a), Some(b)) if a == b);
+        match (self.lines, other.lines) {
+            (Some(a), Some(b)) => {
+                let line = a.overlap_score(&b);
+                if line > 0.0 {
+                    if same_sym { line.max(0.85) } else { line }
+                } else if same_sym {
+                    0.55
+                } else {
+                    0.15
+                }
+            }
+            _ => if same_sym { 0.85 } else { 0.45 },
+        }
+    }
+}
+
+/// Extract, normalize, sort, and deduplicate all structural loci from a front-matter `pins` slice.
+pub fn extract_structural_loci(pins: &[Value]) -> Vec<StructuralLocus> {
+    let mut out: Vec<StructuralLocus> = pins.iter().filter_map(StructuralLocus::from_pin).collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
+/// Deterministic structural overlap summary between two locus slices.
+pub fn loci_overlap(a: &[StructuralLocus], b: &[StructuralLocus]) -> LocusOverlap {
+    if a.is_empty() || b.is_empty() {
+        return LocusOverlap::default();
+    }
+    let mut matched_files: HashSet<(&str, &str)> = HashSet::new();
+    let mut best_line_overlap = 0.0f64;
+    let mut overlapping_line_spans = 0usize;
+    let mut same_symbol = false;
+    let mut max_pair = 0.0f64;
+    let mut sum_best_a = 0.0f64;
+
+    for la in a {
+        let mut best_for_la = 0.0f64;
+        for lb in b {
+            if la.file_key() != lb.file_key() {
+                continue;
+            }
+            matched_files.insert(la.file_key());
+            let pair = la.overlap(lb);
+            best_for_la = best_for_la.max(pair);
+            max_pair = max_pair.max(pair);
+            if let (Some(sa), Some(sb)) = (la.lines, lb.lines) {
+                let lo = sa.overlap_score(&sb);
+                if lo > 0.0 {
+                    overlapping_line_spans += 1;
+                    best_line_overlap = best_line_overlap.max(lo);
+                }
+            }
+            if matches!((&la.symbol, &lb.symbol), (Some(sa), Some(sb)) if sa == sb) {
+                same_symbol = true;
+            }
+        }
+        sum_best_a += best_for_la;
+    }
+
+    let mean_a = sum_best_a / a.len() as f64;
+    let score = if max_pair == 0.0 { 0.0 } else { (0.7 * max_pair + 0.3 * mean_a).min(1.0) };
+    LocusOverlap { score, best_line_overlap, matched_files: matched_files.len(), overlapping_line_spans, same_symbol }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
