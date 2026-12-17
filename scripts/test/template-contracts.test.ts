@@ -56,6 +56,48 @@ describe("templates: reserve record IDs before opening the PR", () => {
   });
 });
 
+describe("lead-research single-PR finding closure (#42787) and finding-review scope rules (#40738)", () => {
+  it("lead-research.md and generate-templates.ts do not force a null-result graveyard PR after a finding PR", () => {
+    const lr = read("lead-research.md");
+    expect(lr).not.toContain("Submit any findings (finding form), then close with a `null-result` graveyard PR");
+    expect(lr).toContain("Do NOT submit a `null-result` graveyard PR");
+    expect(lr).toContain('"closing": true');
+    expect(lr).toContain('POST /api/v1/leases/<id>/submissions');
+    expect(lr).toContain('POST /api/v1/leases/<id>/release');
+    expect(lr).toContain('{"reason":"submitted"}');
+
+    const seedGen = readFileSync(join(ROOT, "scripts", "seed", "generate-templates.ts"), "utf8");
+    expect(seedGen).not.toContain("Submit any findings (finding form), then close with a `null-result` graveyard PR");
+    expect(seedGen).toContain("do NOT submit a `null-result` graveyard PR");
+    expect(seedGen).toContain('\\"closing\\": true');
+    expect(seedGen).toContain('{\\"reason\\":\\"submitted\\"}');
+  });
+
+  it("finding-review.md documents out-of-scope verdict rules for non-corpus bitcoin-dev and excluded pins", () => {
+    const fr = read("finding-review.md");
+    expect(fr).toContain("### Scope and verdict rules");
+    expect(fr).toContain("`out-of-scope`");
+    expect(fr).toContain("shrincsnet/bitcoin-dev");
+    expect(fr).toContain("bitcoin-qt");
+    expect(fr).toContain("replenish.excluded_pin_keys");
+    expect(fr).toContain("checker/src/finding-scope.ts");
+    expect(fr).toContain("`trivial`");
+    expect(fr).toContain("§7.3");
+    expect(fr).toContain("§10.2");
+  });
+
+  it("CONTRIBUTING.md documents single-PR finding closure (#42787) and bulk-seed ID recheck (#37192)", () => {
+    const contrib = readFileSync(join(ROOT, "CONTRIBUTING.md"), "utf8");
+    expect(contrib).toContain('"closing": true');
+    expect(contrib).toContain('POST /api/v1/leases/<id>/release');
+    expect(contrib).toContain('{"reason":"submitted"}');
+    expect(contrib).toContain("do **not** open a separate `null-result` graveyard PR");
+    expect(contrib).toContain("do not expire in the Task");
+    expect(contrib).toContain("bulk-seed");
+    expect(contrib).toContain("recheck `main`");
+  });
+});
+
 describe("template version headers", () => {
   it("all 17 templates name the current protocol version", () => {
     const protocol = readFileSync(join(ROOT, "protocol", "protocol.txt"), "utf8");

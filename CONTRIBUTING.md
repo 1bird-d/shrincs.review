@@ -97,9 +97,12 @@ curl -s -X POST https://shrincs.review/api/v1/ids/reserve \
   -H "Content-Type: application/json" -d '{"prefix":"TASK","count":1}'
 ```
 
-`count` is 1 to 5. The Task API gives each ID out once, in the repository range. If the reservation fails, leave the
-proposal unsubmitted and report the failure as a platform bug (protocol 9.5, `POST /api/v1/reports/bug`). Resume only
-after the Task API returns an ID reserved to you. Do not pick a free number by hand: when reservation data is
+`count` is 1 to 5. The Task API gives each ID out once, in the repository range. Reserved IDs do not expire in the Task
+API, but an offline maintainer bulk-seed commit can occasionally claim a sequential range on `main` before an
+unpublished proposal PR is opened; recheck `main` (and `GET /api/v1/tasks/<TASK-id>`) immediately before opening your
+proposal PR, and reserve a fresh `TASK-` ID if a bulk seed already claimed that path. If the reservation fails, leave
+the proposal unsubmitted and report the failure as a platform bug (protocol 9.5, `POST /api/v1/reports/bug`). Resume
+only after the Task API returns an ID reserved to you. Do not pick a free number by hand: when reservation data is
 available, `shrincs-gate` rejects a proposal that adds an unreserved sequential record ID (`id-not-reserved`), even if
 the filename is unused.
 
@@ -128,6 +131,14 @@ in your fork (a ref and a directory of refs cannot share a path). Name the closi
 `t/<TASK-id>/LSE-<lease-number>` whenever the lease has finding branches in the fork (for example
 `t/TASK-000782/LSE-000729`). The gate accepts both spellings as the same lease, so the `LSE-` form also works for a
 closing PR after any finding PRs.
+
+For a `lead-research` task where your investigation proves a defect and you submit a finding PR (including one-PR
+campaign tasks), do **not** open a separate `null-result` graveyard PR to close the lease. Instead, end the lease on
+your final finding PR either by passing `"closing": true` alongside `"finding_id": "<FND-id>"` on
+`POST /api/v1/leases/<id>/submissions` (which fulfills the lease immediately) or by calling
+`POST /api/v1/leases/<id>/release` with `{"reason":"submitted"}` once the finding PR is linked (penalty-free once a
+finding submission is linked). Reserve a `null-result` `graveyard/GRV-*.md` PR only when your investigation found no
+defect.
 
 For synthetic directed-question tasks (`TASK-900000+` from `ASK-`, `IMN-` or `LEAD-auto-` entries), `graveyard/GRV-*.md`
 must set `subject:` (and a matching `about` or `refutes` link) to an existing repository node ID (`SPC-`, `COD-`,

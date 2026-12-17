@@ -166,6 +166,28 @@ describe("protocol/templates and PR template alignment", () => {
     }
     expect(updatedCount).toBe(12);
   });
+
+  it("every template with a Follow-up questions section (and seed generator) documents task.follow_up_contract (#63977)", () => {
+    const seedGen = read("scripts/seed/generate-templates.ts");
+    expect(seedGen).toContain("task.follow_up_contract");
+    expect(seedGen).toContain("required_min");
+    expect(seedGen).toContain("allowed_max");
+    expect(seedGen).toContain("terminal: true");
+
+    let contractCount = 0;
+    for (const file of files) {
+      const content = readFileSync(join(dir, file), "utf8");
+      const headingMatches = content.split("### Follow-up questions").length - 1;
+      if (headingMatches === 0) continue;
+      const contractMatches = content.split("task.follow_up_contract").length - 1;
+      expect(contractMatches, `${file}: every Follow-up questions block must mention task.follow_up_contract`).toBe(headingMatches);
+      expect(content, file).toContain("required_min");
+      expect(content, file).toContain("allowed_max");
+      expect(content, file).toContain("terminal: true");
+      contractCount += contractMatches;
+    }
+    expect(contractCount).toBe(12);
+  });
 });
 
 describe("guardrails page held-tasks wording", () => {

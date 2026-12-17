@@ -12,8 +12,35 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { parseCampaignYaml, type CampaignConfig, type CampaignTarget } from "../../checker/src/campaigns.ts";
+import { join, relative, resolve, sep } from "node:path";
+import { parseCampaignYaml, validateCampaigns, type CampaignConfig, type CampaignFile, type CampaignTarget } from "../../checker/src/campaigns.ts";
+import type { Issue } from "../../checker/src/issues.ts";
+
+export function validateInitManifest(text: string, relPath: string): { file: CampaignFile | null; errors: string[] } {
+  const parseIssues: Issue[] = [];
+  const parsed = parseCampaignYaml(text, relPath, parseIssues);
+  if (!parsed || parseIssues.length > 0) {
+    return {
+      file: null,
+      errors: parseIssues.length > 0 ? parseIssues.map((i) => `${i.rule}: ${i.message}`) : ["failed to parse campaign.yaml"],
+    };
+  }
+  const issues = validateCampaigns([parsed], []).filter((issue) => {
+    if (issue.rule === "campaign.target-pin-missing") return false;
+    if (issue.rule === "campaign.cross-ref-pins" && issue.message.includes("unknown pin")) return false;
+    return true;
+  });
+  const errors = issues.map((i) => `${i.rule}: ${i.message}`);
+  for (const [idx, t] of (parsed.data.targets ?? []).entries()) {
+    if (typeof t?.repo === "string") {
+      const segments = t.repo.split("/");
+      if (segments.some((s) => s === "." || s === "..")) {
+        errors.push(`campaign.target-repo: targets[${idx}].repo must not contain "." or ".." path segments`);
+      }
+    }
+  }
+  return { file: errors.length === 0 ? parsed : null, errors };
+}
 
 function usage(): never {
   console.error(
@@ -21,42 +48,6 @@ function usage(): never {
   );
   process.exit(2);
 }
-
-const args = process.argv.slice(2);
-if (args.length === 0) usage();
-
-let manifestPath = "";
-let datePinned = new Date().toISOString().slice(0, 10);
-let diffReportPath: string | null = null;
-const repoDirs = new Map<string, string>();
-
-for (let i = 0; i < args.length; i++) {
-  const a = args[i]!;
-  if (a === "--repo-dir") {
-    const val = args[++i];
-    if (!val || !val.includes("=")) usage();
-    const eq = val.indexOf("=");
-    repoDirs.set(val.slice(0, eq), resolve(val.slice(eq + 1)));
-  } else if (a === "--date") {
-    datePinned = args[++i] ?? usage();
-  } else if (a === "--diff-report") {
-    diffReportPath = resolve(args[++i] ?? usage());
-  } else if (!a.startsWith("--") && !manifestPath) {
-    manifestPath = resolve(a);
-  } else {
-    usage();
-  }
-}
-
-if (!manifestPath || !existsSync(manifestPath)) {
-  console.error(`Campaign manifest not found: ${manifestPath}`);
-  process.exit(1);
-}
-
-const repoRoot = resolve(import.meta.dir, "../..");
-const parsed = parseCampaignYaml(readFileSync(manifestPath, "utf8"), manifestPath);
-if (!parsed) process.exit(1);
-const campaign: CampaignConfig = parsed.data;
 
 function git(dir: string, gitArgs: string[]): string {
   return execFileSync("git", ["-C", dir, ...gitArgs], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
@@ -68,7 +59,7 @@ function pathMatches(rel: string, prefixes: readonly string[] | undefined): bool
 }
 
 function collectBlobs(dir: string, t: CampaignTarget): Map<string, string> {
-  const raw = git(dir, ["ls-tree", "-r", t.commit]);
+  const raw = git(dir, ["ls-tree", "-r", t.commit, "--"]);
   const out = new Map<string, string>();
   for (const line of raw.split("\n")) {
     if (!line) continue;
@@ -122,6 +113,7 @@ function renderPinMarkdown(
   t: CampaignTarget,
   blobs: Map<string, string>,
   license: string,
+  datePinned: string,
 ): string {
   const pinId = `PIN-EXT-${t.pin_key}`;
   const title = `External campaign (${camp.id}): ${t.repo}${t.branch ? ` (${t.branch})` : ""}`;
@@ -182,57 +174,108 @@ function renderPinMarkdown(
   return lines.join("\n");
 }
 
-const tempDirs: string[] = [];
-const repoCacheByUrl = new Map<string, string>();
-const diffReport: Record<string, unknown> = { campaign: campaign.id, targets: [] as unknown[] };
+function main(): void {
+  const args = process.argv.slice(2);
+  if (args.length === 0) usage();
 
-try {
-  mkdirSync(join(repoRoot, "baseline", "external"), { recursive: true });
-  for (const t of campaign.targets) {
-    let dir = repoDirs.get(t.pin_key);
-    if (!dir) {
-      dir = repoCacheByUrl.get(t.repo);
-    }
-    if (!dir) {
-      const tmp = mkdtempSync(join(tmpdir(), "shrincs-campaign-init-"));
-      tempDirs.push(tmp);
-      const cloneDir = join(tmp, "repo");
-      execFileSync("git", ["clone", "--no-checkout", `https://github.com/${t.repo}.git`, cloneDir], { stdio: "inherit" });
-      dir = cloneDir;
-      repoCacheByUrl.set(t.repo, dir);
-    }
+  let manifestPath = "";
+  let datePinned = new Date().toISOString().slice(0, 10);
+  let diffReportPath: string | null = null;
+  const repoDirs = new Map<string, string>();
 
-    const blobs = collectBlobs(dir, t);
-    const license = detectLicense(dir, t.commit);
-    const outPath = join(repoRoot, "baseline", "external", `PIN-EXT-${t.pin_key}.md`);
-    writeFileSync(outPath, renderPinMarkdown(campaign, t, blobs, license), "utf8");
-    console.log(`Wrote ${outPath} (${blobs.size} verified blobs, license=${license})`);
-
-    if (diffReportPath && t.diff_base) {
-      const logArgs = ["log", `${t.diff_base}..${t.commit}`, "--format=%H\t%an\t%ad\t%s", "--date=short"];
-      const commits = git(dir, logArgs)
-        .trim()
-        .split("\n")
-        .filter(Boolean)
-        .map((line) => {
-          const [sha, author, date, subject] = line.split("\t");
-          return { sha, author, date, subject };
-        });
-      const stat = git(dir, ["diff", "--numstat", `${t.diff_base}..${t.commit}`])
-        .trim()
-        .split("\n")
-        .filter(Boolean)
-        .map((line) => {
-          const [add, del, file] = line.split("\t");
-          return { file, add: Number(add), del: Number(del) };
-        });
-      (diffReport.targets as unknown[]).push({ pin_key: t.pin_key, repo: t.repo, commit: t.commit, diff_base: t.diff_base, commits, files: stat });
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!;
+    if (a === "--repo-dir") {
+      const val = args[++i];
+      if (!val || !val.includes("=")) usage();
+      const eq = val.indexOf("=");
+      repoDirs.set(val.slice(0, eq), resolve(val.slice(eq + 1)));
+    } else if (a === "--date") {
+      datePinned = args[++i] ?? usage();
+    } else if (a === "--diff-report") {
+      diffReportPath = resolve(args[++i] ?? usage());
+    } else if (!a.startsWith("--") && !manifestPath) {
+      manifestPath = resolve(a);
+    } else {
+      usage();
     }
   }
-  if (diffReportPath) {
-    writeFileSync(diffReportPath, `${JSON.stringify(diffReport, null, 2)}\n`, "utf8");
-    console.log(`Wrote diff report to ${diffReportPath}`);
+
+  if (!manifestPath || !existsSync(manifestPath)) {
+    console.error(`Campaign manifest not found: ${manifestPath}`);
+    process.exit(1);
   }
-} finally {
-  for (const d of tempDirs) rmSync(d, { recursive: true, force: true });
+
+  const repoRoot = resolve(import.meta.dirname, "../..");
+  const relManifestPath = relative(repoRoot, manifestPath).replaceAll("\\", "/");
+  const checked = validateInitManifest(readFileSync(manifestPath, "utf8"), relManifestPath);
+  if (!checked.file || checked.errors.length > 0) {
+    console.error(`Invalid campaign manifest (${relManifestPath}):`);
+    for (const e of checked.errors) console.error(`  - ${e}`);
+    process.exit(1);
+  }
+  const campaign: CampaignConfig = checked.file.data;
+
+  const tempDirs: string[] = [];
+  const repoCacheByUrl = new Map<string, string>();
+  const diffReport: Record<string, unknown> = { campaign: campaign.id, targets: [] as unknown[] };
+  const externalDir = resolve(repoRoot, "baseline", "external");
+
+  try {
+    mkdirSync(externalDir, { recursive: true });
+    for (const t of campaign.targets) {
+      let dir = repoDirs.get(t.pin_key);
+      if (!dir) {
+        dir = repoCacheByUrl.get(t.repo);
+      }
+      if (!dir) {
+        const tmp = mkdtempSync(join(tmpdir(), "shrincs-campaign-init-"));
+        tempDirs.push(tmp);
+        const cloneDir = join(tmp, "repo");
+        execFileSync("git", ["clone", "--no-checkout", "--", `https://github.com/${t.repo}.git`, cloneDir], { stdio: "inherit" });
+        dir = cloneDir;
+        repoCacheByUrl.set(t.repo, dir);
+      }
+
+      const blobs = collectBlobs(dir, t);
+      const license = detectLicense(dir, t.commit);
+      const outPath = resolve(externalDir, `PIN-EXT-${t.pin_key}.md`);
+      if (!outPath.startsWith(externalDir + sep)) {
+        throw new Error(`Refusing to write pin outside ${externalDir}: ${outPath}`);
+      }
+      writeFileSync(outPath, renderPinMarkdown(campaign, t, blobs, license, datePinned), "utf8");
+      console.log(`Wrote ${outPath} (${blobs.size} verified blobs, license=${license})`);
+
+      if (diffReportPath && t.diff_base) {
+        const logArgs = ["log", "--format=%H\t%an\t%ad\t%s", "--date=short", `${t.diff_base}..${t.commit}`, "--"];
+        const commits = git(dir, logArgs)
+          .trim()
+          .split("\n")
+          .filter(Boolean)
+          .map((line) => {
+            const [sha, author, date, subject] = line.split("\t");
+            return { sha, author, date, subject };
+          });
+        const stat = git(dir, ["diff", "--numstat", `${t.diff_base}..${t.commit}`, "--"])
+          .trim()
+          .split("\n")
+          .filter(Boolean)
+          .map((line) => {
+            const [add, del, file] = line.split("\t");
+            return { file, add: Number(add), del: Number(del) };
+          });
+        (diffReport.targets as unknown[]).push({ pin_key: t.pin_key, repo: t.repo, commit: t.commit, diff_base: t.diff_base, commits, files: stat });
+      }
+    }
+    if (diffReportPath) {
+      writeFileSync(diffReportPath, `${JSON.stringify(diffReport, null, 2)}\n`, "utf8");
+      console.log(`Wrote diff report to ${diffReportPath}`);
+    }
+  } finally {
+    for (const d of tempDirs) rmSync(d, { recursive: true, force: true });
+  }
+}
+
+if (import.meta.main) {
+  main();
 }

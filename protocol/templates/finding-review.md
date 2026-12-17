@@ -54,6 +54,18 @@ Use the packet's independent context calls first. Check the assigned revision an
 reading other reviewers' conclusions. Then use the comparison call to reconcile differences. Account for all
 required implementer context. Distinguish an unavailable source from a check that produced no discrepancy.
 
+### Scope and verdict rules
+- Use `out-of-scope` (not `valid`) even when the described mechanism is real and reproducible if the finding targets
+  unmodified upstream Bitcoin Core code in `shrincsnet/bitcoin-dev` with no concrete SHRINCS / P2MR / P-521 / Tripwire
+  upgrade nexus, `bitcoin-qt` / desktop Qt GUI (`src/qt/`, `src/gui/`, `*.ui`), unmodified non-SHRINCS `src/rpc/*` code,
+  an excluded inventory-only or related-work-only pin (`policy/dispatch.yaml` `replenish.excluded_pin_keys`,
+  `policy/strata.yaml` `inventory_only_pin_keys`), timing side channels on pins with `constant_time_claim: false`, or
+  unrelated third-party software (protocol §10.2).
+- New finding PRs failing these mission-scope checks are rejected at gate (`checker/src/finding-scope.ts`), while legacy
+  pre-gate findings can still appear in review queues and should receive `out-of-scope`.
+- Use `trivial` (findings only, protocol §7.3) for in-scope, accurate claims with negligible impact (distinct from
+  `out-of-scope`, which applies whenever the target is outside review scope).
+
 ### Optional evidence receipts
 For a review with source pins, you may add `evidence_receipts` in its front matter. Each of the 1–8 entries
 names a `claim`, its zero-based `pin_index` in this record's `pins`, the `method` (`source`, `derivation`, `runner`
@@ -120,7 +132,8 @@ a failure is a reason for `invalid` or `out-of-scope` and a content flag, never 
 - Write a link to an upstream issue or pull request only inside a code span, never as a bare or clickable link: GitHub adds a backlink on the upstream thread as soon as the PR is opened (protocol F5; `bun checker/src/cli.ts lint-pr-body <file>` checks a body file before you open the PR).
 
 ### Follow-up questions (optional, at most 3 per PR; protocol 6.12)
-Out-of-scope or unfinished questions you noticed. Write them in the deliverable's front matter, not in the PR body:
+Out-of-scope or unfinished questions you noticed. Write them in the deliverable's front matter, not in the PR body.
+If your work packet includes `task.follow_up_contract`, its `required_min`, `allowed_max`, and `terminal: true` (0 follow-ups allowed) bounds override the default "optional" count and are enforced by `validate_draft` and `shrincs-gate`:
 ```yaml
 follow_ups:
   - title: (one line, at most 120 characters)

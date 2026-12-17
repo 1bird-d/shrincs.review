@@ -27,13 +27,13 @@ usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 BUCKET="" DIST_ID="" ORIGIN="" PREFIX="site/" DIST="" BUILD=1 JOBS=8 DRY=0 YES=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --bucket) BUCKET="${2:-}"; shift 2 ;;
-    --distribution) DIST_ID="${2:-}"; shift 2 ;;
-    --origin) ORIGIN="${2:-}"; shift 2 ;;
-    --prefix) PREFIX="${2:-}"; shift 2 ;;
-    --dist) DIST="${2:-}"; shift 2 ;;
+    --bucket) [ $# -ge 2 ] || die "$1 requires a value"; BUCKET="$2"; shift 2 ;;
+    --distribution) [ $# -ge 2 ] || die "$1 requires a value"; DIST_ID="$2"; shift 2 ;;
+    --origin) [ $# -ge 2 ] || die "$1 requires a value"; ORIGIN="$2"; shift 2 ;;
+    --prefix) [ $# -ge 2 ] || die "$1 requires a value"; PREFIX="$2"; shift 2 ;;
+    --dist) [ $# -ge 2 ] || die "$1 requires a value"; DIST="$2"; shift 2 ;;
     --no-build) BUILD=0; shift ;;
-    --jobs) JOBS="${2:-}"; shift 2 ;;
+    --jobs) [ $# -ge 2 ] || die "$1 requires a value"; JOBS="$2"; shift 2 ;;
     --dry-run) DRY=1; shift ;;
     --yes) YES=1; shift ;;
     -h|--help) usage 0 ;;

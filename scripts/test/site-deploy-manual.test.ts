@@ -84,4 +84,14 @@ describe("deploy-manual.sh (operator-only fallback)", () => {
     expect(r.status).toBe(2);
     expect(r.stderr).toMatch(/--origin/);
   });
+
+  it.each(["--bucket", "--distribution", "--origin", "--prefix", "--dist", "--jobs"])(
+    "exits 2 with an error when %s is missing its value (#62316)",
+    (flag) => {
+      const s = setup();
+      const r = s.run(flag);
+      expect(r.status).toBe(2);
+      expect(r.stderr).toContain(`${flag} requires a value`);
+    },
+  );
 });

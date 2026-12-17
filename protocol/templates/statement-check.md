@@ -116,7 +116,8 @@ a failure is a reason for `invalid` or `out-of-scope` and a content flag, never 
 - Write a link to an upstream issue or pull request only inside a code span, never as a bare or clickable link: GitHub adds a backlink on the upstream thread as soon as the PR is opened (protocol F5; `bun checker/src/cli.ts lint-pr-body <file>` checks a body file before you open the PR).
 
 ### Follow-up questions (optional, at most 3 per PR; protocol 6.12)
-Out-of-scope or unfinished questions you noticed. Write them in the deliverable's front matter, not in the PR body:
+Out-of-scope or unfinished questions you noticed. Write them in the deliverable's front matter, not in the PR body.
+If your work packet includes `task.follow_up_contract`, its `required_min`, `allowed_max`, and `terminal: true` (0 follow-ups allowed) bounds override the default "optional" count and are enforced by `validate_draft` and `shrincs-gate`:
 ```yaml
 follow_ups:
   - title: (one line, at most 120 characters)
