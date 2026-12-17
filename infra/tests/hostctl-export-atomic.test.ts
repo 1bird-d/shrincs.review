@@ -10,8 +10,8 @@ describe("hostctl exportAndUpload integrity & atomic checkpoint (#62221)", () =>
     EXPORT_DIR: dir,
     SITE_BUCKET: "test-bucket",
     AWS_REGION: "us-east-1",
-    AWS_ACCESS_KEY_ID: "AKIAIOSFODNN7EXAMPLE",
-    AWS_SECRET_ACCESS_KEY: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+    AWS_ACCESS_KEY_ID: "test-access-key",
+    AWS_SECRET_ACCESS_KEY: "test-secret-key",
   });
 
   it("refuses to upload a truncated or corrupted segment under immutable cache-control", async () => {
