@@ -46,7 +46,7 @@ describe("per-invocation error and throttle alarms need a sustained failure", ()
 
 describe("alarms that stay immediate: security, data loss and cost", () => {
   const obs = "modules/observability/main.tf";
-  for (const name of ["webhook_bad_signature", "sqs_age", "api_alert", "site_deployer_rejected", "logs_ingested", "site_bytes_out"]) {
+  for (const name of ["webhook_bad_signature", "sqs_age", "site_deployer_rejected", "logs_ingested", "site_bytes_out"]) {
     it(`${name} alarms on its first breaching period`, () => {
       expect(alarm(obs, name)).toMatch(/evaluation_periods\s*=\s*1\b/);
       expect(alarm(obs, name)).not.toMatch(/datapoints_to_alarm/);
@@ -54,6 +54,12 @@ describe("alarms that stay immediate: security, data loss and cost", () => {
   }
   it("the merge-train DLQ alarm too", () => {
     expect(alarm("modules/merge-train/main.tf", "events_dlq")).toMatch(/evaluation_periods\s*=\s*1\b/);
+  });
+  // `api_alert` is one alarm per marker of `local.api_alerts`, and each marker carries its own window. Content sync is the one that waits.
+  it("the API host's worker, shutdown and bug-report alarms alarm on their first breaching period", () => {
+    for (const marker of ["api-worker-failed", "api-shutdown-failed", "bug-report-record-failed"]) {
+      expect(code(obs)).toMatch(new RegExp(`"${marker}"\\s*=\\s*\\{[^}]*evaluation_periods\\s*=\\s*1\\b[^}]*datapoints_to_alarm\\s*=\\s*1\\b`));
+    }
   });
 });
 

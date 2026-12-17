@@ -46,7 +46,7 @@ fn filters_compact_summary_and_conditional_reads() {
     let tasks = body["tasks"].as_array().unwrap();
     assert_eq!(tasks.len(), 2);
     let keys: Vec<&str> = tasks[0].as_object().unwrap().keys().map(String::as_str).collect();
-    assert_eq!(keys, vec!["id", "kind", "priority", "campaign", "skill_track", "slots", "active", "fulfilled", "title"]);
+    assert_eq!(keys, vec!["id", "kind", "priority", "campaign", "skill_track", "slots", "badge_slots", "active", "fulfilled", "title"]);
     assert_eq!(tasks[0]["campaign"], "bdk-hashcover");
     assert!(tasks[0].get("holders").is_none());
     assert!(tasks[0].get("tools_needed").is_none());
