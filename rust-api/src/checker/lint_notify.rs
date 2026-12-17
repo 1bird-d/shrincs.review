@@ -168,14 +168,11 @@ fn find_mentions(text: &str) -> Vec<(usize, &str)> {
         // Username: 1..=39 chars, first is alphanumeric, subsequent are alphanumeric or `-` followed by alphanumeric.
         let mut end = i + 2;
         let max_user_end = (i + 1 + 39).min(len);
-        while end < max_user_end {
-            if b[end].is_ascii_alphanumeric() {
-                end += 1;
-            } else if b[end] == b'-' && end + 1 < len && b[end + 1].is_ascii_alphanumeric() {
-                end += 1;
-            } else {
-                break;
-            }
+        while end < max_user_end
+            && (b[end].is_ascii_alphanumeric()
+                || (b[end] == b'-' && end + 1 < len && b[end + 1].is_ascii_alphanumeric()))
+        {
+            end += 1;
         }
         // Optional `/team` slug: `(?:/[A-Za-z0-9_.-]+)?`
         if end < len && b[end] == b'/' {
