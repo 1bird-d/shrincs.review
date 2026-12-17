@@ -71,7 +71,7 @@ function iso(d: Date): string {
 }
 
 type CollectorStage =
-  | "lookup-job" | "reuse-check" | "open-check" | "store-check" | "reread-job" | "close-late-check"
+  | "lookup-job" | "reuse-check" | "open-check" | "store-check" | "reread-job" | "close-late-check" | "close-superseded-check"
   | "claim-job" | "read-result" | "release-claim" | "publish-log" | "settle-job" | "complete-check" | "create-completed-check"
   | "mark-check-completed" | "emit-attestation" | "mark-attestation-sent";
 
@@ -135,11 +135,24 @@ export class Collector {
       name: checkName(job.job_type), head_sha: job.head_sha, external_id: job.job_id, status: "in_progress",
       started_at: job.started_at ?? iso(this.d.now()), output: out,
     }));
-    yield* this.collectorIO("store-check", () => this.d.jobs.updateItem(job.job_id, { check_run_id: id }, { attribute_not_exists: ["check_run_id"] }));
+    const stored = yield* this.collectorIO("store-check", () => this.d.jobs.updateItem(job.job_id, { check_run_id: id }, { attribute_not_exists: ["check_run_id"] }));
     // A result collected meanwhile completed a different run; close this one the same way so nothing stays open.
     const after = yield* this.collectorIO("reread-job", () => this.d.jobs.getItem(job.job_id));
     if (after && after.kind === "job" && after.collected_at && after.conclusion) {
       yield* this.collectorIO("close-late-check", () => this.d.checks.updateCheckRun(id, this.completion(after, after.conclusion as Conclusion)));
+    } else if (!stored && after && after.kind === "job" && after.check_run_id !== undefined && after.check_run_id !== id) {
+      // Another concurrent job-started invocation won check_run_id while the job is still RUNNING; close this
+      // losing duplicate check run with collector-generated structured fields only (T-13/A-02).
+      yield* this.collectorIO("close-superseded-check", () => this.d.checks.updateCheckRun(id, {
+        status: "completed",
+        conclusion: "neutral",
+        completed_at: iso(this.d.now()),
+        output: {
+          title: "Superseded duplicate check run",
+          summary: `Job \`${job.job_id}\` is tracked by check run \`${after.check_run_id}\`; closing duplicate check run \`${id}\`.`,
+        },
+      }));
+      return `check-superseded:${id}`;
     }
     return `check-created:${id}`;
   });
@@ -402,7 +415,7 @@ export class Collector {
 function collectorOutcomeCounts(out: readonly string[]) {
   const counts = {
     collected: 0, invalid: 0, duplicate: 0, ignored: 0, unknown_instance: 0, not_running: 0, test_job: 0,
-    check_created: 0, check_reused: 0, check_exists: 0, timed_out: 0, failure: 0, cancelled: 0, other: 0,
+    check_created: 0, check_reused: 0, check_exists: 0, check_superseded: 0, timed_out: 0, failure: 0, cancelled: 0, other: 0,
   };
   for (const outcome of out) {
     if (outcome.startsWith("result-")) {
@@ -419,6 +432,7 @@ function collectorOutcomeCounts(out: readonly string[]) {
       case "check-created": counts.check_created++; break;
       case "check-reused": counts.check_reused++; break;
       case "check-exists": counts.check_exists++; break;
+      case "check-superseded": counts.check_superseded++; break;
       case "timed_out": counts.timed_out++; break;
       case "failure": counts.failure++; break;
       case "cancelled": counts.cancelled++; break;

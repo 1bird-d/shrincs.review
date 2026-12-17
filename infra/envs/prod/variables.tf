@@ -121,6 +121,12 @@ variable "enable_orchestrator" {
   default = false
 }
 
+variable "orchestrator_schedule_enabled" {
+  description = "In-place orchestrator kill switch (03 §2.3 C, REQ-816): false sets ORCHESTRATOR_ENABLED=false and disables the hourly schedule and SQS event-source mapping without destroying the module or budget table."
+  type        = bool
+  default     = true
+}
+
 variable "orchestrator_session_secret_arn" {
   description = "Optional full secret ARN for server sessions in the orchestrator."
   type        = string

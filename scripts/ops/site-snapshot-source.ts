@@ -17,7 +17,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { TASK_STATES } from "../../checker/src/model.ts";
 import { reviewRecordedAtProblems } from "../../checker/src/snapshot.ts";
 import { parsePointer } from "../../infra/lambdas/site-deployer/handler.ts";
-import { untarGz } from "../../infra/lambdas/site-deployer/untar.ts";
+import { readTarGzEntry } from "../../infra/lambdas/site-deployer/untar.ts";
 
 export const SNAPSHOT_SCHEMA = "shrincs-api-snapshot/1";
 export const SNAPSHOT_URL_SUFFIX = "/api/v1/snapshot";
@@ -97,7 +97,7 @@ export type LastGood =
   | { ok: false; reason: string };
 
 /** Read the snapshot embedded in the downloaded `site-current` assets (site-current.json + site.tgz) in `dir`. */
-export function readLastGood(dir: string): LastGood {
+export async function readLastGood(dir: string): Promise<LastGood> {
   const pointerFile = join(dir, "site-current.json");
   const tgzFile = join(dir, "site.tgz");
   if (!existsSync(pointerFile) || !existsSync(tgzFile)) return { ok: false, reason: "no site-current release assets were downloaded" };
@@ -106,9 +106,9 @@ export function readLastGood(dir: string): LastGood {
     const tgz = readFileSync(tgzFile);
     const digest = createHash("sha256").update(tgz).digest("hex");
     if (digest !== pointer.digest) return { ok: false, reason: "site.tgz does not match the site-current.json digest (release mid-update?)" };
-    const file = untarGz(tgz).find((f) => f.path === EMBEDDED_SNAPSHOT);
-    if (!file) return { ok: false, reason: `the published site.tgz (${pointer.sha.slice(0, 7)}) has no ${EMBEDDED_SNAPSHOT}` };
-    const text = new TextDecoder("utf-8", { fatal: true }).decode(file.body);
+    const body = await readTarGzEntry(tgz, EMBEDDED_SNAPSHOT);
+    if (!body) return { ok: false, reason: `the published site.tgz (${pointer.sha.slice(0, 7)}) has no ${EMBEDDED_SNAPSHOT}` };
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(body);
     const value = JSON.parse(text) as unknown;
     if (!isRecord(value)) return { ok: false, reason: `${EMBEDDED_SNAPSHOT} is not a JSON object` };
     return { ok: true, text, value, sha: pointer.sha };
@@ -290,7 +290,7 @@ async function main(): Promise<number> {
       url: (env.API_SNAPSHOT_URL ?? "").trim(),
       allowEmpty: !env.SITE_ORIGIN_VAR || env.SITE_ALLOW_EMPTY_SNAPSHOT === "true",
       contentHasTasks: contentHasTasks(resolve(arg("--content-root") ?? ".")),
-      lastGood: readLastGood(lastGoodDir),
+      lastGood: await readLastGood(lastGoodDir),
     },
     { fetchText },
   );

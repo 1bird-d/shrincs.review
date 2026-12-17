@@ -57,15 +57,23 @@ no_ssh() {
 }
 
 SSM_UNIT=snap.amazon-ssm-agent.amazon-ssm-agent.service
+PROC_ROOT="${SHRINCS_PROC_ROOT:-/proc}"
 proxy_env() {
   systemctl daemon-reload || return 1
-  # On a re-run over SSM Run Command the agent already has the proxy environment; restarting it would kill or orphan
-  # the command running this script. Restart only when the agent doesn't have HTTPS_PROXY yet (first boot).
-  if systemctl show -p Environment "$SSM_UNIT" 2>/dev/null | grep -q 'HTTPS_PROXY='; then
+  # system.conf.d/ (DefaultEnvironment) is only picked up by PID 1 on daemon-reexec, not daemon-reload.
+  if ! systemctl show -p DefaultEnvironment --value 2>/dev/null | grep -q 'HTTPS_PROXY='; then
+    systemctl daemon-reexec || return 1
+  fi
+  # On a re-run over SSM Run Command the running agent process already has HTTPS_PROXY in its live
+  # environment; restarting it would kill or orphan the command running this script. Check /proc/<MainPID>/environ
+  # rather than `systemctl show -p Environment`, which reads the loaded unit drop-in from disk.
+  local pid
+  pid="$(systemctl show -p MainPID --value "$SSM_UNIT" 2>/dev/null || true)"
+  if [[ "$pid" =~ ^[1-9][0-9]*$ ]] && [ -r "$PROC_ROOT/$pid/environ" ] && tr '\0' '\n' < "$PROC_ROOT/$pid/environ" | grep -q '^HTTPS_PROXY='; then
     echo "shrincs-first-boot: ssm agent already has the proxy environment; not restarting it" >&2
     return 0
   fi
-  systemctl daemon-reexec && systemctl restart "$SSM_UNIT"
+  systemctl restart "$SSM_UNIT"
 }
 
 step disable-ssh no_ssh

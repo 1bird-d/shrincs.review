@@ -80,7 +80,7 @@ export function makeOrchestrator(config: OrchestratorConfig, ports: Orchestrator
     const github = () => (gh ??= new GitHubClient({ tokens, repo: config.contentRepo, fetch: ports.fetch, budget, baseUrl: env.GITHUB_API_BASE || undefined }));
     return runPass({
       ...base,
-      taskApi: new TaskApiAdapter({ api, github, base: config.taskApiBase, fetch: ports.fetch }),
+      taskApi: new TaskApiAdapter({ api, github, base: config.taskApiBase, fetch: ports.fetch, warn: base.warn }),
       github: new GithubAdapter({ github, model: config.bedrockModelId }),
     }, event);
   };

@@ -15,7 +15,7 @@ queue, squash message).
 
 | Ruleset | Target | Bypass list | Rules |
 |---|---|---|---|
-| `M-main` | default branch (`main`) | repository role **Admin** (always) | no deletion, no force push; PR required (0 approvals, Code Owners review, dismiss stale approvals, squash only); `shrincs-gate` from `shrincs-review-bot` plus `ci-merge-group` from GitHub Actions until approved cutover; merge queue (squash) |
+| `M-main` | default branch (`main`) | repository role **Admin** (always); optionally the live merge-train / queue App (`main_bypass_integration_ids`, default empty, ADR 5098) | no deletion, no force push; PR required (0 approvals, Code Owners review, dismiss stale approvals, squash only); `shrincs-gate` from `shrincs-review-bot` plus `ci-merge-group` from GitHub Actions until approved cutover; merge queue (squash) |
 | `B1-orchestrator-branches` | `refs/heads/orchestrator/**` | team `maintainers`, App `shrincs-review-orchestrator` | restrict creations, updates, deletions; block force pushes |
 | `B2-other-branches` | all branches except the default, `orchestrator/**` and `gh-readonly-queue/**` | team `maintainers` | restrict creations, updates, deletions; block force pushes |
 | `T1-protected-tags-protocol` | `refs/tags/protocol-v*` | team `maintainers` | restrict creations, updates, deletions; block force pushes |
@@ -61,7 +61,9 @@ with the reason stated in the PR.
    - Allow auto-merge: off (`merge-queue` enqueues PRs itself). Automatically delete head branches: on.
 2. [ ] **Ruleset `M-main`** (Settings → Rules → Rulesets → New branch ruleset):
    - Enforcement: **Active**. Bypass list: **Repository admin** role, mode **Always allow** (not "For pull
-     requests only", which offers no merge button while the merge queue is required).
+     requests only", which offers no merge button while the merge queue is required), plus the opt-in live
+     merge-train App Integration (`main_bypass_integration_ids`, default empty, ADR 5098) once the merge train
+     is live.
    - Target branches: **Include default branch**.
    - **Restrict deletions** on. **Block force pushes** on.
    - **Require a pull request before merging:** required approvals **0**; **Dismiss stale pull request approvals

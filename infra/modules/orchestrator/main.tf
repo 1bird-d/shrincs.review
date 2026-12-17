@@ -25,15 +25,6 @@ locals {
     var.bedrock_foundation_model_arns,
   )
 
-  # Non-LLM policy executor: only triage: labels, never comments (01 §7.4, REQ-817).
-  executor_policy = {
-    allowed_label_prefixes = ["triage:"]
-    denied_label_prefixes  = ["kind:", "state:", "sev:", "hygiene:", "gate:"]
-    allow_comments         = false
-    allowed_branch_prefix  = "orchestrator/"
-    caps                   = var.executor_caps
-  }
-
   # S3 and DynamoDB go through the gateway endpoints, never the proxy.
   no_proxy = join(",", ["dynamodb.${var.region}.amazonaws.com", "s3.${var.region}.amazonaws.com", ".s3.${var.region}.amazonaws.com"])
 }
@@ -78,7 +69,7 @@ resource "aws_vpc_security_group_egress_rule" "dns" {
   cidr_ipv4         = var.vpc_resolver_cidr
 }
 
-# ---------------------------------------------------------------- secrets (empty containers) + executor policy
+# ---------------------------------------------------------------- secrets (empty containers)
 
 resource "aws_secretsmanager_secret" "provider_key" {
   for_each                = local.key_providers
@@ -88,20 +79,23 @@ resource "aws_secretsmanager_secret" "provider_key" {
   tags                    = { "shrincs:role" = "orchestrator" }
 }
 
-resource "aws_ssm_parameter" "executor_policy" {
-  name        = "/${var.name_prefix}/orchestrator/executor-policy"
-  description = "Label allow-list and per-run caps for the orchestrator policy executor (not secret)."
-  type        = "String"
-  value       = jsonencode(local.executor_policy)
-}
+# ---------------------------------------------------------------- event queue + DLQ + budget ledger
 
-# ---------------------------------------------------------------- event queue + budget ledger
+resource "aws_sqs_queue" "events_dlq" {
+  name                      = "${var.name_prefix}-orchestrator-events-dlq"
+  message_retention_seconds = 1209600
+  sqs_managed_sse_enabled   = true
+}
 
 resource "aws_sqs_queue" "events" {
   name                       = "${var.name_prefix}-orchestrator-events"
   visibility_timeout_seconds = 5400 # 6x the 15-minute function timeout
   message_retention_seconds  = 86400
   sqs_managed_sse_enabled    = true
+  redrive_policy = jsonencode({
+    deadLetterTargetArn = aws_sqs_queue.events_dlq.arn
+    maxReceiveCount     = 5
+  })
 }
 
 # Budget ledger and debounce state (pk/sk strings, on-demand).
@@ -160,11 +154,6 @@ data "aws_iam_policy_document" "orchestrator" {
     sid       = "BrokerOrchestratorOnly"
     actions   = ["lambda:InvokeFunction"]
     resources = [local.broker_arn]
-  }
-  statement {
-    sid       = "ExecutorPolicy"
-    actions   = ["ssm:GetParameter"]
-    resources = [aws_ssm_parameter.executor_policy.arn]
   }
   statement {
     sid       = "BudgetLedger"
@@ -269,12 +258,6 @@ resource "aws_lambda_function" "orchestrator" {
       BUDGET_TABLE             = aws_dynamodb_table.budget.name
       # Same number as the Bedrock AWS Budget (root llm_monthly_cap_usd); the in-code guard is the hard stop (ADR 5040).
       ORCHESTRATOR_MONTHLY_CAP_USD = tostring(var.monthly_cap_usd)
-      EVENTS_QUEUE_URL             = aws_sqs_queue.events.url
-      EXECUTOR_POLICY_PARAM        = aws_ssm_parameter.executor_policy.name
-      EVENT_DEBOUNCE_MINUTES       = tostring(var.event_debounce_minutes)
-      MAX_EVENT_PASSES_PER_DAY     = tostring(var.max_event_passes_per_day)
-      MAX_TOTAL_PASSES_PER_DAY     = tostring(var.max_total_passes_per_day)
-      PAUSED                       = var.schedule_enabled ? "false" : "true"
       },
       var.session_secret_arn == null ? {} : { SESSION_SECRET_ARN = var.session_secret_arn },
       var.research_council_enabled ? { RESEARCH_COUNCIL_ENABLED = "true" } : {}

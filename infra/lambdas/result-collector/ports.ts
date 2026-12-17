@@ -14,7 +14,7 @@ export interface CreateCheckRunParams {
   status: "in_progress" | "completed";
   started_at?: string;
   completed_at?: string;
-  conclusion?: "success" | "failure" | "timed_out" | "cancelled";
+  conclusion?: "success" | "failure" | "timed_out" | "cancelled" | "neutral";
   details_url?: string;
   output: CheckRunOutput;
 }

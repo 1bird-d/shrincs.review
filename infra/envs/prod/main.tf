@@ -201,7 +201,6 @@ module "github_app_broker" {
     orchestrator = one(module.orchestrator[*].role_arn)
     webhost      = module.web_host.role_arn
     reporter     = module.web_host.role_arn
-    pulls        = module.web_host.role_arn
     deployer     = module.web_host.deployer_role_arn
     train        = one(module.merge_train[*].role_arn)
   }
@@ -254,6 +253,7 @@ module "orchestrator" {
   research_council_enabled = var.research_council_enabled
   internal_hmac_secret_arn = module.github_app_broker.internal_hmac_secret_arn
   monthly_cap_usd          = var.llm_monthly_cap_usd
+  schedule_enabled         = var.orchestrator_schedule_enabled
 }
 
 # ADR 5098: the record-PR merge train host. Private, no ingress, egress through the proxy's train source; GitHub tokens
@@ -324,17 +324,23 @@ module "observability" {
     [module.web_host.deployer_function_name],
     flatten(module.runner_fleet[*].all_function_names),
     module.orchestrator[*].function_name,
+    flatten(module.mirror_bridge[*].all_function_names),
   )
   webhook_function_name       = module.github_app_broker.function_names["webhook-ingest"]
   site_deployer_function_name = module.web_host.deployer_function_name
   api_log_group_name          = module.web_host.log_group_name
   orchestrator_function_name  = one(module.orchestrator[*].function_name)
   runner_alarms_enabled       = var.enable_runner_fleet
-  sqs_queue_names             = flatten(module.runner_fleet[*].queue_names)
-  health_check_ids            = module.dns.health_check_ids
-  artifacts_distribution_id   = module.web_host.artifacts_distribution_id
-  site_distribution_id        = module.web_host.distribution_id
-  llm_monthly_cap_usd         = var.llm_monthly_cap_usd
+  sqs_queue_names = concat(
+    flatten(module.runner_fleet[*].queue_names),
+    flatten(module.merge_train[*].queue_names),
+    flatten(module.orchestrator[*].queue_names),
+    flatten(module.mirror_bridge[*].queue_names),
+  )
+  health_check_ids          = module.dns.health_check_ids
+  artifacts_distribution_id = module.web_host.artifacts_distribution_id
+  site_distribution_id      = module.web_host.distribution_id
+  llm_monthly_cap_usd       = var.llm_monthly_cap_usd
 }
 
 module "github" {
@@ -343,6 +349,9 @@ module "github" {
   content_repo        = var.content_repo
   bot_app_id          = var.bot_app_id
   orchestrator_app_id = var.orchestrator_app_id
+  main_bypass_integration_ids = var.enable_merge_train && var.merge_train_mode == "live" ? [
+    for id in [var.merge_train_app == "queue" ? var.queue_app_id : var.train_app_id] : tonumber(id) if id != ""
+  ] : []
 
   # Keep the native check even for targeted ruleset applies. A follow-up must
   # match a reviewed canary SHA-256 to both hygiene.zip and the already-running

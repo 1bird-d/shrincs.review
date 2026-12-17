@@ -69,45 +69,29 @@ export class Reaper {
     const byId = new Map(instances.map((i) => [i.InstanceId, i]));
     const running = jobs.filter((j) => j.state === "RUNNING" && j.instance_id);
     const tracked = new Set<string>();
+    const terminated = new Set<string>();
+    const failures: unknown[] = [];
 
     for (const j of running) {
       const iid = j.instance_id!;
       const inst = byId.get(iid);
       const alive = !!inst && ALIVE.has(inst.State.Name);
+      // Record alive instance IDs BEFORE any fallible I/O so enforceCap never misclassifies a live VM as an orphan.
       if (alive) tracked.add(iid);
       if (j.collected_at) continue;
-      let terminatedAt = j.terminated_at;
-      if (!alive && !terminatedAt) {
-        // Missed state-change event (or instance already gone from DescribeInstances).
-        terminatedAt = iso(now);
-        yield* reaperPort(() => this.d.jobs.updateItem(j.job_id, { terminated_at: terminatedAt }, { state_in: ["RUNNING"], attribute_not_exists: ["terminated_at"] }));
-      }
-      if (!alive) {
-        if (this.age(terminatedAt) < this.d.config.resultGraceSeconds) continue;
-        out.push(yield* this.gone(j));
-        continue;
-      }
-      if (j.deadline_at && now.getTime() > Date.parse(j.deadline_at)) {
-        // Recorded before terminating, so a failed collector call below is still reported as a timeout once the
-        // instance is gone (gone()), not as a VM that died without a result.
-        yield* reaperPort(() => this.d.jobs.updateItem(j.job_id, { timeout_terminated_at: iso(now) }, { state_in: ["RUNNING"], attribute_not_exists: ["timeout_terminated_at"] }));
-        yield* reaperPort(() => this.d.ec2.terminateInstances([iid]));
-        yield* reaperPort(() => this.d.invokeCollector({ instance_id: iid, outcome: "timed_out", reason: "timeout" }));
-        tracked.delete(iid);
-        out.push(`timed-out:${j.job_id}`);
-        continue;
-      }
-      // Test rows (quarantine) never get a check run, so there is nothing to re-send for them.
-      if (j.check_run_id === undefined && !j.test && this.age(j.started_at) > this.d.config.checkGraceSeconds) {
-        yield* reaperPort(() => this.d.invokeCollector({ type: "job-started", instance_id: iid }));
-        out.push(`check-resent:${j.job_id}`);
+      const step = yield* Effect.result(this.sweepRunningJob(j, iid, alive, now, tracked, terminated));
+      if (Result.isSuccess(step)) {
+        if (step.success !== undefined) out.push(step.success);
+      } else {
+        this.d.log("reaper: running job sweep failed", { job_id: j.job_id });
+        out.push(`sweep-failed:${j.job_id}`);
+        failures.push(step.failure);
       }
     }
 
     // A recent Spot re-run whose requeue message was never confirmed sent (the send or its record failed): send it
     // again. The dispatcher's re-run is keyed by the parent job, so a second message only finds `exists`. Each row is
     // isolated so the cap and the metric still run; the sweep then fails with the first error so it stays visible.
-    const resendFailures: unknown[] = [];
     for (const j of jobs) {
       if (j.state !== "FAILED" || j.requeued !== true || j.attempt !== 1 || j.requeue_sent_at !== undefined) continue;
       if (!j.finished_at || now.getTime() - Date.parse(j.finished_at) >= REQUEUE_RESEND_WINDOW_MS) continue;
@@ -116,15 +100,47 @@ export class Reaper {
       else {
         this.d.log("reaper: requeue resend failed", { job_id: j.job_id });
         out.push(`requeue-resend-failed:${j.job_id}`);
-        resendFailures.push(sent.failure);
+        failures.push(sent.failure);
       }
     }
-    out.push(...(yield* this.enforceCap(instances, tracked, running)));
+    out.push(...(yield* this.enforceCap(instances, tracked, terminated, running)));
     const aliveCount = instances.filter((i) => ALIVE.has(i.State.Name)).length;
     yield* reaperPort(() => this.d.putMetricData([{ MetricName: "RunningVMs", Value: aliveCount, Unit: "Count" }]));
-    if (resendFailures.length) return yield* Effect.fail(resendFailures[0]);
+    if (failures.length) return yield* Effect.fail(failures[0]);
     return out;
   });
+
+  private readonly sweepRunningJob = Effect.fnUntraced(
+    { self: this },
+    function* (j: JobRecord, iid: string, alive: boolean, now: Date, tracked: Set<string>, terminated: Set<string>) {
+      let terminatedAt = j.terminated_at;
+      if (!alive && !terminatedAt) {
+        // Missed state-change event (or instance already gone from DescribeInstances).
+        terminatedAt = iso(now);
+        yield* reaperPort(() => this.d.jobs.updateItem(j.job_id, { terminated_at: terminatedAt }, { state_in: ["RUNNING"], attribute_not_exists: ["terminated_at"] }));
+      }
+      if (!alive) {
+        if (this.age(terminatedAt) < this.d.config.resultGraceSeconds) return undefined;
+        return yield* this.gone(j);
+      }
+      if (j.deadline_at && now.getTime() > Date.parse(j.deadline_at)) {
+        // Recorded before terminating, so a failed collector call below is still reported as a timeout once the
+        // instance is gone (gone()), not as a VM that died without a result.
+        yield* reaperPort(() => this.d.jobs.updateItem(j.job_id, { timeout_terminated_at: iso(now) }, { state_in: ["RUNNING"], attribute_not_exists: ["timeout_terminated_at"] }));
+        yield* reaperPort(() => this.d.ec2.terminateInstances([iid]));
+        tracked.delete(iid);
+        terminated.add(iid);
+        yield* reaperPort(() => this.d.invokeCollector({ instance_id: iid, outcome: "timed_out", reason: "timeout" }));
+        return `timed-out:${j.job_id}`;
+      }
+      // Test rows (quarantine) never get a check run, so there is nothing to re-send for them.
+      if (j.check_run_id === undefined && !j.test && this.age(j.started_at) > this.d.config.checkGraceSeconds) {
+        yield* reaperPort(() => this.d.invokeCollector({ type: "job-started", instance_id: iid }));
+        return `check-resent:${j.job_id}`;
+      }
+      return undefined;
+    },
+  );
 
   /**
    * Instance gone without a collected result: one on-demand re-run after a Spot interruption, else failure. A VM
@@ -157,9 +173,9 @@ export class Reaper {
   });
 
   /** Re-check the running-VM cap against EC2 itself (T-10): orphans first, then the newest excess. */
-  private readonly enforceCap = Effect.fnUntraced({ self: this }, function* (instances: Ec2Instance[], tracked: Set<string>, running: JobRecord[]) {
+  private readonly enforceCap = Effect.fnUntraced({ self: this }, function* (instances: Ec2Instance[], tracked: Set<string>, terminated: Set<string>, running: JobRecord[]) {
     const out: string[] = [];
-    const alive = instances.filter((i) => ALIVE.has(i.State.Name));
+    const alive = instances.filter((i) => ALIVE.has(i.State.Name) && !terminated.has(i.InstanceId));
     const orphans = alive.filter((i) => !tracked.has(i.InstanceId) && this.age(i.LaunchTime) > this.d.config.orphanGraceSeconds);
     if (orphans.length) {
       yield* reaperPort(() => this.d.ec2.terminateInstances(orphans.map((i) => i.InstanceId)));

@@ -94,7 +94,7 @@ describe("hygiene lookup and write budgets", () => {
         calls++;
         return { people: [] };
       },
-      deadlineAt: () => Date.now() - 1,
+      deadlineAt: () => 0,
     } as unknown as TaskApiClient;
     await expect(new PeopleCache().get(api, async () => {})).rejects.toMatchObject({ name: "TimeoutError" });
     expect(calls).toBe(0);

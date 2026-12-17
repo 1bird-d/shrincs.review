@@ -178,7 +178,7 @@ resource "aws_sqs_queue" "feedback_dlq" {
 
 resource "aws_sqs_queue" "feedback" {
   name                       = "${local.prefix}-feedback-events"
-  visibility_timeout_seconds = 180
+  visibility_timeout_seconds = 360 # 6x mirror_translator timeout (60 s)
   message_retention_seconds  = 604800
   redrive_policy = jsonencode({
     deadLetterTargetArn = aws_sqs_queue.feedback_dlq.arn
@@ -195,7 +195,7 @@ resource "aws_sqs_queue" "sync_dlq" {
 
 resource "aws_sqs_queue" "sync" {
   name                       = "${local.prefix}-sync-jobs"
-  visibility_timeout_seconds = 900
+  visibility_timeout_seconds = 5400 # 6x mirror_sync timeout (900 s)
   message_retention_seconds  = 604800
   redrive_policy = jsonencode({
     deadLetterTargetArn = aws_sqs_queue.sync_dlq.arn
@@ -420,7 +420,12 @@ resource "aws_sqs_queue_policy" "sync_eventbridge" {
       Action    = "sqs:SendMessage"
       Resource  = aws_sqs_queue.sync.arn
       Condition = {
-        ArnEquals = { "aws:SourceArn" = aws_cloudwatch_event_rule.mirror_sync_hourly.arn }
+        ArnEquals = {
+          "aws:SourceArn" = [
+            aws_cloudwatch_event_rule.mirror_sync_hourly.arn,
+            aws_cloudwatch_event_rule.mirror_reconciler.arn,
+          ]
+        }
       }
     }]
   })
@@ -441,4 +446,13 @@ resource "aws_cloudwatch_event_rule" "mirror_reconciler" {
   schedule_expression = var.reconcile_schedule
   state               = var.enabled ? "ENABLED" : "DISABLED"
   tags                = var.tags
+}
+
+resource "aws_cloudwatch_event_target" "mirror_reconciler_sqs" {
+  rule = aws_cloudwatch_event_rule.mirror_reconciler.name
+  arn  = aws_sqs_queue.sync.arn
+  input = jsonencode({
+    source = "eventbridge.15m"
+    action = "reconcile"
+  })
 }

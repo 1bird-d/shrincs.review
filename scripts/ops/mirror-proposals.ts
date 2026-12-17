@@ -305,7 +305,7 @@ async function notifyApiPublished(
   const path = "/internal/events";
   for (let attempt = 0; attempt < 3; attempt++) {
     const ts = String(Math.floor(Date.now() / 1000));
-    const delivery = `mirror-prop-${entry.finding_id}-${entry.mirror_key}-${entry.github_number}-${payload.state}`;
+    const delivery = `mirror-prop-${entry.finding_id}-${entry.mirror_key}-${entry.github_number}-${payload.state}-${ts}-${randomUUID().slice(0, 8)}`;
     const headers = signInternal(internalHmacSecret, ts, delivery, body, { method: "POST", pathWithQuery: path });
     const res = await fetch(`${DEFAULT_API_BASE.replace(/\/$/, "")}${path}`, {
       method: "POST",

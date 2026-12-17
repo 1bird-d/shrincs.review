@@ -1403,9 +1403,9 @@ resource "aws_iam_role_policy" "deployer" {
   policy = data.aws_iam_policy_document.deployer.json
 }
 
-# memory_size and timeout are Lambda's maximums. Memory holds the compressed archive plus the whole unpacked tar
-# (untar.ts DEFAULT_LIMITS: 1 GiB + 3 GiB) with room to spare, and buys CPU; 1024 MB / 300 s ran at both ceilings
-# once the site passed 500 MiB (2026-12-13). site-deployer.test.ts keeps the two in step.
+# memory_size and timeout are Lambda's maximums. Memory holds the compressed archive plus bounded streaming
+# upload buffers (untar.ts DEFAULT_LIMITS: 2 GiB compressed + streaming unpack up to 16 GiB uncompressed)
+# with room to spare, and buys CPU; site-deployer.test.ts keeps memory_size and DEFAULT_LIMITS in step.
 resource "aws_lambda_function" "deployer" {
   function_name                  = local.deployer_fn
   role                           = aws_iam_role.deployer.arn

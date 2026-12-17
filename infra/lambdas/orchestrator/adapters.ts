@@ -9,7 +9,7 @@ import * as Exit from "effect/Exit";
 import { envelope } from "../../../checker/src/envelope.ts";
 import { parseFrontMatter } from "../../../checker/src/frontmatter.ts";
 import { parseBranch } from "../../../checker/src/pr.ts";
-import { GitHubClient, type GhPull } from "../lib/github.ts";
+import { GitHubClient } from "../lib/github.ts";
 import { httpAttempt, runHttpClient } from "../lib/http-attempt.ts";
 import type { FetchLike } from "../lib/ports.ts";
 import { TaskApiClient } from "../lib/task-api.ts";
@@ -23,6 +23,82 @@ import type { GraphNodeInput, IntakeItem, OrchestratorPrStats, QueueStats, Reass
 export const PAUSE_SCOPES = new Set(["global", "orchestrator", "kind:orchestrator"]);
 const REVIEW_KINDS = new Set(["finding-review", "object-review", "statement-check"]);
 const MAX_GRAPH_NODES = 30;
+const MAX_INTAKE_PAGES = 10;
+const MAX_ORCH_STATS_PAGES = 10;
+const ORCH_PR_HYDRATE_BATCH = 50;
+const ORCH_APP_SLUG = "shrincs-review-orchestrator";
+
+const INTAKE_PULLS_QUERY = `
+query OrchestratorIntakePulls($owner: String!, $name: String!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(states: [OPEN], labels: ["state:intake"], first: 100, after: $after, orderBy: { field: CREATED_AT, direction: DESC }) {
+      nodes {
+        number
+        title
+        body
+        headRefName
+        author {
+          ... on User { databaseId }
+          ... on Bot { databaseId }
+        }
+        labels(first: 20) {
+          nodes { name }
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+}`;
+
+interface IntakePullNode {
+  number: number;
+  title: string;
+  body: string | null;
+  headRefName: string;
+  author: { databaseId?: number | null } | null;
+  labels?: { nodes?: ({ name: string } | null)[] | null } | null;
+}
+
+interface IntakePullsResponse {
+  repository?: {
+    pullRequests?: {
+      nodes?: (IntakePullNode | null)[] | null;
+      pageInfo?: { hasNextPage?: boolean; endCursor?: string | null } | null;
+    } | null;
+  } | null;
+}
+
+interface SearchPrItem {
+  number: number;
+}
+
+interface HydratedOrchPr {
+  number: number;
+  headRefName: string;
+  headRepository: { nameWithOwner?: string | null } | null;
+  author: { login?: string | null } | null;
+  closedAt: string | null;
+  mergedAt: string | null;
+  labels?: { nodes?: ({ name: string } | null)[] | null } | null;
+}
+
+function splitOwnerRepo(repo: string): { owner: string; name: string } {
+  const [owner, name] = repo.split("/");
+  if (!owner || !name) throw new Error(`orchestrator: malformed repo ${JSON.stringify(repo)}`);
+  return { owner, name };
+}
+
+function isOrchAuthorLogin(login: string | null | undefined): boolean {
+  return login === ORCH_APP_SLUG || login === `${ORCH_APP_SLUG}[bot]`;
+}
+
+function buildPrHydrateQuery(numbers: readonly number[]): string {
+  const fields = numbers.map((n, i) => `p${i}: pullRequest(number: ${n}) { number headRefName headRepository { nameWithOwner } author { login } closedAt mergedAt labels(first: 20) { nodes { name } } }`).join("\n    ");
+  return `query OrchestratorHydratePrs($owner: String!, $name: String!) {\n  repository(owner: $owner, name: $name) {\n    ${fields}\n  }\n}`;
+}
 interface CatalogPage {
   tasks: { id: string; kind: string; priority: number; slots: number; active: number; fulfilled: number; state?: string; withheld?: string }[];
 }
@@ -31,7 +107,8 @@ const defaultPublicGet = TaskApiClient.prototype.publicGet;
 const defaultAllReassignableLeases = TaskApiClient.prototype.allReassignableLeases;
 const defaultOrchestratorCredential = TaskApiClient.prototype.orchestratorCredential;
 const defaultPostEvent = TaskApiClient.prototype.postEvent;
-const defaultGhPaginate = GitHubClient.prototype.paginate;
+const defaultGhGraphql = GitHubClient.prototype.graphql;
+const defaultGhSearchIssuesAll = GitHubClient.prototype.searchIssuesAll;
 const defaultGhRequest = GitHubClient.prototype.request;
 const defaultGhAddLabels = GitHubClient.prototype.addLabels;
 const defaultGhRemoveLabel = GitHubClient.prototype.removeLabel;
@@ -57,6 +134,7 @@ export interface TaskApiAdapterOptions {
   base: string;
   fetch: FetchLike;
   timeoutMs?: number;
+  warn?: (msg: string, fields: Record<string, unknown>) => void;
 }
 
 /**
@@ -124,19 +202,43 @@ export class TaskApiAdapter implements TaskApiPort {
     self: TaskApiAdapter,
   ): Effect.fn.Return<IntakeItem[], unknown> {
     const gh = self.o.github();
-    const pulls = yield* dispatchNativeEffect(
-      typeof gh.paginateEffect === "function",
-      gh.paginate,
-      defaultGhPaginate,
-      () => gh.paginateEffect<GhPull>(`/repos/${gh.repo}/pulls`, { state: "open", sort: "created", direction: "desc" }, undefined, 2),
-      () => gh.paginate<GhPull>(`/repos/${gh.repo}/pulls`, { state: "open", sort: "created", direction: "desc" }, undefined, 2),
-    );
+    const { owner, name } = splitOwnerRepo(gh.repo);
     const out: IntakeItem[] = [];
-    for (const p of pulls) {
-      const labels = (p.labels ?? []).map((l) => l.name);
-      const b = parseBranch(p.head.ref);
-      if (!labels.includes("state:intake") || b?.kind !== "finding" || !isFindingId(b.finding) || !isPosInt(p.number)) continue;
-      out.push({ object_id: b.finding, kind: "finding", target: { type: "pr", number: p.number }, labels, text: envelope(`${p.title}\n${p.body ?? ""}`, b.finding, isPosInt(p.user?.id) ? p.user.id : null) });
+    let after: string | null = null;
+    let truncated = false;
+    for (let page = 0; page < MAX_INTAKE_PAGES; page++) {
+      const vars: { owner: string; name: string; after: string | null } = { owner, name, after };
+      const data: IntakePullsResponse = yield* dispatchNativeEffect(
+        typeof gh.graphqlEffect === "function",
+        gh.graphql,
+        defaultGhGraphql,
+        () => gh.graphqlEffect<IntakePullsResponse>(INTAKE_PULLS_QUERY, vars),
+        () => gh.graphql<IntakePullsResponse>(INTAKE_PULLS_QUERY, vars),
+      );
+      const conn = data?.repository?.pullRequests;
+      if (!conn) return yield* Effect.fail(new Error("orchestrator: intake query missing repository.pullRequests"));
+      for (const p of conn.nodes ?? []) {
+        if (!p) continue;
+        const labels = (p.labels?.nodes ?? []).filter((l): l is { name: string } => Boolean(l?.name)).map((l) => l.name);
+        const b = parseBranch(p.headRefName);
+        if (!labels.includes("state:intake") || b?.kind !== "finding" || !isFindingId(b.finding) || !isPosInt(p.number)) continue;
+        out.push({
+          object_id: b.finding,
+          kind: "finding",
+          target: { type: "pr", number: p.number },
+          labels,
+          text: envelope(`${p.title}\n${p.body ?? ""}`, b.finding, isPosInt(p.author?.databaseId) ? p.author.databaseId : null),
+        });
+      }
+      if (!conn.pageInfo?.hasNextPage) break;
+      if (!conn.pageInfo.endCursor || page + 1 >= MAX_INTAKE_PAGES) {
+        truncated = true;
+        break;
+      }
+      after = conn.pageInfo.endCursor;
+    }
+    if (truncated) {
+      self.o.warn?.("orchestrator.intake-truncated", { fetched: out.length, max_pages: MAX_INTAKE_PAGES });
     }
     return out;
   });
@@ -358,33 +460,68 @@ export class GithubAdapter implements GithubPort {
     windowDays: number,
   ): Effect.fn.Return<OrchestratorPrStats, unknown> {
     const gh = self.gh;
+    const { owner, name } = splitOwnerRepo(gh.repo);
     const repoLower = gh.repo.toLowerCase();
-    const pullsPath = `/repos/${gh.repo}/pulls`;
-    const isOrch = (p: GhPull) =>
-      p.head.ref.startsWith("orchestrator/") &&
-      p.head.repo?.full_name?.toLowerCase() === repoLower &&
-      p.user?.login === "shrincs-review-orchestrator[bot]";
-    const openPulls = yield* dispatchNativeEffect(
-      typeof gh.paginateEffect === "function",
-      gh.paginate,
-      defaultGhPaginate,
-      () => gh.paginateEffect<GhPull>(pullsPath, { state: "open" }, undefined, 3),
-      () => gh.paginate<GhPull>(pullsPath, { state: "open" }, undefined, 3),
-    );
-    const open = openPulls.filter(isOrch).length;
     const since = (yield* Clock.currentTimeMillis) - windowDays * 86_400_000;
-    const closedPulls = yield* dispatchNativeEffect(
-      typeof gh.paginateEffect === "function",
-      gh.paginate,
-      defaultGhPaginate,
-      () => gh.paginateEffect<GhPull & { closed_at?: string | null; merged_at?: string | null }>(pullsPath, { state: "closed", sort: "updated", direction: "desc" }, undefined, 3),
-      () => gh.paginate<GhPull & { closed_at?: string | null; merged_at?: string | null }>(pullsPath, { state: "closed", sort: "updated", direction: "desc" }, undefined, 3),
-    );
-    const closed = closedPulls.filter((p) => isOrch(p) && p.closed_at && Date.parse(p.closed_at) >= since);
+    const sinceDate = new Date(since).toISOString().slice(0, 10);
+
+    const searchAll = (q: string) =>
+      dispatchNativeEffect(
+        typeof gh.searchIssuesAllEffect === "function",
+        gh.searchIssuesAll,
+        defaultGhSearchIssuesAll,
+        () => gh.searchIssuesAllEffect<SearchPrItem>(q, MAX_ORCH_STATS_PAGES),
+        () => gh.searchIssuesAll<SearchPrItem>(q, MAX_ORCH_STATS_PAGES),
+      );
+
+    const openQuery = `repo:${gh.repo} is:pr is:open author:app/${ORCH_APP_SLUG}`;
+    const closedQuery = `repo:${gh.repo} is:pr is:closed author:app/${ORCH_APP_SLUG} closed:>=${sinceDate}`;
+
+    const openRes = yield* searchAll(openQuery);
+    if (openRes.incompleteResults || openRes.truncated) {
+      return yield* Effect.fail(new Error(`orchestratorPrStats: open PR search incomplete or truncated (incomplete=${openRes.incompleteResults}, truncated=${openRes.truncated})`));
+    }
+    const closedRes = yield* searchAll(closedQuery);
+    if (closedRes.incompleteResults || closedRes.truncated) {
+      return yield* Effect.fail(new Error(`orchestratorPrStats: closed PR search incomplete or truncated (incomplete=${closedRes.incompleteResults}, truncated=${closedRes.truncated})`));
+    }
+
+    const openNums = [...new Set(openRes.items.map((i) => i.number).filter(isPosInt))];
+    const closedNums = [...new Set(closedRes.items.map((i) => i.number).filter(isPosInt))];
+    const allNums = [...new Set([...openNums, ...closedNums])];
+
+    const byNum = new Map<number, HydratedOrchPr>();
+    for (let i = 0; i < allNums.length; i += ORCH_PR_HYDRATE_BATCH) {
+      const batch = allNums.slice(i, i + ORCH_PR_HYDRATE_BATCH);
+      const query = buildPrHydrateQuery(batch);
+      const vars = { owner, name };
+      const data = yield* dispatchNativeEffect(
+        typeof gh.graphqlEffect === "function",
+        gh.graphql,
+        defaultGhGraphql,
+        () => gh.graphqlEffect<{ repository?: Record<string, HydratedOrchPr | null> | null }>(query, vars),
+        () => gh.graphql<{ repository?: Record<string, HydratedOrchPr | null> | null }>(query, vars),
+      );
+      const repoObj = data?.repository;
+      if (!repoObj) return yield* Effect.fail(new Error("orchestratorPrStats: PR hydration missing repository"));
+      for (const pr of Object.values(repoObj)) {
+        if (pr && isPosInt(pr.number)) byNum.set(pr.number, pr);
+      }
+    }
+
+    const isOrch = (p: HydratedOrchPr) =>
+      p.headRefName.startsWith("orchestrator/") &&
+      p.headRepository?.nameWithOwner?.toLowerCase() === repoLower &&
+      isOrchAuthorLogin(p.author?.login);
+
+    const open = openNums.map((n) => byNum.get(n)).filter((p): p is HydratedOrchPr => Boolean(p && isOrch(p))).length;
+    const closed = closedNums
+      .map((n) => byNum.get(n))
+      .filter((p): p is HydratedOrchPr => Boolean(p && isOrch(p) && p.closedAt && Date.parse(p.closedAt) >= since));
     // REQ-816: bait/moot closures are excluded; any other unmerged close counts as rejected.
-    const excluded = (p: GhPull) => (p.labels ?? []).some((l) => /moot|bait/.test(l.name));
+    const excluded = (p: HydratedOrchPr) => (p.labels?.nodes ?? []).some((l) => Boolean(l?.name && /moot|bait/.test(l.name)));
     const decided = closed.filter((p) => !excluded(p));
-    const approved = decided.filter((p) => p.merged_at).length;
+    const approved = decided.filter((p) => Boolean(p.mergedAt)).length;
     return { open, approved, rejected_as_malfunction: decided.length - approved };
   });
 

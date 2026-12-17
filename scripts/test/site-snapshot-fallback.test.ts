@@ -292,14 +292,14 @@ describe("readLastGood (site-current assets)", () => {
     writeFileSync(join(dir, "site-current.json"), JSON.stringify({ sha: SHA, run_id: 7, digest: `sha256:${digest}` }));
     return dir;
   }
-  it("reads the embedded snapshot of a digest-matching release", () => {
-    const r = readLastGood(release([{ name: "index.html", body: "<p>" }, { name: EMBEDDED_SNAPSHOT, body: JSON.stringify(older) }]));
+  it("reads the embedded snapshot of a digest-matching release", async () => {
+    const r = await readLastGood(release([{ name: "index.html", body: "<p>" }, { name: EMBEDDED_SNAPSHOT, body: JSON.stringify(older) }]));
     expect(r).toMatchObject({ ok: true, sha: SHA, value: { generated_at: older.generated_at } });
   });
-  it("refuses a mismatched digest, a site built before this change, and nothing downloaded", () => {
-    expect(readLastGood(release([{ name: EMBEDDED_SNAPSHOT, body: "{}" }], "0".repeat(64)))).toMatchObject({ ok: false, reason: expect.stringMatching(/digest/) });
-    expect(readLastGood(release([{ name: "index.html", body: "<p>" }]))).toMatchObject({ ok: false, reason: expect.stringMatching(/has no _build\/api-snapshot\.json/) });
-    expect(readLastGood(release([{ name: EMBEDDED_SNAPSHOT, body: "not json" }]))).toMatchObject({ ok: false, reason: expect.stringMatching(/cannot read/) });
-    expect(readLastGood(mkdtempSync(join(tmpdir(), "none-")))).toMatchObject({ ok: false, reason: expect.stringMatching(/no site-current/) });
+  it("refuses a mismatched digest, a site built before this change, and nothing downloaded", async () => {
+    expect(await readLastGood(release([{ name: EMBEDDED_SNAPSHOT, body: "{}" }], "0".repeat(64)))).toMatchObject({ ok: false, reason: expect.stringMatching(/digest/) });
+    expect(await readLastGood(release([{ name: "index.html", body: "<p>" }]))).toMatchObject({ ok: false, reason: expect.stringMatching(/has no _build\/api-snapshot\.json/) });
+    expect(await readLastGood(release([{ name: EMBEDDED_SNAPSHOT, body: "not json" }]))).toMatchObject({ ok: false, reason: expect.stringMatching(/cannot read/) });
+    expect(await readLastGood(mkdtempSync(join(tmpdir(), "none-")))).toMatchObject({ ok: false, reason: expect.stringMatching(/no site-current/) });
   });
 });

@@ -106,17 +106,20 @@ describe("Ruleset M and the merge queue agree with the checklist and the workflo
     return tf.slice(i, next === -1 ? undefined : next);
   };
 
-  it("M: default branch, repo-admin bypass only, shrincs-gate from the bot only, squash merge queue", () => {
+  it("M: default branch, repo-admin bypass plus opt-in merge-train Integration bypass only, shrincs-gate from the bot only, squash merge queue", () => {
     const m = block("main");
     expect(m).toMatch(/include = \["~DEFAULT_BRANCH"\]/);
-    // Owner decision 2026-12-10 (ADR 0010, 5092): exactly one bypass, the repository Admin role, always.
-    const bypass = [...m.matchAll(/bypass_actors \{([^}]*)\}/g)].map((x) => x[1]!);
+    // Owner decision 2026-12-10 (ADR 0010, 5092): static bypass is strictly repository Admin role, always.
+    // ADR 5098 (#61421): optional opt-in dynamic Integration bypass (default empty) for live merge-train App only.
+    const bypass = [...m.matchAll(/(?<!dynamic ")bypass_actors \{([^}]*)\}/g)].map((x) => x[1]!);
     expect(bypass).toHaveLength(1);
     expect(bypass[0]).toMatch(/actor_id\s+= 5\b/);
     expect(bypass[0]).toMatch(/actor_type\s+= "RepositoryRole"/);
     expect(bypass[0]).toMatch(/bypass_mode = "always"/);
-    expect(m).not.toMatch(/"Integration"|"Team"|OrganizationAdmin|DeployKey/);
-    expect(readme).toMatch(/\| `M-main` \| default branch \(`main`\) \| repository role \*\*Admin\*\* \(always\) \|/);
+    expect(m).toMatch(/dynamic "bypass_actors" \{[\s\S]*?var\.main_bypass_integration_ids[\s\S]*?actor_type\s+= "Integration"[\s\S]*?bypass_mode = "always"/);
+    expect(vars).toMatch(/variable "main_bypass_integration_ids"[\s\S]*?default\s+= \[\]/);
+    expect(m).not.toMatch(/"Team"|OrganizationAdmin|DeployKey/);
+    expect(readme).toMatch(/\| `M-main` \| default branch \(`main`\) \| repository role \*\*Admin\*\* \(always\); optionally the live merge-train \/ queue App \(`main_bypass_integration_ids`, default empty, ADR 5098\) \|/);
     expect(readme).toMatch(/Bypass list: \*\*Repository admin\*\* role, mode \*\*Always allow\*\*/);
     expect(m).toMatch(/allowed_merge_methods\s+= \["squash"\]/);
     expect(m).toMatch(/require_code_owner_review\s+= true/);

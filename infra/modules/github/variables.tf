@@ -19,6 +19,12 @@ variable "orchestrator_app_id" {
   type        = number
 }
 
+variable "main_bypass_integration_ids" {
+  description = "Optional GitHub App (Integration) IDs allowed to bypass Ruleset M-main (e.g. live merge-train App, ADR 5098). Default empty."
+  type        = list(number)
+  default     = []
+}
+
 variable "required_check" {
   description = "The single universal required check (03 §2.3 D Ruleset M)."
   type        = string

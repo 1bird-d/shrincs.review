@@ -162,6 +162,79 @@ describe("first-boot.sh", () => {
     const order = log.split("\n").map((l) => l.split(" ")[0]);
     expect(order.indexOf("install-release")).toBeGreaterThan(order.indexOf("ensure-packages"));
   });
+
+  it("runs daemon-reexec and restarts SSM on first boot even when unit drop-in already configures Environment (#64814)", async () => {
+    const calls = join(tmp, "first-boot-proxy-calls.log");
+    const procRoot = join(tmp, "proc-first-boot");
+    mkdirSync(join(procRoot, "4321"), { recursive: true });
+    // Live SSM process lacks HTTPS_PROXY even though `systemctl show -p Environment` reflects the reloaded drop-in.
+    writeFileSync(join(procRoot, "4321/environ"), "PATH=/usr/sbin:/usr/bin\0LANG=C.UTF-8\0");
+    const rec = (n: string) => `echo "${n} $*" >> ${calls}; exit 0`;
+    const sbin = stubDir("sbin-proxy-1", {
+      "shrincs-check-no-ssh": rec("check-no-ssh"),
+      "shrincs-ensure-packages": rec("ensure-packages"),
+      "shrincs-install-release": rec("install-release"),
+    });
+    const bin = stubDir("bin-systemctl-first-boot", {
+      systemctl: [
+        `echo "systemctl $*" >> ${calls}`,
+        `case "$*" in`,
+        `  "show -p Environment "*) echo "Environment=HTTPS_PROXY=http://10.42.0.10:3128" ;;`,
+        `  "show -p DefaultEnvironment --value") echo "" ;;`,
+        `  "show -p MainPID --value "*) echo "4321" ;;`,
+        `esac`,
+        `exit 0`,
+      ].join("\n"),
+    });
+    const conf = join(tmp, "boot-proxy-1.conf");
+    writeFileSync(conf, "proxy=http://10.42.0.10:3128\n");
+    const r = await run("bash", [join(boot, "first-boot.sh"), "0.1.0", "a".repeat(64)], {
+      PATH: `${bin}:${process.env.PATH}`,
+      SHRINCS_BOOT_CONF: conf,
+      SHRINCS_SBIN: sbin,
+      SHRINCS_PROC_ROOT: procRoot,
+    });
+    expect(r.code, r.out).toBe(0);
+    const log = readFileSync(calls, "utf8");
+    expect(log).toContain("systemctl daemon-reexec");
+    expect(log).toContain("systemctl restart snap.amazon-ssm-agent.amazon-ssm-agent.service");
+  });
+
+  it("skips daemon-reexec and SSM restart on SSM Run Command re-run when PID 1 and live SSM process already have HTTPS_PROXY (#64814)", async () => {
+    const calls = join(tmp, "rerun-proxy-calls.log");
+    const procRoot = join(tmp, "proc-rerun");
+    mkdirSync(join(procRoot, "4322"), { recursive: true });
+    writeFileSync(join(procRoot, "4322/environ"), "PATH=/usr/sbin:/usr/bin\0HTTPS_PROXY=http://10.42.0.10:3128\0");
+    const rec = (n: string) => `echo "${n} $*" >> ${calls}; exit 0`;
+    const sbin = stubDir("sbin-proxy-2", {
+      "shrincs-check-no-ssh": rec("check-no-ssh"),
+      "shrincs-ensure-packages": rec("ensure-packages"),
+      "shrincs-install-release": rec("install-release"),
+    });
+    const bin = stubDir("bin-systemctl-rerun", {
+      systemctl: [
+        `echo "systemctl $*" >> ${calls}`,
+        `case "$*" in`,
+        `  "show -p DefaultEnvironment --value") echo "HTTPS_PROXY=http://10.42.0.10:3128" ;;`,
+        `  "show -p MainPID --value "*) echo "4322" ;;`,
+        `esac`,
+        `exit 0`,
+      ].join("\n"),
+    });
+    const conf = join(tmp, "boot-proxy-2.conf");
+    writeFileSync(conf, "proxy=http://10.42.0.10:3128\n");
+    const r = await run("bash", [join(boot, "first-boot.sh"), "0.1.0", "a".repeat(64)], {
+      PATH: `${bin}:${process.env.PATH}`,
+      SHRINCS_BOOT_CONF: conf,
+      SHRINCS_SBIN: sbin,
+      SHRINCS_PROC_ROOT: procRoot,
+    });
+    expect(r.code, r.out).toBe(0);
+    const log = readFileSync(calls, "utf8");
+    expect(log).not.toContain("systemctl daemon-reexec");
+    expect(log).not.toContain("systemctl restart snap.amazon-ssm-agent.amazon-ssm-agent.service");
+    expect(r.out).toContain("ssm agent already has the proxy environment; not restarting it");
+  });
 });
 
 describe("check-no-ssh.sh", () => {

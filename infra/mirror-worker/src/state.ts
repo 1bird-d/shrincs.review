@@ -115,8 +115,6 @@ export async function persistMirrorSyncState(
   let findingItemsWritten = 0;
 
   for (const report of summary.mirrorReports) {
-    await ddb.putItem(tableName, mirrorSummaryToItem(report, runId, finishedAt));
-
     if (report.findingRecords.length > 0) {
       const items: Array<Record<string, DdbAttributeValue>> = report.findingRecords.map((rec) => {
         const it: Record<string, DdbAttributeValue> = {
@@ -142,6 +140,8 @@ export async function persistMirrorSyncState(
       await ddb.batchWriteItems(tableName, items);
       findingItemsWritten += items.length;
     }
+
+    await ddb.putItem(tableName, mirrorSummaryToItem(report, runId, finishedAt));
   }
 
   const pendingTotal = summary.mirrorReports.reduce((acc, r) => acc + r.pendingCount, 0);

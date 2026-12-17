@@ -78,16 +78,43 @@ describe("reaper", () => {
     expect(calls.sent).toEqual([{ type: "requeue", job_id: "job-1", market: "on-demand" }]);
   });
 
-  it("propagates a failed send before claiming another job or enforcing the cap", async () => {
+  it("isolates a failed RUNNING job send so remaining jobs, orphan cap, and metrics still run before failing (#60941)", async () => {
     const { r, jobs, deps, calls } = await setup([interrupted, interrupted], [inst(9, "running", "2026-12-10T11:00:00Z")]);
     const failure = { code: "queue-unavailable" };
     deps.sqs.sendMessage = async () => { throw failure; };
     await expect(r.handle(sched)).rejects.toBe(failure);
     expect(jobs.job("job-0")).toMatchObject({ state: "FAILED", requeued: true });
     expect(jobs.job("job-0").requeue_sent_at).toBeUndefined();
-    expect(jobs.job("job-1").state).toBe("RUNNING");
-    expect(calls.terminated).toEqual([]);
-    expect(calls.metrics).toEqual([]);
+    expect(jobs.job("job-1")).toMatchObject({ state: "FAILED", requeued: true });
+    expect(calls.terminated).toEqual([iid(9)]);
+    expect(calls.metrics).toEqual([1]);
+  });
+
+  it("isolates a mid-loop error on an earlier RUNNING job so a later overdue VM, resend loop, enforceCap, and metrics still run (#60941)", async () => {
+    const failedResend = { state: "FAILED" as const, requeued: true, finished_at: "2026-12-10T11:58:00Z", instance_id: undefined };
+    const { r, deps, calls } = await setup(
+      [
+        { deadline_at: "2026-12-10T11:59:00Z" }, // job-0: overdue, will fail on invokeCollector
+        { deadline_at: "2026-12-10T11:59:00Z" }, // job-1: overdue, must still be terminated and reported
+        failedResend,                            // job-2: pending Spot requeue resend
+      ],
+      [
+        inst(1, "running", "2026-12-10T11:00:00Z"),
+        inst(2, "running", "2026-12-10T11:00:00Z"),
+        inst(9, "running", "2026-12-10T11:00:00Z"), // orphan
+      ],
+    );
+    const failure = new Error("collector-invoke-error");
+    deps.invokeCollector = async (p) => {
+      if (p.instance_id === iid(1)) throw failure;
+      calls.collector.push(p);
+    };
+    await expect(r.handle(sched)).rejects.toBe(failure);
+    // job-0 terminated once (not re-terminated as orphan), job-1 terminated & reported, orphan 9 terminated, job-2 resent, metrics emitted!
+    expect(calls.terminated).toEqual([iid(1), iid(2), iid(9)]);
+    expect(calls.collector).toEqual([{ instance_id: iid(2), outcome: "timed_out", reason: "timeout" }]);
+    expect(calls.sent).toEqual([{ type: "requeue", job_id: "job-2", market: "on-demand" }]);
+    expect(calls.metrics).toEqual([3]);
   });
 
   it("re-sends a requeue whose send failed on the next sweep, exactly once", async () => {

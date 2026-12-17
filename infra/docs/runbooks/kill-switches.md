@@ -2,7 +2,7 @@
 
 | What | Fast switch | IaC switch | Source |
 |---|---|---|---|
-| Orchestrator | Set the Task API's "orchestrator paused" flag, or run `aws scheduler update-schedule ... --state DISABLED` | `orchestrator_enabled = false` (disables the schedule and event-source mapping, sets `PAUSED`) | 03 §2.3 C, REQ-816 |
+| Orchestrator | Set the Task API's "orchestrator paused" flag, or run `aws scheduler update-schedule ... --state DISABLED` | `orchestrator_schedule_enabled = false` (disables the schedule and event-source mapping, sets `ORCHESTRATOR_ENABLED = "false"` without destroying the module) | 03 §2.3 C, REQ-816 |
 | Orchestrator on GitHub | Suspend or uninstall the `shrincs-review-orchestrator` installation | — | 03 §2.3 C |
 | Job VMs | `aws lambda put-function-concurrency --function-name shrincs-review-dispatcher --reserved-concurrent-executions 0`, then terminate instances tagged `shrincs:role=job` | Set `max_running_vms = 0` | 03 §2.3 B |
 | Spend ceiling | The Budgets action attaches a deny-`ec2:RunInstances` policy to the dispatcher automatically | `budget_hard_ceiling_usd` | 03 §2.3 H |

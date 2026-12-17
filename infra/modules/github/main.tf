@@ -56,6 +56,17 @@ resource "github_repository_ruleset" "main" {
     bypass_mode = "always"
   }
 
+  # ADR 5098: opt-in Integration bypass (default empty) for the live merge-train / queue App so
+  # applying module.github stays aligned with live M-main without dropping merge-train pushes.
+  dynamic "bypass_actors" {
+    for_each = toset([for id in var.main_bypass_integration_ids : tostring(id)])
+    content {
+      actor_id    = tonumber(bypass_actors.value)
+      actor_type  = "Integration"
+      bypass_mode = "always"
+    }
+  }
+
   conditions {
     ref_name {
       include = ["~DEFAULT_BRANCH"]

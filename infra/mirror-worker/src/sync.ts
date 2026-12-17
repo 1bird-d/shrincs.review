@@ -13,6 +13,7 @@
  * 5. Report every publication to the private Task API via HMAC-v2 `POST /internal/events` (`type: "mirror.published"`),
  *    and emit a complete per-mirror / per-finding tracking ledger for DynamoDB persistence and 6-hour status reporting.
  */
+import { randomUUID } from "node:crypto";
 import { signInternal } from "../../../checker/src/internal-hmac.ts";
 import {
   MIRROR_LABELS,
@@ -222,7 +223,7 @@ async function notifyApiPublished(
   const body = JSON.stringify(payload);
   const path = "/internal/events";
   const ts = String(Math.floor((deps.now ?? (() => new Date()))().getTime() / 1000));
-  const delivery = `mirror-pub-${entry.finding_id}-${entry.mirror_key}-${entry.github_number}-${payload.state}`;
+  const delivery = `mirror-pub-${entry.finding_id}-${entry.mirror_key}-${entry.github_number}-${payload.state}-${ts}-${randomUUID().slice(0, 8)}`;
   const headers = signInternal(opts.internalHmacSecret, ts, delivery, body, { method: "POST", pathWithQuery: path });
   const res = await deps.fetch(`${opts.apiBase.replace(/\/$/, "")}${path}`, {
     method: "POST",
@@ -230,6 +231,25 @@ async function notifyApiPublished(
     body,
   });
   if (!res.ok) throw new Error(`mirror-worker: POST ${path} failed (${res.status})`);
+}
+
+async function notifyApiPublishedBestEffort(
+  opts: MirrorSyncOptions,
+  deps: MirrorSyncDeps,
+  summary: MirrorSyncSummary,
+  mirror: MirrorEntryConfig,
+  entry: Parameters<typeof notifyApiPublished>[2],
+): Promise<void> {
+  try {
+    await notifyApiPublished(opts, deps, entry);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    summary.errors.push({
+      mirrorKey: mirror.key,
+      mirrorRepo: mirror.mirror_repo,
+      message: `notifyApiPublished(${entry.finding_id}): ${message}`,
+    });
+  }
 }
 
 function mirrorKindFor(f: AcceptedFindingForMirror, cfg: MirrorsConfig): { kind: "issue" | "draft-pr" | "fix-pr"; branch: string | null } | null {
@@ -364,7 +384,7 @@ export async function runMirrorSyncCycle(opts: MirrorSyncOptions, deps: MirrorSy
           if (!opts.dryRun) {
             try {
               await deps.github.closeIssue(mirror.mirror_repo, ex.number, comment);
-              await notifyApiPublished(opts, deps, {
+              await notifyApiPublishedBestEffort(opts, deps, summary, mirror, {
                 finding_id: findingId,
                 mirror_key: mirror.key,
                 mirror_repo: mirror.mirror_repo,
@@ -457,7 +477,7 @@ export async function runMirrorSyncCycle(opts: MirrorSyncOptions, deps: MirrorSy
                       renderReopenComment(f.findingId, opts.siteOrigin),
                       mergedLabels,
                     );
-                    await notifyApiPublished(opts, deps, {
+                    await notifyApiPublishedBestEffort(opts, deps, summary, mirror, {
                       finding_id: f.findingId,
                       mirror_key: mirror.key,
                       mirror_repo: mirror.mirror_repo,
@@ -642,7 +662,7 @@ export async function runMirrorSyncCycle(opts: MirrorSyncOptions, deps: MirrorSy
                   labels: desiredTaxonomyLabels,
                 });
 
-          await notifyApiPublished(opts, deps, {
+          await notifyApiPublishedBestEffort(opts, deps, summary, mirror, {
             finding_id: f.findingId,
             mirror_key: mirror.key,
             mirror_repo: mirror.mirror_repo,
@@ -703,8 +723,14 @@ export async function runMirrorSyncCycle(opts: MirrorSyncOptions, deps: MirrorSy
       if (!opts.continueOnMirrorError) throw err;
       const message = err instanceof Error ? err.message : String(err);
       report.error = message;
-      report.pendingCount = matching.length;
-      report.pendingIds = matching.map((f) => f.findingId);
+      // Only mark unhandled findings as pending; never clobber findings already synced or blocked in this cycle.
+      const handled = new Set(report.findingRecords.map((r) => r.findingId));
+      const existingPending = new Set(report.pendingIds);
+      for (const f of matching) {
+        if (handled.has(f.findingId) || existingPending.has(f.findingId)) continue;
+        report.pendingIds.push(f.findingId);
+        report.pendingCount++;
+      }
       summary.errors.push({ mirrorKey: mirror.key, mirrorRepo: mirror.mirror_repo, message });
     }
 

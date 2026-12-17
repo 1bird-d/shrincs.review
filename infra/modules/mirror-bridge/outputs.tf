@@ -37,3 +37,21 @@ output "feedback_queue_url" {
 output "sync_queue_url" {
   value = aws_sqs_queue.sync.url
 }
+
+output "all_function_names" {
+  value = [
+    aws_lambda_function.broker_mirror.function_name,
+    aws_lambda_function.mirror_webhook.function_name,
+    aws_lambda_function.mirror_translator.function_name,
+    aws_lambda_function.mirror_sync.function_name,
+  ]
+}
+
+output "queue_names" {
+  value = [
+    aws_sqs_queue.feedback.name,
+    aws_sqs_queue.feedback_dlq.name,
+    aws_sqs_queue.sync.name,
+    aws_sqs_queue.sync_dlq.name,
+  ]
+}

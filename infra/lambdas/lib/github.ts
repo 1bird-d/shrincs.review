@@ -881,6 +881,38 @@ export class GitHubClient {
     return (await this.request<{ total_count: number }>("GET", "/search/issues", { query: { q, per_page: 1 } })).data.total_count;
   }
 
+  private readonly runSearchIssuesAll = Effect.fn("GitHubClient.searchIssuesAll")(
+    { self: this },
+    function* (
+      this: GitHubClient,
+      q: string,
+      maxPages = 10,
+    ): Effect.fn.Return<{ items: unknown[]; totalCount: number; incompleteResults: boolean; truncated: boolean }, GitHubRequestError> {
+      const items: unknown[] = [];
+      let totalCount = 0;
+      let incompleteResults = false;
+      let next: string | undefined = this.url("/search/issues", { q, per_page: 100 });
+      for (let i = 0; next && i < maxPages; i++) {
+        const r: GhResponse<{ total_count?: number; incomplete_results?: boolean; items?: unknown[] }> = yield* this.requestEffect<{ total_count?: number; incomplete_results?: boolean; items?: unknown[] }>("GET", "/search/issues", { url: next });
+        if (typeof r.data.total_count === "number") totalCount = r.data.total_count;
+        if (r.data.incomplete_results) incompleteResults = true;
+        if (Array.isArray(r.data.items)) items.push(...r.data.items);
+        next = parseLink(r.headers.get("link")).next;
+      }
+      const truncated = Boolean(next) || (!incompleteResults && items.length < totalCount);
+      return { items, totalCount, incompleteResults, truncated };
+    },
+  );
+
+  /** Paginate `/search/issues` (up to `maxPages` x 100 items) and report `incompleteResults` and `truncated` explicitly. */
+  searchIssuesAllEffect<T = unknown>(q: string, maxPages = 10): Effect.Effect<{ items: T[]; totalCount: number; incompleteResults: boolean; truncated: boolean }, GitHubRequestError> {
+    return this.runSearchIssuesAll(q, maxPages) as Effect.Effect<{ items: T[]; totalCount: number; incompleteResults: boolean; truncated: boolean }, GitHubRequestError>;
+  }
+
+  searchIssuesAll<T = unknown>(q: string, maxPages = 10): Promise<{ items: T[]; totalCount: number; incompleteResults: boolean; truncated: boolean }> {
+    return runHttpClient(this.searchIssuesAllEffect<T>(q, maxPages));
+  }
+
   // ---- App-level (JWT auth; used only inside the broker)
   async listHookDeliveries(o: { perPage?: number; cursor?: string } = {}): Promise<{ deliveries: GhHookDelivery[]; next: string | undefined }> {
     const r = await this.request<string>("GET", "/app/hook/deliveries", { text: true, query: { per_page: o.perPage ?? 100, cursor: o.cursor } });

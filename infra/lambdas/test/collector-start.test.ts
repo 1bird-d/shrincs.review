@@ -12,7 +12,7 @@ const key = `results/${role}:${start.instance_id}/result.tar.zst`;
 const result = { Records: [{ s3: { bucket: { name: "results" }, object: { key } } }] };
 const zeroCounts = {
   collected: 0, invalid: 0, duplicate: 0, ignored: 0, unknown_instance: 0, not_running: 0, test_job: 0,
-  check_created: 0, check_reused: 0, check_exists: 0, timed_out: 0, failure: 0, cancelled: 0, other: 0,
+  check_created: 0, check_reused: 0, check_exists: 0, check_superseded: 0, timed_out: 0, failure: 0, cancelled: 0, other: 0,
 };
 const archive = zstdCompressSync(writeTar([["manifest.json", Buffer.from(JSON.stringify({
   schema: "shrincs-result-1", instance_id: start.instance_id, job_type: "harness-untrusted",
@@ -59,6 +59,26 @@ it("closes only the late check when another collector wins the conditional ID wr
     status: "completed", conclusion: "timed_out", completed_at: finished,
   }));
   expect(deps.log.mock.calls).toEqual([["result-collector: done", { outcomes: { ...zeroCounts, check_created: 1 } }]]);
+});
+
+it("closes a losing concurrent job-started duplicate check run as neutral while the job is still RUNNING (#60941)", async () => {
+  const { deps, jobs, job, handle } = await setup();
+  deps.checks.createCheckRun.mockImplementationOnce(async () => {
+    // Another concurrent job-started invocation wins check_run_id = 777 while job stays RUNNING.
+    await jobs.updateItem(job.job_id, { check_run_id: 777 }, { attribute_not_exists: ["check_run_id"] });
+    return { id: 501 };
+  });
+  await expect(handle(start)).resolves.toEqual({ out: ["check-superseded:501"] });
+  expect(jobs.job(job.job_id).check_run_id).toBe(777);
+  expect(deps.checks.updateCheckRun).toHaveBeenCalledExactlyOnceWith(501, expect.objectContaining({
+    status: "completed",
+    conclusion: "neutral",
+    output: expect.objectContaining({
+      title: "Superseded duplicate check run",
+      summary: expect.stringContaining("777"),
+    }),
+  }));
+  expect(deps.log.mock.calls).toEqual([["result-collector: done", { outcomes: { ...zeroCounts, check_superseded: 1 } }]]);
 });
 
 it("stops at a failed check ID write and preserves the original rejection even if logging throws", async () => {

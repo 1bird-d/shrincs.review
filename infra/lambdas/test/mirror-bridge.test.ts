@@ -1,7 +1,10 @@
 import { createHmac } from "node:crypto";
+import { BatchWriteItemCommand, type DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { describe, expect, it } from "vitest";
+import { persistMirrorSyncState } from "../../mirror-worker/src/state.ts";
 import { Broker } from "../broker/core.ts";
 import { translateMirrorFeedback } from "../mirror-feedback-translator/core.ts";
+import { makeAwsDdbStateClient } from "../mirror-sync/ddb.ts";
 import { configFromEnv as syncConfigFromEnv, REQUIRED_ENV as SYNC_REQUIRED_ENV, shouldExtractMirrorPath } from "../mirror-sync/main.ts";
 import { handleMirrorWebhook, type MirrorFeedbackQueueMessage } from "../mirror-webhook/core.ts";
 
@@ -149,5 +152,90 @@ describe("mirror bridge: multi-repo KMS broker, webhook ingest, and feedback tra
     expect(shouldExtractMirrorPath("findings/FND-000001/finding.md")).toBe(true);
     expect(shouldExtractMirrorPath("tasks/TASK-000001.md")).toBe(false);
     expect(shouldExtractMirrorPath("graveyard/GRV-000001.md")).toBe(false);
+  });
+
+  it("batchWriteItems throws on exhausted UnprocessedItems without sleeping after the final attempt (#60848)", async () => {
+    const sleeps: number[] = [];
+    let batchCalls = 0;
+    let putCalls = 0;
+    const mockClient = {
+      send: async (cmd: unknown) => {
+        if (cmd instanceof BatchWriteItemCommand) {
+          batchCalls++;
+          return { UnprocessedItems: cmd.input.RequestItems };
+        }
+        putCalls++;
+        return {};
+      },
+    } as unknown as DynamoDBClient;
+
+    const ddb = makeAwsDdbStateClient(mockClient, {
+      maxAttempts: 5,
+      sleep: async (ms) => void sleeps.push(ms),
+      random: () => 1,
+    });
+
+    await expect(
+      ddb.batchWriteItems("mirror-state", [
+        { pk: { S: "MIRROR#k" }, sk: { S: "FINDING#FND-000001" } },
+      ]),
+    ).rejects.toThrow(/1 unprocessed item\(s\) remained for table mirror-state after 5 attempts/);
+    expect(batchCalls).toBe(5);
+    // Sleep only between attempts (4 sleeps for 5 attempts), never after the final attempt.
+    expect(sleeps).toEqual([150, 300, 600, 1200]);
+
+    // persistMirrorSyncState propagates the failure BEFORE writing SUMMARY or RUN rows.
+    await expect(
+      persistMirrorSyncState(ddb, "mirror-state", {
+        runId: "run-throttle",
+        trigger: "eventbridge.6h",
+        startedAt: "2026-12-17T00:00:00Z",
+        finishedAt: "2026-12-17T00:01:00Z",
+        summary: {
+          mirrorsProcessed: 1,
+          baseBranchesUpdated: 0,
+          published: [],
+          reconciledClosed: [],
+          reconciledReopened: [],
+          reconciledUpdated: [],
+          pending: [],
+          skippedExisting: 0,
+          blockedByLint: [],
+          rateLimited: false,
+          errors: [],
+          mirrorReports: [
+            {
+              mirrorKey: "libshrincs",
+              mirrorRepo: "shrincsnet/review-libshrincs",
+              sourceRepo: "SHRINCS/libshrincs",
+              pinKeys: ["libshrincs"],
+              pinnedCommit: "e33b4a62a686330f68b043e1c75ff70deeb8db71",
+              baseBranchUpdated: false,
+              totalAccepted: 1,
+              syncedOpen: 1,
+              publishedCount: 0,
+              reconciledClosedCount: 0,
+              reconciledReopenedCount: 0,
+              reconciledUpdatedCount: 0,
+              pendingCount: 0,
+              pendingIds: [],
+              blockedByLintCount: 0,
+              blockedByLint: [],
+              findingRecords: [
+                {
+                  findingId: "FND-000001",
+                  mirrorKey: "libshrincs",
+                  mirrorRepo: "shrincsnet/review-libshrincs",
+                  pinKey: "libshrincs",
+                  status: "synced",
+                },
+              ],
+              rateLimited: false,
+            },
+          ],
+        },
+      }),
+    ).rejects.toThrow(/unprocessed item/);
+    expect(putCalls).toBe(0);
   });
 });

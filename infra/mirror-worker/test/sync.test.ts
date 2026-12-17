@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MirrorsConfig } from "../../../checker/src/mirrors.ts";
+import { createGitHubMirrorAdapter } from "../src/runtime.ts";
 import { loadMirrorSyncStatus, persistMirrorSyncState, type DdbAttributeValue, type DdbStateClient } from "../src/state.ts";
 import { runMirrorSyncCycle, type MirrorGitHubAdapter } from "../src/sync.ts";
 
@@ -369,5 +370,122 @@ describe("mirror-worker clean sync & F5/jargon-gated publisher", () => {
     });
     expect(loaded.recentRuns).toHaveLength(1);
     expect(loaded.recentRuns[0]!.trigger).toBe("eventbridge.6h");
+  });
+
+  it("uses per-emission unique delivery IDs, does not abort or clobber pendingCount on notification failure (#65190)", async () => {
+    const deliveries: string[] = [];
+    const opened: string[] = [];
+    const github: MirrorGitHubAdapter = {
+      syncCleanBaseBranch: async ({ targetCommit }) => ({ syncedCommit: targetCommit, updated: false }),
+      ensureLabels: async () => {},
+      ensureWelcomeIssue: async () => ({ number: 1, created: false }),
+      listPublishedFindingIds: async () => new Map(),
+      openIssue: async (_repo, title) => {
+        opened.push(title);
+        return { number: 10 + opened.length, url: `https://github.com/shrincsnet/review-libshrincs/issues/${10 + opened.length}` };
+      },
+      openPullRequest: async () => {
+        throw new Error("unexpected PR");
+      },
+    };
+    let notifyCalls = 0;
+    const res = await runMirrorSyncCycle(
+      {
+        config: CFG,
+        pinsByKey: new Map([["libshrincs", { pinKey: "libshrincs", sourceRepo: "SHRINCS/libshrincs", branch: "main", commit: "e33b4a62a686330f68b043e1c75ff70deeb8db71" }]]),
+        acceptedFindings: [
+          { findingId: "FND-070001", pinKey: "libshrincs", title: "First finding", severity: "low", findingType: "docs", summary: "First", supportingReviews: 2 },
+          { findingId: "FND-070002", pinKey: "libshrincs", title: "Second finding", severity: "low", findingType: "docs", summary: "Second", supportingReviews: 2 },
+        ],
+        siteOrigin: "https://shrincs.review",
+        apiBase: "http://10.42.1.10:8080",
+        internalHmacSecret: "test-secret",
+        continueOnMirrorError: true,
+      },
+      {
+        github,
+        now: () => new Date("2026-12-17T12:00:00Z"),
+        fetch: (async (_url, init) => {
+          const headers = (init?.headers ?? {}) as Record<string, string>;
+          deliveries.push(headers["x-shrincs-delivery"] ?? "");
+          notifyCalls++;
+          // Simulate a 409/500 on the first notification; the second finding must still publish!
+          return new Response("err", { status: notifyCalls === 1 ? 500 : 200 });
+        }) as typeof fetch,
+      },
+    );
+
+    expect(res.published.map((p) => p.findingId)).toEqual(["FND-070001", "FND-070002"]);
+    expect(res.errors).toHaveLength(1);
+    expect(res.errors[0]!.message).toContain("notifyApiPublished(FND-070001)");
+    expect(res.mirrorReports[0]!.pendingCount).toBe(0);
+    // Delivery IDs include per-emission timestamp + nonce suffix (never colliding on state flips).
+    expect(deliveries[0]).toMatch(/^mirror-pub-FND-070001-libshrincs-11-open-\d+-[0-9a-f]{8}$/);
+    expect(deliveries[1]).toMatch(/^mirror-pub-FND-070002-libshrincs-12-open-\d+-[0-9a-f]{8}$/);
+    expect(new Set(deliveries).size).toBe(2);
+  });
+
+  it("follows Link rel=next pagination in ensureWelcomeIssue, ensureLabels, and listAllIssues, and fails closed on truncation (#65190)", async () => {
+    const repo = "shrincsnet/review-bitcoin-dev";
+    const apiBase = "https://api.github.test";
+    const postedIssues: unknown[] = [];
+    const postedLabels: unknown[] = [];
+    const fetchFn = (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = new URL(String(input));
+      const method = init?.method ?? "GET";
+      if (method === "GET" && url.pathname === `/repos/${repo}/issues` && url.searchParams.get("state") === "open") {
+        const page = Number(url.searchParams.get("page") ?? "1");
+        if (page === 1) {
+          return new Response(
+            JSON.stringify(Array.from({ length: 100 }, (_, i) => ({ number: i + 2, title: `Finding ${i}` }))),
+            { status: 200, headers: { link: `<${apiBase}/repos/${repo}/issues?state=open&per_page=100&sort=created&direction=asc&page=2>; rel="next"` } },
+          );
+        }
+        return new Response(JSON.stringify([{ number: 150, title: "Welcome to mirror", body: "Welcome body" }]), { status: 200 });
+      }
+      if (method === "POST" && url.pathname === `/repos/${repo}/issues`) {
+        postedIssues.push(JSON.parse(String(init?.body ?? "{}")));
+        return new Response(JSON.stringify({ number: 999 }), { status: 201 });
+      }
+      if (method === "GET" && url.pathname === `/repos/${repo}/labels`) {
+        const page = Number(url.searchParams.get("page") ?? "1");
+        if (page === 1) {
+          return new Response(
+            JSON.stringify([{ name: "other-label", color: "cccccc", description: "" }]),
+            { status: 200, headers: { link: `<${apiBase}/repos/${repo}/labels?per_page=100&page=2>; rel="next"` } },
+          );
+        }
+        return new Response(JSON.stringify([{ name: "severity: high", color: "d93f0b", description: "High severity" }]), { status: 200 });
+      }
+      if (method === "POST" && url.pathname === `/repos/${repo}/labels`) {
+        postedLabels.push(JSON.parse(String(init?.body ?? "{}")));
+        return new Response(JSON.stringify({}), { status: 201 });
+      }
+      if (method === "GET" && url.pathname === `/repos/${repo}/issues` && url.searchParams.get("state") === "all") {
+        const page = Number(url.searchParams.get("page") ?? "1");
+        if (page === 1) {
+          return new Response(
+            JSON.stringify([{ number: 10, title: "f1", state: "open", html_url: "u1", body: "<!-- shrincs-finding-id: FND-000010 -->" }]),
+            { status: 200, headers: { link: `<${apiBase}/repos/${repo}/issues?state=all&per_page=100&page=2>; rel="next"` } },
+          );
+        }
+        return new Response(
+          JSON.stringify([{ number: 20, title: "f2", state: "open", html_url: "u2", body: "<!-- shrincs-finding-id: FND-000020 -->" }]),
+          { status: 200, headers: { link: `<${apiBase}/repos/${repo}/issues?state=all&per_page=100&page=3>; rel="next"` } },
+        );
+      }
+      return new Response("not found", { status: 404 });
+    }) as typeof fetch;
+
+    const adapter = createGitHubMirrorAdapter({ getToken: async () => "tok", fetchFn, apiBase, maxPages: 2 });
+    const w = await adapter.ensureWelcomeIssue(repo, "Welcome to mirror", "Welcome body");
+    expect(w).toEqual({ number: 150, created: false });
+    expect(postedIssues).toHaveLength(0);
+
+    await adapter.ensureLabels(repo, [{ name: "severity: high", color: "d93f0b", description: "High severity" }]);
+    expect(postedLabels).toHaveLength(0);
+
+    // listPublishedFindingIds fails closed when Link rel="next" remains after maxPages!
+    await expect(adapter.listPublishedFindingIds(repo)).rejects.toThrow(/truncated after 2 pages/);
   });
 });

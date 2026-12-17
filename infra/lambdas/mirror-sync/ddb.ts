@@ -11,7 +11,19 @@ export function makeDefaultAwsDdbStateClient(region?: string): DdbStateClient {
   return makeAwsDdbStateClient(new DynamoDBClient(region ? { region } : {}));
 }
 
-export function makeAwsDdbStateClient(client: DynamoDBClient = new DynamoDBClient({})): DdbStateClient {
+export interface AwsDdbStateClientOptions {
+  maxAttempts?: number;
+  sleep?: (ms: number) => Promise<void>;
+  random?: () => number;
+}
+
+export function makeAwsDdbStateClient(
+  client: DynamoDBClient = new DynamoDBClient({}),
+  opts: AwsDdbStateClientOptions = {},
+): DdbStateClient {
+  const maxAttempts = opts.maxAttempts ?? 5;
+  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const random = opts.random ?? Math.random;
   return {
     async putItem(tableName, item) {
       await client.send(
@@ -27,7 +39,7 @@ export function makeAwsDdbStateClient(client: DynamoDBClient = new DynamoDBClien
         let pending = items.slice(i, i + 25).map((item) => ({
           PutRequest: { Item: item as Record<string, AttributeValue> },
         }));
-        for (let attempt = 0; attempt < 5 && pending.length > 0; attempt++) {
+        for (let attempt = 0; attempt < maxAttempts && pending.length > 0; attempt++) {
           const res = await client.send(
             new BatchWriteItemCommand({
               RequestItems: { [tableName]: pending },
@@ -37,9 +49,15 @@ export function makeAwsDdbStateClient(client: DynamoDBClient = new DynamoDBClien
           pending = unprocessed
             .filter((r) => Boolean(r.PutRequest?.Item))
             .map((r) => ({ PutRequest: { Item: r.PutRequest!.Item! } }));
-          if (pending.length > 0) {
-            await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
+          if (pending.length > 0 && attempt + 1 < maxAttempts) {
+            const delayMs = Math.round(150 * 2 ** attempt * (0.5 + random() * 0.5));
+            await sleep(delayMs);
           }
+        }
+        if (pending.length > 0) {
+          throw new Error(
+            `mirror-sync ddb batchWriteItems: ${pending.length} unprocessed item(s) remained for table ${tableName} after ${maxAttempts} attempts`,
+          );
         }
       }
     },
