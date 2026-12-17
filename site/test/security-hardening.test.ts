@@ -638,9 +638,13 @@ describe("snapshot-derive.ts: humanConfirmed, notCounted, echoReview wiring", ()
       id: "FND-000500",
       type: "finding",
       title: "High severity test finding",
+      summary: "High severity test finding summary",
+      agent: { tool: "claude-code", model: "claude-opus-5-5", autonomy: "supervised", operator_reviewed: true, protocol_version: "0.3.10" },
       created: "2026-12-10",
+      updated: "2026-12-10",
+      license: "MIT",
       authors: [1001],
-      finding_type: "spec-ambiguity",
+      finding_type: "ambiguity",
       claim: "Claim text",
       targets: ["SPC-wots-c"],
       claimed_severity: "high",
@@ -656,7 +660,10 @@ describe("snapshot-derive.ts: humanConfirmed, notCounted, echoReview wiring", ()
         id: `REV-00000${i + 1}`,
         type: "review",
         title: `Review ${i + 1}`,
+        summary: `Review ${i + 1} summary`,
         created: "2026-12-11",
+        updated: "2026-12-11",
+        license: "MIT",
         authors: [2001 + i],
         subject: "FND-000500",
         subject_blob_sha: "a".repeat(40),
@@ -692,24 +699,25 @@ describe("snapshot-derive.ts: humanConfirmed, notCounted, echoReview wiring", ()
     const now = new Date("2026-12-15T00:00:00Z");
 
     // Snapshot present but empty: forged front-matter human_confirmed: true MUST NOT meet badge quorum.
+    // Without a confirmed badge holder the finding is not verified at high. It settles at the highest severity
+    // whose quorum needs no badge, which is medium for these reviews.
     const unconfirmedOutcome = deriveFinding(bundle, {
       policy,
       people,
       now,
       humanConfirmed: humanConfirmedFromSnapshot({ human_confirmations: {} }),
     });
-    expect(unconfirmedOutcome.badge_needed).toBe(true);
-    expect(unconfirmedOutcome.badge_met).toBe(false);
-    expect(unconfirmedOutcome.state).not.toBe("accepted");
+    expect(unconfirmedOutcome.verified_severity).not.toBe("high");
+    expect(unconfirmedOutcome.verified_severity).toBe("medium");
 
-    // Snapshot confirms REV-000001 by wrong person: still rejected.
+    // Snapshot confirms REV-000001 by the wrong person: still not verified at high.
     const wrongPerson = deriveFinding(bundle, {
       policy,
       people,
       now,
       humanConfirmed: humanConfirmedFromSnapshot({ human_confirmations: { "REV-000001": 9999 } }),
     });
-    expect(wrongPerson.badge_met).toBe(false);
+    expect(wrongPerson.verified_severity).not.toBe("high");
 
     // Snapshot confirms REV-000001 by reviewer 2001: badge quorum met!
     const confirmedMap = deriveFinding(bundle, {
