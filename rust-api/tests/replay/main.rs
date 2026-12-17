@@ -234,6 +234,11 @@ struct Script {
     call_used: usize,
     /// The first call that does not match the trace.
     mismatch: Option<String>,
+    /// A call that differs from the trace in a way nobody can answer for: another function, or a dependency that answers
+    /// from its arguments.
+    unanswered: Option<String>,
+    /// Calls answered as recorded although their arguments differ: the index in the step's calls, and the arguments made.
+    answered: Vec<(usize, Vec<Value>)>,
     memory: Memory,
     /// An answer was recorded as an Effect that had not run: its value is nowhere.
     unrecorded: bool,
@@ -285,7 +290,8 @@ impl Outbound for Player {
         let made = format!("{dep}.{function}({})", args.iter().map(js::stringify).collect::<Vec<_>>().join(", "));
         let Some(want) = s.calls.get(s.call_used).cloned() else {
             let text = format!("call {}: not in the trace: {made}", s.call_used);
-            s.mismatch.get_or_insert(text);
+            s.mismatch.get_or_insert(text.clone());
+            s.unanswered.get_or_insert(text);
             return Err(CallError::Other(serde_json::json!({ "message": "not in the trace" })));
         };
         s.call_used += 1;
@@ -294,8 +300,19 @@ impl Outbound for Player {
         let same = want["dep"] == dep && named && want["args"].as_array().is_some_and(|a| a.iter().map(js::stringify).eq(args.iter().map(js::stringify)));
         if !same {
             let text = format!("call {}: {made}\n      trace: {}.{}({})", s.call_used - 1, want["dep"].as_str().unwrap_or(""), want["fn"].as_str().unwrap_or(""), js::stringify(&want["args"]));
-            s.mismatch.get_or_insert(text);
-            return Err(CallError::Other(serde_json::json!({ "message": "differs from the trace" })));
+            // The tests' auto-reviewer answers as its test programmed it, whatever job it is sent: accepted, a rejection, a timeout.
+            // So a changed job gets the recorded answer, and `--update` writes the job. A check still fails on the changed arguments.
+            // Another dependency may answer differently to other arguments, and nobody knows what it would have said.
+            let at = s.call_used - 1;
+            if dep == "autoReview" && want["dep"] == dep && want["fn"] == function {
+                let said = format!("call {at}: autoReview.{function} was sent other arguments than the trace holds");
+                s.mismatch.get_or_insert(said);
+                s.answered.push((at, args.to_vec()));
+            } else {
+                s.mismatch.get_or_insert(text.clone());
+                s.unanswered.get_or_insert(text);
+                return Err(CallError::Other(serde_json::json!({ "message": "differs from the trace" })));
+            }
         }
         if let Some(e) = want.get("err") {
             return Err(recorded_error(e));
@@ -930,7 +947,7 @@ fn request(app: &Arc<App>, tables: &Tables, player: &Player, req: &Request) -> R
 
 /// The step with the answers of now. Err: why it cannot be written.
 fn rewritten(line: &str, given: &Given, script: &Script, changed: &BTreeMap<String, String>, content: bool) -> Result<String, String> {
-    if let Some(m) = &script.mismatch {
+    if let Some(m) = &script.unanswered {
         return Err(format!("its calls to the outside differ, and what they would have answered is unknown. {m}"));
     }
     if content {
@@ -952,6 +969,9 @@ fn rewritten(line: &str, given: &Given, script: &Script, changed: &BTreeMap<Stri
     }
     v["drawn"] = script.draws.into();
     v["calls"].as_array_mut().unwrap().truncate(script.call_used);
+    for (i, args) in &script.answered {
+        v["calls"][i]["args"] = json!(args);
+    }
     let randoms = v["randoms"].as_array_mut().unwrap();
     // `Player::random` gives 0 when the recording has no more.
     randoms.resize(script.random_used, 0.into());
@@ -990,6 +1010,9 @@ fn all_differences(given: &Given, step: &Step, script: &Script, tables: &[(Strin
     }
     if script.call_used < step.calls.len() {
         out.push(format!("calls to the outside: {} -> {}", step.calls.len(), script.call_used));
+    }
+    for (i, args) in &script.answered {
+        out.push(format!("call {i} arguments: {} -> {}", short(&js::stringify(&step.calls[*i]["args"]), false), short(&js::stringify(&Value::Array(args.clone())), false)));
     }
     for (table, ours, theirs) in tables {
         row_differences(table, theirs, ours, &mut out);
