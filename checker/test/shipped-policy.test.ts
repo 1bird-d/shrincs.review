@@ -53,7 +53,7 @@ describe("the shipped policy", () => {
   });
 
   it("publishes throughput profiles: the climb, and `unrestricted` at or above `partner` in every limit", () => {
-    expect(policy.throughput.version).toBe("throughput-8");
+    expect(policy.throughput.version).toBe("throughput-9");
     expect(policy.throughput.auto_climb.rungs.map((r: any) => r.profile)).toEqual(["earned-proven", "earned-trusted", "earned-fleet", "earned-hyper"]);
     expect(policy.throughput.auto_climb.high_clip.enabled).toBe(true);
     const { unrestricted: u, partner } = policy.throughput.profiles;

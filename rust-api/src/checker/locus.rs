@@ -794,6 +794,11 @@ impl LineSpan {
         self.end - self.start + 1
     }
 
+    /// Whether the span covers no line. `LineSpan` is inclusive, so this is never true for a parsed span.
+    pub const fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
     /// Number of shared lines between two inclusive spans (0 when disjoint).
     pub const fn overlap_lines(&self, other: &LineSpan) -> u32 {
         if self.end < other.start || other.end < self.start {
