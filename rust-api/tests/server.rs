@@ -1531,3 +1531,37 @@ async fn an_import_is_one_transaction() {
     assert_eq!((api.rows(posted), api.rows("SELECT state FROM leases")), (paid, vec![json!({ "state": "active" })]));
     api.stop().await;
 }
+
+/// Issue #59497: default socket IDLE timeout (55 s) stays strictly below CloudFront's 60 s origin_read_timeout
+/// while leaving ample headroom above the single 20 s pre-execution wait budget (`turns::PATIENCE`), and
+/// `POST /api/v1/leases/next` delivers complete JSON bodies without mid-body truncation.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn default_idle_leaves_headroom_for_assign_responses_without_truncation() {
+    let parts = Parts::default();
+    assert_eq!(parts.idle, Duration::from_secs(55));
+    assert!(parts.idle > shrincs_api::turns::PATIENCE * 2);
+    assert!(parts.idle < Duration::from_secs(60));
+
+    let api = Start::new(0).go().await;
+    let token = api.sign_in().await;
+    let resp = api
+        .http
+        .post(format!("http://{}/api/v1/leases/next", api.addr))
+        .bearer_auth(&token)
+        .header("idempotency-key", "assign-complete-body-59497")
+        .header("content-type", "application/json")
+        .body(json!({ "agent": { "tool": "cc", "model": "acme/m1", "autonomy": "supervised", "operator_reviewed": true, "protocol_version": "0.3.10" } }).to_string())
+        .send()
+        .await
+        .unwrap();
+    let status = resp.status().as_u16();
+    let declared_len = resp.headers().get("content-length").and_then(|v| v.to_str().ok()).and_then(|s| s.parse::<usize>().ok());
+    let bytes = resp.bytes().await.unwrap();
+    if let Some(len) = declared_len {
+        assert_eq!(bytes.len(), len, "response body truncated relative to content-length");
+    }
+    let body: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(status, 200, "{body}");
+    assert!(body["lease"]["id"].is_string() && body["task"]["id"].is_string(), "{body}");
+    api.stop().await;
+}

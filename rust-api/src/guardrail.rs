@@ -113,7 +113,10 @@ pub fn guardrail_held_task_ids(ctx: &Ctx) -> Res<IndexSet<String>> {
     let pol = guardrail_policy(ctx);
     let mut out = IndexSet::new();
     if pol.held_from.is_some() {
-        out.extend(ctx.db.all::<String>("SELECT id AS task FROM tasks WHERE synthetic = 1 AND subject IS NOT NULL AND subject LIKE '%#misalignment' ORDER BY rowid", [])?);
+        out.extend(ctx.db.all::<String>(
+            "SELECT id AS task FROM tasks WHERE base_state = 'open' AND synthetic = 1 AND subject IS NOT NULL AND subject LIKE '%#misalignment' ORDER BY rowid",
+            [],
+        )?);
     }
     if pol.hold_after_releases > 0.0 {
         out.extend(held_by_releases(ctx, &pol)?.0.iter().cloned());
@@ -189,14 +192,24 @@ pub fn guardrail_held_tasks(ctx: &Ctx) -> Res<Vec<Value>> {
             h.models.push(model);
         }
     }
+    let fulfilled_rows = ctx.db.all::<(String, String)>(
+        "SELECT task, issued_at FROM leases WHERE state = 'fulfilled' AND task IN (SELECT value FROM json_each(?))",
+        [js::stringify(&json!(by_task.keys().collect::<Vec<_>>()))],
+    )?;
+    let mut fulfilled_by_task: HashMap<String, Vec<String>> = HashMap::new();
+    for (task, issued_at) in fulfilled_rows {
+        fulfilled_by_task.entry(task).or_default().push(issued_at);
+    }
     by_task.sort_by(|ta, a, tb, b| locale_cmp(&a.first_at, &b.first_at).then_with(|| locale_cmp(ta, tb)));
-    by_task.into_iter().map(|(task, h)| {
-        let since = ctx.db.count("SELECT COUNT(*) AS n FROM leases WHERE task = ? AND state = 'fulfilled' AND issued_at >= ?", [&task, &h.first_at])?;
-        Ok(json!({
+    Ok(by_task.into_iter().map(|(task, h)| {
+        let since = fulfilled_by_task.get(&task).map_or(0, |times| {
+            times.iter().filter(|at| at.as_str() >= h.first_at.as_str()).count() as i64
+        });
+        json!({
             "task": task, "kind": h.kind, "subject": h.subject, "targets": h.targets, "state": h.state, "first_at": h.first_at, "releases": h.releases,
             "people": h.people.len(), "models": h.models, "fulfilled_since": since,
-        }))
-    }).collect()
+        })
+    }).collect())
 }
 
 /// `{ paid, unpaid?, next }`: what a guardrail release earned.

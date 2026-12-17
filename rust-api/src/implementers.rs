@@ -556,7 +556,7 @@ fn collect_target_pins(by_id: &mut HashMap<String, Vec<String>>, wanted: &HashSe
 }
 
 /// Pin IDs cited by the targets' own records (graph nodes, findings, baseline pins, ...), deduplicated in target order.
-fn ask_target_pins(ctx: &Ctx, targets: &[String]) -> Vec<String> {
+pub fn ask_target_pins(ctx: &Ctx, targets: &[String]) -> Vec<String> {
     let Some(repo) = ctx.repo.as_ref().filter(|_| !targets.is_empty()) else { return vec![] };
     let wanted: HashSet<&str> = targets.iter().map(String::as_str).collect();
     let mut by_id: HashMap<String, Vec<String>> = HashMap::new();
@@ -931,19 +931,20 @@ pub fn subject_view(ctx: &Ctx, subject: &str, boundary: Option<&str>) -> Res<Val
 pub fn snapshot_section(ctx: &Ctx) -> Res<Value> {
     let accepted = ctx.db.all::<i64>("SELECT person FROM implementer_accepted", [])?;
     let people: BTreeSet<i64> = active_implementers(&ctx.governance, ctx.now()).map(|e| e.id).chain(accepted).collect();
-    let roster = people.into_iter().map(|id| {
+    let mut roster = Vec::with_capacity(people.len());
+    for id in people {
+        // Omit suspended or expired implementers from the public roster without exposing private suspension reasons.
+        let Value::Object(m) = public_implementer(ctx, id)? else { continue };
         let login = match person_row(ctx, id)? {
             Some(p) => Some(p.login),
             None => ctx.governance.implementers.iter().find(|e| e.id == id).map(|e| e.login.clone()),
         };
-        let mut out = json!({ "id": id, "login": login });
-        // Membership may expire between listing the roster and reading the person's public fields.
-        if let (Some(out), Value::Object(m)) = (out.as_object_mut(), public_implementer(ctx, id)?) {
-            out.insert("label".into(), IMPLEMENTER_LABEL.into());
-            out.extend(m);
+        let mut out = json!({ "id": id, "login": login, "label": IMPLEMENTER_LABEL });
+        if let Some(obj) = out.as_object_mut() {
+            obj.extend(m);
         }
-        Ok(out)
-    }).collect::<Res<Vec<_>>>()?;
+        roster.push(out);
+    }
     Ok(json!({ "roster": roster, "entries": all_entries(ctx, EntryFilter::ImplementerOnly)? }))
 }
 

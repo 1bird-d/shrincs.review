@@ -116,9 +116,12 @@ pub fn record_execution_attestation(ctx: &Ctx, ev: &Object, request_id: &str) ->
         None => request_id.to_owned(),
     };
 
-    let inserted = ctx.db.tx(|| {
+    // Keep the execution_attestations upsert, audit append, and live-mode post-insert effects (prover_verified /
+    // resettle) inside a single transaction/savepoint so a transient failure rolls back cleanly and result-collector's
+    // retry with the same delivery_key does not hit `duplicate: true` and permanently skip settlement (#61902).
+    let (inserted, auto_prover_verified, resettled) = ctx.db.tx(|| {
         if ctx.db.exists("SELECT 1 FROM execution_attestations WHERE delivery_key = ?", [&delivery_key])? {
-            return Ok(false);
+            return Ok((false, false, false));
         }
         ctx.db.run(
             "INSERT INTO execution_attestations (object, content_hash, job_type, status, exit_code, duration_s, toolchain_digest, log_excerpt, check_url, at, delivery_key)
@@ -156,31 +159,31 @@ pub fn record_execution_attestation(ctx: &Ctx, ev: &Object, request_id: &str) ->
                 "at": at,
             }),
         })?;
-        Ok(true)
+
+        let mut auto_prover_verified = false;
+        let mut resettled = false;
+        if ctx.config.runner_fleet_mode == "live" && status == "passed" {
+            if job_type == "lean-build" || job_type == "rocq-build" {
+                if let Some(d) = designation_row(ctx, &object)? {
+                    let hash_matches = d.finding_hash.as_deref() == Some(content_hash.as_str()) || d.content_hash == content_hash;
+                    if d.proof_related == 1 && d.prover_verified_by.is_none() && hash_matches {
+                        let evidence = check_url.clone().unwrap_or_else(|| format!("offline runner {job_type} ({delivery_key})"));
+                        prover_verified(ctx, &object, "system:witness-runner", &evidence, &delivery_key)?;
+                        auto_prover_verified = true;
+                    }
+                }
+            } else if job_type == "crosstest" {
+                if let Some(d) = designation_row(ctx, &object)? && d.content_hash == content_hash {
+                    resettle(ctx, request_id)?;
+                    resettled = true;
+                }
+            }
+        }
+        Ok((true, auto_prover_verified, resettled))
     })?;
 
     if !inserted {
         return Ok(json!({ "recorded": true, "duplicate": true, "object": object, "job_type": job_type, "status": status }));
-    }
-
-    let mut auto_prover_verified = false;
-    let mut resettled = false;
-    if ctx.config.runner_fleet_mode == "live" && status == "passed" {
-        if job_type == "lean-build" || job_type == "rocq-build" {
-            if let Some(d) = designation_row(ctx, &object)? {
-                let hash_matches = d.finding_hash.as_deref() == Some(content_hash.as_str()) || d.content_hash == content_hash;
-                if d.proof_related == 1 && d.prover_verified_by.is_none() && hash_matches {
-                    let evidence = check_url.clone().unwrap_or_else(|| format!("offline runner {job_type} ({delivery_key})"));
-                    prover_verified(ctx, &object, "system:witness-runner", &evidence, &delivery_key)?;
-                    auto_prover_verified = true;
-                }
-            }
-        } else if job_type == "crosstest" {
-            if let Some(d) = designation_row(ctx, &object)? && d.content_hash == content_hash {
-                resettle(ctx, request_id)?;
-                resettled = true;
-            }
-        }
     }
 
     let mut out = Object::new();

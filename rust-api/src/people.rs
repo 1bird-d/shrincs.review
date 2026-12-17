@@ -758,8 +758,13 @@ pub fn public_person(ctx: &Ctx, p: &PersonRow) -> Res<Value> {
     }))
 }
 
-/// The public Implementer role on a person's page (ADR 0025). Never anything about a reservation.
+/// The public Implementer role on a person's page (ADR 0025). Never anything about a reservation or suspension reason.
 pub fn public_implementer(ctx: &Ctx, id: i64) -> Res<Value> {
+    let suspended = ctx.db.get::<Option<String>>("SELECT suspended_reason FROM people WHERE id = ?", [id])?.flatten()
+        .is_some_and(|r| !r.is_empty());
+    if suspended {
+        return Ok(Value::Null);
+    }
     if let Some(r) = active_implementers(&ctx.governance, ctx.now()).find(|e| e.id == id) {
         return Ok(json!({ "scope": r.scope, "source": "roster", "since": r.granted_at, "expires": r.expires, "affiliation": r.affiliation }));
     }

@@ -9,10 +9,13 @@ terraform {
 }
 
 locals {
-  # ALERT markers emitted by the API host (rust-api/src/api_workers.rs, server.rs, snapshot_service.rs) -> metric -> alarm.
+  # ALERT markers emitted by the API host (rust-api/src/api_workers.rs, server.rs, snapshot_service.rs, contentsync.rs, bugreport.rs) -> metric -> alarm.
+  # `content-sync-failed` uses a sustained 3-of-6 five-minute window so transient GitHub hiccups do not flap (T-30, #61902).
   api_alerts = {
-    "api-worker-failed"   = { metric = "ApiWorkerFailed" }
-    "api-shutdown-failed" = { metric = "ApiShutdownFailed" }
+    "api-worker-failed"        = { metric = "ApiWorkerFailed", evaluation_periods = 1, datapoints_to_alarm = 1 }
+    "api-shutdown-failed"      = { metric = "ApiShutdownFailed", evaluation_periods = 1, datapoints_to_alarm = 1 }
+    "content-sync-failed"      = { metric = "ContentSyncFailed", evaluation_periods = 6, datapoints_to_alarm = 3 }
+    "bug-report-record-failed" = { metric = "BugReportRecordFailed", evaluation_periods = 1, datapoints_to_alarm = 1 }
   }
 
   # Per-invocation Lambda errors and throttles alarm only when they persist: at least 6 of the last 12 five-minute
@@ -525,7 +528,8 @@ resource "aws_cloudwatch_metric_alarm" "api_alert" {
   metric_name         = each.value.metric
   statistic           = "Sum"
   period              = 300
-  evaluation_periods  = 1
+  evaluation_periods  = each.value.evaluation_periods
+  datapoints_to_alarm = each.value.datapoints_to_alarm
   threshold           = 1
   comparison_operator = "GreaterThanOrEqualToThreshold"
   treat_missing_data  = "notBreaching"

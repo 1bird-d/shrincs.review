@@ -1189,14 +1189,15 @@ pub fn prover_verified(ctx: &Ctx, object: &str, actor: &str, evidence: &str, req
     }
     let now = ctx.now_iso();
     let evidence = js::slice(js::trim(evidence), 0, 2000);
-    ctx.db.tx(|| {
+    let ledger_posted = ctx.db.tx(|| {
         ctx.db.run("UPDATE designations SET prover_verified_by = ?, prover_verified_at = ?, prover_evidence = ? WHERE object = ?", [actor, &now, &evidence, object])?;
         append_audit(ctx, AuditInput {
             at: now.clone(), actor: actor.into(), op: "auto-review.prover-verified", object: object.into(), prior_state: Some("advisory".into()), new_state: Some("prover-verified".into()),
             reason: Some(js::slice(&evidence, 0, 500).into_owned()), request_id: request_id.into(), data: json!({ "by": actor, "at": now, "evidence": evidence }),
-        })
+        })?;
+        resettle(ctx, request_id)
     })?;
-    Ok(json!({ "object": object, "prover_verified": true, "ledger_posted": resettle(ctx, request_id)? }))
+    Ok(json!({ "object": object, "prover_verified": true, "ledger_posted": ledger_posted }))
 }
 
 /// `shrincs-admin auto-review clear <object>`: withdraw a designation (its effect and ledger entries reverse).

@@ -9,7 +9,13 @@
 //! the tasks of one promotion batch, `window.trim` the tasks kept when the window was applied to an overfull queue,
 //! and `window.release` records the flags cleared when the window is switched off or a kind leaves it.
 use crate::{
-    audit::{AuditEntry, AuditInput, append_audit}, checker::{campaigns::bypass_window_campaign_ids, window::{WindowCandidate, WindowPolicy, pick_promotions, window_area, window_policy}},
+    audit::{AuditEntry, AuditInput, append_audit},
+    checker::{
+        campaigns::{bypass_window_campaign_ids, campaign_max_window_share_pct},
+        locus::classify_target_id_stratum,
+        model::Stratum,
+        window::{WindowCandidate, WindowPolicy, pick_promotions, window_area, window_policy},
+    },
     context::Ctx, db::Args, dedup::TitleIndex, graveyard_mission::MISALIGNMENT_SUFFIX, js, replenish::SOURCING_SUFFIX, tasks::{AnsweredOrPending, TaskRow, answered_or_pending_task_ids},
     util::{Ms, Res, parse_json, strings},
 };
@@ -39,6 +45,7 @@ pub struct Windowable<'a> {
     pub subject: Option<&'a str>,
     pub slots: f64,
     pub unwindowed: bool,
+    pub campaign: Option<&'a str>,
 }
 
 pub fn task_window(ctx: &Ctx) -> WindowPolicy {
@@ -57,8 +64,36 @@ pub fn is_backlogged(ctx: &Ctx, t: &TaskRow) -> bool {
     t.backlog == 1 && t.base_state == "open" && task_window(ctx).enabled
 }
 
-/// `windowed` as a condition on `t`, without the kind.
+/// `windowed` as a condition on `t`, without the kind (audited-table-only base for `replay_window`).
 const WINDOWED_SQL: &str = "t.slots > 0 AND (t.synthetic = 0 OR t.subject IS NULL OR (t.subject NOT LIKE '%#sourcing' AND t.subject NOT LIKE '%#misalignment'))";
+
+/// Direct `ASK-*#question` (non-sourcing) and implementer focus/synthesis tasks are always created `unwindowed = true`
+/// and must neither inflate windowed `on_offer` nor be demoted by `trim` (#61383).
+const DIRECT_UNWINDOWED_SQL: &str = "(t.synthetic = 1 AND (t.subject LIKE '%#focus' OR t.subject LIKE '%#focus-synthesis' \
+    OR (t.subject LIKE 'ASK-%#question' AND NOT EXISTS (SELECT 1 FROM implementer_entries ie WHERE ie.id = substr(t.subject, 1, instr(t.subject, '#') - 1) AND ie.subject LIKE 'sourcing:%'))))";
+
+/// Full `windowed` SQL condition on `t`, excluding sourcing, misalignment, direct ASK/IMN tasks, and bypass-window campaigns (#61383).
+fn windowed_sql(ctx: &Ctx, a: &mut Args) -> String {
+    let bypass: Vec<String> = ctx
+        .repo
+        .as_ref()
+        .map(|r| bypass_window_campaign_ids(&r.campaigns).into_iter().map(str::to_owned).collect())
+        .unwrap_or_default();
+    if bypass.is_empty() {
+        format!("{WINDOWED_SQL} AND NOT {DIRECT_UNWINDOWED_SQL}")
+    } else {
+        format!("{WINDOWED_SQL} AND NOT {DIRECT_UNWINDOWED_SQL} AND (t.campaign IS NULL OR t.campaign NOT IN {})", a.list(bypass))
+    }
+}
+
+/// Per-campaign on-offer task caps derived from `dispatch.max_window_share_pct` for windowed campaigns (#61383).
+fn campaign_window_caps(ctx: &Ctx, pol: &WindowPolicy) -> HashMap<String, i64> {
+    let Some(repo) = ctx.repo.as_ref() else { return HashMap::new() };
+    campaign_max_window_share_pct(&repo.campaigns)
+        .into_iter()
+        .map(|(id, pct)| (id.to_owned(), ((pol.size as f64) * (pct as f64) / 100.0).floor().max(1.0) as i64))
+        .collect()
+}
 
 /// Nobody works on `t` and no answer to it is open or merged.
 const UNTAKEN_SQL: &str = "NOT EXISTS (SELECT 1 FROM leases l WHERE l.task = t.id AND (l.state IN ('active','fulfilled')
@@ -70,24 +105,38 @@ const UNTAKEN_SQL: &str = "NOT EXISTS (SELECT 1 FROM leases l WHERE l.task = t.i
 /// `refill_below` and `size`.
 fn on_offer_areas(ctx: &Ctx, pol: &WindowPolicy) -> Res<Vec<String>> {
     let mut a = Args::default();
+    let kinds = a.list(pol.kinds.iter().cloned());
+    let cond = windowed_sql(ctx, &mut a);
     let sql = format!(
-        "SELECT t.targets FROM tasks t INDEXED BY tasks_active_available WHERE t.base_state = 'open' AND t.backlog = 0 AND t.kind IN {} AND {WINDOWED_SQL} AND {UNTAKEN_SQL}",
-        a.list(pol.kinds.iter().cloned()),
+        "SELECT t.targets FROM tasks t INDEXED BY tasks_active_available WHERE t.base_state = 'open' AND t.backlog = 0 AND t.kind IN {kinds} AND {cond} AND {UNTAKEN_SQL}",
     );
     Ok(ctx.db.all::<String>(&sql, a.params())?.iter().map(|t| window_area(&parse_json(Some(t)))).collect())
 }
 
+fn on_offer_campaign_counts(ctx: &Ctx, pol: &WindowPolicy) -> Res<HashMap<String, i64>> {
+    let mut a = Args::default();
+    let kinds = a.list(pol.kinds.iter().cloned());
+    let cond = windowed_sql(ctx, &mut a);
+    let sql = format!(
+        "SELECT t.campaign, COUNT(*) AS n FROM tasks t INDEXED BY tasks_active_available
+         WHERE t.base_state = 'open' AND t.backlog = 0 AND t.kind IN {kinds} AND t.campaign IS NOT NULL AND {cond} AND {UNTAKEN_SQL}
+         GROUP BY t.campaign",
+    );
+    Ok(ctx.db.all::<(String, i64)>(&sql, a.params())?.into_iter().collect())
+}
+
 crate::row! {
-    struct ActiveWindowRow { id: String, kind: String, title: String, targets: String, on_offer: i64 }
+    struct ActiveWindowRow { id: String, kind: String, title: String, targets: String, campaign: Option<String>, on_offer: i64 }
 }
 
 /// All open active-window rows of `pol.kinds`, tagging which ones are currently on offer (one index scan).
 fn active_window_rows(ctx: &Ctx, pol: &WindowPolicy) -> Res<Vec<ActiveWindowRow>> {
     let mut a = Args::default();
+    let kinds = a.list(pol.kinds.iter().cloned());
+    let cond = windowed_sql(ctx, &mut a);
     let sql = format!(
-        "SELECT t.id, t.kind, t.title, t.targets, CASE WHEN {UNTAKEN_SQL} THEN 1 ELSE 0 END AS on_offer FROM tasks t INDEXED BY tasks_active_available
-         WHERE t.base_state = 'open' AND t.backlog = 0 AND t.kind IN {} AND {WINDOWED_SQL}",
-        a.list(pol.kinds.iter().cloned()),
+        "SELECT t.id, t.kind, t.title, t.targets, t.campaign, CASE WHEN {UNTAKEN_SQL} THEN 1 ELSE 0 END AS on_offer FROM tasks t INDEXED BY tasks_active_available
+         WHERE t.base_state = 'open' AND t.backlog = 0 AND t.kind IN {kinds} AND {cond}",
     );
     ctx.db.all(&sql, a.params())
 }
@@ -106,10 +155,16 @@ pub fn backlog_count(ctx: &Ctx, kinds: &[String]) -> Res<i64> {
 
 // ---- placing a new task --------------------------------------------------------------------------------------------
 
-/// Room left in the active set during one import, so a thousand new tasks cost one count and not a thousand. The outer
-/// None: no import is running. The inner None: not counted yet.
+/// Room left in the active set during one import, so a thousand new tasks cost one count and not a thousand.
 #[derive(Default)]
-struct Placement(Mutex<Option<Option<i64>>>);
+struct PlacementState {
+    room: i64,
+    campaign_counts: HashMap<String, i64>,
+}
+
+/// The outer None: no import is running. The inner None: not counted yet.
+#[derive(Default)]
+struct Placement(Mutex<Option<Option<PlacementState>>>);
 
 /// Run `f` (an import) with one shared count of the room in the active set.
 pub fn with_placement<T>(ctx: &Ctx, f: impl FnOnce() -> Res<T>) -> Res<T> {
@@ -124,20 +179,55 @@ pub fn with_placement<T>(ctx: &Ctx, f: impl FnOnce() -> Res<T>) -> Res<T> {
 }
 
 /// The `backlog` value of a task that is being created: false (active) when the window does not apply to it or the active
-/// set has room, true (backlog) when `size` windowed tasks are already on offer. During a rebuild every task starts
-/// active: the replayed audit entries then set each flag as it was recorded.
+/// set has room (and the task's campaign is within `max_window_share_pct`), true (backlog) otherwise. During a rebuild
+/// every task starts active: the replayed audit entries then set each flag as it was recorded.
 pub fn place_new_task(ctx: &Ctx, t: &Windowable) -> Res<bool> {
     let pol = task_window(ctx);
     if !windowed(&pol, t) || ctx.db.suppressed.get() {
         return Ok(false);
     }
+    let caps = campaign_window_caps(ctx, &pol);
+    let cap = t.campaign.and_then(|c| caps.get(c).copied());
     let placement = ctx.memo.get(Placement::default);
-    let known = *placement.0.lock();
-    let room = match known.flatten() { Some(room) => room, None => pol.size - on_offer_areas(ctx, &pol)?.len() as i64 };
-    if known.is_some() {
-        *placement.0.lock() = Some(Some(if room > 0 { room - 1 } else { room }));
+    let batching = placement.0.lock().is_some();
+    if batching {
+        let mut guard = placement.0.lock();
+        if guard.as_ref().is_some_and(Option::is_none) {
+            drop(guard);
+            let state = PlacementState {
+                room: pol.size - on_offer_areas(ctx, &pol)?.len() as i64,
+                campaign_counts: if caps.is_empty() { HashMap::new() } else { on_offer_campaign_counts(ctx, &pol)? },
+            };
+            guard = placement.0.lock();
+            if guard.as_ref().is_some_and(Option::is_none) {
+                *guard = Some(Some(state));
+            }
+        }
+        let state = guard.as_mut().and_then(Option::as_mut).expect("initialized");
+        if state.room <= 0 {
+            return Ok(true);
+        }
+        if let (Some(c), Some(limit)) = (t.campaign, cap) {
+            let cur = state.campaign_counts.get(c).copied().unwrap_or(0);
+            if cur >= limit {
+                return Ok(true);
+            }
+            state.campaign_counts.insert(c.to_owned(), cur + 1);
+        }
+        state.room -= 1;
+        return Ok(false);
     }
-    Ok(room <= 0)
+    let room = pol.size - on_offer_areas(ctx, &pol)?.len() as i64;
+    if room <= 0 {
+        return Ok(true);
+    }
+    if let (Some(c), Some(limit)) = (t.campaign, cap) {
+        let counts = on_offer_campaign_counts(ctx, &pol)?;
+        if counts.get(c).copied().unwrap_or(0) >= limit {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 // ---- the rule ------------------------------------------------------------------------------------------------------
@@ -160,11 +250,88 @@ pub struct WindowResult {
 pub struct LastCheck(Mutex<(Option<Ms>, Option<String>)>);
 
 crate::row! {
-    struct CandidateRow { id: String, kind: String, title: String, priority: f64, available_at: String, targets: String }
+    struct CandidateRow { id: String, kind: String, title: String, priority: f64, available_at: String, targets: String, campaign: Option<String> }
 }
 
-fn candidates(rows: Vec<CandidateRow>) -> Vec<WindowCandidate> {
-    rows.into_iter().map(|r| WindowCandidate { area: window_area(&parse_json(Some(&r.targets))), id: r.id, priority: r.priority, since: r.available_at }).collect()
+fn candidates_with_campaign(rows: Vec<CandidateRow>) -> (Vec<WindowCandidate>, HashMap<String, String>) {
+    let mut by_id = HashMap::new();
+    let cands = rows
+        .into_iter()
+        .map(|r| {
+            if let Some(c) = r.campaign.filter(|c| !c.is_empty()) {
+                by_id.insert(r.id.clone(), c);
+            }
+            WindowCandidate { area: window_area(&parse_json(Some(&r.targets))), id: r.id, priority: r.priority, since: r.available_at }
+        })
+        .collect();
+    (cands, by_id)
+}
+
+/// Pick up to `need` candidates respecting `pick_promotions` ordering and per-campaign `max_window_share_pct` caps.
+fn pick_capped(
+    pool: &[WindowCandidate],
+    need: i64,
+    load: &HashMap<String, i64>,
+    pol: &WindowPolicy,
+    ctx: &Ctx,
+    task_campaigns: &HashMap<String, String>,
+    caps: &HashMap<String, i64>,
+    existing_campaign_counts: &HashMap<String, i64>,
+) -> Res<Vec<String>> {
+    if caps.is_empty() || need <= 0 {
+        return pick_promotions(pool, need, load, pol.stratum_weights.as_ref(), &ctx.policy);
+    }
+    // Filter out candidates from campaigns already at cap; if any campaign hits its cap during selection,
+    // drop remaining candidates of that campaign and continue filling remaining room so other strata/campaigns get it.
+    let mut counts = existing_campaign_counts.clone();
+    let mut remaining: Vec<WindowCandidate> = pool
+        .iter()
+        .filter(|c| {
+            task_campaigns
+                .get(&c.id)
+                .and_then(|camp| caps.get(camp).map(|limit| counts.get(camp).copied().unwrap_or(0) < *limit))
+                .unwrap_or(true)
+        })
+        .cloned()
+        .collect();
+    let mut picked = Vec::new();
+    let mut cur_load = load.clone();
+    while (picked.len() as i64) < need && !remaining.is_empty() {
+        let want = need - picked.len() as i64;
+        let batch = pick_promotions(&remaining, want, &cur_load, pol.stratum_weights.as_ref(), &ctx.policy)?;
+        if batch.is_empty() {
+            break;
+        }
+        let area_by_id: HashMap<&str, &str> = remaining.iter().map(|c| (c.id.as_str(), c.area.as_str())).collect();
+        let mut accepted = IndexSet::new();
+        let mut capped = false;
+        for id in batch {
+            if let Some(camp) = task_campaigns.get(&id) && let Some(&limit) = caps.get(camp) {
+                let cur = counts.get(camp).copied().unwrap_or(0);
+                if cur >= limit {
+                    capped = true;
+                    continue;
+                }
+                counts.insert(camp.clone(), cur + 1);
+            }
+            if let Some(area) = area_by_id.get(id.as_str()) {
+                *cur_load.entry((*area).to_owned()).or_default() += 1;
+            }
+            accepted.insert(id.clone());
+            picked.push(id);
+        }
+        if !capped {
+            break;
+        }
+        remaining.retain(|c| {
+            !accepted.contains(&c.id)
+                && task_campaigns
+                    .get(&c.id)
+                    .and_then(|camp| caps.get(camp).map(|limit| counts.get(camp).copied().unwrap_or(0) < *limit))
+                    .unwrap_or(true)
+        });
+    }
+    Ok(picked)
 }
 
 /// The window rule. Called from the sweep (timer, next-task, claim), at most every `check_interval_seconds` unless `force`.
@@ -221,18 +388,67 @@ pub fn refill_window(ctx: &Ctx, request_id: &str, force: bool) -> Res<WindowResu
         let areas: Vec<String> = active.iter().filter(|r| r.on_offer == 1).map(|r| window_area(&parse_json(Some(&r.targets)))).collect();
         let on_offer = areas.len() as i64;
         out.on_offer = Some(on_offer);
+        let caps = campaign_window_caps(ctx, &pol);
+        let mut camp_counts: HashMap<String, i64> = HashMap::new();
+        for r in active.iter().filter(|r| r.on_offer == 1) {
+            if let Some(c) = r.campaign.as_deref().filter(|c| !c.is_empty()) {
+                *camp_counts.entry(c.to_owned()).or_default() += 1;
+            }
+        }
         if on_offer > pol.size * TRIM_ABOVE_SIZES {
-            out.demoted = trim(ctx, &pol, on_offer, &audit)?;
+            out.demoted = trim(ctx, &pol, on_offer, &caps, &audit)?;
         } else if on_offer < pol.refill_below {
             let need = pol.size - on_offer;
             let mut load: HashMap<String, i64> = HashMap::new();
             areas.into_iter().for_each(|a| *load.entry(a).or_default() += 1);
-            out.promoted = pick_promotions(&promotable(ctx, &active, need)?, need, &load, pol.stratum_weights.as_ref(), &ctx.policy)?;
+            let (pool, task_camps) = promotable(ctx, &active, need)?;
+            out.promoted = pick_capped(&pool, need, &load, &pol, ctx, &task_camps, &caps, &camp_counts)?;
             if !out.promoted.is_empty() {
                 promote(ctx, &out.promoted)?;
                 audit(WINDOW_PROMOTE, out.promoted.len().to_string(), "on-offer-below-refill-mark", json!({
                     "on_offer_before": on_offer, "refill_below": pol.refill_below, "size": pol.size, "backlog_left": backlog_count(ctx, &[])?, "tasks": out.promoted,
                 }))?;
+            }
+        } else if on_offer < pol.size && let Some(weights) = pol.stratum_weights.as_ref() {
+            // Per-stratum starvation floor (#61383): even when total on_offer >= refill_below, if a weighted stratum
+            // falls below its proportional refill floor while backlog tasks for that stratum exist, promote them.
+            let total_w: f64 = weights.values().sum();
+            if total_w > 0.0 && backlog_count(ctx, &pol.kinds)? > 0 {
+                let mut stratum_on_offer: HashMap<Stratum, i64> = HashMap::new();
+                for area in &areas {
+                    *stratum_on_offer.entry(classify_target_id_stratum(area, &ctx.policy)?).or_default() += 1;
+                }
+                let mut starved: HashMap<Stratum, i64> = HashMap::new();
+                for (&s, &w) in weights {
+                    let floor = ((pol.refill_below as f64) * (w / total_w)).floor().max(1.0) as i64;
+                    let cur = stratum_on_offer.get(&s).copied().unwrap_or(0);
+                    if cur < floor {
+                        let target = ((pol.size as f64) * (w / total_w)).floor().max(1.0) as i64;
+                        starved.insert(s, (target - cur).max(1));
+                    }
+                }
+                if !starved.is_empty() {
+                    let room = pol.size - on_offer;
+                    let deficit: i64 = starved.values().sum::<i64>().min(room);
+                    let (pool, task_camps) = promotable(ctx, &active, room)?;
+                    let mut starved_pool = Vec::new();
+                    for c in pool {
+                        if starved.contains_key(&classify_target_id_stratum(&c.area, &ctx.policy)?) {
+                            starved_pool.push(c);
+                        }
+                    }
+                    if !starved_pool.is_empty() {
+                        let mut load: HashMap<String, i64> = HashMap::new();
+                        areas.into_iter().for_each(|a| *load.entry(a).or_default() += 1);
+                        out.promoted = pick_capped(&starved_pool, deficit, &load, &pol, ctx, &task_camps, &caps, &camp_counts)?;
+                        if !out.promoted.is_empty() {
+                            promote(ctx, &out.promoted)?;
+                            audit(WINDOW_PROMOTE, out.promoted.len().to_string(), "stratum-below-refill-mark", json!({
+                                "on_offer_before": on_offer, "refill_below": pol.refill_below, "size": pol.size, "backlog_left": backlog_count(ctx, &[])?, "tasks": out.promoted,
+                            }))?;
+                        }
+                    }
+                }
             }
         }
         Ok(())
@@ -241,17 +457,26 @@ pub fn refill_window(ctx: &Ctx, request_id: &str, force: bool) -> Res<WindowResu
 }
 
 /// Keeps the best `size` tasks and those that may not be moved; returns how many went to the backlog.
-fn trim(ctx: &Ctx, pol: &WindowPolicy, on_offer: i64, audit: &dyn Fn(&'static str, String, &str, Value) -> Res<crate::audit::AuditRow>) -> Res<i64> {
+fn trim(
+    ctx: &Ctx,
+    pol: &WindowPolicy,
+    on_offer: i64,
+    caps: &HashMap<String, i64>,
+    audit: &dyn Fn(&'static str, String, &str, Value) -> Res<crate::audit::AuditRow>,
+) -> Res<i64> {
     let kinds = || pol.kinds.iter().cloned();
     let mut a = Args::default();
+    let kind_list = a.list(kinds());
+    let cond = windowed_sql(ctx, &mut a);
+    let limit = a.put(pol.size * PROMOTION_POOL_FACTOR);
     let sql = format!(
-        "SELECT t.id, t.kind, t.title, t.priority, t.available_at, t.targets FROM tasks t INDEXED BY tasks_active_available
-         WHERE t.base_state = 'open' AND t.backlog = 0 AND t.kind IN {} AND {WINDOWED_SQL}
+        "SELECT t.id, t.kind, t.title, t.priority, t.available_at, t.targets, t.campaign FROM tasks t INDEXED BY tasks_active_available
+         WHERE t.base_state = 'open' AND t.backlog = 0 AND t.kind IN {kind_list} AND {cond}
            AND NOT EXISTS (SELECT 1 FROM leases l WHERE l.task = t.id AND (l.state IN ('active','fulfilled') OR EXISTS (SELECT 1 FROM submissions s WHERE s.lease = l.id) OR EXISTS (SELECT 1 FROM prs p WHERE p.lease = l.id)))
-         ORDER BY t.priority DESC, t.available_at, t.id LIMIT {}", a.list(kinds()), a.put(pol.size * PROMOTION_POOL_FACTOR),
+         ORDER BY t.priority DESC, t.available_at, t.id LIMIT {limit}",
     );
-    let pool = candidates(ctx.db.all(&sql, a.params())?);
-    let kept = pick_promotions(&pool, pol.size, &HashMap::new(), pol.stratum_weights.as_ref(), &ctx.policy)?;
+    let (pool, task_camps) = candidates_with_campaign(ctx.db.all(&sql, a.params())?);
+    let kept = pick_capped(&pool, pol.size, &HashMap::new(), pol, ctx, &task_camps, caps, &HashMap::new())?;
     // Tasks kept active solely because of a gate-linked PR (`prs.lease`, which is not audited) are recorded in
     // `protected` so `replay_window` reproduces the exact same active set on rebuild (REQ-614).
     let mut a = Args::default();
@@ -270,6 +495,15 @@ fn trim(ctx: &Ctx, pol: &WindowPolicy, on_offer: i64, audit: &dyn Fn(&'static st
         let sql = format!("SELECT id FROM tasks WHERE base_state = 'open' AND backlog = 0 AND campaign IN {} ORDER BY id", a.list(campaigns.into_iter().map(str::to_owned)));
         protected.extend(ctx.db.all::<String>(&sql, a.params())?);
     }
+    // Protect direct `ASK-*#question` and implementer focus/synthesis tasks from trim (#61383).
+    {
+        let mut a = Args::default();
+        let sql = format!(
+            "SELECT t.id FROM tasks t WHERE t.base_state = 'open' AND t.backlog = 0 AND t.kind IN {} AND {DIRECT_UNWINDOWED_SQL} ORDER BY t.id",
+            a.list(kinds()),
+        );
+        protected.extend(ctx.db.all::<String>(&sql, a.params())?);
+    }
     let stay: Vec<String> = kept.iter().chain(&protected).cloned().collect();
     let demoted = demote_all_but(ctx, &pol.kinds, &stay)? as i64;
     let mut data = json!({ "kinds": pol.kinds, "size": pol.size, "on_offer_before": on_offer, "kept": kept });
@@ -283,10 +517,10 @@ fn trim(ctx: &Ctx, pol: &WindowPolicy, on_offer: i64, audit: &dyn Fn(&'static st
 
 /// The backlog tasks a promotion chooses from: best first, straight from the index, skipping tasks with live or merged PRs,
 /// those that are answered, and those whose title repeats an active task or a better one of the same kind.
-fn promotable(ctx: &Ctx, active: &[ActiveWindowRow], need: i64) -> Res<Vec<WindowCandidate>> {
+fn promotable(ctx: &Ctx, active: &[ActiveWindowRow], need: i64) -> Res<(Vec<WindowCandidate>, HashMap<String, String>)> {
     let pool = ctx.db.all::<CandidateRow>(
         &format!(
-            "SELECT id, kind, title, priority, available_at, targets FROM tasks AS t INDEXED BY tasks_backlog_order
+            "SELECT id, kind, title, priority, available_at, targets, campaign FROM tasks AS t INDEXED BY tasks_backlog_order
              WHERE base_state = 'open' AND backlog = 1 AND {UNTAKEN_SQL} ORDER BY priority DESC, available_at, id LIMIT ?"
         ), [need * PROMOTION_POOL_FACTOR],
     )?;
@@ -301,7 +535,7 @@ fn promotable(ctx: &Ctx, active: &[ActiveWindowRow], need: i64) -> Res<Vec<Windo
         !repeats
     };
     active.iter().for_each(|r| { add(&r.kind, &r.id, &r.title, false); });
-    Ok(candidates(pool.into_iter().filter(|r| !answered.contains(&r.id) && !pending.contains(&r.id) && add(&r.kind, &r.id, &r.title, true)).collect()))
+    Ok(candidates_with_campaign(pool.into_iter().filter(|r| !answered.contains(&r.id) && !pending.contains(&r.id) && add(&r.kind, &r.id, &r.title, true)).collect()))
 }
 
 /// Every flagged task of a kind not in `kinds` becomes active again (`kinds` empty: every flagged task). Closed tasks
@@ -346,9 +580,10 @@ pub fn window_status(ctx: &Ctx) -> Res<Option<Value>> {
         return Ok(None);
     }
     let mut a = Args::default();
+    let kinds = a.list(pol.kinds.iter().cloned());
+    let cond = windowed_sql(ctx, &mut a);
     let sql = format!(
-        "SELECT COUNT(*) AS n FROM tasks t INDEXED BY tasks_active_available WHERE t.base_state = 'open' AND t.backlog = 0 AND t.kind IN {} AND {WINDOWED_SQL}",
-        a.list(pol.kinds.iter().cloned()),
+        "SELECT COUNT(*) AS n FROM tasks t INDEXED BY tasks_active_available WHERE t.base_state = 'open' AND t.backlog = 0 AND t.kind IN {kinds} AND {cond}",
     );
     let active = ctx.db.count(&sql, a.params())?;
     Ok(Some(json!({

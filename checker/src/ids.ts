@@ -80,6 +80,12 @@ export function isUrl(s: string): boolean {
 }
 
 /**
+ * Contributor `POST /api/v1/ids/reserve` `TASK-` IDs live in `[CONTRIBUTOR_TASK_ID_FLOOR, GENERATED_TASK_ID_FLOOR]`,
+ * disjoint from maintainer campaign/wave seeders (`< CONTRIBUTOR_TASK_ID_FLOOR`) and API-generated tasks (`> GENERATED_TASK_ID_FLOOR`).
+ */
+export const CONTRIBUTOR_TASK_ID_FLOOR = 800_000;
+
+/**
  * Task IDs above this number belong to tasks the Task API generates (review and follow-up tasks). Repo task files
  * stay at or below it, so a proposal can never pick an ID the API has issued (2026-12-13: ten question batches met
  * IDs issued in between and the import stopped).

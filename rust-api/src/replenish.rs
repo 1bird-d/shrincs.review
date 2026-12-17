@@ -13,8 +13,10 @@ use crate::{
     checker::{
         follow_ups::{follow_up_leads, follow_up_policy, similar},
         knowledge_web::{BuildAtlasOptions, DigestShardPlan, KnowledgeAtlas, WebRecordInput, build_knowledge_atlas, compute_inputs_merkle_root, plan_digest_shards, record_content_sha256},
-        model::{RecordFile, RepoContent},
+        locus::classify_target_id_stratum,
+        model::{RecordFile, RepoContent, Stratum},
         replenish::{Area, AreaMention, ReplenishPolicy, batch_pay, pick_area, plain_question_issue, rank_areas, replenish_policy, sourcing_tasks_needed},
+        window::window_area,
     },
     context::Ctx, controls::paused_scopes, db::Args, js, ops::{LedgerInput, post_ledger},
     tasks::{
@@ -181,6 +183,42 @@ pub fn issuable_questions(ctx: &Ctx, cap: i64) -> Res<i64> {
         }
     }
     Ok(n)
+}
+
+/// Issuable questions counted per stratum (active untaken + backlog), so a large wave in one stratum cannot mask
+/// starvation in another weighted stratum (#61383).
+fn issuable_questions_by_stratum(ctx: &Ctx) -> Res<HashMap<Stratum, i64>> {
+    let mut by_stratum: HashMap<Stratum, i64> = HashMap::new();
+    let paused = paused_scopes(ctx)?;
+    if paused.global {
+        return Ok(by_stratum);
+    }
+    let window = task_window(ctx).enabled;
+    let slots = all_slot_counts(ctx)?;
+    let taken = answered_or_pending_task_ids(ctx)?;
+    let mut a = Args::default();
+    let sql = format!(
+        "SELECT * FROM tasks WHERE base_state = 'open' AND kind IN {} ORDER BY id",
+        a.list(ANSWERABLE_KINDS.map(str::to_owned)),
+    );
+    for t in ctx.db.all::<TaskRow>(&sql, a.params())? {
+        if is_sourcing(&t) || paused.kinds.contains(&t.kind) || paused.tasks.contains(&t.id) {
+            continue;
+        }
+        let issuable = if window && t.backlog == 1 {
+            true
+        } else if taken.answered.contains(&t.id) || taken.pending.contains(&t.id) {
+            false
+        } else {
+            let counts = slots.get(&t.id).copied().unwrap_or(SlotCounts { active: 0, fulfilled: 0 });
+            counts.active == 0 && live_state(ctx, &t.id, &t.base_state, t.slots, Some(counts), Some(0))? == "open"
+        };
+        if issuable {
+            let area = window_area(&parse_json(Some(&t.targets)));
+            *by_stratum.entry(classify_target_id_stratum(&area, &ctx.policy)?).or_default() += 1;
+        }
+    }
+    Ok(by_stratum)
 }
 
 // ---- choosing the part and writing the task -----------------------------------------------------------------------
@@ -637,18 +675,73 @@ pub fn replenish(ctx: &Ctx, request_id: &str, force: bool) -> Res<ReplenishResul
         }
         let pool = issuable_questions(ctx, pol.target as i64)?;
         out.pool = Some(pool);
-        if pool as f64 >= pol.target {
+        // Check per-stratum starvation when `stratum_weights` is configured (#61383): a wave in one stratum
+        // must not suppress sourcing in other weighted strata that have run below their proportional low_water.
+        let mut starved_strata: HashSet<Stratum> = HashSet::new();
+        let mut starved_deficit = 0.0_f64;
+        if let Some(weights) = pol.stratum_weights.as_ref().filter(|w| !w.is_empty())
+            && (pool as f64) >= pol.low_water
+            && ctx.repo.is_some()
+        {
+            let total_w: f64 = weights.values().sum();
+            if total_w > 0.0 {
+                let by_stratum = issuable_questions_by_stratum(ctx)?;
+                for (&s, &w) in weights {
+                    let s_low = (pol.low_water * (w / total_w)).floor().max(1.0);
+                    let s_target = (pol.target * (w / total_w)).floor().max(1.0);
+                    let cur = by_stratum.get(&s).copied().unwrap_or(0) as f64;
+                    if cur < s_low {
+                        starved_strata.insert(s);
+                        starved_deficit += (s_target - cur).max(0.0);
+                    }
+                }
+            }
+        }
+        if pool as f64 >= pol.target && starved_strata.is_empty() {
             return close_unheld(&mut out.closed, SOURCING_NOT_NEEDED, json!({ "pool": pool, "target": js::num(pol.target) }));
         }
+        if pool as f64 >= pol.target && !starved_strata.is_empty() {
+            // Close only unheld sourcing tasks whose stratum is NOT starved.
+            for (t, subj) in &open {
+                let area_stratum = classify_target_id_stratum(&area_of(subj), &ctx.policy)?;
+                if !starved_strata.contains(&area_stratum) && !has_active_lease(ctx, t)? {
+                    close_task(ctx, t, SOURCING_NOT_NEEDED, request_id, json!({ "pool": pool, "target": js::num(pol.target) }))?;
+                    out.closed.push(t.clone());
+                }
+            }
+            open.retain(|t| !out.closed.contains(&t.0));
+        }
         let mut capacity = 0.0;
-        for (t, _) in &open {
+        for (t, subj) in &open {
+            if !starved_strata.is_empty() {
+                let area_stratum = classify_target_id_stratum(&area_of(subj), &ctx.policy)?;
+                if !starved_strata.contains(&area_stratum) {
+                    continue;
+                }
+            }
             capacity += (pol.questions_per_task - sourced_under_task(ctx, t)? as f64).max(0.0);
         }
-        let need = sourcing_tasks_needed(&pol, pool as f64, open.len() as f64, capacity);
+        let need = if !starved_strata.is_empty() {
+            let room = (pol.max_open_sourcing_tasks - open.len() as f64).max(0.0);
+            let gap = (starved_deficit - capacity).max(0.0);
+            if pol.questions_per_task > 0.0 && gap > 0.0 {
+                (gap / pol.questions_per_task).ceil().min(room)
+            } else {
+                0.0
+            }
+        } else {
+            sourcing_tasks_needed(&pol, pool as f64, open.len() as f64, capacity)
+        };
         if need <= 0.0 || ctx.repo.is_none() {
             return Ok(());
         }
-        let ranked = ranked_areas(ctx)?;
+        let mut ranked = ranked_areas(ctx)?;
+        if !starved_strata.is_empty() {
+            ranked.retain(|a| starved_strata.contains(&a.stratum));
+            if ranked.is_empty() {
+                return Ok(());
+            }
+        }
         let mut open_areas: HashSet<String> = open.iter().map(|t| area_of(&t.1)).collect();
         let mut exclude: HashSet<String> = exhausted_areas(ctx, &pol)?.into_iter().chain(open_areas.iter().cloned()).collect();
         let pick = |exclude: &HashSet<String>| pick_area(&ranked, exclude, pol.area_pool, &|| ctx.random(), pol.stratum_weights.as_ref());
@@ -662,9 +755,10 @@ pub fn replenish(ctx: &Ctx, request_id: &str, force: bool) -> Res<ReplenishResul
             out.opened.extend(task_of_round(ctx, "lead-research", &subject, round)?);
         }
         if !out.opened.is_empty() {
+            let reason = if starved_strata.is_empty() { "pool-below-low-water" } else { "stratum-below-low-water" };
             append_audit(ctx, AuditInput {
                 at: ctx.now_iso(), actor: "system:replenish".into(), op: "replenish.open", object: "question-pool".into(), new_state: Some(out.opened.len().to_string()),
-                request_id: request_id.into(), reason: Some("pool-below-low-water".into()),
+                request_id: request_id.into(), reason: Some(reason.into()),
                 data: json!({
                     "pool": pool, "low_water": js::num(pol.low_water), "target": js::num(pol.target), "questions_per_task": js::num(pol.questions_per_task), "open_before": open.len(),
                     "capacity_before": js::num(capacity), "opened": out.opened,
@@ -760,11 +854,16 @@ fn pay_lease(ctx: &Ctx, l: &LeaseLite, request_id: &str) -> Res<f64> {
 
 /// Pay every sourcing lease that has ended and is not paid yet, whichever way it ended (batch full, part exhausted,
 /// released, expired): the questions it brought are in the pool either way. Returns the number of leases paid.
+/// Restricted to leases with at least one sourced question in `implementer_entries` so ended 0-question sourcing
+/// leases are not rescanned on every 60 s pass (#62003).
 pub fn settle_sourcing_pay(ctx: &Ctx, request_id: &str) -> Res<i64> {
     let leases = ctx.db.all::<LeaseLite>(
         "SELECT l.id, l.task, l.holder, l.state, l.issued_at, l.agent FROM leases l JOIN tasks t ON t.id = l.task
-         WHERE t.kind = 'lead-research' AND t.synthetic = 1 AND t.subject LIKE ? AND l.state != 'active'
-           AND NOT EXISTS (SELECT 1 FROM ledger g WHERE g.event = ? AND g.subject = l.id) ORDER BY l.id", [&format!("%{SOURCING_SUFFIX}"), QUESTION_BATCH_EVENT],
+         WHERE t.kind = 'lead-research' AND t.synthetic = 1 AND t.subject LIKE ?1 AND l.state != 'active'
+           AND NOT EXISTS (SELECT 1 FROM ledger g WHERE g.event = ?2 AND g.subject = l.id)
+           AND EXISTS (SELECT 1 FROM implementer_entries ie WHERE ie.kind = 'question' AND ie.subject = ?3 || l.id)
+         ORDER BY l.id",
+        params![format!("%{SOURCING_SUFFIX}"), QUESTION_BATCH_EVENT, SOURCED_SUBJECT_PREFIX],
     )?;
     let mut n = 0;
     for l in leases {

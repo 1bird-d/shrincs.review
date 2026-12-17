@@ -153,3 +153,57 @@ fn rebuild_restores_recorded_ask_pins_and_baseline() {
     old.remove("baseline");
     assert_eq!(restore(changed(), &Value::Object(old)), (vec!["PIN-R0-changed".to_owned()], "R0".to_owned()));
 }
+
+#[test]
+fn legacy_empty_pin_ask_task_falls_back_to_target_pins_in_work_packet_and_task_detail() {
+    use shrincs_api::{
+        leases::{claim_task, lease_row, work_packet},
+        task_catalog::one_task_public,
+        util::iso,
+    };
+
+    let env = Env::new();
+    let mut repo = loader::load_repo(Path::new(&env.root())).unwrap();
+    repo.nodes.push(target_node(json!([{ "pin": "PIN-R0-ctgrind", "path": "test/ctgrind/ctgrind.c" }])));
+    let ctx = env.app.ctx(Db::hold(&env.db));
+    let ctx = ctx.replace_content(|c| c.repo = Some(Arc::new(repo)));
+    let now = iso(ctx.now());
+
+    ctx.db
+        .run(
+            "INSERT INTO people (id, login, created_at, tier, tier_inputs, capability, updated_at)
+             VALUES (9565781, 'pin-checker', '2020-01-01T00:00:00.000Z', 'T2', '{}', '{\"tracks\":[\"general\"],\"tools\":[]}', ?)",
+            [&now],
+        )
+        .unwrap();
+    // Simulate a legacy pre-#55035 ASK task whose DB `pins` column is '[]'.
+    ctx.db
+        .run(
+            "INSERT INTO tasks (id, kind, title, scope, scope_by_maintainer, targets, baseline, pins, skill_track, min_tier, tools, slots, badge_slots, priority, points_basis, deliverable, base_state, synthetic, subject, available_at, imported_at, backlog)
+             VALUES ('TASK-919035', 'lead-research', 'Question: ASK-005850', 'scope', 1, '[\"COD-restore-target\"]', 'R0', '[]', 'general', 'T1', '[]', 1, 0, 92, 'by-outcome', 'Finding or GRV', 'open', 1, 'ASK-005850#question', ?, ?, 0)",
+            rusqlite::params![&now, &now],
+        )
+        .unwrap();
+
+    // GET /api/v1/tasks/:id (one_task_public) returns fallback pins from the target node (#56578).
+    let detail = one_task_public(&ctx, "TASK-919035").unwrap().unwrap();
+    assert_eq!(detail["pins"], json!(["PIN-R0-ctgrind"]), "{detail:?}");
+
+    // Work packet assembly also populates task.pins via ask_target_pins fallback (#56578).
+    let claimed = claim_task(
+        &ctx,
+        9_565_781,
+        json!({
+            "task": "TASK-919035",
+            "agent": { "tool": "cc", "model": "acme/m1", "autonomy": "supervised", "operator_reviewed": true, "protocol_version": "0.3.10" }
+        })
+        .as_object()
+        .unwrap(),
+        "req-claim-56578",
+    )
+    .unwrap();
+    assert_eq!(claimed["task"]["pins"], json!(["PIN-R0-ctgrind"]), "{claimed}");
+    let lrow = lease_row(&ctx, claimed["lease"]["id"].as_str().unwrap()).unwrap().unwrap();
+    let pkt = work_packet(&ctx, &lrow).unwrap();
+    assert_eq!(pkt["task"]["pins"], json!(["PIN-R0-ctgrind"]), "{pkt}");
+}

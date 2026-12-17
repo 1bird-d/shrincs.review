@@ -1,6 +1,9 @@
 //! ID formats (01 §3, REQ-1101). Mirrors checker/src/ids.ts.
 //! Ported: the limit of generated task IDs, the node types, URLs. The patterns go with the code that uses them.
 
+/// Contributor `POST /api/v1/ids/reserve` `TASK-` IDs start at this floor and stay at or below `GENERATED_TASK_ID_FLOOR`,
+/// keeping them disjoint from curated/campaign repo tasks (`1..799_999`) and API-generated tasks (`> 900_000`) (#61180).
+pub const CONTRIBUTOR_TASK_ID_FLOOR: i64 = 800_000;
 /// Repo task files and reservations use `TASK-` numbers up to this one; the API generates tasks above it.
 pub const GENERATED_TASK_ID_FLOOR: i64 = 900_000;
 

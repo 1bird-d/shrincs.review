@@ -121,8 +121,11 @@ pub fn hex(b: &[u8]) -> String {
         s
     })
 }
+pub fn sha256_bytes(b: &[u8]) -> String {
+    hex(&Sha256::digest(b))
+}
 pub fn sha256(s: impl js::Utf8) -> String {
-    hex(&Sha256::digest(s.utf8()))
+    sha256_bytes(&s.utf8())
 }
 pub fn hmac_hex(key: &str, s: impl js::Utf8) -> String {
     let mut mac = Hmac::<Sha256>::new_from_slice(&js::Utf8::utf8(key)).unwrap();

@@ -10,13 +10,13 @@ use crate::{
     ledger_reads::read_ledger_entries, people::{PersonRow, public_person}, questions::{QUEUE_OP, REVIEW_OP, question_views},
     replenish::{DIGEST_SUFFIX, SOURCING_CLOSE_REASONS, SOURCING_SUFFIX, restore_digest_task, restore_sourcing_task}, research::read_research_board, task_catalog::read_task_summaries,
     tasks::{ANSWER_REVERTED, ANSWERED_RETIRED, ESCALATION_SUFFIX, FOLLOW_UP_RESTORED, ROUND_SUPERSEDED, bump_counter, closed_escalations, import_repo, repair_task_counters, require_final_auto_review},
-    throughput::preload_earned_activity, util::{DAY, Error, Object, Res, iso, parse_id_number, parse_json, sha256}, window::{replay_placement, replay_window, window_status},
+    throughput::preload_earned_activity, util::{DAY, Error, Object, Res, iso, parse_id_number, parse_json, sha256, sha256_bytes}, window::{replay_placement, replay_window, window_status},
 };
 use parking_lot::Mutex;
 use regex::Regex;
 use rusqlite::{params, types::Value as Sql};
 use serde_json::{Value, json};
-use std::{collections::{HashMap, HashSet}, fs, path::Path, sync::{Arc, LazyLock, Weak}};
+use std::{collections::{HashMap, HashSet}, fs, path::Path, sync::{Arc, LazyLock, Weak, atomic::{AtomicU64, Ordering}}};
 
 /// The key ID of a signature that verifies.
 fn verifies(ctx: &Ctx, bytes: &[u8], signature: &str) -> Option<String> {
@@ -460,6 +460,24 @@ pub fn build_snapshot(source: &Ctx, audit_tail_size: i64, all_tasks: bool) -> Re
 
 // ---- the export --------------------------------------------------------------------------------------------------------------
 
+/// Atomic same-directory write (`<dest>.tmp.<pid>.<seq>` + `fs::rename`) so a mid-write crash/OOM/timeout
+/// can never leave a torn content-addressed segment or manifest at its final path (#62221).
+fn write_atomic(dest: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    static SEQ: AtomicU64 = AtomicU64::new(0);
+    let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+    let name = dest.file_name().and_then(|n| n.to_str()).unwrap_or("export");
+    let tmp = dest.with_file_name(format!(".{name}.tmp.{}.{seq}", std::process::id()));
+    if let Err(e) = fs::write(&tmp, bytes) {
+        let _ = fs::remove_file(&tmp);
+        return Err(e);
+    }
+    if let Err(e) = fs::rename(&tmp, dest) {
+        let _ = fs::remove_file(&tmp);
+        return Err(e);
+    }
+    Ok(())
+}
+
 /// Write data/api-manifest.json and content-addressed segments (REQ-612, REQ-1303). `segment_size` is 1000 by default.
 /// Returns `{ manifest, files }`.
 pub fn export_data(ctx: &Ctx, dir: &Path, segment_size: usize) -> Res<Value> {
@@ -477,10 +495,17 @@ pub fn export_data(ctx: &Ctx, dir: &Path, segment_size: usize) -> Res<Value> {
     let mut files: Vec<Value> = vec![];
     let mut put = |kind: &str, value: &Value, seqs: Option<(i64, i64)>| -> Res {
         let text = js::stringify(value) + "\n";
+        let raw = text.utf8();
         let h = sha256(&text);
         let path = format!("api/{kind}-{h}.json");
-        if !dir.join(&path).exists() {
-            fs::write(dir.join(&path), text.utf8()).map_err(io)?;
+        let dest = dir.join(&path);
+        // Verify on-disk length and SHA-256 before skipping so a previously torn file is self-healed (#62221).
+        let intact = match fs::read(&dest) {
+            Ok(existing) => existing.len() == raw.len() && sha256_bytes(&existing) == h,
+            Err(_) => false,
+        };
+        if !intact {
+            write_atomic(&dest, &raw).map_err(io)?;
         }
         let mut file = json!({ "kind": kind, "path": path, "sha256": h, "bytes": js::byte_len(&text) });
         if let Some((first, last)) = seqs {
@@ -506,7 +531,8 @@ pub fn export_data(ctx: &Ctx, dir: &Path, segment_size: usize) -> Res<Value> {
         "schema": "shrincs-api-manifest/1", "generated_at": status["generated_at"], "ledger_entry_count": ledger_count, "ledger_max_seq": ledger_max_seq, "audit_head": chain.head, "audit_entries": audit.len(), "chain_ok": chain.ok, "files": files,
     });
     let path = dir.join("api-manifest.json");
-    fs::write(&path, (js::stringify_indented(&manifest, 2) + "\n").utf8()).map_err(io)?;
+    let manifest_text = js::stringify_indented(&manifest, 2) + "\n";
+    write_atomic(&path, &manifest_text.utf8()).map_err(io)?;
     Ok(json!({ "manifest": path.to_string_lossy(), "files": files }))
 }
 
@@ -675,13 +701,14 @@ fn replay_entry(ctx: &Ctx, row: &AuditRow) -> Res<bool> {
         "lease.release" => drop(db.run("UPDATE leases SET state = 'released', release_reason = ?, ended_at = ? WHERE id = ?", params![d.text("release_reason"), d.text("ended_at"), e.object])?),
         "lease.expire" => drop(db.run("UPDATE leases SET state = 'expired', ended_at = ? WHERE id = ?", params![d.text("ended_at"), e.object])?),
         "lease.fulfill" => drop(db.run("UPDATE leases SET state = 'fulfilled', ended_at = COALESCE(ended_at, ?) WHERE id = ?", [&e.at, &e.object])?),
+        "lease.reopen" => drop(db.run("UPDATE leases SET state = 'active', release_reason = NULL, ended_at = NULL WHERE id = ?", [&e.object])?),
         "lease.revoke" => drop(db.run("UPDATE leases SET state = 'revoked', ended_at = ?, public_reason = ? WHERE id = ?", params![d.text("ended_at"), e.reason, e.object])?),
         "lease.reassign" => drop(db.run("UPDATE leases SET reassigned_at = ? WHERE id = ?", [&e.at, &e.object])?),
         "lease.submission" => {
             db.run(
                 "INSERT INTO submissions (lease, pr, pr_url, claim_hash, receipt_time, closing, finding_id, at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(lease, pr) DO UPDATE SET claim_hash = excluded.claim_hash, receipt_time = excluded.receipt_time, closing = excluded.closing",
+                ON CONFLICT(lease, pr) DO UPDATE SET claim_hash = excluded.claim_hash, receipt_time = excluded.receipt_time, closing = excluded.closing, finding_id = excluded.finding_id",
                 params![e.object, d.number("pr")?, d.text("pr_url"), d.text("claim_hash"), d.text("receipt_time"), d.truthy("closing"), d.text("finding_id"), e.at],
             )?;
         }

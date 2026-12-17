@@ -113,3 +113,59 @@ fn claimability_reports_missing_track_for_anonymous_and_signed_in_callers() {
         other => panic!("expected not-eligible, got {other:?}"),
     }
 }
+
+#[test]
+fn unsolicited_finding_respects_pause_controls_and_suspended_implementer_omitted_from_public_roster() {
+    use shrincs_api::{
+        controls::{delete_control, set_control},
+        implementers::snapshot_section,
+        people::{person_row, public_implementer, public_person},
+        task_catalog::one_task_public,
+    };
+
+    let env = Env::new();
+    let ctx = env.app.ctx(Db::hold(&env.db));
+    let now = js::iso(NOW);
+
+    // 1. Pausing kind:unsolicited-finding marks unsolicited-finding paused in both claimability and GET /tasks/:id (#61002, #62110).
+    set_control(&ctx, "pause:kind:unsolicited-finding", &json!(true), "CVD pause", "u1").unwrap();
+    let pre = check_task_claimability(&ctx, "unsolicited-finding", &CallerFilterInput::default(), Some("boundary")).unwrap().unwrap();
+    assert_eq!(pre["availability"], "paused", "{pre}");
+    assert_eq!(pre["claimable"], false, "{pre}");
+    assert_eq!(pre["reservable_in_browser"], false, "{pre}");
+    assert!(reasons(&pre).contains(&"task-paused"), "{pre}");
+
+    let task = one_task_public(&ctx, "unsolicited-finding").unwrap().unwrap();
+    assert_eq!(task["state"], "paused", "{task:?}");
+
+    // Global pause also pauses unsolicited-finding.
+    delete_control(&ctx, "pause:kind:unsolicited-finding").unwrap();
+    set_control(&ctx, "pause:global", &json!(true), "global pause", "u1").unwrap();
+    let pre_global = check_task_claimability(&ctx, "unsolicited-finding", &CallerFilterInput::default(), Some("boundary")).unwrap().unwrap();
+    assert_eq!(pre_global["availability"], "paused", "{pre_global}");
+    assert_eq!(pre_global["claimable"], false, "{pre_global}");
+    assert!(reasons(&pre_global).contains(&"task-paused"), "{pre_global}");
+
+    // 2. Suspended implementer is omitted from public_implementer, public_person, and public implementer roster (#62110).
+    ctx.db
+        .run(
+            "INSERT INTO people (id, login, created_at, tier, tier_inputs, capability, suspended_reason, updated_at)
+             VALUES (9520001, 'suspended-impl', '2020-01-01T00:00:00.000Z', 'T2', '{}', '{}', 'policy violation', ?)",
+            [&now],
+        )
+        .unwrap();
+    ctx.db
+        .run(
+            "INSERT INTO implementer_accepted (person, scope, at) VALUES (9520001, '[\"SPC-test\"]', ?)",
+            [&now],
+        )
+        .unwrap();
+    assert_eq!(public_implementer(&ctx, 9_520_001).unwrap(), Value::Null);
+    let p = person_row(&ctx, 9_520_001).unwrap().unwrap();
+    let pub_p = public_person(&ctx, &p).unwrap();
+    assert_eq!(pub_p["implementer"], Value::Null);
+    assert!(!pub_p.to_string().contains("policy violation"), "suspended_reason must never leak publicly");
+    let snap = snapshot_section(&ctx).unwrap();
+    let roster = snap["roster"].as_array().unwrap();
+    assert!(!roster.iter().any(|r| r["id"] == 9_520_001), "suspended implementer must be omitted from public roster: {roster:?}");
+}

@@ -3,7 +3,8 @@
 //! Every mutation runs in BEGIN IMMEDIATE with its audit entry.
 use crate::{checker::derive::is_finding_id, mirror_feedback::mirror_view_for_finding};
 use crate::{
-    audit::{AuditInput, append_audit}, autoreview::designations_fingerprint,
+    attestations::attestations_for_object,
+    audit::{AuditInput, append_audit}, autoreview::{designation_row, designations_fingerprint},
     checker::{
         derive::current_round, envelope::{envelope, new_boundary}, follow_ups::{DerivedLead, FOLLOW_UP_SUBJECT_PREFIX, derive_follow_ups, follow_up_policy},
         knowledge_web::{BuildAtlasOptions, KnowledgeAtlas, LeaseKnowledgeInput, build_knowledge_atlas, build_lease_knowledge_context},
@@ -14,7 +15,7 @@ use crate::{
     guardrail::{guardrail_held_task_ids, held_from_agent, is_guardrail_held, settle_guardrail_release},
     implementers::{
         FOCUS_FAMILY_RELAXATION_HOURS, FOCUS_SUFFIX, FOCUS_SYNTHESIS_SUFFIX,
-        is_focus_lab_task, is_focus_symposium_task, is_focus_synthesis_task, merged_focus_lab_leases,
+        ask_target_pins, is_focus_lab_task, is_focus_symposium_task, is_focus_synthesis_task, merged_focus_lab_leases,
     },
     issue_map::{CallerFilterInput, suggest_alternatives}, js, lint::lint_text,
     people::{PersonRow, effective_tier, is_badge, is_conflicted, limits, new_account_allowance, on_probation, person_row, require_person, sync_exception},
@@ -739,16 +740,27 @@ pub fn declined_tasks(ctx: &Ctx, person: i64) -> Res<HashSet<String>> {
 /// active task window on (ADR 0041) only active tasks are read, through tasks_active_available. That index holds no
 /// backlog row, so the backlog is never scanned, whatever its size.
 pub fn dispatchable_tasks(ctx: &Ctx) -> Res<Vec<TaskRow>> {
+    dispatchable_tasks_filtered(ctx, None)
+}
+
+fn dispatchable_tasks_filtered(ctx: &Ctx, kinds: Option<&[&str]>) -> Res<Vec<TaskRow>> {
     let paused = paused_scopes(ctx)?;
     if paused.global {
         return Ok(vec![]);
     }
-    let sql = if task_window(ctx).enabled {
-        "SELECT * FROM tasks INDEXED BY tasks_active_available WHERE base_state = 'open' AND backlog = 0 AND available_at <= ? AND id != ?"
-    } else {
-        "SELECT * FROM tasks WHERE base_state = 'open' AND available_at <= ? AND id != ?"
+    let mut a = Args::default();
+    let now = a.put(ctx.now_iso());
+    let unsol = a.put(UNSOLICITED.to_owned());
+    let kind_filter = match kinds {
+        Some(ks) if !ks.is_empty() => format!(" AND kind IN {}", a.list(ks.iter().map(|s| (*s).to_owned()))),
+        _ => String::new(),
     };
-    let mut rows = ctx.db.all::<TaskRow>(sql, params![ctx.now_iso(), UNSOLICITED])?;
+    let sql = if task_window(ctx).enabled {
+        format!("SELECT * FROM tasks INDEXED BY tasks_active_available WHERE base_state = 'open' AND backlog = 0 AND available_at <= {now} AND id != {unsol}{kind_filter}")
+    } else {
+        format!("SELECT * FROM tasks WHERE base_state = 'open' AND available_at <= {now} AND id != {unsol}{kind_filter}")
+    };
+    let mut rows = ctx.db.all::<TaskRow>(&sql, a.params())?;
     rows.retain(|t| !paused.kinds.contains(&t.kind) && !paused.tasks.contains(&t.id));
     Ok(rows)
 }
@@ -841,6 +853,19 @@ pub struct Ranked {
 /// Eligible open tasks for `p`, best first, plus exclusion counts. Takes no lease. `fams`: `declared_families` of the caller.
 /// `guardrail_held`: tasks on hold from the caller's model (ADR 0043).
 pub fn rank_candidates(ctx: &Ctx, p: &PersonRow, cap: &Capability, fams: &[String], guardrail_held: Option<&HashSet<String>>, on_probation: bool) -> Res<Ranked> {
+    rank_candidates_in(ctx, p, cap, fams, guardrail_held, on_probation, dispatchable_tasks(ctx)?, true)
+}
+
+fn rank_candidates_in(
+    ctx: &Ctx,
+    p: &PersonRow,
+    cap: &Capability,
+    fams: &[String],
+    guardrail_held: Option<&HashSet<String>>,
+    on_probation: bool,
+    tasks: Vec<TaskRow>,
+    apply_review_debt: bool,
+) -> Res<Ranked> {
     let mut out = Ranked::default();
     let degraded = mode(ctx)? == "degraded-no-leases";
     let newcomer = !ctx.db.exists("SELECT 1 FROM leases WHERE holder = ? AND state = 'fulfilled'", [p.id])?;
@@ -853,7 +878,6 @@ pub fn rank_candidates(ctx: &Ctx, p: &PersonRow, cap: &Capability, fams: &[Strin
     let strict_kinds = single_answer_kinds(ctx);
     let strict = withheld_sets(ctx, answered_or_pending_task_ids(ctx)?)?;
     let (directed_min, directed_kinds) = (directed_min(ctx), directed_kinds(ctx));
-    let tasks = dispatchable_tasks(ctx)?;
     let mut leases = leases_of_offered(ctx, !fams.is_empty())?;
 
     // Duplicates are looked up only when a task that could be offered has a title long enough to compare.
@@ -951,8 +975,11 @@ pub fn rank_candidates(ctx: &Ctx, p: &PersonRow, cap: &Capability, fams: &[Strin
     drop(answered);
     // Review debt (REQ-546): finding-producing kinds blocked until debt is paid, unless waived. The eligible non-deprioritized
     // review candidates are exactly the set `openReviewSlotsFor` counts for a claim. Directed questions are never withheld.
-    let open_slots = || out.eligible.iter().filter(|c| c.review && !c.deprioritized_review).try_fold(0, |n, c| Ok(n + free_slots(ctx, &c.t)?.len()));
-    if review_debt_withholds(ctx, p, open_slots)? {
+    // Count only slots the caller is eligible to take (excluding badge-reserved slots `slot <= badge_slots` for non-badge callers, #61380).
+    let open_slots = || out.eligible.iter().filter(|c| c.review && !c.deprioritized_review).try_fold(0, |n, c| {
+        Ok(n + free_slots(ctx, &c.t)?.into_iter().filter(|s| preload.badge_held || *s as f64 > c.t.badge_slots).count())
+    });
+    if apply_review_debt && review_debt_withholds(ctx, p, open_slots)? {
         let before = out.eligible.len();
         let mut keep = out.eligible.iter().map(|c| Ok(!is_finding_kind(ctx, &c.t.kind)? || c.directed)).collect::<Res<Vec<bool>>>()?.into_iter();
         let tracks = &mut out.tracks;
@@ -987,7 +1014,20 @@ pub fn peek_first_task(ctx: &Ctx, p: &PersonRow) -> Res<Option<TaskRow>> {
         if is_conflicted(ctx, p)? {
             return Ok(None);
         }
-        let mut eligible = rank_candidates(ctx, p, &capability_of(p, None), &[], None, on_probation)?.eligible;
+        let cap = capability_of(p, None);
+        // Fast path (#61383): FIRST_TASK_KINDS are preferred unconditionally when eligible and are not finding-producing,
+        // so ranking them first avoids scanning thousands of active lead-research rows inside GET /me.
+        let non_finding_first = FIRST_TASK_KINDS.iter().all(|k| !is_finding_kind(ctx, k).unwrap_or(true));
+        if non_finding_first {
+            let first_tasks = dispatchable_tasks_filtered(ctx, Some(&FIRST_TASK_KINDS))?;
+            if !first_tasks.is_empty() {
+                let mut first_eligible = rank_candidates_in(ctx, p, &cap, &[], None, on_probation, first_tasks, false)?.eligible;
+                if !first_eligible.is_empty() {
+                    return Ok(Some(first_eligible.swap_remove(0).t));
+                }
+            }
+        }
+        let mut eligible = rank_candidates(ctx, p, &cap, &[], None, on_probation)?.eligible;
         let first = eligible.iter().position(|c| FIRST_TASK_KINDS.contains(&c.t.kind.as_str())).unwrap_or(0);
         Ok((!eligible.is_empty()).then(|| eligible.swap_remove(first).t))
     };
@@ -1426,7 +1466,7 @@ pub fn open_review_slots_for(ctx: &Ctx, p: &PersonRow, cap: &Capability, on_prob
         }
         let c = counts.get(&t.id).copied().unwrap_or_default();
         if (t.slots == UNBOUNDED || ((c.active + c.fulfilled) as f64) < t.slots) && ineligible(ctx, p, t, cap, on_probation, false, &pre)?.is_none() {
-            n += free_slots(ctx, t)?.len();
+            n += free_slots(ctx, t)?.into_iter().filter(|s| pre.badge_held || *s as f64 > t.badge_slots).count();
         }
     }
     Ok(n)
@@ -2002,6 +2042,61 @@ fn subject_record(ctx: &Ctx, repo: &RepoContent, t: &TaskRow, id: &str, boundary
         out.insert(k.into(), envelope(ctx, &text_of(node.get(k)), id, author, Some(boundary)));
     }
     out.insert("body".into(), envelope(ctx, &node.body, id, author, Some(boundary)));
+    if id.starts_with("PRF-") {
+        for k in ["system", "model_scope", "origin", "kernel_type_hash"] {
+            copy_field(&mut out, node, k);
+        }
+        if let Some(tc) = node.get("toolchain").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+            out.insert("toolchain".into(), envelope(ctx, tc, &format!("{id}:toolchain"), author, Some(boundary)));
+        }
+        if let Some(sr) = node.get("statement_ref").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+            out.insert("statement_ref".into(), envelope(ctx, sr, &format!("{id}:statement_ref"), author, Some(boundary)));
+        }
+        let assumptions: Vec<Value> = node
+            .get("assumptions")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .enumerate()
+            .filter_map(|(idx, v)| {
+                let text = v.as_str()?;
+                Some(envelope(ctx, text, &format!("{id}:assumption:{idx}"), author, Some(boundary)))
+            })
+            .collect();
+        out.insert("assumptions".into(), Value::Array(assumptions));
+        let designation = designation_row(ctx, id).ok().flatten();
+        let proof_att = attestations_for_object(ctx, id, None)
+            .ok()
+            .and_then(|rows| rows.into_iter().find(|r| r.job_type == "lean-build" || r.job_type == "rocq-build"));
+        let prover_verified = designation
+            .as_ref()
+            .is_some_and(|d| d.prover_verified_by.as_ref().is_some_and(|by| !by.is_empty()))
+            || proof_att.as_ref().is_some_and(|a| a.status == "passed" && ctx.config.runner_fleet_mode == "live");
+        let checker_report = if let Some(att) = proof_att {
+            json!({
+                "job_type": att.job_type,
+                "status": att.status,
+                "exit_code": att.exit_code,
+                "duration_s": att.duration_s,
+                "toolchain_digest": att.toolchain_digest,
+                "content_hash": att.content_hash,
+                "check_url": att.check_url,
+                "at": att.at,
+                "log_excerpt": envelope(ctx, &att.log_excerpt, &format!("{id}:checker_report"), None, Some(boundary)),
+            })
+        } else if let Some(d) = designation.filter(|d| d.prover_verified_by.as_ref().is_some_and(|by| !by.is_empty())) {
+            json!({
+                "status": "prover-verified",
+                "prover_verified_by": d.prover_verified_by,
+                "prover_verified_at": d.prover_verified_at,
+                "evidence": d.prover_evidence.as_deref().map(|e| envelope(ctx, e, &format!("{id}:prover_evidence"), None, Some(boundary))),
+            })
+        } else {
+            Value::Null
+        };
+        out.insert("prover_verified".into(), prover_verified.into());
+        out.insert("checker_report".into(), checker_report);
+    }
     Some(("object", out.into()))
 }
 
@@ -2223,7 +2318,10 @@ pub fn work_packet(ctx: &Ctx, l: &LeaseRow) -> Res<Value> {
     };
     let subject = packet_subject(ctx, &t, sid, independent, &boundary)?;
     let reserved = ctx.db.all::<String>("SELECT id FROM lease_ids WHERE lease = ? ORDER BY id", [&l.id])?;
-    let pins = unique_pin_ids(&strings(Some(&parse_json(Some(&t.pins)))));
+    let mut pins = unique_pin_ids(&strings(Some(&parse_json(Some(&t.pins)))));
+    if pins.is_empty() && !target_ids.is_empty() {
+        pins = ask_target_pins(ctx, &target_ids);
+    }
     let atlas = lease_atlas(ctx)?;
     let knowledge = build_lease_knowledge_context(ctx, atlas.as_ref().map(|a| &*a.0), &LeaseKnowledgeInput {
         task_id: &t.id, targets: &target_ids, pins: &pins, subject: t.subject.as_deref(), site_origin: &ctx.config.site_origin, independent, built_at: atlas.as_ref().map(|a| a.1.as_str()),
@@ -2870,9 +2968,25 @@ pub fn link_submission(ctx: &Ctx, actor: &str, l: &LeaseRow, body: &Object, requ
             return Err(unverified().into());
         }
         let hash = claim_hash(text("claim").unwrap_or(""), &string_array(body.get("targets")).unwrap_or_default(), text("evidence").unwrap_or(""), pr);
-        let prev = ctx.db.get::<(String, String)>("SELECT claim_hash, receipt_time FROM submissions WHERE lease = ? AND pr = ?", params![l.id, pr])?;
-        let changed = prev.as_ref().is_some_and(|p| p.0 != hash);
+        let prev = ctx.db.get::<(String, String, i64, Option<String>)>("SELECT claim_hash, receipt_time, closing, finding_id FROM submissions WHERE lease = ? AND pr = ?", params![l.id, pr])?;
         let now_iso = iso(now);
+        // Issue #59046: correcting a closing submission on a multi-deliverable research lease to non-closing
+        // (e.g. adding `finding_id`) leaves zero closing submissions; reopen to active only when safe (non-review,
+        // multi-deliverable kind, before hard_deadline, and within concurrent-lease cap), otherwise refuse.
+        let mut reopens = false;
+        if fresh.state == "fulfilled" && !closing && prev.is_some() {
+            let has_other_closing = ctx.db.exists("SELECT 1 AS x FROM submissions WHERE lease = ? AND pr != ? AND closing = 1 LIMIT 1", params![l.id, pr])?;
+            if !has_other_closing {
+                let multi = fresh.kind == "area-review" || fresh.kind == "lead-research";
+                if multi && !is_review_kind(ctx, &fresh.kind)? && fresh.hard_deadline > now_iso && has_active_lease_room(ctx, fresh.holder)? {
+                    reopens = true;
+                } else {
+                    return bad_input("lease-cannot-reopen".into());
+                }
+            }
+        }
+        let changed = prev.as_ref().is_some_and(|p| p.0 != hash);
+        let meta_changed = prev.as_ref().is_some_and(|p| (p.2 != 0) != closing || p.3.as_deref() != finding);
         let receipt = prev.as_ref().filter(|_| !changed).map_or_else(|| now_iso.clone(), |p| p.1.clone());
         // Quick submissions are flagged, never blocked (ADR 0032), so reviewers look harder.
         let quick_min = ctx.policy.number(&["leases", "quick_submission_flag_minutes"], 0.0);
@@ -2886,7 +3000,7 @@ pub fn link_submission(ctx: &Ctx, actor: &str, l: &LeaseRow, body: &Object, requ
         if quick && prev.is_none() {
             ctx.db.run("INSERT OR IGNORE INTO advisory (kind, object, at) VALUES ('quick-submission', ?, ?)", [&format!("{}#pr{pr}", l.id), &now_iso])?;
         }
-        if prev.is_none() || changed || !guardrail.is_empty() {
+        if prev.is_none() || changed || meta_changed || !guardrail.is_empty() {
             let mut data = json!({ "pr": pr, "pr_url": pr_url, "claim_hash": hash, "receipt_time": receipt, "closing": closing, "finding_id": finding });
             data.as_object_mut().unwrap().extend(guardrail.clone());
             append_audit(ctx, AuditInput {
@@ -2904,8 +3018,14 @@ pub fn link_submission(ctx: &Ctx, actor: &str, l: &LeaseRow, body: &Object, requ
                 let authors = numbers(Some(&parse_json(Some(&t.subject_authors))));
                 record_review_history(ctx, Some(l.holder), &authors, t.subject.as_ref().unwrap_or(&t.id), &now_iso, "lease", None)?;
             }
+        } else if reopens {
+            ctx.db.run("UPDATE leases SET state = 'active', release_reason = NULL, ended_at = NULL WHERE id = ? AND state = 'fulfilled'", [&l.id])?;
+            append_audit(ctx, AuditInput {
+                at: now_iso.clone(), actor: actor.into(), op: "lease.reopen", object: l.id.clone(), prior_state: Some("fulfilled".into()), new_state: Some("active".into()),
+                request_id: request_id.into(), reason: Some("submission-corrected-non-closing".into()), data: json!({ "pr": pr, "finding_id": finding }),
+            })?;
         }
-        let state = if ends { "fulfilled" } else { &fresh.state };
+        let state = if ends { "fulfilled" } else if reopens { "active" } else { &fresh.state };
         let (release_required, guidance) = release_guidance(state);
         let mut out = json!({ "lease": l.id, "pr": pr, "state": state, "receipt_time": receipt, "claim_hash": hash, "closing": closing, "release_required": release_required, "release_guidance": guidance });
         if quick {

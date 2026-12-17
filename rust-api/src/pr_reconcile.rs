@@ -10,7 +10,7 @@
 //! numbers of all open pull requests, or null. `GitHubPullReader` at the end is the client behind it.
 use crate::{
     http_client::{Base, Fault, Http, read_json, send, within}, issuefiler::ReadCredential,
-    audit::{AuditInput, append_audit}, context::{CallError, Ctx}, graveyard_mission::restore_misalignment_slots_for_closed_prs, js, leases::{has_active_lease_room, void_foreign_submissions}, ops::handle_event,
+    audit::{AuditInput, append_audit}, context::{CallError, Ctx}, graveyard_mission::restore_misalignment_slots_for_closed_prs, internal::release_fulfilled_leases_for_closed_prs, js, leases::{has_active_lease_room, void_foreign_submissions}, ops::handle_event,
     util::{Error, MIN, Ms, Object, Res, iso},
 };
 use rusqlite::params;
@@ -241,9 +241,14 @@ pub fn reconcile_prs(ctx: &Ctx, checked: &mut CheckedAt, stopped: &dyn Fn() -> b
     if stopped() {
         return Ok(res);
     }
-    // Known closed-unmerged PRs whose verification slot was never freed are repaired locally, without a GitHub call.
+    // Known closed-unmerged PRs whose verification slot or fulfilled lease was never freed are repaired locally, without a GitHub call.
     let now = ctx.now();
     for r in restore_misalignment_slots_for_closed_prs(ctx, None, &format!("pr-reconcile-slots-{now}"), ACTOR, now)? {
+        if !res.closed.contains(&r.pr) {
+            res.closed.push(r.pr);
+        }
+    }
+    for r in release_fulfilled_leases_for_closed_prs(ctx, None, &format!("pr-reconcile-closed-{now}"), ACTOR, now)? {
         if !res.closed.contains(&r.pr) {
             res.closed.push(r.pr);
         }
